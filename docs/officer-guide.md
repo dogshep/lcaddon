@@ -15,6 +15,8 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    softres.it link, and give the title and the first raid's start time under **More options**. On the night's page, select
    **Add everyone who reserved**. Then add anyone without reserves by hand under **Officer tools**,
    and remove anyone who isn't coming.
+   Items that more than one person reserved have a yellow outline and a count. Select one to light up
+   everyone who wants it.
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and
    the pugs to look for.
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are

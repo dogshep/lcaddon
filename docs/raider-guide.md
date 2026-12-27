@@ -52,7 +52,9 @@ Ask an officer if you're not sure.
 
 ### Can other people see my reserves?
 
-Yes. Anyone with the raid page or the softres.it link can see them.
+Yes. Anyone with the raid page or the softres.it link can see them. Under **Signups and reserves**, a
+yellow outline and a number such as ×3 mean that many people reserved the item. Select it to light up
+everyone who did.
 
 ### Where can I see who won what?
 
