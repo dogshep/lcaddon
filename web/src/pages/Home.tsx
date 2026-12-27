@@ -1,0 +1,57 @@
+import type { NightSummary } from '@raid/shared';
+import { useEffect, useState } from 'react';
+import { ApiError, api, forgetOfficerKey, messageOf, officerKey } from '../api.ts';
+import { raidDate, raidTime } from '../format.ts';
+import { NewNight } from './NewNight.tsx';
+
+export function Home() {
+  const [nights, setNights] = useState<NightSummary[] | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!officerKey()) return;
+    api<NightSummary[]>('GET', 'nights').then(setNights, (problem) => {
+      if (problem instanceof ApiError && problem.status === 401) {
+        forgetOfficerKey();
+        setError('Your officer link has been replaced. Ask another officer for the new one.');
+      } else setError(messageOf(problem));
+    });
+  }, []);
+
+  if (!officerKey() || error) {
+    return (
+      <main className="narrow">
+        <h1>Raid planner</h1>
+        <p role={error ? 'alert' : undefined}>
+          {error ||
+            'To see your raid, open the link an officer posted. Officers use their own link.'}
+        </p>
+      </main>
+    );
+  }
+  return (
+    <main className="narrow">
+      <header className="top">
+        <h1>Raid planner</h1>
+        <a href="/settings">Settings</a>
+      </header>
+      <NewNight />
+      <section>
+        <h2>Raid nights</h2>
+        {!nights && <p className="muted">Loading…</p>}
+        {nights?.length === 0 && <p className="muted">The nights you plan will be listed here.</p>}
+        <ul className="nights">
+          {nights?.map((n) => (
+            <li key={n.id}>
+              <a href={`/night/${n.id}`}>{n.title}</a>
+              <span className="muted">
+                {raidDate(n.startTime)}, {raidTime(n.startTime)}
+                {n.status === 'locked' && ', locked'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}

@@ -1,0 +1,101 @@
+export type Role = 'tank' | 'healer' | 'melee' | 'ranged';
+export type SignupStatus = 'going' | 'late' | 'tentative' | 'bench' | 'absent';
+export type ClassName =
+  'Druid' | 'Hunter' | 'Mage' | 'Paladin' | 'Priest' | 'Rogue' | 'Shaman' | 'Warlock' | 'Warrior';
+
+/** A person who signed up. `id` is a one-way code, never a Discord ID. */
+export interface Signup {
+  id: string;
+  name: string;
+  className: ClassName | null;
+  spec: string | null;
+  role: Role | null;
+  status: SignupStatus;
+  order: number;
+  manual?: boolean;
+}
+
+export interface Reserve {
+  character: string;
+  /** Same one-way code as `Signup.id`, when softres.it knows the Discord user. */
+  playerId: string | null;
+  className: string;
+  spec: string;
+  itemId: number;
+  item: string;
+  boss: string;
+}
+
+export interface Sheet {
+  id: string;
+  reserves: Reserve[];
+  refreshedAt: string | null;
+  source: 'auto' | 'pasted' | null;
+  error: string | null;
+}
+
+/** `max: null` means there is no upper limit. */
+export interface Range {
+  min: number;
+  max: number | null;
+}
+
+export interface Targets {
+  tanks: Range;
+  healers: Range;
+  /** Ids from the buff list. */
+  buffs: string[];
+}
+
+export interface Raid {
+  id: string;
+  typeId: string;
+  name: string;
+  size: number;
+  startTime: string;
+  sheetId: string | null;
+  targets: Targets;
+}
+
+export type NightStatus = 'open' | 'locked';
+
+export interface Night {
+  id: string;
+  title: string;
+  startTime: string;
+  eventId: string | null;
+  status: NightStatus;
+  raids: Raid[];
+}
+
+export interface Placed {
+  id: string;
+  /** A pinned person stays in this raid when the night is split again. */
+  pinned: boolean;
+}
+
+/** One entry per spot, in groups of five. `null` is an open pug spot. */
+export type Slots = (Placed | null)[];
+
+export interface Rosters {
+  slots: Record<string, Slots>;
+  /** People an officer has chosen to sit out. */
+  benched: string[];
+}
+
+export interface Pair {
+  a: string;
+  b: string;
+  kind: 'together' | 'apart';
+}
+
+export interface SplitRules {
+  /** Text to look for in item names, such as "of the Sentinel". */
+  importantItems: string[];
+  pairs: Pair[];
+}
+
+export interface Person extends Signup {
+  character: string | null;
+  reserves: Reserve[];
+}
