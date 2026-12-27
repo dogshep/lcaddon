@@ -8,8 +8,8 @@
 
 ## Phase 1: Prove it works
 
-- [ ] T001 Shep saves `RAID_HELPER_KEY` in Azure and picks a private test channel
-- [ ] T002 Create one real event and sheet in the test channel with the released Create button, answer the open points in [research.md](./research.md) and correct the plan
+- [x] T001 Shep saves `RAID_HELPER_KEY` in Azure and picks a private test channel
+- [x] T002 Create one real event and sheet in the test channel with the released Create button, answer the open points in [research.md](./research.md) and correct the plan
 
 **Checkpoint**: stop and tell Shep if this needs Premium or the sheet can't be made.
 
@@ -33,20 +33,20 @@
 
 ## Phase 4: Weekly schedule (US3 and US4, P2)
 
-- [ ] T013 [P] [US3] Write tests for due dates, clock changes, skipped dates, sheet sharing, matching raid names and running twice
-- [ ] T014 [US3] Build the due-date rules in `shared/src/schedule.ts`
-- [ ] T015 [US3] Build weekly raids and the check in `api/src/setup/schedule.ts`
-- [ ] T016 [US3] Build `web/src/pages/Schedule.tsx`
-- [ ] T017 [US5] Test that one new raid list entry, with and without a softres.it name, works in the form, the schedule and the split
-- [ ] T018 [US4] Show upcoming, failed and missed raids, and warn when checks stop
-- [ ] T019 [US3] Add `.github/workflows/schedule.yml`, printing only counts
-- [ ] T020 [US3] Shep saves `SCHEDULE_KEY` in Azure and GitHub
+- [x] T013 [P] [US3] Write tests for due dates, clock changes, skipped dates, sheet sharing, matching raid names and running twice
+- [x] T014 [US3] Build the due-date rules in `shared/src/schedule.ts`
+- [x] T015 [US3] Build weekly raids and the check in `api/src/setup/schedule.ts`
+- [x] T016 [US3] Build `web/src/pages/Schedule.tsx`
+- [x] T017 [US5] Test that one new raid list entry, with and without a softres.it name, works in the form, the schedule and the split
+- [x] T018 [US4] Show upcoming, failed and missed raids, and warn when checks stop
+- [x] T019 [US3] Add `.github/workflows/schedule.yml`, printing only counts
+- [ ] T020 [US3] Shep saves `SCHEDULE_KEY` in Azure and GitHub, and `SITE_URL` in GitHub
 - [ ] T021 [US3] Run checks 5 to 8 in the test channel
 
 ## Phase 5: Go live
 
-- [ ] T022 [US5] Write the steps for adding a new raid in `docs/new-raid.md`
-- [ ] T023 Add the setup steps to `docs/azure-setup.md`
+- [x] T022 [US5] Write the steps for adding a new raid in `docs/new-raid.md`
+- [x] T023 Add the setup steps to `docs/azure-setup.md`
 - [ ] T024 Move to the real channel, add Tuesday and Thursday with signups opening Friday at 6 PM Eastern, and turn them on with Shep's approval
 
 ## Order

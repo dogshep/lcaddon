@@ -95,6 +95,7 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
         w.tabs.set(owner, { title, rows });
       },
     },
+    scheduleKey: undefined,
     now: () => w.clock,
     firstOfficerKey: KEY,
     log: (error) => {

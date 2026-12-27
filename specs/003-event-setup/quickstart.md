@@ -5,7 +5,7 @@
 Keep both keys out of chat, screenshots and this repository.
 
 1. In Discord, run `/apikey` and save the result in Azure as `RAID_HELPER_KEY`.
-2. Make a long random password. Save it in Azure and as a GitHub Actions secret, both named `SCHEDULE_KEY`.
+2. Make a long random password. Save it in Azure and as a GitHub Actions secret, both named `SCHEDULE_KEY`. Save the site's address as the secret `SITE_URL`.
 3. In the tool's settings, paste a link to an existing Raid-Helper event and a link to the signup channel.
 
 Use a private test channel until every check below passes.

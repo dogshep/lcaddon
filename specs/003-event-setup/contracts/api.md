@@ -8,7 +8,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 | `GET /schedule` | Officers | Weekly raids, upcoming and recent postings, and the last automatic check |
 | `PUT /schedule/raids/{id}` | Officers | Adds or changes a weekly raid |
 | `DELETE /schedule/raids/{id}` | Officers | Removes a weekly raid. Posted nights stay |
-| `POST /schedule/raids/{id}/dates/{date}` | Officers | `skip`, `unskip` or `post now` |
+| `POST /schedule/raids/{id}/dates/{date}` | Officers | `skip`, `unskip` or `post` |
 | `POST /schedule/run` | Schedule key or officers | Posts at most one due raid |
 | `POST /settings/discord` | Officers | Reads the server, template and leader from an event link, and saves the channel |
 

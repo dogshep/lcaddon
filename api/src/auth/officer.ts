@@ -50,9 +50,11 @@ export async function loadSettings(store: Store): Promise<{ value: Settings; ver
 /** `firstKey` comes from Azure's settings and stops working once officers replace the link. */
 export function isOfficer(settings: Settings, firstKey: string | undefined, key: string | null) {
   const wanted = settings.officerHash ?? (firstKey ? hash(firstKey) : null);
-  if (!wanted || !key) return false;
-  return timingSafeEqual(Buffer.from(hash(key)), Buffer.from(wanted));
+  return wanted !== null && matches(wanted, key);
 }
+
+export const matches = (wantedHash: string, key: string | null) =>
+  key !== null && timingSafeEqual(Buffer.from(hash(key)), Buffer.from(wantedHash));
 
 /** People added by hand get the same id every time, so matches and weekly saves carry over. */
 export const manualId = (salt: string, name: string) =>

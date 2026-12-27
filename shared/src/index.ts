@@ -4,6 +4,7 @@ export * from './game-data/raids.ts';
 export * from './matching.ts';
 export * from './night-rows.ts';
 export * from './rosters.ts';
+export * from './schedule.ts';
 export * from './split/notes.ts';
 export * from './split/score.ts';
 export * from './split/split.ts';

@@ -3,6 +3,7 @@ import type { Services } from './nights.ts';
 import * as nights from './nights.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
+import * as schedule from './setup/schedule.ts';
 import { VersionConflict } from './storage/store.ts';
 
 export interface ApiRequest {
@@ -10,6 +11,8 @@ export interface ApiRequest {
   /** Without the leading "/api/". */
   path: string;
   key: string | null;
+  /** Sent only by the automatic check. */
+  scheduleKey?: string | null;
   body: unknown;
 }
 
@@ -76,6 +79,19 @@ const ROUTES: Route[] = [
   route('POST', 'settings/discord', true, async (s, r) => {
     await saveDiscord(s, r.body);
     return nights.getSettings(s);
+  }),
+  route('GET', 'schedule', true, (s) => schedule.view(s)),
+  route('PUT', 'schedule/raids/{id}', true, (s, r, [id = '']) => schedule.save(s, id, r.body)),
+  route('DELETE', 'schedule/raids/{id}', true, (s, _r, [id = '']) => schedule.remove(s, id)),
+  route('POST', 'schedule/raids/{id}/dates/{id}', true, (s, r, [id = '', date = '']) =>
+    schedule.changeDate(s, id, date, r.body),
+  ),
+  route('POST', 'schedule/run', false, async (s, r) => {
+    const automatic = schedule.isAutomaticCheck(s, r.scheduleKey ?? null);
+    if (!automatic && !(await nights.checkOfficer(s, r.key))) {
+      throw new UserError(401, 'You need the officer link to do that');
+    }
+    return schedule.run(s, automatic);
   }),
   route('POST', 'settings/officer-link', true, (s) => nights.replaceOfficerKey(s)),
 ];

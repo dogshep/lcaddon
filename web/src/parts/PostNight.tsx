@@ -1,7 +1,7 @@
-import { type NightSummary, weekOf } from '@raid/shared';
+import { easternDate, type NightSummary, shortDate, weekOf } from '@raid/shared';
 import { type FormEvent, useState } from 'react';
 import { api, messageOf } from '../api.ts';
-import { raidDate, raidTime, shortDate } from '../format.ts';
+import { raidDate, raidTime } from '../format.ts';
 import {
   fromLocalInput,
   type RaidDraft,
@@ -50,6 +50,14 @@ export function PostNight(props: {
       ? (pickedSheet as string)
       : (sameWeek[0]?.id ?? 'new');
   const sheetNight = sameWeek.find((n) => n.id === sheet);
+
+  const already =
+    startTime &&
+    nights.find(
+      (n) =>
+        easternDate(n.startTime) === easternDate(startTime) &&
+        n.raids.some((r) => r.typeId === typeId),
+    );
 
   async function post(e: FormEvent) {
     e.preventDefault();
@@ -122,6 +130,12 @@ export function PostNight(props: {
             </>
           )}
         </dl>
+        {already && (
+          <p className="warn">
+            <a href={`/night/${already.id}`}>{already.title}</a> is already planned for that day.
+            This posts another signup.
+          </p>
+        )}
         {alert}
         <div className="row">
           <button type="submit" className="main" disabled={busy}>

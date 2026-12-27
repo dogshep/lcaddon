@@ -29,3 +29,23 @@ After that, every change merged to `main` goes online once its checks pass.
    channel. For a forum, link the forum itself, so each night should get its own thread.
 
 Without this key, pasting links still works.
+
+## Post weekly raids automatically
+
+GitHub calls the planner once an hour, and the planner posts what is due.
+
+1. Make a long random password with only letters, numbers, `-` and `_`. Do not reuse the officer key.
+2. In the Static Web App, open **Environment variables**, add `SCHEDULE_KEY` with that password, and
+   select **Apply**.
+3. In this repository on GitHub, open **Settings > Secrets and variables > Actions** and add two
+   secrets: `SCHEDULE_KEY` with the same password, and `SITE_URL` with the planner's address, such as
+   `https://YOUR-SITE`.
+4. On GitHub, open **Actions > Weekly raids** and select **Run workflow**. The log should say
+   `Posted: 0, failed: 0`.
+5. On the planner's **Weekly raids** page, add Tuesday and Thursday, check their dates, then turn
+   them on.
+
+The password can only start this check. If a raid can't be posted, the run fails and GitHub emails
+you, depending on your notification settings. GitHub stops hourly runs after 60 days without changes
+to the repository, and the planner's page warns when no check has run for a day. To start it again,
+open **Actions > Weekly raids** and enable it.
