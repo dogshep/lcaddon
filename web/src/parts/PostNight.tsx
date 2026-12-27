@@ -1,4 +1,11 @@
-import { easternDate, type NightSummary, nightLabel, shortDate, weekOf } from '@raid/shared';
+import {
+  easternDate,
+  type NightSummary,
+  nightLabel,
+  sharesSheet,
+  shortDate,
+  weekOf,
+} from '@raid/shared';
 import { type FormEvent, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { raidDate, raidTime } from '../format.ts';
@@ -32,7 +39,7 @@ export function PostNight(props: {
   const [error, setError] = useState('');
 
   const typeId = raids[0]?.typeId;
-  // Thursday continues Tuesday's raid, so it uses the same sheet unless an officer says otherwise.
+  // An officer can pick any of these. Only Tuesday and Thursday share without being asked.
   const sameWeek = startTime
     ? nights.filter(
         (n) =>
@@ -44,7 +51,7 @@ export function PostNight(props: {
   const sheet =
     pickedSheet === 'new' || pickedSheet === 'none' || shared
       ? (pickedSheet as string)
-      : (sameWeek[0]?.id ?? 'new');
+      : (startTime && sameWeek.find((n) => sharesSheet(n.startTime, startTime))?.id) || 'new';
   const sheetNight = sameWeek.find((n) => n.id === sheet);
 
   const already =

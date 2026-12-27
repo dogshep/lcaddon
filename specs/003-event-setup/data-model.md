@@ -35,8 +35,8 @@ Each raid type gains its softres.it name: `hyjalsummit`, `barrowdeeps` or `onyxi
 
 - Weekday and times are Eastern. They become exact times only when a raid is posted.
 - A raid is due once its signups should be open and until it starts.
-- A raid uses the sheet of any night of the same raid type in the same raid week. Without one, a new sheet is made.
-- If an earlier weekly raid that week is on, not skipped and not posted yet, the later one waits for it.
+- A Tuesday or Thursday raid uses the sheet of the week's other Tuesday or Thursday night of the same raid type. Without one, or on any other day, a new sheet is made.
+- If the Tuesday raid whose sheet a Thursday raid shares is on, not skipped and not posted yet, Thursday waits for it.
 - One raid type can have one weekly raid per weekday.
 - Raids are tied from Tuesday to Thursday by raid type and name, so weekly raids are always named Raid 1, Raid 2 and so on.
 - A raid that was tried and not posted is tried again after 10 minutes at the earliest, so it cannot hold up the others.

@@ -1,8 +1,10 @@
+import { easternDate, weekdayOf } from './schedule.ts';
 import type { Person, Raid, SaveEntry, Signup } from './types.ts';
 
 const RESET_ZONE = 'America/Los_Angeles';
 const RESET_HOUR = 7;
 const TUESDAY = 2;
+const THURSDAY = 4;
 const HOUR_MS = 3_600_000;
 
 /** The date of the Tuesday whose 7 AM Pacific reset started this raid week. */
@@ -25,6 +27,15 @@ export function weekOf(iso: string): string {
   day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() - TUESDAY + 7) % 7));
   return day.toISOString().slice(0, 10);
 }
+
+const isRaidNight = (iso: string) => [TUESDAY, THURSDAY].includes(weekdayOf(easternDate(iso)));
+
+/**
+ * Whether two nights of one kind of raid use the same softres.it sheet by default. Thursday
+ * continues Tuesday's raid. Any other day is its own run, so old reserves must not follow it.
+ */
+export const sharesSheet = (a: string, b: string) =>
+  weekOf(a) === weekOf(b) && isRaidNight(a) && isRaidNight(b);
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
