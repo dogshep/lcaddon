@@ -7,6 +7,7 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update, VersionConflict } from '../storage/store.ts';
 import { writeTab } from './google-tab.ts';
+import { writeLootTab } from './loot.ts';
 import { buildRaids, newNightId, RaidInput } from './raids.ts';
 import {
   currentSignups,
@@ -122,6 +123,8 @@ export async function change(s: Job, id: string, body: unknown) {
   }
   if (input.raids) await refresh(s, id, true);
   await writeTab(s, id, next.status === 'locked');
+  // The Loot tab names the night and its raids.
+  if (await s.store.get('loot', id)) await writeLootTab(s);
 }
 
 /** Replaces what this night added to the week's saves. */
@@ -184,6 +187,9 @@ export async function remove(s: Job, id: string) {
   await s.store.remove('tab', id);
   await s.store.remove('notes', id);
   await s.store.remove('roster-post', id);
+  const hadLoot = (await s.store.get('loot', id)) !== null;
+  await s.store.remove('loot', id);
   await s.store.remove('night', id);
   s.did('deleted this night', night);
+  if (hadLoot) await writeLootTab(s);
 }

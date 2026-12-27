@@ -85,6 +85,7 @@ it('has an entry for every call that changes something', async () => {
     status: 'locked',
   });
   await change('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided: {} });
+  await change('PUT', `nights/${id}/loot`, { version: null, awards: [] });
   await change('DELETE', `nights/${id}`);
 
   await change('PUT', 'schedule/raids/weekly', {

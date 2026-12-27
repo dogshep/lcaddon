@@ -282,3 +282,21 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
   result.awards = found.filter((row) => !known.has(row));
   return result;
 }
+
+const YES_NO = (x: boolean | null) => (x === null ? '' : x ? 'Yes' : 'No');
+
+/** The Loot tab of the guild's Google Sheet, with the headings first. */
+export const lootRows = ({ awards, people }: LootView): (string | number)[][] => [
+  ['Date', 'Raid night', 'Raid', 'Item', 'Item number', 'Winner', 'Person', 'Reserved', 'Off-spec'],
+  ...awards.map((a) => [
+    awardDay(a.at),
+    a.night.title,
+    a.raid ?? '',
+    a.item,
+    a.itemId,
+    a.character || 'Disenchanted',
+    (a.personId && people[people[a.personId]?.player ?? '']?.name) || '',
+    a.character ? YES_NO(a.reserved) : '',
+    a.character ? YES_NO(a.offspec) : '',
+  ]),
+];
