@@ -381,11 +381,11 @@ test("runs the checks", function()
   has(w.printed, "1 of 1 names have a last name now")
   w.fire("CHAT_MSG_SYSTEM", "Moro Dawnhoof rolls 57 (1-99)")
   has(w.printed, "ok: addons may use chat now")
-  has(w.printed, "ok: read a roll by Moro Dawnhoof: 57 (1 to 99) outside boss fights")
+  has(w.printed, "ok: read a roll by Moro Dawnhoof: 57 (1 to 99) outside")
   w.combat = true
   w.fire("PLAYER_REGEN_DISABLED")
   w.pass(3)
-  has(w.printed, "names have a last name during a normal fight")
+  has(w.printed, "names have a last name during a normal fight outside")
   w.combat, w.raid = false, true
   w.join("Bo Second")
   w.people[2].group = 2
@@ -436,6 +436,17 @@ test("keeps checking by itself during a raid", function()
   w.fire("ENCOUNTER_START", 2, "Nythus")
   w.pass(6)
   same(results(), before)
+end)
+
+test("stays quiet in a battleground, and says a problem once elsewhere", function()
+  local w = World.new("Anna Tester")
+  w.command("check")
+  w.instance, w.hidden, w.printed = "pvp", true, ""
+  for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second has joined the instance group.") end
+  same(w.printed, "")
+  w.instance = "raid"
+  for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second has joined the raid group.") end
+  same(select(2, w.printed:gsub("system messages are hidden in the raid", "")), 1)
 end)
 
 test("answers another copy, and fills a trade only when asked", function()

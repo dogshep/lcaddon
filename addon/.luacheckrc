@@ -6,7 +6,7 @@ read_globals = {
   "BIND_TRADE_TIME_REMAINING", "C_ChatInfo", "C_Container", "C_PartyInfo", "C_TooltipInfo", "C_Timer", "ChatFontNormal", "CreateFont", "CreateFrame", "GameTooltip", "GameFontHighlight", "GameFontNormal",
   "GetBuildInfo", "GetLootSlotLink", "GetMasterLootCandidate", "GetNumGroupMembers",
   "GetNumLootItems", "GetRaidRosterInfo", "GetTradePlayerItemLink", "GetUnitName", "GiveMasterLoot", "InCombatLockdown",
-  "IsInGroup", "IsInRaid", "RAID_CLASS_COLORS", "RANDOM_ROLL_RESULT", "SetRaidSubgroup",
+  "IsInGroup", "IsInInstance", "IsInRaid", "RAID_CLASS_COLORS", "RANDOM_ROLL_RESULT", "SetRaidSubgroup",
   "SwapRaidSubgroup", "UIParent", "UISpecialFrames", "UnitClass", "UnitExists",
   "UnitIsConnected", "UnitIsGroupAssistant", "UnitIsGroupLeader", "date", "issecretvalue", "time",
 }

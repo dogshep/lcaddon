@@ -110,6 +110,18 @@ local function checkTradeTime()
   end)
 end
 
+-- The game may have other rules inside a raid than outside it, so results say where they are from.
+local function place()
+  local _, kind = IsInInstance()
+  return kind == "raid" and "in the raid" or kind == "party" and "in a dungeon" or "outside"
+end
+
+-- Battlegrounds hide chat from addons all the time and are full of messages. They say nothing about raids.
+local function inPvp()
+  local _, kind = IsInInstance()
+  return kind == "pvp" or kind == "arena"
+end
+
 local function checkAll(kind, when)
   log(kind .. " names", LC.Check.names(when))
   log(kind .. " chat", LC.Check.chat(when))
@@ -119,7 +131,9 @@ local HEARD = {}
 
 function HEARD.PLAYER_REGEN_DISABLED()
   LC.Game.after(2, function()
-    if LC.Game.inCombat() and not boss then checkAll("fight", "during a normal fight") end
+    if LC.Game.inCombat() and not boss then
+      checkAll("fight " .. place(), "during a normal fight " .. place())
+    end
   end)
 end
 
@@ -141,7 +155,7 @@ function HEARD.ENCOUNTER_END()
 end
 
 function HEARD.CHAT_MSG_SYSTEM(message)
-  local when = boss and "in a boss fight" or "outside boss fights"
+  local when = boss and "in a boss fight" or place()
   if LC.Game.isSecret(message) then
     return log("system " .. when, false, "system messages are hidden " .. when)
   end
@@ -221,7 +235,7 @@ for event in pairs(HEARD) do events:RegisterEvent(event) end
 for event in pairs(ALWAYS) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event, ...)
   if ALWAYS[event] then return ALWAYS[event](...) end
-  if not listening() then return end
+  if not listening() or inPvp() then return end
   -- A value the game hides can break any of these, and that is a result too.
   local ok, why = pcall(HEARD[event], ...)
   if not ok then log("error " .. event, false, event .. ": " .. tostring(why)) end

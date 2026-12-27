@@ -126,6 +126,7 @@ function World.new(player, online)
   env.C_Timer = { After = world.after }
   env.GetBuildInfo = function() return "1.60.2", "1", "today", 16002 end
   env.InCombatLockdown = function() return world.combat end
+  env.IsInInstance = function() return world.instance ~= nil, world.instance or "none" end
   env.IsInRaid = function() return world.raid end
   env.IsInGroup = function() return world.raid or #world.people > 1 or world.formed == true end
   env.UnitIsGroupLeader = function(unit)
