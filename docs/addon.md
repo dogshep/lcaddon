@@ -55,15 +55,22 @@ If you change jobs in the planner, save them, then copy and paste the night agai
 ## Check a new game version
 
 After a big game patch, type `/lc check`. It prints a line for everything the addon needs, with ok or
-FAILED, and tells you what else to try. For a full check:
+FAILED. Then it keeps testing by itself for 8 hours, also after a `/reload`: names, chat, rolls, loot
+and messages between copies of the addon, before, during and after each boss. It never rolls, loots or
+trades for you. `/lc check stop` ends it.
 
-The line about chat may say FAILED during a boss fight. Please do one check inside a raid, before a
-boss and during the fight, because it decides how loot rolls can work.
+A FAILED line during a boss fight is expected for some of these, and is what the test is for.
 
-1. Get into a raid you lead with two others and type `/lc check groups`. It moves two people and puts
-   them back, then makes someone else the Master Looter and gives it back to you.
-2. Fight something, and have everyone type `/roll`.
-3. Open a body with an uncommon item that nobody needs. Then type
-   `/lc check give` and a person's full name.
-4. Type `/lc check copy`, press Ctrl+C, and send the text to whoever looks after the addon.
-   The results are also kept in the addon's saved file after you type `/reload` or log out.
+These need you:
+
+1. **Groups:** in a raid you lead with two others, outside a fight and with group 8 empty, type
+   `/lc check groups`. It moves two people and puts them back, then makes someone else the Master Looter
+   and gives it back to you.
+2. **Sharing:** with another officer in the group who has the addon, type `/lc check share`.
+3. **Trading:** type `/lc check trade` and the name of a cheap item in your bags, then open a trade. The
+   addon puts the item in the window. It never accepts, so you can cancel.
+4. **Handing out loot:** as Master Looter, open a body whose loot nobody needs. Then type
+   `/lc check give` and a person's full name. This really gives them the first item it can.
+
+Type `/reload` or log out afterwards, because the game saves the results only then. `/lc check copy`
+shows them as text to copy.

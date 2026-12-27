@@ -279,6 +279,8 @@ test("keeps the good night, the chosen raid and stand-ins", function()
   assert(w.shows("0 of 3 here, 3 missing"))
   has(w.rows(), "Group 1\nMoro: missing")
   has(w.rows(), "Kev: no game name")
+  -- Only people with an in-game name count.
+  same(w.button("Invite").text, "Invite 2")
   has(w.rows(), "Bench (1)")
   w.row("Alt Name"):Click()
   has(w.rows(), "Who is Alt Name?: click the missing person")
@@ -379,11 +381,11 @@ test("runs the checks", function()
   has(w.printed, "1 of 1 names have a last name now")
   w.fire("CHAT_MSG_SYSTEM", "Moro Dawnhoof rolls 57 (1-99)")
   has(w.printed, "ok: addons may use chat now")
-  has(w.printed, "ok: read a roll by Moro Dawnhoof: 57 (1 to 99)")
+  has(w.printed, "ok: read a roll by Moro Dawnhoof: 57 (1 to 99) outside")
   w.combat = true
   w.fire("PLAYER_REGEN_DISABLED")
   w.pass(3)
-  has(w.printed, "names have a last name during a fight")
+  has(w.printed, "names have a last name during a normal fight outside")
   w.combat, w.raid = false, true
   w.join("Bo Second")
   w.people[2].group = 2
@@ -398,6 +400,76 @@ test("runs the checks", function()
   w.command("check copy")
   w.command("help")
   has(w.printed, "/lc opens the window")
+end)
+
+test("keeps checking by itself during a raid", function()
+  local w = World.new("Anna Tester")
+  local function results() return table.concat(w.env.LastCallRaidsDB.check, "\n") end
+  w.fire("ENCOUNTER_END")
+  same(w.env.LastCallRaidsDB.check, nil)
+  w.command("check")
+  w.join("Bo Second")
+  w.raid, w.locked = true, true
+  w.fire("ENCOUNTER_START", 1, "Kathris")
+  w.pass(6)
+  has(results(), "FAILED: addons may use chat during Kathris")
+  has(results(), "FAILED: the game refused an addon message during Kathris (11)")
+  w.locked = false
+  w.fire("ENCOUNTER_END", 1, "Kathris")
+  w.pass(5)
+  has(results(), "ok: addons may use chat right after Kathris")
+  local ping = w.sent[#w.sent]:match("ping;(%d+)$")
+  w.fire("CHAT_MSG_ADDON", "LastCallRaids", "pong;" .. ping, "RAID", "Bo Second")
+  w.pass(4)
+  has(results(), "ok: 1 other copies of the addon answered after Kathris")
+
+  w.bags, w.tip = { "|h[Old Boot]|h" }, "You may trade this item for the next 1 hour."
+  w.fire("LOOT_CLOSED")
+  w.pass(3)
+  has(results(), "can still be traded")
+  for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second rolls 5 (1-100)") end
+  same(select(2, results():gsub("a roll by", "")), 3)
+  w.fire("ADDON_ACTION_BLOCKED", "LastCallRaids", "UseContainerItem()")
+  has(results(), "FAILED: the game blocked UseContainerItem()")
+  w.command("check stop")
+  local before = results()
+  w.fire("ENCOUNTER_START", 2, "Nythus")
+  w.pass(6)
+  same(results(), before)
+end)
+
+test("stays quiet in a battleground, and says a problem once elsewhere", function()
+  local w = World.new("Anna Tester")
+  w.command("check")
+  w.instance, w.hidden, w.printed = "pvp", true, ""
+  for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second has joined the instance group.") end
+  same(w.printed, "")
+  w.instance = "raid"
+  for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second has joined the raid group.") end
+  same(select(2, w.printed:gsub("system messages are hidden in the raid", "")), 1)
+end)
+
+test("answers another copy, and fills a trade only when asked", function()
+  local w = World.new("Anna Tester")
+  w.join("Bo Second")
+  w.fire("CHAT_MSG_ADDON", "LastCallRaids", "ping;12", "PARTY", "Bo Second")
+  same(w.sent[1], "PARTY: pong;12")
+  w.bags, w.trading = { "|h[Ruby]|h", "|h[Old Boot]|h" }, true
+  w.fire("TRADE_SHOW")
+  w.pass(2)
+  same(#w.trade, 0)
+  w.fire("TRADE_CLOSED")
+  w.command("check trade old boot")
+  w.fire("TRADE_SHOW")
+  w.pass(2)
+  same(w.trade[1], "|h[Old Boot]|h")
+  has(w.printed, "ok: put an item in the trade window")
+  w.command("check trade ruby")
+  w.fire("TRADE_SHOW")
+  w.trading = false
+  w.fire("TRADE_CLOSED")
+  w.pass(2)
+  same(#w.trade, 1)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

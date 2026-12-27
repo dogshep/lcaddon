@@ -2,6 +2,11 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.1
+
+- The number on Invite leaves out people without an in-game name, because the addon cannot invite them.
+- `/lc check` now keeps testing by itself during a raid, also after a /reload, so loot can be built next.
+
 ## 0.4.0
 
 - A new neon look, with a tab for the raid and one for the boss jobs.

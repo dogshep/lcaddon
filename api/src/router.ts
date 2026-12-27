@@ -100,6 +100,10 @@ const ROUTES: Route[] = [
     await people.addSignup(s, id, r.body);
     return nights.view(s, id, true);
   }),
+  officer('POST', 'nights/{id}/signups/reserves', async (s, _r, [id = '']) => {
+    await people.addReservers(s, id);
+    return nights.view(s, id, true);
+  }),
   officer('PATCH', 'nights/{id}/signups/{id}', async (s, r, [id = '', person = '']) => {
     await people.correctSignup(s, id, person, r.body);
     return nights.view(s, id, true);

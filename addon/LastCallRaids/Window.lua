@@ -105,7 +105,11 @@ function Window.refresh()
   end
   local lists = LC.Night.lists(members, LC.Game.inRaid())
   Window.missing = lists.missing
-  inviteButton:SetText(busy and "Stop" or #lists.missing > 0 and ("Invite " .. #lists.missing) or "Invite")
+  local canInvite = 0
+  for _, person in ipairs(lists.missing) do
+    if person.known then canInvite = canInvite + 1 end
+  end
+  inviteButton:SetText(busy and "Stop" or canInvite > 0 and ("Invite " .. canInvite) or "Invite")
   count:SetText(("%d of %d here, %d missing"):format(
     #lists.here + #lists.misplaced, #raid.people, #lists.missing))
   drawLooter()

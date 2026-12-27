@@ -1,6 +1,17 @@
 # Research: In-Game Addon
 
-Checked on 2026-12-27. "Reported" means other addon authors saw it. Nothing here has been tried by us in the game yet.
+Checked on 2026-12-27. "Reported" means other addon authors saw it. The first tries of our own are listed next.
+
+## Tried in the game on 2026-12-27
+
+Version 0.4.0 on client 16001, in a raid of three outside a dungeon, all ok:
+
+- Every game function the raid page and the loot plan need exists.
+- Pasting a night, moving people between groups, swapping two people, and two moves in a row work.
+- The raid leader can make someone else the Master Looter with `SetLootMethod`, and take it back.
+
+Rolls, handing out an item, trades, addon messages and anything in a boss fight are for the raid on
+December 29.
 
 ## What Gargul already does
 

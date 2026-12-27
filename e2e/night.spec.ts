@@ -44,6 +44,21 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
   await expect(visitor.getByText('Officer tools')).toHaveCount(0);
 });
 
+test('an officer adds everyone who reserved when signups are elsewhere', async ({ page }) => {
+  await signIn(page);
+  await page.getByLabel('Paste links I already have').check();
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
+  await page.getByText('More options').click();
+  await page.getByLabel('Starts (your time)').first().fill('2027-01-05T20:00');
+  await page.getByRole('button', { name: 'Create raid night' }).click();
+  await page.waitForURL('**/night/*');
+  await expect(page.getByText('0 people signed up.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add everyone who reserved' }).click();
+  await expect(page.getByText('Reserved but not signed up')).toHaveCount(0);
+  await split(page);
+  await expect(raid(page, 1)).toContainText('13 of 20');
+});
+
 test('the Last Call title goes to the home page', async ({ page, browser }) => {
   await planNight(page);
   const visitor = await asRaider(browser, page.url());

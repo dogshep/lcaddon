@@ -56,6 +56,49 @@ beforeEach(() => {
   w = world(PEOPLE, csv([{ n: 1, name: 'Aldotank' }, { name: 'Pugsy' }]));
 });
 
+describe('a night signed up for elsewhere', () => {
+  const noSignup = () =>
+    ok<{ id: string }>('POST', 'nights', {
+      title: 'Test Hyjal',
+      startTime: '2027-01-06T01:00:00.000Z',
+      raids: [{ ...HYJAL, name: 'Raid 1' }],
+    });
+  const add = (id: string) => call('POST', `nights/${id}/signups/reserves`, {});
+
+  it('adds everyone who reserved, once', async () => {
+    w = world(
+      [],
+      csv([
+        { n: 1, name: 'Aldo Tank' },
+        { n: 1, name: 'Aldo Tank', item: 'Test Ring', itemId: 102 },
+        { n: 1, name: 'Aldo Alt' },
+        { name: 'Pugsy' },
+      ]).replace(',Pugsy,,,Warrior,Fury', ',Pugsy,,,Rogue,Outlaw'),
+    );
+    const { id } = await noSignup();
+    const first = await add(id);
+    expect(first.status).toBe(200);
+    const data = first.body as NightView;
+    expect(data.signups).toMatchObject([
+      { name: 'Aldo Tank', className: 'Warrior', spec: 'Fury', role: 'melee', manual: true },
+      { name: 'Pugsy', className: 'Rogue', spec: 'Outlaw', role: null },
+    ]);
+    // The same Discord user has the same id as in Raid-Helper, so later weeks match by themselves.
+    expect(data.signups[0]?.id).toBe(data.sheets[0]?.reserves[0]?.playerId);
+    // Pugsy has no Discord user on the sheet, so the match is saved.
+    expect(data.matches[data.signups[1]?.id ?? '']).toBe('pugsy');
+
+    expect(await add(id)).toMatchObject({ status: 400 });
+    expect((await see(id)).signups).toHaveLength(2);
+  });
+
+  it('leaves nights with a Raid-Helper signup alone', async () => {
+    const id = await newNight();
+    expect(await add(id)).toMatchObject({ status: 400 });
+    expect((await see(id)).signups).toHaveLength(3);
+  });
+});
+
 describe('a new night', () => {
   it('takes its title, time, signups and reserves from the two links', async () => {
     const data = await see(await newNight());

@@ -84,6 +84,17 @@
 - [x] T042 Review access, link checks and stored data
 - [x] T043 Write a one-page officer guide in `docs/officer-guide.md`
 
+## Phase 10: A night signed up for elsewhere (FR-026)
+
+For the raid on 2026-12-29, whose signups are on oxm.gg. The plan: one officer call,
+`POST nights/{id}/signups/reserves`, uses the matching already in `shared/src/matching.ts` to find who
+reserved but is not on the list, and saves them as people added by hand. The button goes under
+**Reserved but not signed up**. No new record, page or setting.
+
+- [x] T047 Write tests for a new sheet, a second press, two characters of one Discord user, a reserve without a Discord user and an unknown spec
+- [x] T048 Add the call, its activity log line and the button
+- [x] T049 Update `docs/officer-guide.md`, and add a browser test
+
 ## Order
 
 - Phases 1 and 2 come first. Phase 3 needs both.

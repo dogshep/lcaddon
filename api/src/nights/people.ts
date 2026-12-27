@@ -1,8 +1,10 @@
 import {
   ALL_SPECS,
   type CharacterNames,
+  CLASS_NAMES,
   characterKey,
   type Matches,
+  matchPeople,
   type Signup,
   tidyName,
   UNSAFE_IN_NAMES,
@@ -14,7 +16,7 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import { writeTab } from './google-tab.ts';
-import { getNight, NO_SIGNUPS, type SignupsRecord } from './records.ts';
+import { currentSignups, getNight, loadSheets, NO_SIGNUPS, type SignupsRecord } from './records.ts';
 
 const SpecShape = z.object({ className: z.string(), spec: z.string() });
 const findSpec = (input: z.infer<typeof SpecShape>) => {
@@ -57,6 +59,56 @@ export async function addSignup(s: Job, id: string, body: unknown) {
     `added ${input.name} by hand as ${input.altOf ? 'an alt, ' : ''}${spec.spec} ${spec.className}`,
     night,
   );
+  await writeTab(s, id);
+}
+
+/** For a night signed up for elsewhere: everyone who reserved but is not on the list is coming. */
+export async function addReservers(s: Job, id: string) {
+  const { value: night } = await getNight(s, id);
+  if (night.eventId) {
+    throw new UserError(400, 'This night has a Raid-Helper signup, so people sign up there');
+  }
+  if (night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
+  const { salt } = await settingsOf(s);
+  const sheets = await loadSheets(s, night);
+  const matches = (await s.store.get<Matches>('matches', 'guild'))?.value ?? {};
+  let added: Signup[] = [];
+  // People without a Discord account on the sheet can only be found again by a saved match.
+  let toMatch: Matches = {};
+  await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
+    added = [];
+    toMatch = {};
+    const here = currentSignups(r);
+    const known = new Set(here.map((x) => x.id));
+    for (const sheet of sheets) {
+      for (const { character, reserves } of matchPeople(here, sheet.reserves, matches).unmatched) {
+        const [first] = reserves;
+        const personId = first?.playerId ?? manualId(salt, character);
+        if (!first || known.has(personId)) continue;
+        known.add(personId);
+        if (!first.playerId) toMatch[personId] = characterKey(character);
+        const spec = ALL_SPECS.find(
+          (x) => x.className === first.className && x.spec === first.spec,
+        );
+        added.push({
+          id: personId,
+          name: character,
+          className: CLASS_NAMES.find((x) => x === first.className) ?? null,
+          spec: spec?.spec ?? (first.spec || null),
+          role: spec?.role ?? null,
+          status: 'going',
+          order: 1000 + r.manual.length + added.length,
+          manual: true,
+        });
+      }
+    }
+    return { ...r, manual: [...r.manual, ...added] };
+  });
+  if (added.length === 0) throw new UserError(400, 'Everyone who reserved is already on the list');
+  if (Object.keys(toMatch).length > 0) {
+    await update<Matches>(s.store, 'matches', 'guild', {}, (saved) => ({ ...saved, ...toMatch }));
+  }
+  s.did(`added everyone who reserved: ${added.map((x) => x.name).join(', ')}`, night);
   await writeTab(s, id);
 }
 

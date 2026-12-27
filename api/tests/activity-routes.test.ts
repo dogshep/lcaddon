@@ -1,12 +1,12 @@
 import type { ActivityView, NightView, SettingsView } from '@raid/shared';
 import { expect, it } from 'vitest';
 import { CHANGES, handle } from '../src/router.ts';
-import { EVENT, KEY, SERVER, world } from './samples.ts';
+import { csv, EVENT, KEY, SERVER, world } from './samples.ts';
 
 const NOT_CHANGES = ['nights/x/refresh', 'nights/x/split', 'schedule/run'];
 
 it('has an entry for every call that changes something', async () => {
-  const w = world([{ n: 1, name: 'Aldo', spec: 'Protection' }]);
+  const w = world([{ n: 1, name: 'Aldo', spec: 'Protection' }], csv([{ n: 2, name: 'Bree Holy' }]));
   w.services.raidHelper = async (method) =>
     method === 'GET'
       ? { status: 200, text: '{"postedEvents":[]}' }
@@ -76,6 +76,11 @@ it('has an entry for every call that changes something', async () => {
   await change('PUT', 'matches', { person, character: 'Aldotank' });
   await change('PUT', 'characters', { person, name: 'Aldo Tankard' });
   await change('POST', 'sheets/Ab12Cd34/paste', { csv: w.sheet });
+  const elsewhere = await change('POST', 'nights', {
+    startTime: '2027-01-08T01:00:00.000Z',
+    raids: [{ typeId: 'hyjal-summit', name: 'Raid 1', sheetLink: 'Ab12Cd34' }],
+  });
+  await change('POST', `nights/${elsewhere.id}/signups/reserves`);
   await change('PUT', `nights/${id}/rosters`, {
     version: null,
     rosters: {
