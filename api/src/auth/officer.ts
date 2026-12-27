@@ -19,6 +19,8 @@ export interface Settings {
   salt: string;
   importantItems: string[];
   pairs: Pair[];
+  /** The Google Sheet that raid nights are written to. */
+  spreadsheetId?: string | null;
   /** Changed tank, healer and buff targets, by raid type. */
   targets: Record<string, { tanks: Range; healers: Range; buffs: string[] }>;
   discord?: DiscordSetup;

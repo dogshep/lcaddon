@@ -62,6 +62,8 @@ export interface World {
   down: boolean;
   reads: string[];
   clock: Date;
+  /** What the pretend Google Sheet holds, by tab owner. */
+  tabs: Map<string, { title: string; rows: (string | number)[][] }>;
 }
 
 export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
@@ -71,6 +73,7 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
     down: false,
     reads: [],
     clock: new Date('2027-01-05T12:00:00Z'),
+    tabs: new Map(),
     services: undefined as unknown as Services,
   };
   w.services = {
@@ -80,6 +83,17 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
       w.reads.push(url);
       if (w.down) throw new UserError(502, 'the site did not answer');
       return url.includes('raid-helper') ? w.event : w.sheet;
+    },
+    google: {
+      email: 'planner@example.com',
+      name: async () => {
+        if (w.down) throw new UserError(502, 'Google did not answer');
+        return 'Test sheet';
+      },
+      writeTab: async (_, owner, title, rows) => {
+        if (w.down) throw new UserError(502, 'Google did not answer');
+        w.tabs.set(owner, { title, rows });
+      },
     },
     now: () => w.clock,
     firstOfficerKey: KEY,

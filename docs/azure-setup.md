@@ -18,3 +18,14 @@ You do this once. Keep the keys out of chat, screenshots and this repository.
    **Settings > Replace officer link** and send the new link to your officers.
 
 After that, every change merged to `main` goes online once its checks pass.
+
+## Let the planner create signups
+
+1. In Discord, run Raid-Helper's `/apikey` command. Only you should see the reply.
+2. In the Static Web App, open **Environment variables**, add `RAID_HELPER_KEY` with that key as its
+   value, and select **Apply**.
+3. On the planner's **Settings** page, under **Posting signups to Discord**, paste the channel's link
+   and the link of any earlier Raid-Helper signup from your server. Start with a private test
+   channel.
+
+Without this key, pasting links still works.

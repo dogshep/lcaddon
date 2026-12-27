@@ -4,6 +4,65 @@ import { api, messageOf, officerLink, saveOfficerKey } from '../api.ts';
 import { DiscordForm } from '../parts/DiscordForm.tsx';
 import { RangeFields } from '../parts/RaidsForm.tsx';
 
+function GoogleSheet(props: { settings: SettingsView; onSaved: (s: SettingsView) => void }) {
+  const { version, google } = props.settings;
+  const [link, setLink] = useState(google.link ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      props.onSaved(await api<SettingsView>('PATCH', 'settings', { version, googleLink: link }));
+    } catch (problem) {
+      setError(messageOf(problem));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="panel stack" onSubmit={save}>
+      <h2>Google Sheet</h2>
+      {google.email ? (
+        <>
+          <p>
+            Each raid night gets its own tab when you lock it, and is updated when you finish it.
+            Share the sheet with <strong className="name">{google.email}</strong> as an Editor, then
+            paste its link here.
+          </p>
+          <label>
+            Google Sheet link
+            <input
+              value={link}
+              placeholder="https://docs.google.com/spreadsheets/d/…"
+              onChange={(e) => setLink(e.target.value)}
+            />
+          </label>
+          {error && (
+            <p className="problem" role="alert">
+              {error}
+            </p>
+          )}
+          {google.link && <p role="status">Connected.</p>}
+          <button type="submit" className="start" disabled={busy}>
+            {busy ? 'Checking…' : 'Save Google Sheet'}
+          </button>
+        </>
+      ) : (
+        <p>
+          This is not set up yet. The{' '}
+          <a href="https://github.com/dogshep/lcaddon/blob/main/docs/google-sheet-setup.md">
+            setup steps
+          </a>{' '}
+          take about ten minutes, once.
+        </p>
+      )}
+    </form>
+  );
+}
+
 export function SettingsPage() {
   const [settings, setSettings] = useState<SettingsView | null>(null);
   const [items, setItems] = useState('');
@@ -128,6 +187,7 @@ export function SettingsPage() {
             {note && <p role="status">{note}</p>}
           </form>
           <DiscordForm settings={settings} onSaved={setSettings} />
+          <GoogleSheet key={settings.version} settings={settings} onSaved={setSettings} />
           <section className="panel stack">
             <h2>Officer link</h2>
             <p>Anyone with this link can change rosters. Replace it if it gets out.</p>

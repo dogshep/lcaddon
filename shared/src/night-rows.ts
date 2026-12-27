@@ -1,13 +1,6 @@
 import { matchPeople } from './matching.ts';
 import type { NightView } from './view.ts';
 
-/** Quotes a value, and stops a name such as "=1+1" from running as a formula in Excel. */
-const cell = (value: string | number) => {
-  const text = String(value);
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return `"${safe.replaceAll('"', '""')}"`;
-};
-
 const HEAD = [
   'Raid',
   'Group',
@@ -22,8 +15,8 @@ const HEAD = [
   'Reserves',
 ];
 
-/** One row for each roster spot filled, then one for each person without a spot. */
-export function nightCsv(view: NightView): string {
+/** A heading, one row for each filled roster spot, then one for each person without a spot. */
+export function nightRows(view: NightView): (string | number)[][] {
   const everyone = [...view.signups, ...view.gone];
   const bySheet = new Map(
     view.sheets.map((s) => [s.id, matchPeople(everyone, s.reserves, view.matches).people]),
@@ -40,7 +33,7 @@ export function nightCsv(view: NightView): string {
       signup?.role ?? '',
       signup?.status ?? '',
       raided,
-      entries.flatMap((p) => p.reserves.map((r) => r.item)).join('; '),
+      entries.flatMap((p) => p.reserves.map((r) => r.item)).join(' | '),
     ];
   };
   const placed = new Set<string>();
@@ -57,6 +50,5 @@ export function nightCsv(view: NightView): string {
   const rest = view.signups
     .filter((p) => !placed.has(p.id))
     .map((p) => row(p.id, [...bySheet.keys()], ['Not in a raid', '', ''], ''));
-  // The mark at the start makes Excel read accents correctly.
-  return `\uFEFF${[HEAD, ...rows, ...rest].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+  return [HEAD, ...rows, ...rest];
 }

@@ -7,7 +7,7 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 | Record | Key fields | Notes |
 | --- | --- | --- |
 | Weekly raid | id, title, weekday, start time, length, raids, channel ID, signup text, role to ping, sheet choice, reserve limit, Discord sign-in, signups open (days before and time), on or paused, skipped dates | The sheet choice is "new" or "same as" another weekly raid |
-| Posting | id, weekly raid, raid date, state, night ID, event ID, sheet ID, attempts, last tried, reason | The id is the weekly raid and date, so there can only be one |
+| Posting | id, weekly raid, raid date, state, night ID, event ID, sheet ID, attempts, last tried, reason | The id is the weekly raid and date, so there can only be one. For the Create button, it comes from the channel, start time and title |
 | Guild settings | adds server ID, default channel ID, signup template, leader's Discord ID, site address, last automatic check | The leader's ID is sent to officers only |
 
 `RAID_HELPER_KEY` and `SCHEDULE_KEY` are Azure settings and are never stored here.
@@ -22,7 +22,7 @@ Each raid type gains its softres.it name: `hyjalsummit`, `barrowdeeps` or `onyxi
 
 | State | Meaning | What happens next |
 | --- | --- | --- |
-| Posting | Claimed, with a call under way | Becomes Unsure if it is still here after 5 minutes |
+| Posting | Claimed, with a call under way | Becomes Unsure if it is still here after 2 minutes |
 | Unsure | Raid-Helper may have made the event | The next check looks for it before anything else |
 | Failed | Certain that no event was made | Tried again at each check, with the reason shown |
 | Skipped | An officer skipped this date | Nothing |

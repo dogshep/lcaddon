@@ -172,9 +172,6 @@ test('Thursday keeps the people who raided on Tuesday together', async ({ page, 
   await page.getByRole('checkbox', { name: 'Aldo' }).uncheck();
   await page.getByRole('button', { name: 'Finish night' }).last().click();
   await expect(page.getByText('This night is finished.')).toBeVisible();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download spreadsheet' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^Hyjal Summit .*2027-01-13\.csv$/);
 
   await planNight(page, '900000000000000009');
   await expect(page.getByText('is not finished')).toHaveCount(0);
@@ -215,4 +212,21 @@ test('an officer adds an alt and deletes the night', async ({ page }) => {
   await expect(page).toHaveURL('/');
   await page.goto(url);
   await expect(page.getByRole('alert')).toHaveText('There is no raid night at this link');
+});
+
+test('an officer connects a Google Sheet', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Settings belong to the whole guild, so two runs at once would clash');
+  await planNight(page);
+  const night = page.url();
+  await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toHaveCount(0);
+  await page.goto('/settings');
+  const link = page.getByLabel('Google Sheet link');
+  await link.fill('https://example.com');
+  await page.getByRole('button', { name: 'Save Google Sheet' }).click();
+  await expect(page.getByRole('alert')).toHaveText('That is not a Google Sheets link');
+  await link.fill(`https://docs.google.com/spreadsheets/d/${'made-up-id'.repeat(4)}/edit`);
+  await page.getByRole('button', { name: 'Save Google Sheet' }).click();
+  await expect(page.getByText('Connected.')).toBeVisible();
+  await page.goto(night);
+  await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { connectGoogle, type GoogleSheets } from '../google-sheet.ts';
 import { fetchText } from '../imports/fetch.ts';
 import type { Services } from '../nights.ts';
 import { handle } from '../router.ts';
@@ -7,12 +8,20 @@ import { AzureStore } from '../storage/azure.ts';
 import { MemoryStore } from '../storage/memory.ts';
 import { readSample, sampleRaidHelper } from './sample.ts';
 
-const { STORAGE_CONNECTION, OFFICER_KEY = 'local', SAMPLE } = process.env;
+const { STORAGE_CONNECTION, OFFICER_KEY = 'local', SAMPLE, GOOGLE_KEY } = process.env;
+
+/** Accepts every sheet and writes nothing. */
+const pretendGoogle: GoogleSheets = {
+  email: 'planner@example.com',
+  name: async () => 'Made-up sheet',
+  writeTab: async () => {},
+};
 
 const services: Services = {
   store: STORAGE_CONNECTION ? AzureStore.connect(STORAGE_CONNECTION) : new MemoryStore(),
   get: SAMPLE ? readSample : fetchText,
   raidHelper: SAMPLE ? sampleRaidHelper : connectRaidHelper(process.env.RAID_HELPER_KEY),
+  google: SAMPLE ? pretendGoogle : connectGoogle(GOOGLE_KEY, () => new Date()),
   now: () => new Date(),
   firstOfficerKey: OFFICER_KEY,
   log: (error) => console.error(error),

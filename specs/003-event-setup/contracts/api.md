@@ -4,7 +4,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 
 | Call | Who | What it does |
 | --- | --- | --- |
-| `POST /nights/post` | Officers | Creates the event, the sheet unless it is shared, and the night. Takes a one-time ID from the page, so sending it twice makes one night |
+| `POST /nights/post` | Officers | Creates the event, the sheet unless it is shared, and the night. The channel, start time and title identify it, so sending it twice makes one night |
 | `GET /schedule` | Officers | Weekly raids, upcoming and recent postings, and the last automatic check |
 | `PUT /schedule/raids/{id}` | Officers | Adds or changes a weekly raid |
 | `DELETE /schedule/raids/{id}` | Officers | Removes a weekly raid. Posted nights stay |
@@ -26,8 +26,8 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 {
   "leaderId": "900000000000000001",
   "templateId": "wowforever",
-  "date": 1798592400,
-  "time": 1798592400,
+  "date": "1798592400",
+  "time": "1798592400",
   "title": "Hyjal Summit",
   "description": "Raid page: https://example.com/night/abc",
   "advancedSettings": { "duration": 180 },

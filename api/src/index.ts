@@ -1,4 +1,5 @@
 import { app } from '@azure/functions';
+import { connectGoogle } from './google-sheet.ts';
 import { fetchText } from './imports/fetch.ts';
 import type { Services } from './nights.ts';
 import { handle } from './router.ts';
@@ -14,6 +15,7 @@ function start(): Services {
     store: AzureStore.connect(connection),
     get: fetchText,
     raidHelper: connectRaidHelper(process.env.RAID_HELPER_KEY),
+    google: connectGoogle(process.env.GOOGLE_KEY, () => new Date()),
     now: () => new Date(),
     firstOfficerKey: process.env.OFFICER_KEY,
     log: (error) => console.error(error),

@@ -5,8 +5,9 @@ Never post the officer link where raiders can see it. If it gets out, replace it
 
 ## Before the raid
 
-1. On the front page, choose the kind of night, paste the Raid-Helper and softres.it links, and
-   select **Create raid night**.
+1. On the front page, choose the kind of night and **Create the signup and sheet**. Check the
+   preview, then select **Post to Discord**. For Thursday, pick Tuesday's sheet so both nights share
+   it. If you made the signup and sheet yourself, choose **Paste links I already have**.
 2. Under **Reserved but not signed up**, tell the page who anyone it couldn't match is. It
    remembers them.
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and
@@ -23,7 +24,9 @@ Select **Finish night** and clear anyone who did not kill a boss. This keeps eac
 the same raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
 on Thursday continues Raid 1 from Tuesday.
 
-**Download spreadsheet** gives you the signups, reserves and rosters as a file that opens in Excel.
+Each night gets its own tab in the guild's Google Sheet when you lock it, and the tab shows who raided
+once you finish it. **Open Google Sheet** takes you there. The planner rewrites the whole tab each
+time, so keep your own notes on another tab.
 
 ## Good to know
 

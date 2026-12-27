@@ -9,25 +9,25 @@
 ## Phase 1: Prove it works
 
 - [ ] T001 Shep saves `RAID_HELPER_KEY` in Azure and picks a private test channel
-- [ ] T002 Create one real event and sheet in the test channel, answer the open points in [research.md](./research.md) and correct the plan
+- [ ] T002 Create one real event and sheet in the test channel with the released Create button, answer the open points in [research.md](./research.md) and correct the plan
 
 **Checkpoint**: stop and tell Shep if this needs Premium or the sheet can't be made.
 
 ## Phase 2: Foundation
 
-- [ ] T003 [P] Add the softres.it names in `shared/src/game-data/raids.ts`
-- [ ] T004 [P] Add the new records and types in `shared/src/types.ts` and `api/src/storage/store.ts`
-- [ ] T005 Add a fake Raid-Helper that can fail, stall or lose its reply, in `api/tests/`
-- [ ] T006 Build the Raid-Helper call in `api/src/setup/create-event.ts`, with a test that the key never reaches a reply, error or log
+- [x] T003 [P] Add the softres.it names in `shared/src/game-data/raids.ts`
+- [x] T004 [P] Add the new records and types in `shared/src/types.ts` and `api/src/storage/store.ts`
+- [x] T005 Add a fake Raid-Helper that can fail, stall or lose its reply, in `api/tests/`
+- [x] T006 Build the Raid-Helper call in `api/src/setup/raid-helper-api.ts`, with a test that the key never reaches a reply, error or log
 
 ## Phase 3: One button (US1 and US2, P1)
 
-- [ ] T007 [US1] Write tests for a double press, a lost reply, a missing sheet and a missing key
-- [ ] T008 [US1] Build claim, post, save and recover in `api/src/setup/post-night.ts`
-- [ ] T009 [US2] Add sharing an earlier night's sheet
-- [ ] T010 [US1] Add Discord setup to `web/src/pages/Settings.tsx`
-- [ ] T011 [US1] Add Create with a preview to `web/src/pages/NewNight.tsx`, beside pasting links
-- [ ] T012 [US1] Add browser tests, and run checks 1 to 4 and 9 in [quickstart.md](./quickstart.md)
+- [x] T007 [US1] Write tests for a double press, a lost reply, a missing sheet and a missing key
+- [x] T008 [US1] Build claim, post, save and recover in `api/src/setup/post-night.ts`
+- [x] T009 [US2] Add sharing an earlier night's sheet
+- [x] T010 [US1] Add Discord setup to `web/src/pages/Settings.tsx`
+- [x] T011 [US1] Add Create with a preview to `web/src/pages/NewNight.tsx`, beside pasting links
+- [ ] T012 [US1] Add browser tests (done), and run checks 1 to 4 and 9 in [quickstart.md](./quickstart.md) with the real service
 
 **Checkpoint**: first release. Officers create each night with one button.
 
@@ -51,6 +51,7 @@
 
 ## Order
 
-- T002 comes before everything else, because it can change the plan.
+- T002 needs the key, which is only in Azure, so it runs after Phase 3 is released. It comes before Phase 4,
+  because it can change the plan.
 - Phase 3 is useful on its own and is released first.
 - Building starts from `main` after [PR 5](https://github.com/dogshep/lcaddon/pull/5) merges, because it changes the same files.
