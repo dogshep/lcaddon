@@ -323,6 +323,29 @@ export function NightPage({ id }: { id: string }) {
         )}
       </header>
 
+      {!finished && (night.eventId || view.sheets.length > 0) && (
+        <p className="links">
+          {night.eventId && (
+            <a href={`https://raid-helper.xyz/event/${night.eventId}`}>Signup on Raid-Helper</a>
+          )}
+          {view.sheets.map((sheet) => (
+            <a key={sheet.id} href={`https://softres.it/raid/${sheet.id}`}>
+              Reserve loot on softres.it
+              {view.sheets.length > 1 &&
+                ` (${night.raids
+                  .filter((r) => r.sheetId === sheet.id)
+                  .map((r) => r.name)
+                  .join(', ')})`}
+            </a>
+          ))}
+        </p>
+      )}
+      {officer && night.sheetMissing && (
+        <p className="problem" role="alert">
+          The signup was posted, but its softres.it sheet was not made. Make one on softres.it, then
+          add its link to each raid under Officer tools.
+        </p>
+      )}
       {error && (
         <p className="problem" role="alert">
           {error}

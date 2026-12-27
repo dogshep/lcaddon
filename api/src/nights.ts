@@ -38,11 +38,14 @@ import { type GoogleSheets, spreadsheetIdFrom, spreadsheetLink } from './google-
 import type { Fetcher } from './imports/fetch.ts';
 import { eventIdFrom, readEvent } from './imports/raid-helper.ts';
 import { parseReserves, readSheet, sheetIdFrom } from './imports/softres.ts';
+import { channelLink, type RaidHelper } from './setup/raid-helper-api.ts';
 import { type Store, update, VersionConflict } from './storage/store.ts';
 
 export interface Services {
   store: Store;
   get: Fetcher;
+  /** Null until the Raid-Helper key is saved in Azure. */
+  raidHelper: RaidHelper | null;
   google: GoogleSheets | null;
   now: () => Date;
   firstOfficerKey: string | undefined;
@@ -90,14 +93,14 @@ const emptySheet = (id: string): Sheet => ({
   error: null,
 });
 
-function check<T>(shape: z.ZodType<T>, body: unknown): T {
+export function check<T>(shape: z.ZodType<T>, body: unknown): T {
   const result = shape.safeParse(body);
   if (result.success) return result.data;
   const issue = result.error.issues[0];
   throw new UserError(400, `Check ${issue?.path.join(' ') || 'the form'}: ${issue?.message}`);
 }
 
-const settingsOf = async (s: Services) => (await loadSettings(s.store)).value;
+export const settingsOf = async (s: Services) => (await loadSettings(s.store)).value;
 
 export const checkOfficer = async (s: Services, key: string | null) =>
   isOfficer(await settingsOf(s), s.firstOfficerKey, key);
@@ -210,11 +213,12 @@ export async function view(s: Services, id: string, key: string | null): Promise
   };
 }
 
-const summary = ({ id, title, startTime, status }: Night): NightSummary => ({
+const summary = ({ id, title, startTime, status, raids }: Night): NightSummary => ({
   id,
   title,
   startTime,
   status,
+  raids: raids.map(({ typeId, sheetId }) => ({ typeId, sheetId })),
 });
 
 /** Saves from the other nights of this raid week. */
@@ -317,7 +321,7 @@ const TargetsShape = z.object({
   healers: Range,
   buffs: z.array(z.enum(BUFFS.map((b) => b.id) as [string, ...string[]])),
 });
-const RaidInput = z.object({
+export const RaidInput = z.object({
   id: z.string().max(40).optional(),
   typeId: z.enum(RAID_TYPES.map((t) => t.id) as [string, ...string[]]),
   name: z.string().trim().min(1).max(40),
@@ -332,7 +336,10 @@ const CreateShape = z.object({
   raids: z.array(RaidInput).min(1).max(8),
 });
 
-function buildRaids(
+/** Random enough that nobody can guess a page link. */
+export const newNightId = () => randomBytes(9).toString('base64url');
+
+export function buildRaids(
   input: z.infer<typeof RaidInput>[],
   startTime: string,
   settings: Settings,
@@ -368,8 +375,7 @@ export async function create(s: Services, body: unknown): Promise<{ id: string }
     title ||= event.title;
   }
   if (!startTime) throw new UserError(400, 'Add a Raid-Helper link or a start time');
-  // Random enough that nobody can guess a page link.
-  const id = randomBytes(9).toString('base64url');
+  const id = newNightId();
   const night: Night = {
     id,
     title: title || 'Raid night',
@@ -405,6 +411,7 @@ export async function change(s: Services, id: string, body: unknown) {
     raids: input.raids ? buildRaids(input.raids, night.startTime, settings) : night.raids,
   };
   if (next.status !== 'finished') delete next.raided;
+  if (next.raids.every((r) => r.sheetId)) delete next.sheetMissing;
   await s.store.put('night', id, next, version);
   if (night.status === 'finished' && next.status !== 'finished') await writeSaves(s, night, []);
   if (next.status === 'locked' && night.status === 'open') {
@@ -646,6 +653,8 @@ function settingsView(s: Services, value: Settings, version: string): SettingsVi
     importantItems: value.importantItems,
     pairs: value.pairs,
     targets,
+    hasRaidHelperKey: s.raidHelper !== null,
+    discord: value.discord ? { channelLink: channelLink(value.discord) } : null,
     google: {
       email: s.google?.email ?? null,
       link: value.spreadsheetId ? spreadsheetLink(value.spreadsheetId) : null,

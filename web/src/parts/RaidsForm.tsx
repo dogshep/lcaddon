@@ -55,8 +55,13 @@ export function RangeFields(props: { label: string; value: Range; onChange: (r: 
   );
 }
 
-export function RaidsForm(props: { raids: RaidDraft[]; onChange: (raids: RaidDraft[]) => void }) {
-  const { raids, onChange } = props;
+export function RaidsForm(props: {
+  raids: RaidDraft[];
+  onChange: (raids: RaidDraft[]) => void;
+  /** Hides the sheet links when the planner makes the sheet. */
+  noSheets?: boolean;
+}) {
+  const { raids, onChange, noSheets } = props;
   const change = (key: string, patch: Partial<RaidDraft>) =>
     onChange(raids.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   return (
@@ -91,14 +96,16 @@ export function RaidsForm(props: { raids: RaidDraft[]; onChange: (raids: RaidDra
                 ))}
               </select>
             </label>
-            <label>
-              softres.it link
-              <input
-                value={raid.sheetLink}
-                placeholder="Leave empty if there is none"
-                onChange={(e) => change(raid.key, { sheetLink: e.target.value })}
-              />
-            </label>
+            {!noSheets && (
+              <label>
+                softres.it link
+                <input
+                  value={raid.sheetLink}
+                  placeholder="Leave empty if there is none"
+                  onChange={(e) => change(raid.key, { sheetLink: e.target.value })}
+                />
+              </label>
+            )}
             <label>
               Starts (your time)
               <input

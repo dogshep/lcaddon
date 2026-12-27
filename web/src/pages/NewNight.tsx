@@ -1,48 +1,49 @@
-import { type FormEvent, useState } from 'react';
-import { api, messageOf } from '../api.ts';
-import { newRaid, type RaidDraft, RaidsForm, toRaidInput } from '../parts/RaidsForm.tsx';
+import type { NightSummary, SettingsView } from '@raid/shared';
+import { useEffect, useState } from 'react';
+import { api } from '../api.ts';
+import { PasteNight } from '../parts/PasteNight.tsx';
+import { PostNight } from '../parts/PostNight.tsx';
+import { newRaid, type RaidDraft } from '../parts/RaidsForm.tsx';
 
-const PRESETS: { name: string; raids: () => RaidDraft[] }[] = [
+const PRESETS: { name: string; title: string; raids: () => RaidDraft[] }[] = [
   {
     name: 'Two Hyjal raids',
+    title: 'Hyjal Summit',
     raids: () => [newRaid('hyjal-summit', 'Raid 1'), newRaid('hyjal-summit', 'Raid 2')],
   },
-  { name: "Onyxia's Lair", raids: () => [newRaid('onyxias-lair', "Onyxia's Lair")] },
+  {
+    name: "Onyxia's Lair",
+    title: "Onyxia's Lair",
+    raids: () => [newRaid('onyxias-lair', "Onyxia's Lair")],
+  },
   {
     name: '10-player raids',
+    title: 'Barrow Deeps',
     raids: () => [1, 2, 3, 4].map((n) => newRaid('barrow-deeps', `Group ${n}`)),
   },
 ];
 
-export function NewNight() {
+export function NewNight({ nights }: { nights: NightSummary[] }) {
   const [preset, setPreset] = useState(0);
   const [raids, setRaids] = useState(() => PRESETS[0]?.raids() ?? []);
-  const [eventLink, setEventLink] = useState('');
-  const [sheetLink, setSheetLink] = useState('');
-  const [title, setTitle] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [settings, setSettings] = useState<SettingsView | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [picked, setPicked] = useState<'post' | 'paste' | null>(null);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    try {
-      const { id } = await api<{ id: string }>('POST', 'nights', {
-        eventLink,
-        title: title || undefined,
-        startTime: eventLink.trim() ? undefined : raids[0]?.startTime,
-        raids: raids.map((r) => toRaidInput({ ...r, sheetLink: r.sheetLink || sheetLink })),
-      });
-      location.href = `/night/${id}`;
-    } catch (problem) {
-      setError(messageOf(problem));
-      setBusy(false);
-    }
-  }
+  useEffect(() => {
+    // Pasting links still works without the settings.
+    api<SettingsView>('GET', 'settings')
+      .then(setSettings, () => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const ready = settings?.hasRaidHelperKey && settings.discord;
+  // Wait for the settings, so the form never changes while someone is typing in it.
+  if (loading) return <p className="muted">Loading…</p>;
+  const how = picked ?? (ready ? 'post' : 'paste');
 
   return (
-    <form className="panel stack" onSubmit={submit}>
+    <section className="panel stack">
       <h2>Plan a raid night</h2>
       <div className="choices">
         {PRESETS.map((p, i) => (
@@ -60,44 +61,42 @@ export function NewNight() {
           </label>
         ))}
       </div>
-      <label>
-        Raid-Helper event link
-        <input
-          value={eventLink}
-          placeholder="https://raid-helper.xyz/event/…"
-          onChange={(e) => setEventLink(e.target.value)}
+      <div className="choices">
+        <label>
+          <input
+            type="radio"
+            name="how"
+            checked={how === 'post'}
+            onChange={() => setPicked('post')}
+          />
+          Create the signup and sheet
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="how"
+            checked={how === 'paste'}
+            onChange={() => setPicked('paste')}
+          />
+          Paste links I already have
+        </label>
+      </div>
+      {how === 'paste' ? (
+        <PasteNight raids={raids} setRaids={setRaids} />
+      ) : settings?.discord && settings.hasRaidHelperKey ? (
+        <PostNight
+          key={preset}
+          name={PRESETS[preset]?.title ?? ''}
+          channelLink={settings.discord.channelLink}
+          raids={raids}
+          setRaids={setRaids}
+          nights={nights}
         />
-      </label>
-      <label>
-        softres.it link
-        <input
-          value={sheetLink}
-          placeholder="https://softres.it/raid/…"
-          onChange={(e) => setSheetLink(e.target.value)}
-        />
-      </label>
-      <details>
-        <summary>More options</summary>
-        <div className="stack">
-          <p className="muted">
-            The title and time come from Raid-Helper. Without an event, give the first raid a start
-            time.
-          </p>
-          <label>
-            Title
-            <input maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <RaidsForm raids={raids} onChange={setRaids} />
-        </div>
-      </details>
-      {error && (
-        <p className="problem" role="alert">
-          {error}
+      ) : (
+        <p>
+          Connect Raid-Helper in <a href="/settings">Settings</a> first.
         </p>
       )}
-      <button type="submit" className="main start" disabled={busy}>
-        {busy ? 'Reading signups…' : 'Create raid night'}
-      </button>
-    </form>
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 import { BUFFS, RAID_TYPES, type SettingsView, type Targets } from '@raid/shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, messageOf, officerLink, saveOfficerKey } from '../api.ts';
+import { DiscordForm } from '../parts/DiscordForm.tsx';
 import { RangeFields } from '../parts/RaidsForm.tsx';
 
 function GoogleSheet(props: { settings: SettingsView; onSaved: (s: SettingsView) => void }) {
@@ -185,6 +186,7 @@ export function SettingsPage() {
             </button>
             {note && <p role="status">{note}</p>}
           </form>
+          <DiscordForm settings={settings} onSaved={setSettings} />
           <GoogleSheet key={settings.version} settings={settings} onSaved={setSettings} />
           <section className="panel stack">
             <h2>Officer link</h2>

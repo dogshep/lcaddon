@@ -72,6 +72,8 @@ export interface Night {
   raids: Raid[];
   /** Who raided in each raid, once officers finish the night. */
   raided?: Record<string, string[]>;
+  /** The signup was posted, but its softres.it sheet was not made. */
+  sheetMissing?: boolean;
 }
 
 /** Ties a character to a raid until the weekly reset. */

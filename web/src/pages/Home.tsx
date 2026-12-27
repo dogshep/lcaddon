@@ -49,7 +49,7 @@ export function Home() {
         <h1>Raid planner</h1>
         <a href="/settings">Settings</a>
       </header>
-      <NewNight />
+      <NewNight nights={nights ?? []} />
       <section>
         <h2>Raid nights</h2>
         {!nights && <p className="muted">Loading…</p>}

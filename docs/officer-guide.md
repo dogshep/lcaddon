@@ -5,8 +5,9 @@ Never post the officer link where raiders can see it. If it gets out, replace it
 
 ## Before the raid
 
-1. On the front page, choose the kind of night, paste the Raid-Helper and softres.it links, and
-   select **Create raid night**.
+1. On the front page, choose the kind of night and **Create the signup and sheet**. Check the
+   preview, then select **Post to Discord**. For Thursday, pick Tuesday's sheet so both nights share
+   it. If you made the signup and sheet yourself, choose **Paste links I already have**.
 2. Under **Reserved but not signed up**, tell the page who anyone it couldn't match is. It
    remembers them.
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and

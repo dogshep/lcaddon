@@ -5,6 +5,7 @@ import { MemoryStore } from '../src/storage/memory.ts';
 /** Everything here is made up. The shapes match what Raid-Helper and softres.it send. */
 export const KEY = 'made-up-officer-key';
 export const EVENT = '900000000000000001';
+export const SERVER = '700000000000000001';
 export const discordId = (n: number) => String(800000000000000000n + BigInt(n));
 
 export interface FakeSignup {
@@ -28,6 +29,8 @@ export const eventJson = (signups: FakeSignup[]) =>
     id: EVENT,
     title: 'Test Hyjal',
     startTime: 1799197200,
+    serverId: SERVER,
+    leaderId: discordId(99),
     templateId: 'wowforever',
     signUps: signups.map((s, i) => ({
       id: i + 1,
@@ -75,6 +78,7 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
   };
   w.services = {
     store: new MemoryStore(),
+    raidHelper: null,
     get: async (url) => {
       w.reads.push(url);
       if (w.down) throw new UserError(502, 'the site did not answer');

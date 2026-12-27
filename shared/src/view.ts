@@ -1,5 +1,5 @@
 import type { Matches } from './matching.ts';
-import type { Night, Pair, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
+import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
 
 export interface Flag {
   id: string;
@@ -41,6 +41,7 @@ export interface NightSummary {
   title: string;
   startTime: string;
   status: Night['status'];
+  raids: Pick<Raid, 'typeId' | 'sheetId'>[];
 }
 
 export interface SettingsView {
@@ -48,6 +49,10 @@ export interface SettingsView {
   importantItems: string[];
   pairs: Pair[];
   targets: Record<string, Targets>;
+  /** Whether the Raid-Helper key is saved in Azure. The key itself is never sent. */
+  hasRaidHelperKey: boolean;
+  /** Where new signups are posted, once an officer has set it up. */
+  discord: { channelLink: string } | null;
   /** `email` is null until the Google key is saved in Azure. */
   google: { email: string | null; link: string | null };
 }
