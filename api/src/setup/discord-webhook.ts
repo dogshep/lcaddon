@@ -75,8 +75,15 @@ const plain = (text: string) => text.replace(/\s+/g, ' ').replace(/[\\*_~|`[\]<>
 
 /** Everything in the message but the picture itself. */
 export function messageFor(post: RosterPost, link: string) {
+  const links = [
+    ...post.sheets.map(
+      ({ url, raids }) =>
+        `[Pick or change your soft reserves${raids ? ` (${plain(raids)})` : ''}](<${url}>)`,
+    ),
+    `[Open the raid page](<${link}>)`,
+  ];
   return {
-    content: `**${plain(post.title)}**\n${post.status} [Open the raid page](<${link}>)`,
+    content: [`**${plain(post.title)}**`, post.status, ...links].join('\n'),
     // An update must take out what an earlier version of the post had.
     embeds: [],
     attachments: [{ id: 0, filename: PICTURE, description: rosterWords(post).slice(0, MAX_WORDS) }],

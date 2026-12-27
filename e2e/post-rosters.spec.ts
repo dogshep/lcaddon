@@ -5,6 +5,7 @@ test('an officer previews the rosters, posts them and sees when they change', as
   await signIn(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
   await page.getByRole('button', { name: 'Create raid night' }).click();
   await page.waitForURL('**/night/*');
   const open = page.getByRole('button', { name: 'Post rosters to Discord' });
@@ -17,13 +18,17 @@ test('an officer previews the rosters, posts them and sees when they change', as
   const panel = page.getByRole('region', { name: 'Post rosters to Discord' });
   await expect(panel).toContainText('Nobody is pinged.');
   await expect(panel.getByRole('img', { name: /Raid 1, 8:00 PM Eastern, 14 of 20/ })).toBeVisible();
+  await expect(
+    panel.getByRole('link', { name: 'Pick or change your soft reserves' }).first(),
+  ).toHaveAttribute('href', 'https://softres.it/raid/Ab12Cd34');
+  await expect(panel).toContainText('not matched to a signup: Finnabar.');
   await panel.getByRole('button', { name: 'Post rosters' }).click();
   await expect(page.getByText('Rosters posted in Discord just now.')).toBeVisible();
   await expect(panel).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Lock rosters' }).click();
   await expect(
-    page.getByText('The rosters or boss jobs changed since they were posted'),
+    page.getByText('The rosters, boss jobs or missing reserves changed since they were posted'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Update rosters in Discord' }).click();
   await expect(panel).toContainText('Rosters are final.');

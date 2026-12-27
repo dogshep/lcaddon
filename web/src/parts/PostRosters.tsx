@@ -1,12 +1,14 @@
 import {
   jobsPost,
   jobsWords,
+  matchPeople,
   type NightView,
   placedIds,
   rosterPost,
   rosterWords,
+  withoutReservesIn,
 } from '@raid/shared';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import type { Send } from './Tools.tsx';
 
@@ -25,6 +27,14 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
   const notComing = [...view.gone, ...view.signups.filter((p) => p.status === 'absent')].filter(
     (p) => placed.has(p.id),
   );
+
+  const unmatched = post.raids.some((raid) => withoutReservesIn(raid).length > 0)
+    ? view.sheets.flatMap((sheet) =>
+        matchPeople([...view.signups, ...view.gone], sheet.reserves, view.matches).unmatched.map(
+          (x) => x.character,
+        ),
+      )
+    : [];
 
   // Signups can change too, and with them someone's name or spec.
   const shown = JSON.stringify([nightVersion, rostersVersion, post, view.jobs]);
@@ -98,11 +108,26 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
           On a roster but no longer coming: {notComing.map((p) => p.name).join(', ')}
         </p>
       )}
+      {unmatched.length > 0 && (
+        <p className="warn">
+          An X means no soft reserves. These reserves are not matched to a signup:{' '}
+          {unmatched.join(', ')}. If one belongs to someone with an X, match them first under
+          Reserved but not signed up.
+        </p>
+      )}
       <div className="discord-post">
         <p>
           <strong>{post.title}</strong>
           <br />
-          {post.status} <a href={`/night/${night.id}`}>Open the raid page</a>
+          {post.status}
+          {post.sheets.map(({ url, raids }) => (
+            <Fragment key={url}>
+              <br />
+              <a href={url}>Pick or change your soft reserves{raids && ` (${raids})`}</a>
+            </Fragment>
+          ))}
+          <br />
+          <a href={`/night/${night.id}`}>Open the raid page</a>
         </p>
         {picture ? (
           <img src={`data:image/png;base64,${picture}`} alt={rosterWords(post)} />

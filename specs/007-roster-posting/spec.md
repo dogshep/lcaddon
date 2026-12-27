@@ -46,6 +46,7 @@ The rosters change after posting. The page says so, and one button updates the s
 - Two officers press the button together: one post is made.
 - Discord does not confirm a new post: the page says to look before trying again.
 - A name is too long for its spot: it is cut with three dots.
+- Someone reserved, but their character isn't matched to their signup: the preview warns the officer before posting.
 - A spec icon can't be loaded: the first letter of the spec stands in for it.
 
 ## Requirements *(mandatory)*
@@ -55,12 +56,14 @@ The rosters change after posting. The page says so, and one button updates the s
 - **FR-003**: If the night changed since the preview, nothing is posted until the officer has seen the change.
 - **FR-004**: Each post and update is in the activity log.
 - **FR-005**: The webhook's address is only stored in Azure and never sent to a browser, a log or the repository.
-- **FR-006**: Officers' notes and loot reserves are not in the post.
+- **FR-006**: Officers' notes and what people reserved are not in the post.
 - **FR-007**: A finished night can't be posted or updated.
 
 - **FR-008**: The rosters are one picture in the guild's look. Empty groups are left out. Shep chose this on 2026-12-27 from three layouts, after finding the first post hard to read.
 - **FR-009**: The preview is the same picture that is posted.
 - **FR-010**: The picture carries the rosters in words for screen readers.
+- **FR-011**: The post links to each softres.it sheet of the night and to the raid page. Shep asked for this on 2026-12-27.
+- **FR-012**: A red X marks each person who had no soft reserves on their raid's sheet when the rosters were posted. Nobody is marked if the raid has no sheet or it was never read. Shep asked for this on 2026-12-27.
 
 ## Success Criteria *(mandatory)*
 

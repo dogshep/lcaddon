@@ -1,4 +1,4 @@
-import type { NightView } from '@raid/shared';
+import { type NightView, sheetLinks } from '@raid/shared';
 import { officerKey } from '../api.ts';
 import { ago, raidDate } from '../format.ts';
 import type { Send } from './Tools.tsx';
@@ -33,14 +33,9 @@ export function NightNotices(props: {
           {night.eventId && (
             <a href={`https://raid-helper.xyz/event/${night.eventId}`}>Signup on Raid-Helper</a>
           )}
-          {view.sheets.map((sheet) => (
-            <a key={sheet.id} href={`https://softres.it/raid/${sheet.id}`}>
-              Reserve loot on softres.it
-              {view.sheets.length > 1 &&
-                ` (${night.raids
-                  .filter((r) => r.sheetId === sheet.id)
-                  .map((r) => r.name)
-                  .join(', ')})`}
+          {sheetLinks(view).map(({ url, raids }) => (
+            <a key={url} href={url}>
+              Reserve loot on softres.it{raids && ` (${raids})`}
             </a>
           ))}
         </p>
@@ -103,7 +98,7 @@ export function NightNotices(props: {
       {discordPost?.sent && !finished && (
         <p className={discordPost.sent.changed ? 'problem' : 'muted'} role="status">
           {discordPost.sent.changed
-            ? 'The rosters or boss jobs changed since they were posted in Discord.'
+            ? 'The rosters, boss jobs or missing reserves changed since they were posted in Discord.'
             : `Rosters posted in Discord ${ago(discordPost.sent.at, now)}.`}{' '}
           <a href={discordPost.sent.link} target="_blank" rel="noreferrer">
             Open the post

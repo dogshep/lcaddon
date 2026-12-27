@@ -4,6 +4,7 @@ import { connectIcons, drawJobs, drawRosters } from '../src/setup/roster-picture
 const raid = (people: { name: string; icon: { id: string } | null }[]) => ({
   title: 'Test',
   status: '',
+  sheets: [],
   raids: [
     {
       name: 'Raid 1',
@@ -12,7 +13,7 @@ const raid = (people: { name: string; icon: { id: string } | null }[]) => ({
       groups: [
         {
           name: 'Group 1',
-          people: people.map((p) => ({ ...p, className: null, spec: null })),
+          people: people.map((p) => ({ ...p, className: null, spec: null, reserved: false })),
           open: 5 - people.length,
         },
       ],
