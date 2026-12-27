@@ -1,4 +1,4 @@
-import { type NightView, nightCsv, type Rosters, type SettingsView } from '@raid/shared';
+import type { NightView, Rosters, SettingsView } from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handle } from '../src/router.ts';
 import {
@@ -142,6 +142,7 @@ describe('the officer link', () => {
       ['PATCH', `nights/${id}`],
       ['DELETE', `nights/${id}`],
       ['POST', `nights/${id}/finish`],
+      ['POST', `nights/${id}/google-sheet`],
       ['POST', `nights/${id}/signups`],
       ['PATCH', `nights/${id}/signups/x`],
       ['POST', `nights/${id}/split`],
@@ -401,23 +402,87 @@ describe('mains and alts', () => {
   });
 });
 
-it('exports a night for a spreadsheet', async () => {
-  w = world(
-    [
-      { n: 1, name: '=1+1' },
-      { n: 2, name: 'Bree "B"' },
-    ],
-    csv([{ n: 1, name: 'Aldo', item: 'Blade, Edge of Tests' }]),
-  );
-  const id = await newNight();
-  const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
-  await ok('PUT', `nights/${id}/rosters`, { version: null, rosters });
-  const lines = nightCsv(await see(id))
-    .trim()
-    .split('\r\n');
-  expect(lines).toHaveLength(3);
-  expect(lines.find((l) => l.includes('1+1'))).toBe(
-    `"Raid 1","1","1","'=1+1","Aldo","Warrior","Fury","melee","going","","Blade, Edge of Tests"`,
-  );
-  expect(lines.some((l) => l.includes('"Bree ""B"""'))).toBe(true);
+describe('the Google Sheet', () => {
+  const LINK = `https://docs.google.com/spreadsheets/d/${'made-up-id'.repeat(4)}/edit#gid=0`;
+
+  async function connect(googleLink = LINK) {
+    const { version } = await ok<SettingsView>('GET', 'settings');
+    return call('PATCH', 'settings', { version, googleLink });
+  }
+
+  async function saved() {
+    const id = await newNight();
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    await ok('PUT', `nights/${id}/rosters`, { version: null, rosters });
+    return id;
+  }
+
+  async function lock(id: string) {
+    const { nightVersion } = await see(id);
+    return ok<NightView>('PATCH', `nights/${id}`, { version: nightVersion, status: 'locked' });
+  }
+
+  it('gets a tab when a night is locked, and who raided when it is finished', async () => {
+    expect((await connect()).status).toBe(200);
+    const id = await saved();
+    expect(w.tabs.size).toBe(0);
+    const locked = await lock(id);
+    expect(locked.officer?.google).toMatchObject({ error: null });
+    expect(w.tabs.get(id)?.title).toBe('2027-01-05 Test Hyjal');
+    const rows = w.tabs.get(id)?.rows ?? [];
+    expect(rows).toHaveLength(4);
+    const aldo = rows.find((r) => r.includes('Aldo'));
+    expect(aldo).toEqual([
+      'Raid 1',
+      1,
+      1,
+      'Aldo',
+      'Aldotank',
+      'Warrior',
+      'Protection',
+      'tank',
+      'going',
+      '',
+      'Test Blade',
+    ]);
+
+    const raid = locked.night.raids[0]?.id ?? '';
+    const raided = { [raid]: [locked.signups[0]?.id] };
+    await ok('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided });
+    const came = (w.tabs.get(id)?.rows ?? []).slice(1).map((r) => [r[3], r[9]]);
+    expect(Object.fromEntries(came)).toEqual({ Aldo: 'yes', Bree: 'no', Cato: 'no' });
+  });
+
+  it('never stops a night from being locked', async () => {
+    await connect();
+    const id = await saved();
+    w.down = true;
+    const locked = await lock(id);
+    expect(locked.night.status).toBe('locked');
+    expect(locked.officer?.google).toMatchObject({
+      writtenAt: null,
+      error: 'Google did not answer',
+    });
+    w.down = false;
+    const again = await ok<NightView>('POST', `nights/${id}/google-sheet`, {});
+    expect(again.officer?.google?.error).toBeNull();
+    expect(w.tabs.has(id)).toBe(true);
+  });
+
+  it('is only shown to officers', async () => {
+    await connect();
+    const id = await saved();
+    const reply = await call('GET', `nights/${id}`, undefined, null);
+    expect(JSON.stringify(reply.body)).not.toContain('docs.google.com');
+  });
+
+  it('is checked before it is saved', async () => {
+    expect((await connect('https://example.com/spreadsheets')).status).toBe(400);
+    w.down = true;
+    expect((await connect()).status).toBe(502);
+    w.down = false;
+    expect((await ok<SettingsView>('GET', 'settings')).google.link).toBeNull();
+    w.services.google = null;
+    expect((await connect()).body.error).toContain('Google key');
+  });
 });

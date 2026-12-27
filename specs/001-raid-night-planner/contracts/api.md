@@ -10,6 +10,7 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `PATCH /nights/{id}` | Officers | Changes details, raids, targets or status |
 | `DELETE /nights/{id}` | Officers | Deletes a night, its rosters and its weekly saves |
 | `POST /nights/{id}/refresh` | Anyone with the link | Reads Raid-Helper and softres.it again, at most once a minute |
+| `POST /nights/{id}/google-sheet` | Officers | Writes the night to the Google Sheet again |
 | `POST /nights/{id}/signups` | Officers | Adds a person by hand |
 | `PATCH /nights/{id}/signups/{person}` | Officers | Corrects a person's class and spec, marks them as a main or alt, or removes someone added by hand |
 | `POST /sheets/{id}/paste` | Officers | Loads reserves from a pasted CSV |
@@ -17,18 +18,18 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `POST /nights/{id}/split` | Officers | Returns a suggestion without saving it |
 | `PUT /nights/{id}/rosters` | Officers | Saves rosters, bench and pins |
 | `POST /nights/{id}/finish` | Officers | Confirms who raided and writes weekly saves |
-| `GET /settings`, `PATCH /settings` | Officers | Reads or changes targets, important items and pairs |
+| `GET /settings`, `PATCH /settings` | Officers | Reads or changes targets, important items, pairs and the Google Sheet link |
 | `POST /settings/officer-link` | Officers | Replaces the officer link and turns off the old one |
 
 ## Rules
 
 - Every save includes the `version` it was based on. An outdated version returns 409. The page then loads the newer rosters and lets the officer keep theirs or use the other officer's.
-- Links are checked before use. The server only contacts `raid-helper.xyz` and `softres.it`, and builds each address from the ID alone.
+- Links are checked before use. The server only contacts `raid-helper.xyz`, `softres.it` and Google Sheets, and builds each address from the ID alone.
 - If a refresh fails, the reply still holds the last good data, its age and which site failed.
 
-## Spreadsheet
+## Google Sheet
 
-The page makes the spreadsheet itself from the data it already has, so there is no call for it.
+Locking or finishing a night writes it to its own tab. A problem there is shown to officers and never undoes the lock. The Google key stays in Azure's settings, and the sheet's link is only sent to officers.
 
 ## Split reply
 

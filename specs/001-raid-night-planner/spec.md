@@ -105,15 +105,16 @@ other nights with their own sheet.
 
 ### User Story 6 - Look back and export (Priority: P3)
 
-An officer opens past nights and downloads them as a spreadsheet.
+An officer opens past nights and reads them in the guild's Google Sheet, where each night has its own tab.
 
 **Why this priority**: Useful for the record, but not needed on the first raid night.
 
-**Independent Test**: Export a past night and open it in Excel.
+**Independent Test**: Lock and finish a night, then compare its tab with the page.
 
 **Acceptance Scenarios**:
 
-1. **Given** a finished night, **When** an officer exports it, **Then** the file lists signups, reserves and final rosters.
+1. **Given** a connected Google Sheet, **When** an officer locks or finishes a night, **Then** the night's tab lists signups, reserves, final rosters and who raided.
+2. **Given** Google cannot be reached, **When** an officer locks a night, **Then** the lock still works and the page offers to try the sheet again.
 
 ### Edge Cases
 
@@ -162,7 +163,7 @@ An officer opens past nights and downloads them as a spreadsheet.
 **Week, history and later features**
 
 - **FR-021**: The tool MUST keep a character in the same raid for the rest of the weekly reset once officers confirm they raided there.
-- **FR-022**: The tool MUST save each night's signups, reserves and final rosters, and export them to a spreadsheet.
+- **FR-022**: The tool MUST save each night's signups, reserves and final rosters, and write them to a tab in the guild's Google Sheet.
 - **FR-023**: Saved rosters MUST identify each character, role, raid and group, so boss assignments and loot history can be added later.
 
 **Sheets and groups across the week**
