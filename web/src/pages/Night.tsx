@@ -470,6 +470,11 @@ export function NightPage({ id }: { id: string }) {
                 send('PUT', 'matches', { person, character: characterKey(character) })
             : undefined
         }
+        onAddReservers={
+          officer && !night.eventId && night.status === 'open'
+            ? () => send('POST', `nights/${night.id}/signups/reserves`, {})
+            : undefined
+        }
       />
 
       {officer && <Tools view={view} send={send} />}

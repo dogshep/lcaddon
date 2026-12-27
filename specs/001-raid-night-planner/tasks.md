@@ -91,9 +91,9 @@ For the raid on 2026-12-29, whose signups are on oxm.gg. The plan: one officer c
 reserved but is not on the list, and saves them as people added by hand. The button goes under
 **Reserved but not signed up**. No new record, page or setting.
 
-- [ ] T047 Write tests for a new sheet, a second press, two characters of one Discord user, a reserve without a Discord user and an unknown spec
-- [ ] T048 Add the call, its activity log line and the button
-- [ ] T049 Update `docs/officer-guide.md`, and add a browser test
+- [x] T047 Write tests for a new sheet, a second press, two characters of one Discord user, a reserve without a Discord user and an unknown spec
+- [x] T048 Add the call, its activity log line and the button
+- [x] T049 Update `docs/officer-guide.md`, and add a browser test
 
 ## Order
 
