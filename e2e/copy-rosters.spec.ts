@@ -28,6 +28,8 @@ test('an officer adds an in-game name and copies the night for the addon', async
   const name = panel.getByLabel(`In-game name of ${person}`);
   await name.fill(`${person} Tankard`);
   await name.press('Enter');
+  // The other project may have saved a name already, so wait until this one leaves the open list.
+  await expect(name).toBeHidden();
   await expect(panel.getByText(/Names already known/)).toBeVisible();
   await panel.getByRole('button', { name: 'Copy night' }).click();
   await expect(panel.getByRole('button', { name: 'Copied' })).toBeVisible();
