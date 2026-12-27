@@ -1,7 +1,17 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "files": {
-    "includes": ["shared/**", "api/**", "web/**", "e2e/**", "*.ts", "*.json", "!**/dist"]
+    "includes": [
+      "shared/**",
+      "api/**",
+      "web/**",
+      "e2e/**",
+      "scripts/**",
+      "*.ts",
+      "*.json",
+      "!**/dist",
+      "!release"
+    ]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } }

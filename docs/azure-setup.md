@@ -1,0 +1,20 @@
+# Put the planner online
+
+You do this once. Keep the keys out of chat, screenshots and this repository.
+
+1. **Site:** in the [Azure portal](https://portal.azure.com), create a **Static Web App** on the
+   **Free** plan. For the source, choose **Other**, not GitHub, because this repository already has
+   its own release steps.
+2. **Storage:** create a **Storage account** in the same resource group, with standard performance
+   and locally-redundant storage. Copy its connection string from **Access keys**.
+3. **Site settings:** in the Static Web App, open **Environment variables** and add:
+   - `STORAGE_CONNECTION`: the connection string from step 2
+   - `OFFICER_KEY`: a long random password with only letters, numbers, `-` and `_`
+4. **Release key:** in the Static Web App, choose **Manage deployment token** and copy it. In this
+   repository on GitHub, open **Settings > Secrets and variables > Actions** and save it as
+   `AZURE_STATIC_WEB_APPS_API_TOKEN`.
+5. **First release:** on GitHub, open **Actions > Release** and re-run the latest run.
+6. **Officer link:** open `https://YOUR-SITE/officer#key=YOUR-OFFICER-KEY`, then use
+   **Settings > Replace officer link** and send the new link to your officers.
+
+After that, every change merged to `main` goes online once its checks pass.

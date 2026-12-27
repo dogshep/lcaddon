@@ -17,6 +17,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "build": "npm run build -w web && npm run build -w api",
+    "release:prepare": "npm run build && node scripts/prepare-release.mjs",
     "e2e": "playwright test"
   },
   "devDependencies": {
