@@ -1,10 +1,10 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
+import { signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
 async function planNight(page: Page, event = '900000000000000000') {
-  await page.goto('/officer#key=browser-test');
-  await expect(page).toHaveURL('/');
+  await signIn(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill(event);
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

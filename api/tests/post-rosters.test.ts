@@ -257,6 +257,17 @@ describe('when it cannot post', () => {
     expect((await see(id)).officer?.discordPost.sent).toBeNull();
   });
 
+  it('explains a closed thread, a busy Discord and other refusals', async () => {
+    const id = await plan(TWO);
+    await fill(id);
+    fail = problem(400, 50083);
+    expect((await post(id)).body.error).toContain('Discord has closed the thread');
+    fail = { status: 429, text: '' };
+    expect((await post(id)).body.error).toContain('Try again in a minute');
+    fail = problem(403, 50013);
+    expect((await post(id)).body.error).toBe('Discord refused with error 403: made-up');
+  });
+
   it('warns that a post without an answer may be there', async () => {
     const id = await plan(TWO);
     await fill(id);
