@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eventIdFrom, parseEvent } from '../src/imports/raid-helper.ts';
-import { parseReserves, sheetIdFrom } from '../src/imports/softres.ts';
+import { parseReserves, readSheet, sheetIdFrom } from '../src/imports/softres.ts';
 import { CSV_HEAD, csv, discordId, EVENT, eventJson } from './samples.ts';
 
 const toId = (id: string) => `code-${id.slice(-2)}`;
@@ -92,5 +92,19 @@ describe('softres.it exports', () => {
   it('accepts an empty sheet and refuses anything else', () => {
     expect(parseReserves(CSV_HEAD, toId)).toEqual([]);
     expect(() => parseReserves('hello', toId)).toThrow('CSV export');
+  });
+
+  it('reads a new sheet, which has no CSV headings, as empty', async () => {
+    const answers = (sheet: string) => async (url: string) => (url.endsWith('/csv') ? '' : sheet);
+    const read = (sheet: string) => readSheet(answers(sheet), 'abc123', toId);
+
+    expect(await read('{"id":"abc123","hide_reserves":false,"reserves":[]}')).toEqual([]);
+    for (const other of [
+      '{"hide_reserves":false,"reserves":[{"id":1}]}',
+      '{"hide_reserves":true,"reserves":[]}',
+      '<html>',
+    ]) {
+      await expect(read(other)).rejects.toThrow('does not understand');
+    }
   });
 });

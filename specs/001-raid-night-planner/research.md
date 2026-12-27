@@ -16,7 +16,7 @@ Checked on 2026-12-26.
 
 - **Decision**: read `https://softres.it/api/raid/{sheetId}/csv`. Accept the same CSV pasted by hand as the backup.
 - **Rationale**: a real Hyjal Summit sheet loaded with no login: 11 people and 21 reserves. Columns are `Item, ItemId, From, Name, DiscordId, DiscordUsername, Class, Spec, Note, Date, Plus`.
-- **What to handle**: the address is not publicly documented and may change. Refreshes are limited to once a minute per night to be polite. One of the 11 people had no Discord ID.
+- **What to handle**: the address is not publicly documented and may change. Refreshes are limited to once a minute per night to be polite. One of the 11 people had no Discord ID. A new sheet with no reserves sends no readable CSV, so the tool then checks `https://softres.it/api/raid/{sheetId}` and accepts the sheet only if its list of reserves is really empty.
 - **Alternatives**: the Gargul export also loads, but has no Discord ID or spec.
 
 ## 3. Matching signups to reserves

@@ -1,6 +1,6 @@
 # Research: Event Setup and Weekly Schedule
 
-Checked on 2026-12-27 against each site's own documentation. Nothing has been created yet, because that needs the server's key.
+Checked on 2026-12-27 against each site's own documentation.
 
 ## 1. Creating the signup
 
@@ -42,10 +42,14 @@ Azure's free functions [only run when called](https://learn.microsoft.com/en-us/
 
 ## 5. Still to prove with a real key
 
-T002 answers these in a private test channel before anything else is built:
+Shep's first real post, on 2026-12-27, settled these:
 
-1. Creating works without Premium, in a forum channel.
-2. The sheet is made, and its ID is in the reply.
-3. Who gets the sheet's raid-leader token.
-4. How failures and rate limits look.
-5. Whether a new sheet stops one person reserving the same item twice, which the guild does not allow. The documentation has no setting for it.
+- Creating works without Premium in a text channel. A forum channel is still untried.
+- The sheet is made, linked in the text, and its ID is in the event. Its owner is the event leader's Discord account.
+- The signup offers the same classes and specs as one made in Discord.
+
+T002 still has to answer the rest of these:
+
+1. Creating works in a forum channel.
+2. How failures and rate limits look.
+3. Whether a new sheet stops one person reserving the same item twice, which the guild does not allow. The documentation has no setting for it.
