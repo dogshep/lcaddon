@@ -7,6 +7,7 @@ reserves from softres.it, splits people into balanced raids, and shows everythin
 
 - [Raider guide](docs/raider-guide.md) and [officer guide](docs/officer-guide.md), which are also the site's Help page
 - [Azure setup steps](docs/azure-setup.md) and [Google Sheet setup steps](docs/google-sheet-setup.md)
+- [Upkeep](docs/upkeep.md): costs, alerts and what to do when something breaks
 - [Roadmap](docs/roadmap.md)
 - [First feature spec](specs/001-raid-night-planner/spec.md) and [task list](specs/001-raid-night-planner/tasks.md)
 - [Project rules](.specify/memory/constitution.md)
