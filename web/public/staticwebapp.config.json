@@ -1,7 +1,7 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/api/*", "/icon.svg"]
+    "exclude": ["/assets/*", "/api/*", "/icon.svg", "/logo.png"]
   },
   "platform": { "apiRuntime": "node:22" },
   "globalHeaders": {
