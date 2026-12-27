@@ -8,8 +8,8 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 | --- | --- | --- |
 | Weekly raid | id, title, raid type, number of raids, weekday, start time, weekday and time signups open, signup text, reserve limit, Discord sign-in, channel link, on or paused, skipped dates | All in one record. Without a channel link, the channel in Settings is used |
 | Last check | time | When the automatic check last ran |
-| Posting | id, weekly raid, raid date, state, night ID, event ID, sheet ID, attempts, last tried, reason | The id is the weekly raid and date, so there can only be one. For the Create button, it comes from the channel, start time and title |
-| Guild settings | adds server ID, default channel ID, signup template, leader's Discord ID, site address, last automatic check | The leader's ID is sent to officers only |
+| Posting | id, state, the planned night, whether it needs a new sheet, last tried, last checked, reason | The id is the weekly raid and date, so there can only be one. For the Create button, it comes from the channel, start time and title |
+| Guild settings | adds server ID, default channel ID, signup template, leader's Discord ID, site address | The page only gets the channel's link |
 
 `RAID_HELPER_KEY` and `SCHEDULE_KEY` are Azure settings and are never stored here.
 

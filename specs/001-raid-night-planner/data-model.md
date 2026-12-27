@@ -2,21 +2,23 @@
 
 ## Stored records
 
-| Record | Key fields | Notes |
+Each row is one kind of record, as named in `api/src/storage/store.ts`.
+
+| Record | Kept for | What it holds |
 | --- | --- | --- |
-| Night | id, title, start time, event ID, event refresh time, status | The id is random, so a page link can't be guessed |
-| Raid | id, night, raid type, size, start time, sheet ID, targets | The name ties Tuesday's Raid 1 to Thursday's Raid 1 |
-| Signup | night, player, display name, class, spec, role, status, order | Copied from Raid-Helper, or added by an officer |
-| Sheet | softres.it ID, raids covered, refresh time, source (auto or pasted) | Shared by several raids and nights |
-| Reserve | sheet, character, item, player if known | At most 2 per character unless the sheet says otherwise |
-| Roster slot | raid, group 1 to 8, position, character, role, pinned | No character means an open pug spot |
-| Bench | night, character, reason | |
-| Player | id, main character | The id is a one-way code made from the Discord user ID, which is never stored |
-| Character | id, player, name, class, spec, role, main or alt | |
-| Match | signup player, reserve character | Saved the first time an officer makes it |
-| Weekly save | reset week, player, class, raid type, raid name | Written when officers confirm who raided |
-| Pair rule | two players, together or apart | Optional |
-| Guild settings | officer link hash, time zone, important items, default targets | One record |
+| `night` | Each night | Title, start time, event ID, status, who raided, and its raids: type, name, size, start time, sheet ID and targets. The id is random, so a page link can't be guessed. The name ties Tuesday's Raid 1 to Thursday's Raid 1 |
+| `signups` | Each night | People copied from Raid-Helper, people added by hand, what officers corrected, and when it was last read |
+| `rosters` | Each night | Who is in which spot, pins, who sits out, and the signups and reserves as they were when the night was locked or finished |
+| `notes` | Each night | Officer notes by person, and what the Google Sheet showed last |
+| `tab` | Each night | How the night's tab in the Google Sheet is doing |
+| `sheet` | Each softres.it sheet | Its reserves, refresh time and source (auto or pasted). Several raids and nights can share it |
+| `saves` | Each reset week | Who raided, with class, raid type and raid name. Written when officers confirm who raided |
+| `matches` | The guild | Signup and reserve character pairs, saved the first time an officer makes one |
+| `settings` | The guild | Officer link hash, the secret that player codes are made with, important items, pair rules, targets and the Google Sheet's ID |
+
+A person's id is a one-way code made from the Discord user ID, which is never stored. People added by hand get a code made from their name.
+
+Later features add `posting` and `schedule` ([event setup](../003-event-setup/data-model.md)), `roster-post` ([roster posting](../007-roster-posting/plan.md)), and `officers` and `activity` ([officer links](../008-officer-links/data-model.md)).
 
 ## Game data (files in the repository)
 
@@ -44,4 +46,4 @@ Default targets are 2 to 3 tanks and 4 to 5 healers for 20 players. Barrow Deeps
 
 ## Storage layout
 
-Records are grouped by kind in Azure Table Storage: night details, signups, rosters, sheets, matches and settings. A night's details, signups and rosters are separate records, so a refresh never clashes with an officer's roster edit. Every save sends the version it was based on, and an older version is refused.
+Records are grouped by kind in Azure Table Storage. A night's details, signups and rosters are separate records, so a refresh never clashes with an officer's roster edit. Every save sends the version it was based on, and an older version is refused.

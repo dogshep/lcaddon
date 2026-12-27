@@ -44,7 +44,7 @@ need `npx playwright install chromium` once.
 ## Where things are
 
 - `shared/`: raid rules, matching and the splitter
-- `api/`: imports, storage and the officer links
+- `api/`: imports, storage, officer links, Google Sheets, and posting to Discord
 - `web/`: the page
 - `e2e/`: browser tests
 
