@@ -2,7 +2,8 @@ import { randomBytes } from 'node:crypto';
 import type { OfficersView, Who } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
-import { check, type Job } from '../nights.ts';
+import type { Job } from '../services.ts';
+import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import {
   hash,

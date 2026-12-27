@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { type DiscordSetup, loadSettings } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
 import { eventAddress, eventIdFrom } from '../imports/raid-helper.ts';
-import { check, type Job } from '../nights.ts';
-import { DiscordId, parse } from '../shapes.ts';
+import type { Job } from '../services.ts';
+import { check, DiscordId, parse } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 
 const SetupShape = z.object({

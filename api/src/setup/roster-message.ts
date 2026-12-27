@@ -1,6 +1,6 @@
 import { type NightView, type RosterPostState, rosterPost } from '@raid/shared';
 import { hash } from '../auth/officer.ts';
-import type { Services } from '../nights.ts';
+import type { Services } from '../services.ts';
 import { messageFor } from './discord-webhook.ts';
 
 /** Where a night's rosters are in Discord. */

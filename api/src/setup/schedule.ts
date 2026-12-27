@@ -14,7 +14,8 @@ import {
 import { z } from 'zod';
 import { hash, matches } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
-import { check, type Job, type Services, settingsOf } from '../nights.ts';
+import { type Job, type Services, settingsOf } from '../services.ts';
+import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import { channelFrom } from './discord.ts';
 import { type Posting, postOnce, sameRaidDay, settle, setupOf } from './post-night.ts';
