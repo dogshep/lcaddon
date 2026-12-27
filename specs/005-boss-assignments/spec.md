@@ -21,7 +21,7 @@ An officer has saved the rosters. They press **Fill jobs** on a raid and every j
 **Acceptance Scenarios**:
 
 1. **Given** a job that needs a sheep, **When** jobs are filled, **Then** a mage in that raid gets it.
-2. **Given** two interrupts and only two people who can interrupt, one of whom could also remove curses, **When** jobs are filled, **Then** both interrupts are filled first and someone else removes curses if anyone can.
+2. **Given** two interrupts, only two people who can interrupt, and one of them could also remove curses, **When** jobs are filled, **Then** both interrupts are filled and someone else removes curses if anyone can.
 3. **Given** no one in the raid can do a job, **When** jobs are filled, **Then** it stays open and says which classes could do it.
 4. **Given** more jobs on a boss than people for them, **When** jobs are filled, **Then** someone gets a second job there and the page points it out. A tank is never given a job on top of tanking.
 5. **Given** the same roster and job list, **When** jobs are filled twice, **Then** the result is the same.
