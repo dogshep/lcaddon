@@ -120,7 +120,7 @@ People who interrupted on Tuesday are picked for the same job on Thursday if the
 - A finished night: its jobs can be read but not changed.
 - A job is removed from the list: nights that already use it keep it.
 - An alt is in the raid: the alt's class counts, not the main's.
-- The jobs are too long for Discord: the rosters are still posted, and the page says to share the link for the jobs.
+- Discord takes the rosters but not the jobs: the page says so, and posting again adds the jobs without a second roster post.
 - The guild's list says a class can do something it can't: officers can pick anyone, and the ability list is data that can be corrected.
 
 ## Requirements *(mandatory)*

@@ -103,7 +103,7 @@ export function NightNotices(props: {
       {discordPost?.sent && !finished && (
         <p className={discordPost.sent.changed ? 'problem' : 'muted'} role="status">
           {discordPost.sent.changed
-            ? 'The rosters changed since they were posted in Discord.'
+            ? 'The rosters or boss jobs changed since they were posted in Discord.'
             : `Rosters posted in Discord ${ago(discordPost.sent.at, now)}.`}{' '}
           <a href={discordPost.sent.link} target="_blank" rel="noreferrer">
             Open the post

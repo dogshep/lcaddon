@@ -94,9 +94,13 @@ it('has an entry for every call that changes something', async () => {
     jobs: [job],
     people: { sheep: [person] },
   });
-  const { nightVersion, rostersVersion }: NightView = await call('GET', `nights/${id}`);
-  const siteUrl = 'https://example.com';
-  await change('POST', `nights/${id}/rosters/post`, { nightVersion, rostersVersion, siteUrl });
+  const { nightVersion, rostersVersion, jobs }: NightView = await call('GET', `nights/${id}`);
+  await change('POST', `nights/${id}/rosters/post`, {
+    nightVersion,
+    rostersVersion,
+    jobs: Object.fromEntries(Object.entries(jobs).map(([raid, saved]) => [raid, saved.version])),
+    siteUrl: 'https://example.com',
+  });
   await change('POST', `nights/${id}/google-sheet`);
   const locked: NightView = await change('PATCH', `nights/${id}`, {
     version: view.nightVersion,

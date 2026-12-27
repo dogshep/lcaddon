@@ -1,4 +1,11 @@
-import { type NightView, placedIds, rosterPost, rosterWords } from '@raid/shared';
+import {
+  jobsPost,
+  jobsWords,
+  type NightView,
+  placedIds,
+  rosterPost,
+  rosterWords,
+} from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import type { Send } from './Tools.tsx';
@@ -8,25 +15,31 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
   const { view, send, onClose } = props;
   const [busy, setBusy] = useState(false);
   const [picture, setPicture] = useState('');
+  const [jobsPicture, setJobsPicture] = useState<string | null>(null);
   const [error, setError] = useState('');
   const { night, nightVersion, rostersVersion } = view;
   const { ready, sent } = view.officer?.discordPost ?? { ready: false, sent: null };
   const post = rosterPost(view);
+  const jobs = jobsPost(view);
   const placed = placedIds(view.rosters);
   const notComing = [...view.gone, ...view.signups.filter((p) => p.status === 'absent')].filter(
     (p) => placed.has(p.id),
   );
 
   // Signups can change too, and with them someone's name or spec.
-  const shown = JSON.stringify([nightVersion, rostersVersion, post]);
+  const shown = JSON.stringify([nightVersion, rostersVersion, post, view.jobs]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: draws again when what it shows changes
   useEffect(() => {
     if (!ready) return;
     let current = true;
     setPicture('');
     setError('');
-    api<{ png: string }>('GET', `nights/${night.id}/rosters/picture`).then(
-      ({ png }) => current && setPicture(png),
+    api<{ png: string; jobsPng: string | null }>('GET', `nights/${night.id}/rosters/picture`).then(
+      ({ png, jobsPng }) => {
+        if (!current) return;
+        setPicture(png);
+        setJobsPicture(jobsPng);
+      },
       (problem) => current && setError(messageOf(problem)),
     );
     return () => {
@@ -39,6 +52,7 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
     const worked = await send('POST', `nights/${night.id}/rosters/post`, {
       nightVersion,
       rostersVersion,
+      jobs: Object.fromEntries(Object.entries(view.jobs).map(([raid, j]) => [raid, j.version])),
       siteUrl: location.origin,
     });
     setBusy(false);
@@ -96,6 +110,19 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
           <p role={error ? 'alert' : 'status'}>{error || 'Drawing the picture…'}</p>
         )}
       </div>
+      {jobs && picture && jobsPicture && (
+        <>
+          <p>The boss jobs go in a second message below it.</p>
+          <div className="discord-post">
+            <p>
+              <strong>Boss jobs for {jobs.title}</strong>
+              <br />
+              Type your name on <a href={`/night/${night.id}`}>the raid page</a> to see only yours.
+            </p>
+            <img src={`data:image/png;base64,${jobsPicture}`} alt={jobsWords(jobs)} />
+          </div>
+        </>
+      )}
       <div className="row">
         <button type="button" className="main" disabled={busy || !picture} onClick={submit}>
           {busy ? 'Posting…' : sent ? 'Update post' : 'Post rosters'}

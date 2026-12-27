@@ -1,4 +1,4 @@
-import type { NightView } from '@raid/shared';
+import type { Job, NightView } from '@raid/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handle } from '../src/router.ts';
 import { connectDiscordWebhook, type DiscordWebhook } from '../src/setup/discord-webhook.ts';
@@ -24,6 +24,8 @@ let messages: Map<string, string>;
 /** What the webhook belongs to, and the threads it can reach. */
 let isForum: boolean;
 let threads: Set<string>;
+/** Makes only the message with the jobs fail. */
+let failJobs: { status: number; text: string } | null;
 let fail: { status: number; text: string } | 'silent' | null;
 
 const isPng = (picture?: Uint8Array) =>
@@ -45,14 +47,15 @@ const discord: DiscordWebhook = {
     sent.push({ method, path, body, picture });
     if (fail === 'silent') throw new Error('cut off');
     if (fail) return fail;
+    if (failJobs && JSON.stringify(body ?? '').includes('Boss jobs')) return failJobs;
     const url = new URL(path, 'https://x.example/');
     let thread = url.searchParams.get('thread_id');
     if (thread && !threads.has(thread)) return problem(404, 10003);
-    if (method === 'PATCH') {
+    if (method !== 'POST') {
       const id = url.pathname.split('/').at(-1) ?? '';
-      return messages.get(id) === (thread ?? FORUM)
-        ? { status: 200, text: '{}' }
-        : problem(404, 10008);
+      if (messages.get(id) !== (thread ?? FORUM)) return problem(404, 10008);
+      if (method === 'DELETE') messages.set(id, 'deleted');
+      return { status: 200, text: '{}' };
     }
     const name = (body as { thread_name?: string }).thread_name;
     if (isForum && !thread) {
@@ -118,6 +121,7 @@ beforeEach(() => {
   isForum = true;
   threads = new Set([EVENT]);
   fail = null;
+  failJobs = null;
 });
 
 describe('posting rosters', () => {
@@ -216,6 +220,122 @@ describe('posting rosters', () => {
     await post(id);
     expect(Buffer.from(body.png, 'base64').equals(Buffer.from(sent[0]?.picture ?? []))).toBe(true);
     expect((await call('GET', `nights/${id}/rosters/picture`, {}, null)).status).toBe(401);
+  });
+});
+
+describe('posting boss jobs with the rosters', () => {
+  const KICK: Job = {
+    id: 'kick',
+    boss: 'Test Boss',
+    name: 'Kick',
+    need: null,
+    prefer: null,
+    count: 2,
+    inOrder: true,
+    mark: 'Moon',
+    tip: '',
+  };
+  /** Gives the job to the first people signed up. */
+  async function giveJob(id: string, count: number) {
+    const view = await see(id);
+    const raidId = view.night.raids[0]?.id ?? '';
+    const people = view.signups.slice(0, count).map((p) => p.id);
+    const body = { raidId, version: view.jobs[raidId]?.version ?? 0, jobs: [KICK] };
+    const reply = await call('PUT', `nights/${id}/jobs`, { ...body, people: { kick: people } });
+    expect(reply).toMatchObject({ status: 200 });
+  }
+  async function planWithJob() {
+    const id = await plan(TWO);
+    await fill(id);
+    const lists = (await call('GET', 'jobs')).body as { typeId: string; version: string }[];
+    const version = lists.find((l) => l.typeId === 'hyjal-summit')?.version;
+    const list = await call('PUT', 'jobs/hyjal-summit', { version, on: true, jobs: [KICK] });
+    expect(list.status).toBe(200);
+    await giveJob(id, 1);
+    return id;
+  }
+  const versions = (view: NightView) =>
+    Object.fromEntries(Object.entries(view.jobs).map(([raid, jobs]) => [raid, jobs.version]));
+  const postAll = async (id: string) => post(id, { jobs: versions(await see(id)) });
+  const changed = async (id: string) => (await see(id)).officer?.discordPost.sent?.changed;
+
+  it('puts them in their own message below, quietly', async () => {
+    const id = await planWithJob();
+    const { body: preview } = await call('GET', `nights/${id}/rosters/picture`);
+    expect((await postAll(id)).status).toBe(200);
+    expect(sent.map((x) => x.method)).toEqual(['POST', 'POST']);
+    expect(sent[1]).toMatchObject({
+      path: `?wait=true&thread_id=${EVENT}`,
+      body: {
+        content: `**Boss jobs for Test Hyjal, Tue Jan 5**\nType your name on [the raid page](<${SITE}/night/${id}>) to see only yours.`,
+        attachments: [
+          {
+            filename: 'jobs.png',
+            description: 'Jobs in Raid 1. Test Boss: Kick (Moon), Aldo, open',
+          },
+        ],
+        allowed_mentions: { parse: [] },
+        flags: 4096,
+      },
+    });
+    expect(isPng(sent[1]?.picture)).toBe(true);
+    expect(Buffer.from(sent[1]?.picture ?? []).toString('base64')).toBe(preview.jobsPng);
+    expect(await changed(id)).toBe(false);
+  });
+
+  it('updates the same message after a change, and takes it away with the last job', async () => {
+    const id = await planWithJob();
+    await postAll(id);
+    await giveJob(id, 2);
+    expect(await changed(id)).toBe(true);
+    await postAll(id);
+    expect(sent.slice(2).map((x) => x.method)).toEqual(['PATCH', 'PATCH']);
+    expect(sent[3]?.body.attachments[0].description).toContain('Aldo, Bree');
+    await giveJob(id, 0);
+    expect(await changed(id)).toBe(true);
+    await postAll(id);
+    expect(sent.at(-1)).toMatchObject({
+      method: 'DELETE',
+      path: `/messages/730000000000000001?thread_id=${EVENT}`,
+    });
+    expect(await changed(id)).toBe(false);
+    expect(messages.size).toBe(2);
+  });
+
+  it('adds jobs filled after the rosters were posted', async () => {
+    const id = await planWithJob();
+    await giveJob(id, 0);
+    await postAll(id);
+    expect(messages.size).toBe(1);
+    await giveJob(id, 1);
+    expect(await changed(id)).toBe(true);
+    await postAll(id);
+    expect(sent.map((x) => x.method)).toEqual(['POST', 'PATCH', 'POST']);
+    expect(messages.size).toBe(2);
+  });
+
+  it('says when only the jobs failed, and posts the rosters once', async () => {
+    const id = await planWithJob();
+    failJobs = problem(400, 50083);
+    const { status, body } = await postAll(id);
+    expect(status).toBe(502);
+    expect(body.error).toMatch(/^The rosters are in Discord, but the boss jobs are not up to date/);
+    expect(await changed(id)).toBe(true);
+    const { entries } = (await call('GET', 'activity')).body;
+    const texts = entries.map((entry: { text: string }) => entry.text);
+    expect(texts).toContain('posted the rosters in Discord');
+    failJobs = null;
+    expect((await postAll(id)).status).toBe(200);
+    expect(messages.size).toBe(2);
+    expect(await changed(id)).toBe(false);
+  });
+
+  it('posts nothing if the jobs changed since the preview', async () => {
+    const id = await planWithJob();
+    const jobs = versions(await see(id));
+    await giveJob(id, 2);
+    expect((await post(id, { jobs })).status).toBe(409);
+    expect(sent).toEqual([]);
   });
 });
 

@@ -65,7 +65,7 @@ The rosters change after posting. The page says so, and one button updates the s
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: An officer can post saved rosters in under 30 seconds.
-- **SC-002**: However often rosters are updated, a night has one roster post.
+- **SC-002**: However often rosters are updated, a night has one roster post, and one for its boss jobs (005) if it has any.
 
 ## Assumptions
 

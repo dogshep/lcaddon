@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { connectIcons, drawRosters } from '../src/setup/roster-picture.ts';
+import { connectIcons, drawJobs, drawRosters } from '../src/setup/roster-picture.ts';
 
 const raid = (people: { name: string; icon: { id: string } | null }[]) => ({
   title: 'Test',
@@ -31,6 +31,18 @@ it('draws a raid without anyone in it', async () => {
   const empty = raid([]);
   empty.raids = empty.raids.map((r) => ({ ...r, groups: [] }));
   expect(width(await drawRosters(empty, async () => null))).toBe(1000);
+});
+
+it('draws many long jobs, with open places and without a tip', async () => {
+  const long = 'w'.repeat(60);
+  const person = { name: long, className: null, spec: null, icon: null };
+  const job = { name: long, tip: `${long} `.repeat(5), inOrder: true, people: [person, null] };
+  const bosses = Array.from({ length: 12 }, () => ({
+    name: long,
+    jobs: [job, { ...job, tip: '', inOrder: false }],
+  }));
+  const png = await drawJobs({ title: '', raids: [{ name: long, bosses }] }, async () => null);
+  expect(width(png)).toBe(1000);
 });
 
 it('reads each icon once, and tries again after a failure', async () => {

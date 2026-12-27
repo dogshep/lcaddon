@@ -1,4 +1,4 @@
-import { type RosterPost, rosterWords } from '@raid/shared';
+import { type JobsPost, jobsWords, type RosterPost, rosterWords } from '@raid/shared';
 import type { Reply } from './raid-helper-api.ts';
 
 const TIMEOUT_MS = 15_000;
@@ -8,7 +8,7 @@ export interface DiscordWebhook {
   id: string;
   /** `path` continues the webhook's address. Throws if no reply came back. */
   call: (
-    method: 'GET' | 'POST' | 'PATCH',
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     path: string,
     body?: unknown,
     picture?: Uint8Array,
@@ -17,8 +17,13 @@ export interface DiscordWebhook {
 
 function withPicture(body: unknown, picture: Uint8Array) {
   const form = new FormData();
+  const [about] = (body as { attachments?: { filename: string }[] }).attachments ?? [];
   form.set('payload_json', JSON.stringify(body));
-  form.set('files[0]', new Blob([new Uint8Array(picture)], { type: 'image/png' }), PICTURE);
+  form.set(
+    'files[0]',
+    new Blob([new Uint8Array(picture)], { type: 'image/png' }),
+    about?.filename ?? PICTURE,
+  );
   return form;
 }
 
@@ -76,6 +81,18 @@ export function messageFor(post: RosterPost, link: string) {
     embeds: [],
     attachments: [{ id: 0, filename: PICTURE, description: rosterWords(post).slice(0, MAX_WORDS) }],
     // Nobody is pinged, whatever a title contains.
+    allowed_mentions: { parse: [] },
+  };
+}
+
+/** The jobs are their own message, because Discord shrinks tall pictures. */
+export function jobsMessageFor(post: JobsPost, link: string) {
+  return {
+    content: `**Boss jobs for ${plain(post.title)}**\nType your name on [the raid page](<${link}>) to see only yours.`,
+    embeds: [],
+    attachments: [
+      { id: 0, filename: 'jobs.png', description: jobsWords(post).slice(0, MAX_WORDS) },
+    ],
     allowed_mentions: { parse: [] },
   };
 }

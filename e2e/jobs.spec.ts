@@ -62,6 +62,13 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await jobs.getByRole('button', { name: 'Save jobs' }).click();
   await expect(jobs.getByRole('button', { name: 'Save jobs' })).toHaveCount(0);
 
+  await page.getByRole('button', { name: 'Post rosters to Discord' }).click();
+  const post = page.getByRole('region', { name: 'Post rosters to Discord' });
+  await expect(post.getByRole('img', { name: /^Jobs in .*Sheep the left add/ })).toBeVisible();
+  if (process.env.SHOTS) await post.screenshot({ path: `${process.env.SHOTS}/post.png` });
+  await post.getByRole('button', { name: 'Post rosters' }).click();
+  await expect(page.getByText('Rosters posted in Discord just now.')).toBeVisible();
+
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const raider = await phone.newPage();
   await raider.goto(page.url());

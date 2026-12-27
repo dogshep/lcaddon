@@ -22,7 +22,9 @@ test('an officer previews the rosters, posts them and sees when they change', as
   await expect(panel).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Lock rosters' }).click();
-  await expect(page.getByText('The rosters changed since they were posted')).toBeVisible();
+  await expect(
+    page.getByText('The rosters or boss jobs changed since they were posted'),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Update rosters in Discord' }).click();
   await expect(panel).toContainText('Rosters are final.');
   await panel.getByRole('button', { name: 'Update post' }).click();
