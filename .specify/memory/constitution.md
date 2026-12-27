@@ -8,8 +8,9 @@ step for raiders needs a stated reason. If two designs meet the need, the one wi
 fewer screens and settings wins.
 
 ### II. Keep the Tools People Know
-Raiders sign up in Raid-Helper, reserve on softres.it and loot with Gargul. This tool
-MUST NOT replace them or ask raiders to enter the same thing twice.
+Raiders sign up in Raid-Helper, reserve on softres.it and roll in the game with `/roll`.
+This tool MUST NOT replace those or ask raiders to enter the same thing twice. Officers may
+hand out loot with Gargul or with the guild's own addon, and loot from both MUST be accepted.
 
 ### III. No Accounts for Raiders
 Raiders and pugs MUST NOT need an account, or need to link Discord, to view a raid
@@ -52,4 +53,4 @@ This constitution wins over other project documents. A change to it needs a pull
 that says what changed and why. Versions follow MAJOR.MINOR.PATCH: a removed or reversed
 principle is major, a new one is minor, and wording is a patch.
 
-**Version**: 1.0.0 | **Ratified**: on merge of the first pull request | **Last Amended**: 2026-12-26
+**Version**: 2.0.0 | **Ratified**: on merge of the first pull request | **Last Amended**: 2026-12-27

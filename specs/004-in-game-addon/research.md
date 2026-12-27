@@ -7,9 +7,10 @@ Checked on 2026-12-27. "Reported" means other addon authors saw it. Nothing here
 - [Gargul's page](https://www.curseforge.com/wow/addons/gargul) lists a Group Manager that will "auto-invite and sort groups from a raid signup", and a WoW Forever build.
 - Its [release notes](https://github.com/papa-smurf/Gargul/releases) describe a redesigned `/gl groups` window with a drag and drop board, saved rosters and invites, and a later fix for sorting and invites that stalled.
 - Its [Patreon page](https://www.patreon.com/cw/gargul) says it reads rosters made in spreadsheets and Wowhead's raid composition tool.
-- **Not known**: the exact text its import window accepts, and whether it handles WoW Forever's last names. T001 settles both before anything is built on it.
+- **Not known**: the exact text its import window accepts. This matters only if Shep chooses a Copy for Gargul button.
+- For loot, [a guide](https://wowforeveraddons.com/addons/gargul) and its own page list: import reserves, roll out an item, award it, mark it for disenchanting, and automatic looting. It also has gold bid runs, wishlists and roll bonuses, which the guild has not asked for.
 
-**Decision**: use Gargul for invites and groups first. This follows the constitution's "Simple First" and "Keep the Tools People Know".
+**Decision, changed on 2026-12-27**: the first draft used Gargul for invites and groups. Then Shep asked for our addon to handle loot like Gargul does. With loot in our addon, sending officers to Gargul only for invites would mean two addons for one raid, so the plan now does both. Gargul stays as the backup. Shep still has to confirm this.
 
 ## Other addons looked at
 
@@ -36,6 +37,9 @@ None reads our planner. They do show that all of this is possible in WoW Forever
 | Realm names | Blank since a November hotfix, so nothing may depend on them | [API changes](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes) |
 | Hidden combat values | Some values cannot be compared by addons, checked with `issecretvalue`. Reports cover health, threat and combo points. We need none of those, but the test build checks roster names in combat. | [Addon guide](https://wowforeveraddons.com/articles/wow-forever-addon-api) |
 | Version number | `16001` for 1.60.1. The wiki now lists 1.60.2, so the number must be read in the game with `/dump select(4, GetBuildInfo())`. | [Guide](https://wowforeverguides.com/addons/patterns), Warcraft Wiki |
+| Handing out loot | [`GiveMasterLoot`](https://warcraft.wiki.gg/wiki/API:GiveMasterLoot) exists in WoW Forever. Its interface files list Master Looter, says [a guide](https://wowforeveraddons.com/articles/raid-loot-addons-wow-forever), and Gargul and RCLootCouncil both use it there. [Another guide](https://theforeverguides.com/faq/group-loot/) found no statement from Blizzard about raids. | Warcraft Wiki, guides |
+| Trading later | Raid items can reportedly be traded for 2 hours to people who were at the kill. Blizzard has not confirmed this for WoW Forever. | [Guide](https://foreversync.app/guides/wow-forever-loot-systems) |
+| Reading rolls | `/roll` results arrive as a chat line. Whether that line has the full name is not known, so the test build checks it. | To test |
 | Addon messages | 255 characters each, with a limit on how many. Not used, since each officer pastes. | [Warcraft Wiki](https://warcraft.wiki.gg/wiki/API_C_ChatInfo.SendAddonMessage) |
 
 ## Decisions
@@ -43,6 +47,11 @@ None reads our planner. They do show that all of this is possible in WoW Forever
 **Plain text, one fact per line.** The game has no guaranteed JSON reader, and plain lines are easy to
 check by eye. Semicolons separate fields because WoW treats `|` as a special character. The last line
 holds the line count, which catches a cut-off paste.
+
+**Loot rules live in one file with no game calls.** Who may roll, which roll wins and what counts as a tie
+are tested outside the game with made-up rolls, because a mistake there gives an item to the wrong person.
+
+**Gargul's code is not copied.** Ours covers only what the guild uses.
 
 **No addon libraries.** The addon needs one window, one text box and a list. The game provides those.
 

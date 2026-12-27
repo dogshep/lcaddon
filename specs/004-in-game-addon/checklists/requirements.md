@@ -7,6 +7,6 @@
 - [x] Success criteria can be measured
 - [x] Edge cases and scope limits are written down
 - [x] Assumptions are marked and tied to a question where Shep must choose
-- [x] No loot features that Gargul already covers
+- [x] Loot features are limited to what the guild uses
 - [ ] Shep has answered the open questions
-- [ ] Gargul's import has been tried in the game (T001)
+- [ ] The test build has run in the game (T004)
