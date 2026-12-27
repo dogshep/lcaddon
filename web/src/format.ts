@@ -22,3 +22,15 @@ export function ago(iso: string, now: number) {
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Such as "Tue Dec 29". */
+export function shortDate(iso: string): string {
+  return new Date(iso)
+    .toLocaleDateString('en-US', {
+      timeZone: ZONE,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    })
+    .replace(',', '');
+}

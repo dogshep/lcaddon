@@ -44,7 +44,7 @@ Azure's free functions [only run when called](https://learn.microsoft.com/en-us/
 
 Shep's first real post, on 2026-12-27, settled these:
 
-- Creating works without Premium in a text channel. A forum channel is still untried.
+- Creating works without Premium in a text channel. A forum is still untried, but the guild's earlier test signup, made in Discord, is a forum post with its own thread, named after the signup's title. Shep wants a thread for each night, titled like "Hyjal Summit, Tue Dec 29".
 - The sheet is made, linked in the text, and its ID is in the event. Its owner is the event leader's Discord account.
 - The signup offers the same classes and specs as one made in Discord.
 

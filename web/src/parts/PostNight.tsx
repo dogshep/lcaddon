@@ -1,7 +1,7 @@
 import { type NightSummary, weekOf } from '@raid/shared';
 import { type FormEvent, useState } from 'react';
 import { api, messageOf } from '../api.ts';
-import { raidDate, raidTime } from '../format.ts';
+import { raidDate, raidTime, shortDate } from '../format.ts';
 import {
   fromLocalInput,
   type RaidDraft,
@@ -9,6 +9,10 @@ import {
   toLocalInput,
   toRaidInput,
 } from './RaidsForm.tsx';
+
+/** Titles usually hold the date already. */
+const nightLabel = ({ title, startTime }: NightSummary) =>
+  title.includes(shortDate(startTime)) ? title : `${title}, ${shortDate(startTime)}`;
 
 /** Posts the Raid-Helper signup and makes its softres.it sheet, after a preview. */
 export function PostNight(props: {
@@ -19,8 +23,10 @@ export function PostNight(props: {
   nights: NightSummary[];
 }) {
   const { name, channelLink, raids, setRaids, nights } = props;
-  const [title, setTitle] = useState(name);
+  const [typedTitle, setTypedTitle] = useState<string | null>(null);
   const [startTime, setStartTime] = useState<string>();
+  // In a forum, Raid-Helper names the thread after the title, so each night needs its own.
+  const title = typedTitle ?? (startTime ? `${name}, ${shortDate(startTime)}` : name);
   const [text, setText] = useState('');
   const [pickedSheet, setPickedSheet] = useState<string | null>(null);
   const [reserveLimit, setReserveLimit] = useState(2);
@@ -104,7 +110,7 @@ export function PostNight(props: {
           <dt>Sheet</dt>
           <dd>
             {sheetNight
-              ? `Same as ${sheetNight.title}, ${raidDate(sheetNight.startTime)}`
+              ? `Same as ${nightLabel(sheetNight)}`
               : sheet === 'none'
                 ? 'None'
                 : `New, ${reserveLimit} per character${discordLogin ? ', Discord sign-in required' : ''}`}
@@ -133,7 +139,12 @@ export function PostNight(props: {
     <form className="stack" onSubmit={post}>
       <label>
         Title
-        <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input
+          required
+          maxLength={80}
+          value={title}
+          onChange={(e) => setTypedTitle(e.target.value)}
+        />
       </label>
       <label>
         Raid starts (your time)
@@ -149,7 +160,7 @@ export function PostNight(props: {
         <select value={sheet} onChange={(e) => setPickedSheet(e.target.value)}>
           {sameWeek.map((n) => (
             <option key={n.id} value={n.id}>
-              Same as {n.title}, {raidDate(n.startTime)}
+              Same as {nightLabel(n)}
             </option>
           ))}
           <option value="new">Make a new sheet</option>
