@@ -12,6 +12,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 006 | Discord login | Optional login for officers in place of their private links | Not started |
 | 007 | [Roster posting](../specs/007-roster-posting/spec.md) | Posts saved rosters under the night's signup in Discord | Built. Needs the webhook and a first real post |
 | 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Built. Each officer still has to get their own link |
+| 009 | [Guild home page](../specs/009-guild-home/spec.md) | Opens the site on a page for the whole guild, with upcoming raids and links. The raid tools move to their own page | Plan waiting for approval |
 
 ## Known unknowns
 
