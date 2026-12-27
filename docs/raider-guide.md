@@ -38,10 +38,6 @@ to match you. They only have to do it once per character.
 The raids may not be split yet, your signup may say Bench, or there may be more people than spots.
 Ask an officer if you're not sure.
 
-### Can I raid with my friends?
-
-Ask an officer. They can ask the planner to keep people together, but a balanced raid comes first.
-
 ### Can other people see my reserves?
 
 Yes. Anyone with the raid page or the softres.it link can see them.
