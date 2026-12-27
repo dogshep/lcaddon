@@ -92,6 +92,12 @@ export function messageFor(post: RosterPost, link: string) {
   };
 }
 
+/** Says how old the post is, which Discord shows in each reader's own time. */
+export const withUpdateTime = <T extends { content: string }>(message: T, now: Date): T => ({
+  ...message,
+  content: `${message.content}\nLast updated <t:${Math.floor(now.getTime() / 1000)}:f>`,
+});
+
 /** The jobs are their own message, because Discord shrinks tall pictures. */
 export function jobsMessageFor(post: JobsPost, link: string) {
   return {

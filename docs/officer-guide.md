@@ -145,7 +145,8 @@ match their character. Match them under **Reserved but not signed up**, then upd
 ### I changed the rosters or jobs after posting them. What now?
 
 The page says when the Discord post is out of date. Select **Update rosters in Discord**. It changes
-the same posts, so raiders never see two versions.
+the same posts, so raiders never see two versions. The posts don't update by themselves, so a good time
+is an hour or two before the raid, when most people have reserved.
 
 ### Who is listed under "Reserved but not signed up"?
 

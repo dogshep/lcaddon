@@ -144,7 +144,7 @@ describe('posting rosters', () => {
       method: 'POST',
       path: `?wait=true&thread_id=${EVENT}`,
       body: {
-        content: `**Test Hyjal, Tue Jan 5**\nRosters may still change.\n[Open the raid page](<${SITE}/night/${id}>)`,
+        content: `**Test Hyjal, Tue Jan 5**\nRosters may still change.\n[Open the raid page](<${SITE}/night/${id}>)\nLast updated <t:${w.clock.getTime() / 1000}:f>`,
         allowed_mentions: { parse: [] },
         flags: 4096,
       },

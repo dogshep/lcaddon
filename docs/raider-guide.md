@@ -10,9 +10,9 @@ You don't need an account here, and you never link your Discord to this site.
    If officers gave you a job on a boss, it's listed there too.
 
 Officers may also post the rosters and boss jobs in Discord, under the signup. Rosters can change until the page
-says **Rosters are final**. A red X by your name means you had no soft reserves when the rosters were
-posted. The post links to the softres.it sheet, so you can still pick. The X goes away when an officer
-updates the post.
+says **Rosters are final**. A red X by your name means you had no soft reserves at the last
+update, which the post shows the time of. The post links to the softres.it sheet, so you can still
+pick. The X goes away when an officer updates the post.
 
 ## Common questions
 
