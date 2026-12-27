@@ -39,6 +39,13 @@ dateTime,character,itemID,offspec,id
 - `rolls`, `awardedBy` and `received` are not kept.
 - If `ID` is not one of the night's sheets, the page says which sheet it is for and saves nothing.
 
+**The guild's own addon**, once 004 has loot handling. Its text starts with `LASTCALL-LOOT;1`, and 004 defines the format in `specs/004-in-game-addon/contracts/loot-text.md`.
+
+- A missing or wrong `end` line means the paste was cut off, so it is refused. Unknown kinds of line are skipped.
+- Awards are told apart by their id, not by counting.
+- An `undone` line removes that award if it was saved before. The check shows it first.
+- If the text names another night, the page says which and saves nothing. If it names none, the times decide.
+
 ## Which awards belong to the night
 
 - With a time: from 2 hours before the first raid until 10 hours after the last one starts, or until another night starts.

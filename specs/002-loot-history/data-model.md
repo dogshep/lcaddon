@@ -20,6 +20,7 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 | `at` | A date, or a date and time if the export has one |
 | `reserved` | Whether the winner had reserved the item on that raid's sheet |
 | `offspec` | Yes, no, or null if the export doesn't say |
+| `sourceId` | The award's id from the guild's own addon, or null |
 | `source` | `gargul`, `addon` for the guild's own addon (004), or `hand` |
 
 ## Matching a winner

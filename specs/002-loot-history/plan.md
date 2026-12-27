@@ -68,7 +68,7 @@ web/src/pages/Loot.tsx                 # look up people and items
 
 ## Other features
 
-- **004 In-game addon**: shares Characters. Shep wants it to handle loot as Gargul does, so awards may come from either. Both are pasted in the same box, which tells the formats apart, and everything after reading is the same. The addon's format is set in 004 and gets its own reader beside `gargul.ts`.
+- **004 In-game addon**: shares Characters. Shep wants it to handle loot as Gargul does, so awards may come from either. Both are pasted in the same box, which tells the formats apart, and everything after reading is the same. The addon's format is set in 004 and gets its own reader beside `gargul.ts`, built once the addon can export.
 - **005 Boss assignments**: not affected.
 
 ## Complexity Tracking
