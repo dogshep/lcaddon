@@ -479,8 +479,8 @@ fieldset.panel legend {
   display: block;
 }
 
-.loot .raid-form select,
-.loot-check select {
+.loot-check select,
+.loot .raid-form select {
   width: 100%;
 }
 
