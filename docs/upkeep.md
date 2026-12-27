@@ -17,7 +17,7 @@ Set these up once, most important first. The settings are in the
 1. **Protect `main`:** download [`main.json`](../.github/rulesets/main.json), then in this repository
    open **Settings > Rulesets > New ruleset > Import a ruleset** and choose the file. Changes
    then need a pull request with passing checks, and no approval from a second person.
-2. **Security alerts:** in the repository's security settings, turn on **Private vulnerability
+2. **Security alerts:** under **Settings > Advanced Security**, turn on **Private vulnerability
    reporting**, **Dependabot alerts**, **Dependabot security updates** and **CodeQL default setup**.
    All are free for public repositories.
 3. **Actions:** under **Settings > Actions > General**, set the workflow permissions to read-only, and
