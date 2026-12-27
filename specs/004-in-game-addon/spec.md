@@ -15,9 +15,8 @@ One small addon, named Last Call after the guild, that runs a raid night from a 
 Gargul stays installed as the backup until our loot part has worked on real raids. Only one of the two
 hands out loot on a given night.
 
-This plan assumes our addon will do everything the guild uses Gargul for. Shep still has to confirm that
-(question 1 in the pull request). If Gargul keeps invites and groups, User Story 3 becomes a **Copy for
-Gargul** button in the planner, and the rest stays the same.
+Shep confirmed on 2026-12-27 that our addon takes over everything the guild uses Gargul for, in steps:
+invites and groups first, then loot.
 
 ## User Scenarios & Testing
 
@@ -197,7 +196,7 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 ## Assumptions
 
 - Only officers install the addon.
-- Loot rules are the guild's: soft reserves only, no hard reserves, two per person, no duplicates. Off-spec by `/roll 99` is a guess (question 2 in the pull request).
+- Loot rules are the guild's: soft reserves only, no hard reserves, two per person, no duplicates. Off-spec by `/roll 99` is a guess (question 1 in the pull request).
 - Addons cannot read websites, so copying and pasting is the way in and out.
 - Item value, gold bids and loot councils are not used by the guild.
 

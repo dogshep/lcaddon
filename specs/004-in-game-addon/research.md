@@ -7,10 +7,10 @@ Checked on 2026-12-27. "Reported" means other addon authors saw it. Nothing here
 - [Gargul's page](https://www.curseforge.com/wow/addons/gargul) lists a Group Manager that will "auto-invite and sort groups from a raid signup", and a WoW Forever build.
 - Its [release notes](https://github.com/papa-smurf/Gargul/releases) describe a redesigned `/gl groups` window with a drag and drop board, saved rosters and invites, and a later fix for sorting and invites that stalled.
 - Its [Patreon page](https://www.patreon.com/cw/gargul) says it reads rosters made in spreadsheets and Wowhead's raid composition tool.
-- **Not known**: the exact text its import window accepts. This matters only if Shep chooses a Copy for Gargul button.
+- **Not known**: the exact text its import window accepts. It no longer matters, because the planner will not copy rosters into Gargul.
 - For loot, [a guide](https://wowforeveraddons.com/addons/gargul) and its own page list: import reserves, roll out an item, award it, mark it for disenchanting, and automatic looting. It also has gold bid runs, wishlists and roll bonuses, which the guild has not asked for.
 
-**Decision, changed on 2026-12-27**: the first draft used Gargul for invites and groups. Then Shep asked for our addon to handle loot like Gargul does. With loot in our addon, sending officers to Gargul only for invites would mean two addons for one raid, so the plan now does both. Gargul stays as the backup. Shep still has to confirm this.
+**Decision, changed on 2026-12-27**: the first draft used Gargul for invites and groups. Then Shep asked for our addon to handle loot like Gargul does. With loot in our addon, sending officers to Gargul only for invites would mean two addons for one raid, so the plan now does both. Gargul stays as the backup. Shep confirmed this the same day.
 
 ## Other addons looked at
 

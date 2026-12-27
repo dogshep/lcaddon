@@ -56,4 +56,3 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 
 - Phase 1 comes first. T005 to T009 can start alongside it.
 - Phases 4 and 5 need Phase 3, and either can come first.
-- If Gargul keeps invites and groups, T014 and T015 become a Copy for Gargul button, after an officer shows what Gargul's import accepts.
