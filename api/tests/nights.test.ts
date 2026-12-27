@@ -152,18 +152,11 @@ describe('the officer link', () => {
       ['PUT', 'matches'],
       ['GET', 'settings'],
       ['PATCH', 'settings'],
-      ['POST', 'settings/officer-link'],
     ];
     for (const [method, path] of calls) {
       expect([path, (await call(method, path, {}, null)).status]).toEqual([path, 401]);
       expect([path, (await call(method, path, {}, 'wrong')).status]).toEqual([path, 401]);
     }
-  });
-
-  it('stops working once replaced', async () => {
-    const { key } = await ok<{ key: string }>('POST', 'settings/officer-link');
-    expect((await call('GET', 'nights')).status).toBe(401);
-    expect((await call('GET', 'nights', undefined, key)).status).toBe(200);
   });
 
   it('lets nobody in when no key is set', async () => {

@@ -1,7 +1,7 @@
 # Officer guide
 
-Open your private officer link once on each device. After that, the site remembers you.
-Never post the officer link where raiders can see it. If it gets out, replace it in **Settings**.
+Every officer has their own private link. Open yours once on each device, and the site remembers you.
+Keep it to yourself, because the activity log puts whatever is done with it under your name.
 
 ## Before the raid
 
@@ -45,6 +45,18 @@ row moves. A finished night stops reading the sheet.
 to ones already posted. A night you made yourself for the same raid and day counts, so it isn't
 posted again. Opening the front page also posts anything that is due.
 
+## Officers and activity
+
+- **Your own link:** if you still use the link all officers shared, the front page asks for your name
+  and switches you to your own. **Settings > Officers > Copy my link** gets it for your other devices.
+- **A new officer:** add their name under **Settings > Officers** and send them the link it shows.
+- **Someone leaves, or a link gets out:** select **Remove** or **Replace link** beside their name.
+  Everyone else's link keeps working.
+- **The shared link:** it works until someone turns it off under **Settings > Officers**. Do that once
+  every officer is on the list. Until then, anyone who has it can still get in.
+- **Activity**, linked from the front page and each raid night, shows who changed what for the last
+  12 months. Only officers can see it.
+
 ## Good to know
 
 - With 20 signups or fewer, the split fills one 20-player raid.
@@ -59,9 +71,13 @@ posted again. Opening the front page also posts anything that is due.
 
 ### How do I give another officer access?
 
-Send them the officer link privately, or pin it in a Discord channel only officers can see. They open
-it once on each device. The site can't show you the current link again, so keep it somewhere safe.
-If it's lost, **Settings > Replace officer link** makes a new one and stops the old one for everyone.
+Add their name under **Settings > Officers** and send them the link it shows, privately. They open it
+once on each device. If they lose it, select **Replace link** beside their name and send the new one.
+
+### Who changed this?
+
+Open **Activity** from the raid night's page. Notes typed in the Google Sheet are not listed there,
+because the planner can't tell who typed them.
 
 ### Can two officers work at the same time?
 

@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Shep confirms who may manage links (FR-002) and how long entries are kept (FR-015) when approving the plan.
+- Shep approved the plan on 2026-12-27 by merging it.

@@ -11,7 +11,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 005 | Boss assignments | Fills jobs such as who sheeps which target, for raids that need them | Not started |
 | 006 | Discord login | Optional login for officers in place of their private links | Not started |
 | 007 | Roster posting | Posts final rosters to Discord | Not started |
-| 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Planned, waiting for approval |
+| 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Built. Each officer still has to get their own link |
 
 ## Known unknowns
 

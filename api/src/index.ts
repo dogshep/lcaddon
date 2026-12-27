@@ -41,6 +41,7 @@ app.http('api', {
       path: request.params.path ?? '',
       key: request.headers.get('x-officer-key'),
       scheduleKey: request.headers.get('x-schedule-key'),
+      query: Object.fromEntries(request.query),
       body,
     });
     return {

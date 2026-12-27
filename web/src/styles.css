@@ -440,6 +440,10 @@ fieldset.panel legend {
   border-top: 1px solid var(--line);
 }
 
+.entry {
+  overflow-wrap: anywhere;
+}
+
 .nights {
   margin-top: 0.75rem;
 }

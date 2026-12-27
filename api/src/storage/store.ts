@@ -17,11 +17,15 @@ export type Kind =
   | 'settings'
   | 'saves'
   | 'posting'
-  | 'schedule';
+  | 'schedule'
+  | 'officers'
+  | 'activity';
 
 export interface Store {
   get<T>(kind: Kind, id: string): Promise<Stored<T> | null>;
   list<T>(kind: Kind): Promise<{ id: string; value: T }[]>;
+  /** Up to `limit` records whose id comes after `after`, sorted by id. */
+  page<T>(kind: Kind, after: string, limit: number): Promise<{ id: string; value: T }[]>;
   /** `version` is the one the change was based on, or null for a new record. */
   put<T>(kind: Kind, id: string, value: T, version: string | null): Promise<string>;
   remove(kind: Kind, id: string): Promise<void>;

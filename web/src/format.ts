@@ -11,6 +11,14 @@ export const raidDate = (iso: string) =>
 export const raidTime = (iso: string) =>
   `${new Date(iso).toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' })} Eastern`;
 
+/** For a day such as "2026-12-29", which has no time zone of its own. */
+export const calendarDate = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'long',
+    day: 'numeric',
+  });
+
 export function ago(iso: string, now: number) {
   const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return 'just now';

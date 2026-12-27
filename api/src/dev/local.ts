@@ -34,9 +34,11 @@ export async function answer(request: IncomingMessage, response: ServerResponse)
   const pieces: Buffer[] = [];
   for await (const piece of request) pieces.push(piece as Buffer);
   const text = Buffer.concat(pieces).toString();
+  const url = new URL(request.url ?? '/', 'http://localhost');
   const reply = await handle(services, {
     method: request.method ?? 'GET',
-    path: (request.url ?? '/').split('?')[0]?.replace(/^\/(api\/)?/, '') ?? '',
+    path: url.pathname.replace(/^\/(api\/)?/, ''),
+    query: Object.fromEntries(url.searchParams),
     key: request.headers['x-officer-key']?.toString() ?? null,
     scheduleKey: request.headers['x-schedule-key']?.toString() ?? null,
     body: text ? JSON.parse(text) : undefined,

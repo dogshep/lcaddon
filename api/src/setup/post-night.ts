@@ -5,6 +5,7 @@ import { UserError } from '../errors.ts';
 import {
   buildRaids,
   check,
+  type Job,
   newNightId,
   RaidInput,
   refresh,
@@ -69,7 +70,7 @@ async function sharedSheet(s: Services, input: Input): Promise<string | null> {
   return sheetId;
 }
 
-async function finish(s: Services, id: string, posting: Posting, made: MadeEvent) {
+async function finish(s: Job, id: string, posting: Posting, made: MadeEvent) {
   let { sheetId } = made;
   if (posting.wantsSheet && !sheetId) {
     // The sheet can be ready a moment after the signup.
@@ -87,6 +88,7 @@ async function finish(s: Services, id: string, posting: Posting, made: MadeEvent
   };
   try {
     await s.store.put('night', night.id, night, null);
+    s.did('posted the signup in Discord', night);
   } catch (error) {
     // Another officer finished the same recovery first.
     if (!(error instanceof VersionConflict)) throw error;
@@ -109,7 +111,7 @@ export async function setupOf(s: Services) {
   return { settings, raidHelper: s.raidHelper, discord: settings.discord };
 }
 
-export async function postNight(s: Services, body: unknown): Promise<{ id: string }> {
+export async function postNight(s: Job, body: unknown): Promise<{ id: string }> {
   const input = check(PostShape, body);
   const { discord } = await setupOf(s);
   // The same raid at the same time in the same channel is the same night, whoever presses Create.
@@ -132,7 +134,7 @@ export const sameRaidDay = (a: Night, b: Night) =>
  * Finds out what became of an earlier try. Returns its night if the signup was posted,
  * null if it certainly was not, and throws while nobody can tell.
  */
-export async function settle(s: Services, id: string, posting: Posting) {
+export async function settle(s: Job, id: string, posting: Posting) {
   const { state, night, triedAt } = posting;
   if (state === 'posted') return { id: night.id };
   if (state === 'failed') return null;
@@ -151,7 +153,7 @@ export async function settle(s: Services, id: string, posting: Posting) {
 
 /** `id` names this night's posting. However often this is called with it, one signup is posted. */
 export async function postOnce(
-  s: Services,
+  s: Job,
   id: string,
   input: Input,
   channelId?: string,

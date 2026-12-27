@@ -15,6 +15,13 @@ export class MemoryStore implements Store {
       .map((r) => ({ id: r.id, value: JSON.parse(r.json) as T }));
   }
 
+  async page<T>(kind: Kind, after: string, limit: number) {
+    return (await this.list<T>(kind))
+      .filter((r) => r.id > after)
+      .sort((a, b) => (a.id < b.id ? -1 : 1))
+      .slice(0, limit);
+  }
+
   async put<T>(kind: Kind, id: string, value: T, version: string | null): Promise<string> {
     const key = `${kind}/${id}`;
     const current = this.records.get(key);

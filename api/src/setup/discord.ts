@@ -3,7 +3,7 @@ import type { DiscordSetup } from '../auth/officer.ts';
 import { loadSettings } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
 import { eventIdFrom } from '../imports/raid-helper.ts';
-import { check, type Services } from '../nights.ts';
+import { check, type Job } from '../nights.ts';
 import { update } from '../storage/store.ts';
 
 const SetupShape = z.object({
@@ -29,7 +29,7 @@ export function channelFrom(link: string): { serverId: string; channelId: string
 }
 
 /** Copies the server, signup template and leader from a signup the guild already made. */
-export async function saveDiscord(s: Services, body: unknown) {
+export async function saveDiscord(s: Job, body: unknown) {
   const input = check(SetupShape, body);
   const channel = channelFrom(input.channelLink);
   const text = await s.get(`https://raid-helper.xyz/api/v4/events/${eventIdFrom(input.eventLink)}`);
@@ -45,4 +45,5 @@ export async function saveDiscord(s: Services, body: unknown) {
   const discord: DiscordSetup = { ...event, channelId: channel.channelId, siteUrl: input.siteUrl };
   const { value } = await loadSettings(s.store);
   await update(s.store, 'settings', 'guild', value, (saved) => ({ ...saved, discord }));
+  s.did('changed where signups are posted in Discord');
 }

@@ -119,3 +119,36 @@ export interface Person extends Signup {
   character: string | null;
   reserves: Reserve[];
 }
+
+/** `id` is an officer's id, `shared` for the shared link or `schedule` for automatic posts. */
+export interface Who {
+  id: string;
+  name: string;
+}
+
+export interface OfficerInfo extends Who {
+  createdAt: string;
+  /** Eastern date the link was last used, or null if it never was. */
+  lastUsed: string | null;
+}
+
+export interface OfficersView {
+  you: string;
+  officers: OfficerInfo[];
+  sharedLink: boolean;
+}
+
+/** One change. `text` continues the name, as in "moved Moro from Raid 1 to Raid 2". */
+export interface ActivityEntry {
+  id: string;
+  at: string;
+  who: Who;
+  text: string;
+  night: { id: string; title: string } | null;
+}
+
+export interface ActivityView {
+  entries: ActivityEntry[];
+  /** Where to continue, or null at the end. */
+  after: string | null;
+}

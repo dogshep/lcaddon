@@ -1,4 +1,4 @@
-import { type NightView, RAID_TYPES, type ScheduleView } from '@raid/shared';
+import { type ActivityView, type NightView, RAID_TYPES, type ScheduleView } from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handle } from '../src/router.ts';
 import type { RaidHelper } from '../src/setup/raid-helper-api.ts';
@@ -131,6 +131,20 @@ describe('posting the weekly raids', () => {
       ['Raid 1', 'Sheet0'],
       ['Raid 2', 'Sheet0'],
     ]);
+  });
+
+  it('is in the activity log as the weekly schedule, whoever opened the page', async () => {
+    await add('tue');
+    at(FRIDAY);
+    await call('POST', 'schedule/run');
+    const { entries } = (await call('GET', 'activity')).body as ActivityView;
+    expect(entries[0]).toMatchObject({
+      who: { name: 'Weekly schedule' },
+      text: 'posted the signup in Discord',
+    });
+    expect(entries.map((e) => `${e.who.name} ${e.text}`)).toContain(
+      'Shared link turned on the weekly raid Hyjal Summit on Tuesday',
+    );
   });
 
   it('posts each date once, however often it checks', async () => {

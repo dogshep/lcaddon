@@ -1,0 +1,109 @@
+import type { ActivityView, NightView, SettingsView } from '@raid/shared';
+import { expect, it } from 'vitest';
+import { CHANGES, handle } from '../src/router.ts';
+import { EVENT, KEY, SERVER, world } from './samples.ts';
+
+const NOT_CHANGES = ['nights/x/refresh', 'nights/x/split', 'schedule/run'];
+
+it('has an entry for every call that changes something', async () => {
+  const w = world([{ n: 1, name: 'Aldo', spec: 'Protection' }]);
+  w.services.raidHelper = async (method) =>
+    method === 'GET'
+      ? { status: 200, text: '{"postedEvents":[]}' }
+      : {
+          status: 200,
+          text: JSON.stringify({ status: 'success', event: { id: EVENT, softresId: 'Ab12Cd34' } }),
+        };
+  const missing = new Set(CHANGES);
+  for (const path of NOT_CHANGES) {
+    for (const route of CHANGES) if (route.path.test(path)) missing.delete(route);
+  }
+
+  const call = async (method: string, path: string, body: unknown = {}) => {
+    w.clock = new Date(w.clock.getTime() + 1);
+    const reply = await handle(w.services, { method, path, key: KEY, body });
+    expect([path, reply]).toMatchObject([path, { status: 200 }]);
+    return JSON.parse(JSON.stringify(reply.body));
+  };
+  const newest = async () => ((await call('GET', 'activity')) as ActivityView).entries[0]?.id;
+  /** Makes a change and checks that it left an entry. */
+  const change = async (method: string, path: string, body?: unknown) => {
+    const before = await newest();
+    const reply = await call(method, path, body);
+    expect([method, path, (await newest()) === before]).toEqual([method, path, false]);
+    for (const r of CHANGES) if (r.method === method && r.path.test(path)) missing.delete(r);
+    return reply;
+  };
+
+  await change('POST', 'settings/discord', {
+    eventLink: EVENT,
+    channelLink: `https://discord.com/channels/${SERVER}/710000000000000001`,
+    siteUrl: 'https://example.com',
+  });
+  const settings: SettingsView = await call('GET', 'settings');
+  await change('PATCH', 'settings', {
+    version: settings.version,
+    googleLink: `https://docs.google.com/spreadsheets/d/${'made-up-id'.repeat(4)}/edit`,
+  });
+
+  const raids = [{ typeId: 'hyjal-summit', name: 'Raid 1' }];
+  await change('POST', 'nights/post', {
+    title: 'Hyjal',
+    startTime: '2027-01-08T01:00:00.000Z',
+    raids,
+    sheet: { kind: 'none' },
+  });
+  const { id } = await change('POST', 'nights', { eventLink: EVENT, raids });
+  await change('POST', `nights/${id}/signups`, { name: 'Bo', className: 'Mage', spec: 'Fire' });
+  const view: NightView = await call('GET', `nights/${id}`);
+  const person = view.signups[0]?.id ?? '';
+  await change('PATCH', `nights/${id}/signups/${person}`, { alt: true });
+  await change('PUT', `nights/${id}/notes/${person}`, { text: 'Brings flasks' });
+  await change('PUT', 'matches', { person, character: 'Aldotank' });
+  await change('POST', 'sheets/Ab12Cd34/paste', { csv: w.sheet });
+  await change('PUT', `nights/${id}/rosters`, {
+    version: null,
+    rosters: {
+      slots: { [view.night.raids[0]?.id ?? '']: [{ id: person, pinned: false }] },
+      benched: [],
+    },
+  });
+  await change('POST', `nights/${id}/google-sheet`);
+  const locked: NightView = await change('PATCH', `nights/${id}`, {
+    version: view.nightVersion,
+    status: 'locked',
+  });
+  await change('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided: {} });
+  await change('DELETE', `nights/${id}`);
+
+  await change('PUT', 'schedule/raids/weekly', {
+    version: null,
+    title: 'Barrow Deeps',
+    typeId: 'barrow-deeps',
+    raidCount: 1,
+    weekday: 0,
+    time: '20:00',
+    opensWeekday: 5,
+    opensTime: '18:00',
+    text: '',
+    reserveLimit: 2,
+    discordLogin: false,
+    channelLink: null,
+    on: false,
+  });
+  await change('POST', 'schedule/raids/weekly/dates/2027-01-10', { action: 'skip' });
+  await change('DELETE', 'schedule/raids/weekly');
+
+  const { key } = await change('POST', 'officers', { name: 'Dana' });
+  const { officers } = await call('GET', 'officers');
+  await change('POST', 'officers', { name: 'Eli' });
+  await change('POST', `officers/${officers[0].id}/replace`);
+  await change('DELETE', `officers/${officers[0].id}`);
+  expect(
+    (await handle(w.services, { method: 'GET', path: 'officers', key, body: {} })).status,
+  ).toBe(401);
+  // This one has its own test, because the shared link cannot turn itself off.
+  for (const r of CHANGES) if (r.path.test('officers/shared-off')) missing.delete(r);
+
+  expect([...missing].map((r) => `${r.method} ${r.path.source}`)).toEqual([]);
+});
