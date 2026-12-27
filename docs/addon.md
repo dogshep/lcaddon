@@ -1,8 +1,8 @@
 # The Last Call addon
 
-The addon shows a raid leader who is missing, invites them, and sorts the groups. Only officers need
-it. Raiders and pugs install nothing. Loot and boss assignments come later, so keep using Gargul for
-loot.
+The addon shows a raid leader who is missing, invites them, and sorts the groups. It also
+shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
+Loot comes later, so keep using Gargul for that.
 
 ## Install
 
@@ -38,12 +38,23 @@ If the rosters or reserves change, copy and paste again.
 | In place | Nothing to do |
 | Bench | Signed up without a spot. **Invite** asks one of them |
 
-The addon never removes anyone from the raid and posts nothing in chat.
+The addon never removes anyone from the raid, and posts in chat only when you select **Post**.
+
+## Boss jobs
+
+If the raid has saved boss jobs in the planner, they come along with **Copy night**. Select **Boss jobs**
+at the top of the list to see each boss, who does what, and who is not in the group. **Post** sends that
+boss's jobs to raid chat. When the game does not let addons use chat, a box opens with the text to copy.
+
+If you change jobs in the planner, save them, then copy and paste the night again.
 
 ## Check a new game version
 
 After a big game patch, type `/lc check`. It prints a line for everything the addon needs, with ok or
 FAILED, and tells you what else to try. For a full check:
+
+The line about chat may say FAILED during a boss fight. Please do one check inside a raid, before a
+boss and during the fight, because it decides how loot rolls can work.
 
 1. Get into a raid you lead with two others and type `/lc check groups`. It moves two people and puts
    them back, then makes someone else the Master Looter and gives it back to you.

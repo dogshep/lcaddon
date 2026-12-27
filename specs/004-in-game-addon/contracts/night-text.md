@@ -9,13 +9,15 @@ raid;1;Raid 1;20;abc123
 in;1;1;Moro Dawnhoof;Druid;Guardian;tank
 in;1;1;Sela Ashwind;Priest;Holy;healer
 in;1;2;?Kev;Mage;Frost;ranged
+job;1;Kathris;Interrupt Shriek;1;Skull;?Kev;Call your turn
+job;1;Kathris;Interrupt Shriek;2;Skull;;Call your turn
 raid;2;Raid 2;20;abc123
 in;2;1;Tarn Oxblood;Warrior;Protection;tank
 bench;Wisp Emberfall;Mage;Fire;ranged
 sheet;abc123;2027-01-05T23:12:00Z
 res;abc123;278932;Moro Dawnhoof
 res;abc123;278932;Tarn Oxblood
-end;12
+end;14
 ```
 
 | Line | Fields after the first |
@@ -27,7 +29,7 @@ end;12
 | `bench` | In-game name, class, spec, role |
 | `sheet` | Sheet id, when its reserves were last read (UTC) |
 | `res` | Sheet id, item number, character that reserved it |
-| `job` | For 005: raid number, boss, job, place in the turn order, raid mark, in-game name, instruction |
+| `job` | Raid number, boss, job, turn, empty unless people take turns, raid mark, in-game name, instruction |
 | `end` | How many lines come before this one |
 
 ## Rules

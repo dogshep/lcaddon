@@ -66,6 +66,24 @@ function Night.lists(members, inRaid)
   return lists
 end
 
+-- The bosses that have jobs. A night saved by an older addon has none until it is pasted again.
+function Night.jobs()
+  local raid = Night.raid()
+  return raid and raid.jobs or {}
+end
+
+-- Says who does a rostered person's jobs: their name in the group, and whether they are in it.
+function Night.whoIs(members)
+  local here, key = {}, LC.Text.key
+  for _, pair in ipairs(LC.Compare.match(Night.raid().people, members, db().standIns).here) do
+    here[key(pair.person.name)] = pair.member.name
+  end
+  return function(person)
+    local name = here[key(person.name)]
+    return name or person.name, name ~= nil
+  end
+end
+
 -- Where everyone in the raid should go, for Groups.next.
 function Night.wanted(members)
   local want = {}

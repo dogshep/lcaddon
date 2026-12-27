@@ -30,6 +30,7 @@ end
 
 local NEEDED = {
   "C_PartyInfo.InviteUnit", "C_PartyInfo.ConvertToRaid", "C_PartyInfo.SetLootMethod",
+  "C_ChatInfo.SendChatMessage", "C_ChatInfo.InChatMessagingLockdown",
   "C_PartyInfo.GetLootMethod", "SetRaidSubgroup", "SwapRaidSubgroup",
   "GetRaidRosterInfo", "GetUnitName", "GiveMasterLoot", "GetMasterLootCandidate", "GetLootSlotInfo",
   "GetNumLootItems", "GetLootSlotLink", "RANDOM_ROLL_RESULT", "ERR_BAD_PLAYER_NAME_S",
@@ -52,6 +53,10 @@ local function checkNames(when)
   report(full == #members, ("%d of %d names have a last name %s"):format(full, #members, when))
 end
 
+local function checkChat(when)
+  report(not LC.Game.chatBlocked(), "addons may use chat " .. when)
+end
+
 -- "%s rolls %d (%d-%d)" as a pattern, in whatever language the game runs.
 function Check.rollPattern(format)
   local pattern = format:gsub("%%%d?%$?s", "\1"):gsub("%%%d?%$?d", "\2")
@@ -63,7 +68,9 @@ local HEARD = {}
 
 function HEARD.PLAYER_REGEN_DISABLED()
   C_Timer.After(2, function()
-    if InCombatLockdown() then checkNames("during a fight") end
+    if not InCombatLockdown() then return end
+    checkNames("during a fight")
+    checkChat("during a fight")
   end)
 end
 
@@ -97,6 +104,7 @@ local function start()
     if find(path) == nil then report(false, path .. " is missing") end
   end
   checkNames("now")
+  checkChat("now")
   if not listening then
     listening = true
     local events = CreateFrame("Frame")

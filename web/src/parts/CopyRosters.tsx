@@ -89,6 +89,12 @@ export function CopyRosters(props: {
           On a roster but no longer coming: {notComing.map((p) => p.name).join(', ')}
         </p>
       )}
+      {view.jobsFailed && (
+        <p className="warn">
+          The boss jobs could not be read just now, so they are not in the copy. Refresh the page to
+          try again.
+        </p>
+      )}
       {oldSheets.map((s) => (
         <p key={s.id} className="warn">
           softres.it could not be read just now.{' '}

@@ -11,6 +11,8 @@ local GIVE_UP_AFTER = 75
 local MOVE_AGAIN_AFTER = 2
 local MOVE_TRIES = 3
 local LOOTER_WAIT = 3
+-- Faster than this, the game drops messages.
+local SAY_EVERY = 0.5
 
 local running
 
@@ -129,6 +131,25 @@ function Actions.heard(message)
       return
     end
   end
+end
+
+-- Posts lines to the group. When the game blocks that, it shows them to copy instead.
+function Actions.post(lines)
+  local Game = LC.Game
+  if running then return end
+  if not Game.inGroup() then return say("Join a group first, then post the jobs.") end
+  local sent = 0
+  loop(function()
+    if Game.chatBlocked() then
+      LC.Window.showText(table.concat(lines, "\n", sent + 1))
+      return Actions.stop("The game does not let addons post here. Copy the text into chat yourself.")
+    end
+    sent = sent + 1
+    Game.say(lines[sent])
+    if sent == #lines then return Actions.stop("Posted.") end
+    say("Posting…")
+    return SAY_EVERY
+  end)
 end
 
 -- Makes someone in the group the Master Looter, then checks that the game did it.

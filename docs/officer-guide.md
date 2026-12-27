@@ -85,7 +85,8 @@ Jobs say who does what on a boss, such as who sheeps the left add. Every raid st
    planner picks people who can do each job and gives everyone one job per boss where it can. People
    keep the job they had in that raid last time.
 3. **Check and save:** pick someone else for any job, then select **Save jobs**. Raiders see their own
-   jobs when they type their name. **Copy jobs** gives you text for raid chat or Discord.
+   jobs when they type their name. **Copy jobs** gives you text for raid chat or Discord, and
+   **Copy for addon** takes the jobs into the game.
 
 If someone leaves the raid, their job shows as open. **Fill open jobs** finds someone new and leaves
 everyone else alone. You can change jobs while the rosters are locked. **Add a job for tonight** adds one

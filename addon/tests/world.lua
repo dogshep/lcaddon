@@ -129,6 +129,15 @@ function World.new(player, online)
     end
   end
   env.issecretvalue = function() return world.hidden == true end
+  world.said = {}
+  env.C_ChatInfo = {
+    InChatMessagingLockdown = function() return world.locked == true end,
+    SendChatMessage = function(text, where)
+      assert(not world.locked, "posted while the game blocks it")
+      assert(#text <= 255, "posted a line that is too long")
+      table.insert(world.said, where .. ": " .. text)
+    end,
+  }
   env.C_PartyInfo = {
     GetLootMethod = function()
       if not world.looter then return 3 end

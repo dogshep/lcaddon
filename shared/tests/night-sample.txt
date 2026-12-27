@@ -4,6 +4,10 @@ raid;1;Raid 1;20;abc123
 in;1;1;Moro Dawnhoof;Druid;Guardian;tank
 in;1;1;Sela Ashwind;Priest;Holy;healer
 in;1;2;?Kev;Mage;Frost;ranged
+job;1;Kathris;Interrupt Shriek;1;Skull;?Kev;Call your turn
+job;1;Kathris;Interrupt Shriek;2;Skull;;Call your turn
+job;1;Kathris;Interrupt Shriek;3;Skull;Sela Ashwind;Call your turn
+job;1;;Pull trash;;;Moro Dawnhoof;
 raid;2;Raid 2;20;abc123
 in;2;1;Tarn Oxblood;Warrior;Protection;tank
 bench;Wisp Emberfall;Mage;Fire;ranged
@@ -11,4 +15,4 @@ sheet;abc123;2027-01-05T23:12:00Z
 res;abc123;278932;Moro Dawnhoof
 res;abc123;278932;Tarn Oxblood
 res;abc123;278992;Élan Brightmane
-end;13
+end;17

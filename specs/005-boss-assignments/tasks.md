@@ -38,7 +38,7 @@
 
 - [x] T018 [US6] Add **Copy jobs** for a raid or a boss, with names that can't ping anyone
 - [x] T019 [US7] Prefer whoever had the job in the same raid's last night, with tests
-- [ ] T020 Give the addon feature its rows, if 004 is being built by then. `jobRows` is ready for it
+- [x] T020 Give the addon feature its rows, if 004 is being built by then. `jobRows` is ready for it
 - [ ] T024 [US6] Post the jobs with the rosters: in the preview, as a second message, and in the out-of-date check, with tests for a night without jobs and for a half-finished post
 
 ## Phase 5: Finish
