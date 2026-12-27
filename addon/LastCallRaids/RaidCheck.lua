@@ -36,7 +36,8 @@ local function send(text)
   local sent = C_ChatInfo.SendAddonMessage(PREFIX, text, IsInRaid() and "RAID" or "PARTY")
   -- 0 means sent. Older versions of the game answer true.
   if sent == 0 or sent == true or sent == nil then return true end
-  return false, tostring(sent)
+  -- 11 is the game's own block, during boss fights and in battlegrounds. Nothing is wrong with the addon.
+  return false, sent == 11 and "the game blocks these in boss fights and battlegrounds" or tostring(sent)
 end
 
 -- Asks other copies of the addon in the group to answer, and counts them.

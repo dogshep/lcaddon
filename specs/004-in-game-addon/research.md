@@ -10,6 +10,11 @@ Version 0.4.0 on client 16001, in a raid of three outside a dungeon, all ok:
 - Pasting a night, moving people between groups, swapping two people, and two moves in a row work.
 - The raid leader can make someone else the Master Looter with `SetLootMethod`, and take it back.
 
+In a battleground, also before it starts, the game hid system messages from the addon, reported chat as
+blocked, and refused an addon message with result 11, which is
+[AddOnMessageLockdown](https://warcraft.wiki.gg/wiki/API:C_ChatInfo.SendAddonMessage). So loot sharing has
+to keep its messages and send them again once the block is over.
+
 Rolls, handing out an item, trades, addon messages and anything in a boss fight are for the raid on
 December 29.
 

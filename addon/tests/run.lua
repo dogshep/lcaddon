@@ -415,7 +415,7 @@ test("keeps checking by itself during a raid", function()
   w.fire("ENCOUNTER_START", 1, "Kathris")
   w.pass(6)
   has(results(), "FAILED: addons may use chat during Kathris")
-  has(results(), "FAILED: the game refused an addon message during Kathris (11)")
+  has(results(), "FAILED: the game refused an addon message during Kathris (the game blocks")
   w.locked = false
   w.fire("ENCOUNTER_END", 1, "Kathris")
   w.pass(5)
