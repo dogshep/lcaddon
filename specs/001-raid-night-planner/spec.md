@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Approved 2026-12-26
 
 **Input**: User description: "One page per raid night that reads our Raid-Helper signup and softres.it sheet, splits people into balanced raids, spreads contested loot where it can, and lets officers make the final call."
 
@@ -97,7 +97,7 @@ other nights with their own sheet.
 
 **Acceptance Scenarios**:
 
-1. **Given** a Tuesday with two 20-player raids, **When** an officer adds Onyxia's Lair, **Then** it uses the same signup, and either the same sheet or its own, and can be set before, after or during the raids.
+1. **Given** a Tuesday with two 20-player raids, **When** an officer adds Onyxia's Lair, **Then** it can use its own signup or the night's signup, and its own sheet or a shared one.
 2. **Given** only enough people for three 10-player raids, **When** the officer splits, **Then** three are filled and the fourth is not forced.
 3. **Given** a player with a main and alts, **When** 10-player raids are split, **Then** mains are placed first and one player is never in two raids at the same time.
 
@@ -123,7 +123,7 @@ An officer opens past nights and downloads them as a spreadsheet.
 - Two characters have the same or similar names.
 - Raid-Helper or softres.it is down on raid night.
 - Too few tanks or healers for both raids.
-- Fewer than 21 signups for two 20-player raids. The tool suggests one raid, and the officer can still choose two.
+- Fewer than 21 signups for two 20-player raids. The tool suggests one raid.
 - Two officers edit the same roster at once.
 
 ## Requirements *(mandatory)*
@@ -203,7 +203,9 @@ An officer opens past nights and downloads them as a spreadsheet.
 - Pugs sign up in Raid-Helper and reserve on the same sheet as everyone else.
 - Tuesday and Thursday each have their own Raid-Helper event.
 - The 10-player raids have their own sheet, and Onyxia's Lair may have one.
-- Role targets for 10 and 40-player raids have not been given. Officers set them before the first split.
+- Default targets for 10-player raids are 2 tanks and 2 healers.
+- Default targets for Onyxia's Lair are at least 2 tanks and at least 3 healers.
+- The 10-player raids and Onyxia's Lair have their own signups. Officers can still put several raids on one signup.
 - The needed-buff list starts from a published WoW Forever guide and officers correct it.
 - Officers share one private link.
 - Recording loot, creating events and sheets, posting to Discord, boss assignments and the in-game addon are separate features in [the roadmap](../../docs/roadmap.md).

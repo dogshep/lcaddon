@@ -11,7 +11,7 @@
 | Reserve | sheet, character, item, player if known | At most 2 per character unless the sheet says otherwise |
 | Roster slot | raid, group 1 to 8, position, character, role, pinned | No character means an open pug spot |
 | Bench | night, character, reason | |
-| Player | id, Discord user ID if known, main character | Discord IDs never leave the server |
+| Player | id, main character | The id is a one-way code made from the Discord user ID, which is never stored |
 | Character | id, player, name, class, spec, role, main or alt | |
 | Match | signup player, reserve character | Saved the first time an officer makes it |
 | Weekly save | reset week, character, week group | Written when officers confirm who raided |
@@ -24,7 +24,7 @@
 - **Classes and specs**: role, Raid-Helper spec name, softres.it class name.
 - **Buffs**: name, which specs bring it, and whether it is needed.
 
-Default targets are 2 to 3 tanks and 4 to 5 healers for 20 players. Targets for 10 and 40 players start empty, and officers must fill them in before a split.
+Default targets are 2 to 3 tanks and 4 to 5 healers for 20 players. Barrow Deeps starts at 2 tanks and 2 healers. Onyxia's Lair starts at a minimum of 2 tanks and 3 healers. Officers can change all of them.
 
 ## Rules
 
@@ -44,4 +44,4 @@ Default targets are 2 to 3 tanks and 4 to 5 healers for 20 players. Targets for 
 
 ## Storage layout
 
-Each night is one partition in Azure Table Storage, with separate records for its details, signups and rosters. Sheets, players, weekly saves and settings have their own partitions. Every save sends the version it was based on, and an older version is refused.
+Records are grouped by kind in Azure Table Storage: night details, signups, rosters, sheets, matches and settings. A night's details, signups and rosters are separate records, so a refresh never clashes with an officer's roster edit. Every save sends the version it was based on, and an older version is refused.

@@ -1,0 +1,313 @@
+import type { NightView, Rosters, SettingsView } from '@raid/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { handle } from '../src/router.ts';
+import {
+  csv,
+  discordId,
+  EVENT,
+  eventJson,
+  type FakeSignup,
+  KEY,
+  type World,
+  world,
+} from './samples.ts';
+
+let w: World;
+
+async function call(method: string, path: string, body?: unknown, key: string | null = KEY) {
+  const reply = await handle(w.services, { method, path, key, body });
+  // The page sends and receives JSON, so check what really goes out.
+  return { status: reply.status, body: JSON.parse(JSON.stringify(reply.body)) };
+}
+
+async function ok<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const reply = await call(method, path, body);
+  expect(reply).toMatchObject({ status: 200 });
+  return reply.body as T;
+}
+
+const HYJAL = { typeId: 'hyjal-summit', sheetLink: 'https://softres.it/raid/Ab12Cd34' };
+
+async function newNight(
+  raids: object[] = [
+    { ...HYJAL, name: 'Raid 1' },
+    { ...HYJAL, name: 'Raid 2' },
+  ],
+) {
+  const { id } = await ok<{ id: string }>('POST', 'nights', {
+    eventLink: `https://raid-helper.xyz/event/${EVENT}`,
+    raids,
+  });
+  return id;
+}
+
+const see = (id: string) => ok<NightView>('GET', `nights/${id}`);
+const later = (seconds: number) => {
+  w.clock = new Date(w.clock.getTime() + seconds * 1000);
+};
+
+const PEOPLE: FakeSignup[] = [
+  { n: 1, name: 'Aldo', spec: 'Protection' },
+  { n: 2, name: 'Bree', spec: 'Holy1' },
+  { n: 3, name: 'Cato', spec: 'Fire' },
+];
+
+beforeEach(() => {
+  w = world(PEOPLE, csv([{ n: 1, name: 'Aldotank' }, { name: 'Pugsy' }]));
+});
+
+describe('a new night', () => {
+  it('takes its title, time, signups and reserves from the two links', async () => {
+    const data = await see(await newNight());
+    expect(data.night).toMatchObject({
+      title: 'Test Hyjal',
+      startTime: '2027-01-06T01:00:00.000Z',
+    });
+    expect(data.signups.map((s) => s.name)).toEqual(['Aldo', 'Bree', 'Cato']);
+    expect(data.sheets).toHaveLength(1);
+    expect(data.sheets[0]?.reserves[0]?.playerId).toBe(data.signups[0]?.id);
+  });
+
+  it('only reads the two known sites', async () => {
+    await newNight();
+    expect(new Set(w.reads)).toEqual(
+      new Set([
+        `https://raid-helper.xyz/api/v4/events/${EVENT}`,
+        'https://softres.it/api/raid/Ab12Cd34/csv',
+      ]),
+    );
+  });
+
+  it('works without a Raid-Helper event', async () => {
+    const { id } = await ok<{ id: string }>('POST', 'nights', {
+      startTime: '2027-01-08T01:00:00.000Z',
+      raids: [{ typeId: 'barrow-deeps', name: 'Tens' }],
+    });
+    const data = await ok<NightView>('POST', `nights/${id}/signups`, {
+      name: 'Walkin',
+      className: 'Mage',
+      spec: 'Fire',
+    });
+    expect(data.signups[0]).toMatchObject({ name: 'Walkin', role: 'ranged', manual: true });
+    const after = await ok<NightView>('PATCH', `nights/${id}/signups/${data.signups[0]?.id}`, {
+      remove: true,
+    });
+    expect(after.signups).toEqual([]);
+  });
+
+  it('explains bad input', async () => {
+    const reply = await call('POST', 'nights', {
+      eventLink: 'https://example.com',
+      raids: [HYJAL],
+    });
+    expect(reply.status).toBe(400);
+    expect((await call('GET', 'nights/missing')).status).toBe(404);
+  });
+});
+
+describe('privacy', () => {
+  it('never sends or stores a Discord ID or username', async () => {
+    const id = await newNight();
+    const everything = JSON.stringify([
+      await call('GET', `nights/${id}`, undefined, null),
+      await call('GET', `nights/${id}`),
+      ...(await Promise.all(
+        (['night', 'signups', 'sheet', 'rosters', 'matches', 'settings'] as const).map((k) =>
+          w.services.store.list(k),
+        ),
+      )),
+    ]);
+    for (const { n } of PEOPLE) expect(everything).not.toContain(discordId(n));
+    expect(everything).not.toContain('secret_user');
+  });
+
+  it('shows pairs to officers only', async () => {
+    const id = await newNight();
+    const [a, b] = (await see(id)).signups;
+    const { version } = await ok<SettingsView>('GET', 'settings');
+    await ok('PATCH', 'settings', { version, pairs: [{ a: a?.id, b: b?.id, kind: 'apart' }] });
+    expect((await see(id)).officer?.pairs).toHaveLength(1);
+    const open = await call('GET', `nights/${id}`, undefined, null);
+    expect(open.body.officer).toBeNull();
+    expect(JSON.stringify(open.body)).not.toContain('apart');
+  });
+});
+
+describe('the officer link', () => {
+  it('is needed for every change', async () => {
+    const id = await newNight();
+    const calls: [string, string][] = [
+      ['GET', 'nights'],
+      ['POST', 'nights'],
+      ['PATCH', `nights/${id}`],
+      ['POST', `nights/${id}/signups`],
+      ['PATCH', `nights/${id}/signups/x`],
+      ['POST', `nights/${id}/split`],
+      ['PUT', `nights/${id}/rosters`],
+      ['POST', 'sheets/Ab12Cd34/paste'],
+      ['PUT', 'matches'],
+      ['GET', 'settings'],
+      ['PATCH', 'settings'],
+      ['POST', 'settings/officer-link'],
+    ];
+    for (const [method, path] of calls) {
+      expect([path, (await call(method, path, {}, null)).status]).toEqual([path, 401]);
+      expect([path, (await call(method, path, {}, 'wrong')).status]).toEqual([path, 401]);
+    }
+  });
+
+  it('stops working once replaced', async () => {
+    const { key } = await ok<{ key: string }>('POST', 'settings/officer-link');
+    expect((await call('GET', 'nights')).status).toBe(401);
+    expect((await call('GET', 'nights', undefined, key)).status).toBe(200);
+  });
+
+  it('lets nobody in when no key is set', async () => {
+    w.services.firstOfficerKey = undefined;
+    expect((await call('GET', 'nights', undefined, '')).status).toBe(401);
+  });
+});
+
+describe('refreshing', () => {
+  it('reads the sites at most once a minute', async () => {
+    const id = await newNight();
+    const before = w.reads.length;
+    await call('POST', `nights/${id}/refresh`, undefined, null);
+    expect(w.reads.length).toBe(before);
+    later(61);
+    await Promise.all([1, 2, 3].map(() => call('POST', `nights/${id}/refresh`, undefined, null)));
+    expect(w.reads.length).toBe(before + 2);
+  });
+
+  it('keeps the last good data when a site is down', async () => {
+    const id = await newNight();
+    const good = await see(id);
+    w.down = true;
+    later(61);
+    const data = await ok<NightView>('POST', `nights/${id}/refresh`);
+    expect(data.signups).toEqual(good.signups);
+    expect(data.signupsRefreshedAt).toBe(good.signupsRefreshedAt);
+    expect(data.signupsError).toContain('did not answer');
+    expect(data.sheets[0]?.reserves).toHaveLength(2);
+    expect(data.sheets[0]?.error).toContain('did not answer');
+  });
+
+  it('takes a pasted export when softres.it cannot be read', async () => {
+    w.down = true;
+    const { id } = await ok<{ id: string }>('POST', 'nights', {
+      startTime: '2027-01-08T01:00:00.000Z',
+      raids: [{ ...HYJAL, name: 'Raid 1' }],
+    });
+    await ok('POST', 'sheets/Ab12Cd34/paste', { csv: csv([{ name: 'Pugsy' }]) });
+    expect((await see(id)).sheets[0]).toMatchObject({ source: 'pasted', error: null });
+  });
+
+  it('keeps corrected specs', async () => {
+    const id = await newNight();
+    const cato = (await see(id)).signups[2]?.id;
+    await ok('PATCH', `nights/${id}/signups/${cato}`, { className: 'Priest', spec: 'Holy' });
+    later(61);
+    const data = await ok<NightView>('POST', `nights/${id}/refresh`);
+    expect(data.signups[2]).toMatchObject({ className: 'Priest', role: 'healer' });
+  });
+});
+
+describe('rosters', () => {
+  const save = (id: string, version: string | null, rosters: Rosters) =>
+    call('PUT', `nights/${id}/rosters`, { version, rosters });
+
+  it('suggests a split without saving it', async () => {
+    const id = await newNight();
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    expect(Object.values(rosters.slots).flat().filter(Boolean)).toHaveLength(3);
+    expect((await see(id)).rostersVersion).toBeNull();
+  });
+
+  it('refuses to overwrite another officer', async () => {
+    const id = await newNight();
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    expect((await save(id, null, rosters)).status).toBe(200);
+    expect((await save(id, null, rosters)).status).toBe(409);
+    const { rostersVersion } = await see(id);
+    expect((await save(id, rostersVersion, rosters)).status).toBe(200);
+  });
+
+  it('refuses strangers, crowds and people in two raids at once', async () => {
+    const id = await newNight();
+    const { night, signups } = await see(id);
+    const [r1 = '', r2 = ''] = night.raids.map((r) => r.id);
+    const aldo = { id: signups[0]?.id ?? '', pinned: false };
+    const tries: Rosters['slots'][] = [
+      { [r1]: [{ id: 'stranger', pinned: false }] },
+      { [r1]: Array(21).fill(null) },
+      { [r1]: [aldo], [r2]: [aldo] },
+      { nowhere: [aldo] },
+    ];
+    for (const slots of tries) {
+      expect((await save(id, null, { slots, benched: [] })).status).toBe(400);
+    }
+  });
+
+  it('stay as they are once locked, and flag what changed', async () => {
+    const id = await newNight();
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    await save(id, null, rosters);
+    const { nightVersion } = await see(id);
+    const locked = await ok<NightView>('PATCH', `nights/${id}`, {
+      version: nightVersion,
+      status: 'locked',
+    });
+    expect(locked.flags).toEqual([]);
+    expect((await save(id, locked.rostersVersion, rosters)).status).toBe(409);
+    expect((await call('POST', `nights/${id}/split`)).status).toBe(409);
+
+    w.event = eventJson([
+      { n: 1, name: 'Aldo', spec: 'Fury' },
+      { n: 2, name: 'Bree', as: 'Absence' },
+      { n: 4, name: 'Dune' },
+    ]);
+    later(61);
+    const data = await ok<NightView>('POST', `nights/${id}/refresh`);
+    expect(data.rosters).toEqual(rosters);
+    expect(data.flags.map((f) => [f.name, f.kind])).toEqual([
+      ['Aldo', 'changed'],
+      ['Dune', 'new'],
+      ['Bree', 'cancelled'],
+      ['Cato', 'cancelled'],
+    ]);
+    // Cato left the event, but the roster still needs their name.
+    expect(data.gone.map((x) => x.name)).toEqual(['Cato']);
+  });
+
+  it('refuses a change to a night another officer just changed', async () => {
+    const id = await newNight();
+    const { nightVersion } = await see(id);
+    await ok('PATCH', `nights/${id}`, { version: nightVersion, title: 'First' });
+    const second = await call('PATCH', `nights/${id}`, { version: nightVersion, title: 'Second' });
+    expect(second.status).toBe(409);
+    expect((await see(id)).night.title).toBe('First');
+  });
+});
+
+describe('matching and settings', () => {
+  it('remembers an officer match', async () => {
+    const id = await newNight();
+    const cato = (await see(id)).signups[2]?.id ?? '';
+    await ok('PUT', 'matches', { person: cato, character: ' PUGSY ' });
+    expect((await see(id)).matches).toEqual({ [cato]: 'pugsy' });
+    await ok('PUT', 'matches', { person: cato, character: null });
+    expect((await see(id)).matches).toEqual({});
+  });
+
+  it('uses changed targets for new raids', async () => {
+    const { version, targets } = await ok<SettingsView>('GET', 'settings');
+    const hyjal = targets['hyjal-summit'];
+    await ok('PATCH', 'settings', {
+      version,
+      targets: { ...targets, 'hyjal-summit': { ...hyjal, healers: { min: 5, max: 6 } } },
+    });
+    const data = await see(await newNight());
+    expect(data.night.raids[0]?.targets.healers).toEqual({ min: 5, max: 6 });
+    expect((await call('PATCH', 'settings', { version, importantItems: [] })).status).toBe(409);
+  });
+});

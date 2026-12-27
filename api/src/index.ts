@@ -1,0 +1,46 @@
+import { app } from '@azure/functions';
+import { fetchText } from './imports/fetch.ts';
+import type { Services } from './nights.ts';
+import { handle } from './router.ts';
+import { AzureStore } from './storage/azure.ts';
+
+let services: Services | null = null;
+
+function start(): Services {
+  const connection = process.env.STORAGE_CONNECTION;
+  if (!connection) throw new Error('STORAGE_CONNECTION is not set');
+  return {
+    store: AzureStore.connect(connection),
+    get: fetchText,
+    now: () => new Date(),
+    firstOfficerKey: process.env.OFFICER_KEY,
+    log: (error) => console.error(error),
+  };
+}
+
+app.http('api', {
+  route: '{*path}',
+  methods: ['GET', 'POST', 'PUT', 'PATCH'],
+  authLevel: 'anonymous',
+  handler: async (request) => {
+    services ??= start();
+    const text = request.method === 'GET' ? '' : await request.text();
+    let body: unknown;
+    try {
+      body = text ? JSON.parse(text) : undefined;
+    } catch {
+      return { status: 400, jsonBody: { error: 'That request is not valid' } };
+    }
+    const reply = await handle(services, {
+      method: request.method,
+      path: request.params.path ?? '',
+      key: request.headers.get('x-officer-key'),
+      body,
+    });
+    return {
+      status: reply.status,
+      jsonBody: reply.body,
+      headers: { 'cache-control': 'no-store' },
+    };
+  },
+});

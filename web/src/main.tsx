@@ -1,0 +1,23 @@
+import { createRoot } from 'react-dom/client';
+import { saveOfficerKey } from './api.ts';
+import { Home } from './pages/Home.tsx';
+import { NightPage } from './pages/Night.tsx';
+import { SettingsPage } from './pages/Settings.tsx';
+import './styles.css';
+
+function Page() {
+  const [, first, second] = location.pathname.split('/');
+  if (first === 'night' && second) return <NightPage id={second} />;
+  if (first === 'settings') return <SettingsPage />;
+  return <Home />;
+}
+
+// The officer link carries its key after the #, which browsers never send to a server.
+const key = location.pathname === '/officer' && location.hash.match(/^#key=([\w-]+)$/)?.[1];
+if (key) {
+  saveOfficerKey(key);
+  history.replaceState(null, '', '/');
+}
+
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<Page />);

@@ -4,56 +4,56 @@
 
 **Tests**: included, because the project rules require them for imports and splitting. Write them first.
 
-`[P]` means the task can run beside others. `[US1]` names the user story. No task starts until Shep approves this list.
+`[P]` means the task can run beside others. `[US1]` names the user story. Shep approved this list on 2026-12-26.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the `shared`, `api`, `web` and `e2e` packages with TypeScript
-- [ ] T002 [P] Add formatting, linting and Vitest
-- [ ] T003 [P] Add local running with the storage emulator, and write the steps in `README.md`
-- [ ] T004 Add checks on every pull request in `.github/workflows/ci.yml`
+- [x] T001 Create the `shared`, `api`, `web` and `e2e` packages with TypeScript
+- [x] T002 [P] Add formatting, linting and Vitest
+- [x] T003 [P] Add local running with the storage emulator, and write the steps in `README.md`
+- [x] T004 Add checks on every pull request in `.github/workflows/ci.yml`
 
 ## Phase 2: Foundation
 
-- [ ] T005 Define the shared types in `shared/src/types.ts`
-- [ ] T006 [P] Add raid types, classes, specs and buffs in `shared/src/game-data/`
-- [ ] T007 Build storage with version checks in `api/src/storage/`
-- [ ] T008 Build the officer link check and replacement in `api/src/auth/`
-- [ ] T009 [P] Build the public view that removes Discord IDs, with a test that fails if one appears, in `api/src/public-view.ts`
+- [x] T005 Define the shared types in `shared/src/types.ts`
+- [x] T006 [P] Add raid types, classes, specs and buffs in `shared/src/game-data/`
+- [x] T007 Build storage with version checks in `api/src/storage/`
+- [x] T008 Build the officer link check and replacement in `api/src/auth/`
+- [x] T009 [P] Build the public view that removes Discord IDs, with a test that fails if one appears, in `api/src/nights.ts`
 
 ## Phase 3: One page per night (US1, P1)
 
-- [ ] T010 [P] [US1] Write import tests using made-up samples in the real formats, in `api/tests/`
+- [x] T010 [P] [US1] Write import tests using made-up samples in the real formats, in `api/tests/`
 - [ ] T011 [US1] Check every Raid-Helper spec name against its WoW class with test signups
-- [ ] T012 [US1] Build the Raid-Helper import in `api/src/imports/raid-helper.ts`
-- [ ] T013 [US1] Build the softres.it import and pasted CSV in `api/src/imports/softres.ts`
-- [ ] T014 [US1] Build matching by Discord user, saved match, then officer choice in `shared/src/matching.ts`
-- [ ] T015 [US1] Build the night, refresh, paste, signup and match calls in `api/src/functions/`
-- [ ] T016 [US1] Build the raid night page in `web/src/pages/Night.tsx`
-- [ ] T017 [US1] Build the officer form to create a night and fix matches in `web/src/pages/NewNight.tsx`
-- [ ] T018 [US1] Show data age, failed sites, missing reserves and missing signups
+- [x] T012 [US1] Build the Raid-Helper import in `api/src/imports/raid-helper.ts`
+- [x] T013 [US1] Build the softres.it import and pasted CSV in `api/src/imports/softres.ts`
+- [x] T014 [US1] Build matching by Discord user, saved match, then officer choice in `shared/src/matching.ts`
+- [x] T015 [US1] Build the night, refresh, paste, signup and match calls in `api/src/nights.ts` and `api/src/router.ts`
+- [x] T016 [US1] Build the raid night page in `web/src/pages/Night.tsx`
+- [x] T017 [US1] Build the officer form to create a night and fix matches in `web/src/pages/NewNight.tsx`
+- [x] T018 [US1] Show data age, failed sites, missing reserves and missing signups
 - [ ] T019 [US1] Create the Azure resources and automatic releases, with Shep's account and approval
-- [ ] T020 [US1] Add the browser test for viewing without the officer link
+- [x] T020 [US1] Add the browser test for viewing without the officer link
 - [ ] T021 [US1] Check a real night where people both signed up and reserved
 
 **Checkpoint**: the page is useful for a real raid, with splits still done by hand.
 
 ## Phase 4: Balanced splits (US2, P1)
 
-- [ ] T022 [P] [US2] Write splitter tests for 20, 28, 39 and 45 people, contested loot, missing roles and repeat runs
-- [ ] T023 [US2] Build scoring in the FR-009 order in `shared/src/split/score.ts`
-- [ ] T024 [US2] Build the splitter in `shared/src/split/split.ts`
-- [ ] T025 [US2] Build the notes for roles, buffs, contested items and pug spots in `shared/src/split/notes.ts`
-- [ ] T026 [US2] Add the split call and the Split button
-- [ ] T027 [US2] Build settings for targets, important items and pairs in `web/src/pages/Settings.tsx`
+- [x] T022 [P] [US2] Write splitter tests for 20, 28, 39 and 45 people, contested loot, missing roles and repeat runs
+- [x] T023 [US2] Build scoring in the FR-009 order in `shared/src/split/score.ts`
+- [x] T024 [US2] Build the splitter in `shared/src/split/split.ts`
+- [x] T025 [US2] Build the notes for roles, buffs, contested items and pug spots in `shared/src/split/notes.ts`
+- [x] T026 [US2] Add the split call and the Split button
+- [x] T027 [US2] Build settings for targets, important items and pairs in `web/src/pages/Settings.tsx`
 - [ ] T028 [US2] Have an officer review the buff list
 
 ## Phase 5: Edit, lock and share (US3, P1)
 
-- [ ] T029 [US3] Add moving, pinning and benching, by drag or by tap on a phone
-- [ ] T030 [US3] Save rosters and handle two officers editing at once
-- [ ] T031 [US3] Add lock, unlock and flags for later changes
-- [ ] T032 [P] [US3] Add browser tests for editing, locking and refused edits
+- [x] T029 [US3] Add moving, pinning and benching, by drag or by tap on a phone
+- [x] T030 [US3] Save rosters and handle two officers editing at once
+- [x] T031 [US3] Add lock, unlock and flags for later changes
+- [x] T032 [P] [US3] Add browser tests for editing, locking and refused edits
 
 **Checkpoint**: first full release for a Tuesday raid.
 
