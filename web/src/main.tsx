@@ -1,3 +1,4 @@
+import '@fontsource/tilt-neon/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { saveOfficerKey } from './api.ts';
 import { Home } from './pages/Home.tsx';
@@ -22,4 +23,14 @@ if (key) {
 }
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<Page />);
+if (root) {
+  createRoot(root).render(
+    <>
+      <div className="brand">
+        <img src="/logo.png" alt="" width="64" height="64" />
+        Last Call
+      </div>
+      <Page />
+    </>,
+  );
+}

@@ -1,15 +1,18 @@
 :root {
   color-scheme: dark;
-  --ground: #121817;
-  --panel: #1a2220;
-  --raised: #243029;
-  --line: #33403b;
-  --text: #e8eeea;
-  --muted: #a3b2ab;
-  --accent: #8fd3ae;
-  --on-accent: #0e1d15;
-  --warn: #f2bd6b;
-  --bad: #f59a8b;
+  /* Taken from the guild's neon sign: black, red tubing, beer yellow and white foam. */
+  --ground: #0c090a;
+  --panel: #191314;
+  --raised: #2a2021;
+  --line: #463638;
+  --text: #f6f1ea;
+  --muted: #b9aaa6;
+  --neon: #ff5a64;
+  --neon-glow: #d3122b;
+  --accent: #ffd75e;
+  --on-accent: #231a00;
+  --warn: #ff9d57;
+  --bad: #ff8088;
   font:
     16px / 1.5 system-ui,
     sans-serif;
@@ -23,6 +26,20 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--text);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid var(--neon);
+  box-shadow: 0 0 14px var(--neon-glow);
+  color: var(--neon);
+  font-size: 1.75rem;
+  line-height: 1;
+  text-shadow: 0 0 12px var(--neon-glow);
 }
 
 main {
@@ -50,8 +67,14 @@ ul {
   margin: 0;
 }
 
+h1,
+.brand {
+  font-family: "Tilt Neon", system-ui, sans-serif;
+  font-weight: 400;
+}
+
 h1 {
-  font-size: 1.6rem;
+  font-size: 1.85rem;
   line-height: 1.2;
   text-wrap: balance;
 }
