@@ -27,6 +27,8 @@ export interface GoogleSheets {
     rows: Cell[][],
     notes: NoteChanges,
   ): Promise<void>;
+  /** Fills a tab that is only a list, so it holds these rows and nothing else. */
+  writeList(spreadsheetId: string, owner: string, title: string, rows: Cell[][]): Promise<void>;
 }
 
 /** Accepts a Google Sheets link, or just its ID. */
@@ -56,6 +58,7 @@ interface Tab {
 }
 
 const GUARD = 'Only the raid planner changes these columns. Type in the Notes column.';
+const LIST_GUARD = 'Only the raid planner changes this list.';
 
 /** Column positions shared with nightRows. The last one is hidden and tells whose row it is. */
 const NAME = 3;
@@ -170,14 +173,7 @@ export function tabChanges(
     updateCells: {
       start: { sheetId, rowIndex: 0, columnIndex: 0 },
       fields: 'userEnteredValue,userEnteredFormat.textFormat.bold',
-      rows: rows.map((row, i) => ({
-        values: row.map((value) => ({
-          // Text is stored as text, so a name such as "=1+1" never runs as a formula.
-          userEnteredValue:
-            typeof value === 'number' ? { numberValue: value } : { stringValue: value },
-          userEnteredFormat: { textFormat: { bold: i === 0 } },
-        })),
-      })),
+      rows: toCells(rows),
     },
   });
   const text = (rowIndex: number, columnIndex: number, values: string[], bold: boolean) => ({
@@ -230,19 +226,83 @@ export function tabChanges(
       },
     },
   );
-  if (!old?.guarded) {
-    changes.push({
-      addProtectedRange: {
-        protectedRange: {
-          range: { sheetId, startColumnIndex: 0, endColumnIndex: width },
-          description: GUARD,
-          // Google still lets the person who owns the spreadsheet edit these.
-          editors: { users: [plannerEmail] },
-        },
-      },
-    });
-  }
+  if (!old?.guarded) changes.push(guard(sheetId, width, plannerEmail));
   return changes;
+}
+
+const toCells = (rows: Cell[][]) =>
+  rows.map((row, i) => ({
+    values: row.map((value) => ({
+      // Text is stored as text, so a name such as "=1+1" never runs as a formula.
+      userEnteredValue: typeof value === 'number' ? { numberValue: value } : { stringValue: value },
+      userEnteredFormat: { textFormat: { bold: i === 0 } },
+    })),
+  }));
+
+/** Locks the planner's columns. Google still lets the person who owns the spreadsheet edit them. */
+const guard = (sheetId: number, width: number, plannerEmail: string, description = GUARD) => ({
+  addProtectedRange: {
+    protectedRange: {
+      range: { sheetId, startColumnIndex: 0, endColumnIndex: width },
+      description,
+      editors: { users: [plannerEmail] },
+    },
+  },
+});
+
+/** One list of changes that replaces what a list tab holds. */
+export function listChanges(
+  tabs: Tab[],
+  owner: string,
+  title: string,
+  rows: Cell[][],
+  plannerEmail: string,
+) {
+  const sheetId = tabNumber(owner);
+  const old = tabs.find((t) => t.sheetId === sheetId);
+  const width = rows[0]?.length ?? 1;
+  const taken = tabs.some(
+    (t) => t.sheetId !== sheetId && t.title.toLowerCase() === title.toLowerCase(),
+  );
+  const size = {
+    rowCount: Math.max(rows.length + 20, old?.rowCount ?? 0),
+    columnCount: Math.max(width, old?.columnCount ?? 0),
+    frozenRowCount: 1,
+  };
+  const fields = 'gridProperties(rowCount,columnCount,frozenRowCount)';
+  return [
+    old
+      ? { updateSheetProperties: { properties: { sheetId, gridProperties: size }, fields } }
+      : {
+          addSheet: {
+            properties: {
+              sheetId,
+              title: taken ? `${title} (raid planner)` : title,
+              gridProperties: size,
+            },
+          },
+        },
+    // Without values this empties the cells, so a shorter list leaves nothing behind.
+    {
+      updateCells: {
+        range: { sheetId, startColumnIndex: 0, endColumnIndex: width },
+        fields: 'userEnteredValue',
+      },
+    },
+    {
+      updateCells: {
+        start: { sheetId, rowIndex: 0, columnIndex: 0 },
+        fields: 'userEnteredValue,userEnteredFormat.textFormat.bold',
+        rows: toCells(rows),
+      },
+    },
+    {
+      autoResizeDimensions: {
+        dimensions: { sheetId, dimension: 'COLUMNS', startIndex: 0, endIndex: width },
+      },
+    },
+    ...(old?.guarded ? [] : [guard(sheetId, width, plannerEmail, LIST_GUARD)]),
+  ];
 }
 
 const KeyShape = z.object({ client_email: z.string(), private_key: z.string() });
@@ -352,6 +412,15 @@ export function connectGoogle(keyFile: string | undefined, now: () => Date): Goo
     return found.valueRanges?.[0]?.valueRange.values ?? [];
   };
   const open = async (id: string) => BookShape.parse(await call(`${id}?fields=${FIELDS}`));
+  const tabsOf = async (id: string): Promise<Tab[]> =>
+    (await open(id)).sheets.map(({ properties: p, protectedRanges }) => ({
+      sheetId: p.sheetId,
+      title: p.title,
+      ...p.gridProperties,
+      guarded:
+        protectedRanges?.some((r) => r.description === GUARD || r.description === LIST_GUARD) ??
+        false,
+    }));
 
   return {
     email: key.client_email,
@@ -363,16 +432,16 @@ export function connectGoogle(keyFile: string | undefined, now: () => Date): Goo
       return notesIn(await cellsOf(id, sheetId), PLANNER_COLUMNS);
     },
     async writeTab(id, owner, title, rows, notes) {
-      const tabs = (await open(id)).sheets.map(({ properties: p, protectedRanges }) => ({
-        sheetId: p.sheetId,
-        title: p.title,
-        ...p.gridProperties,
-        guarded: protectedRanges?.some((r) => r.description === GUARD) ?? false,
-      }));
+      const tabs = await tabsOf(id);
       const sheetId = tabNumber(owner);
       const cells = tabs.some((t) => t.sheetId === sheetId) ? await cellsOf(id, sheetId) : [];
       await call(`${id}:batchUpdate`, {
         requests: tabChanges(tabs, owner, title, rows, cells, notes, key.client_email),
+      });
+    },
+    async writeList(id, owner, title, rows) {
+      await call(`${id}:batchUpdate`, {
+        requests: listChanges(await tabsOf(id), owner, title, rows, key.client_email),
       });
     },
   };

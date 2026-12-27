@@ -7,6 +7,7 @@ import * as jobLists from './job-lists.ts';
 import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
+import * as loot from './nights/loot.ts';
 import * as people from './nights/people.ts';
 import { pasteSheet, refresh, refreshUpcoming } from './nights/refresh.ts';
 import * as rosters from './nights/rosters.ts';
@@ -89,7 +90,7 @@ const ROUTES: Route[] = [
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/google-sheet', async (s, _r, [id = '']) => {
-    await googleTab.retryGoogle(s, id);
+    await loot.retryGoogle(s, id);
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/signups', async (s, r, [id = '']) => {
@@ -113,6 +114,11 @@ const ROUTES: Route[] = [
     await postRosters(s, id, r.body);
     return nights.view(s, id, true);
   }),
+  officer('PUT', 'nights/{id}/loot', async (s, r, [id = '']) => {
+    await loot.saveLoot(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('GET', 'loot', (s) => loot.lootView(s)),
   officer('PUT', 'nights/{id}/jobs', async (s, r, [id = '']) => {
     await saveJobs(s, id, r.body);
     return nights.view(s, id, true);

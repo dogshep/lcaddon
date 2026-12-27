@@ -18,6 +18,7 @@ export type Kind =
   | 'jobs'
   | 'matches'
   | 'characters'
+  | 'loot'
   | 'settings'
   | 'saves'
   | 'posting'

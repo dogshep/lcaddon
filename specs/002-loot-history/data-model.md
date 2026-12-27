@@ -30,13 +30,13 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 3. A signup with exactly that name.
 4. Otherwise the officer picks, or leaves it as a pug.
 
-If a step finds two people, the officer picks. Names ignore capitals and extra spaces. A picked name is saved in Characters only if that person has none, so an alt never replaces a main.
+If a step finds two people, the officer picks. Names ignore capitals and extra spaces. A winner's first and last name is saved in Characters only if that person has none, so an alt never replaces a main.
 
 ## Finding the raid
 
 One evening can hold Onyxia and two Hyjal Summit groups, and one person can win something in two of them.
 
-1. Keep the raids whose roster has the winner.
+1. Keep the raids whose roster has the winner. For a pug, a stand-in or a disenchanted item, keep them all.
 2. If more than one is left, keep those the item drops in, from the raid's item list or its softres.it sheet.
 3. If that doesn't leave exactly one, the officer picks.
 

@@ -1,4 +1,11 @@
-import { ALL_SPECS, type Night, type Rosters, type Sheet, type Signup } from '@raid/shared';
+import {
+  ALL_SPECS,
+  type Award,
+  type Night,
+  type Rosters,
+  type Sheet,
+  type Signup,
+} from '@raid/shared';
 import { UserError } from '../errors.ts';
 import type { Services } from '../services.ts';
 
@@ -32,6 +39,11 @@ export interface RostersRecord {
 }
 
 export const NO_ROSTERS: Rosters = { slots: {}, benched: [] };
+
+/** An empty list means there was no loot. No record means nobody has entered it yet. */
+export interface LootRecord {
+  awards: Award[];
+}
 
 /** By person. `sheet` is what the Google Sheet showed last, which tells which side changed. */
 export type NotesRecord = Record<string, { text: string; sheet: string }>;

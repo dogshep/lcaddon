@@ -451,6 +451,39 @@ fieldset.panel legend {
   padding: 0.25rem 0;
 }
 
+/* Loot */
+
+.loot li,
+.loot-check li {
+  display: grid;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+
+.loot li {
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr) auto;
+}
+
+.loot .changing > form {
+  grid-column: 1 / -1;
+}
+
+.loot-check li {
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
+.loot-check .note {
+  display: block;
+}
+
+.loot-check select,
+.loot .raid-form select {
+  width: 100%;
+}
+
 /* Jobs */
 
 .jobs,
@@ -731,6 +764,22 @@ fieldset.panel legend {
   .signups li {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 0.6rem;
+  }
+
+  .loot li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .loot li > :nth-child(2) {
+    grid-row: 2;
+  }
+
+  .loot-check li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .loot-check li > :nth-child(n + 3) {
+    grid-column: 2;
   }
 }
 

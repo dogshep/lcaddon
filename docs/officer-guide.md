@@ -45,6 +45,28 @@ and use **Save note**. Only officers see notes on the page. The newest change wi
 places changed since the last update, both notes are kept. A note stays with the person when their
 row moves. A finished night stops reading the sheet.
 
+## Loot
+
+The planner records who won what. It never changes how raids are split.
+
+1. In the game, the loot master types **/gl export** and copies all of the text.
+2. On the raid night's page, under **Loot**, select **Paste loot from Gargul**, paste the text and
+   select **Check loot**. Nothing is saved yet.
+3. Tell the page who anyone it doesn't know is, or leave them as a pug. It remembers them. Pick the
+   raid if it asks.
+4. Select **Save items**.
+
+If each raid had its own loot master, paste both exports one after the other. Pasting the same loot
+again adds nothing. Loot from other nights is left out. Loot dated the day after is listed but not
+selected, so select it if you raided past midnight.
+
+Everyone with the night's link sees its loot. Select **Change** beside an item to correct or remove
+it, or use **Add an item by hand**. If nothing dropped, select **No loot tonight**.
+
+**Loot**, linked from the front page, shows every night for officers. Pick a person or an item to see
+who won what and when. The guild's Google Sheet has the same list on its **Loot** tab, which the
+planner rewrites after every change.
+
 ## Weekly raids
 
 **Weekly raids**, linked from the front page, posts the usual signups for you. Pausing stops them,
@@ -125,6 +147,14 @@ name. If they didn't, remind them to.
 ### I finished a night by mistake. Can I undo it?
 
 Yes. Open the night and select **Reopen night**.
+
+### An item shows only a number. Is that a problem?
+
+No. The planner doesn't know its name yet. Select the number to see the item on Wowhead.
+
+### Does deleting a raid night delete its loot?
+
+Yes, and it can't be undone. Reopening a night keeps its loot.
 
 ### Does deleting a raid night delete the Discord post?
 
