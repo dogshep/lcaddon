@@ -97,7 +97,7 @@ other nights with their own sheet.
 
 **Acceptance Scenarios**:
 
-1. **Given** a Tuesday with two 20-player raids, **When** an officer adds Onyxia's Lair, **Then** it uses the same signup and sheet and can be set before, after or during the raids.
+1. **Given** a Tuesday with two 20-player raids, **When** an officer adds Onyxia's Lair, **Then** it uses the same signup, and either the same sheet or its own, and can be set before, after or during the raids.
 2. **Given** only enough people for three 10-player raids, **When** the officer splits, **Then** three are filled and the fourth is not forced.
 3. **Given** a player with a main and alts, **When** 10-player raids are split, **Then** mains are placed first and one player is never in two raids at the same time.
 
@@ -165,14 +165,15 @@ An officer opens past nights and downloads them as a spreadsheet.
 - **FR-022**: The tool MUST save each night's signups, reserves and final rosters, and export them to a spreadsheet.
 - **FR-023**: Saved rosters MUST identify each character, role, raid and group, so boss assignments and loot history can be added later.
 
-**Needs an answer**
+**Sheets and groups across the week**
 
-- **FR-024**: Reserves MUST apply to [NEEDS CLARIFICATION: is there one sheet for the whole week, with the same 2 reserves on Tuesday and Thursday, or a new sheet each night?]
+- **FR-024**: Officers MUST be able to give each raid its own softres.it sheet or share one across raids and nights. The Tuesday and Thursday 20-player raids share one sheet for the week, so reserves carry over.
 - **FR-025**: On Thursday, each raid MUST continue Tuesday's raid with the same group. New people MAY fill its open spots.
 
 ### Key Entities
 
-- **Raid night**: a date and time, its signup event, its sheet and one or more raids.
+- **Raid night**: a date and time, its signup event and one or more raids.
+- **Sheet**: a softres.it sheet, used by one or more raids on one or more nights.
 - **Raid**: a raid type and size, start time, groups, roster and lock state.
 - **Player**: a person who may own several characters.
 - **Character**: name, class, spec, role, and whether it is a main or alt.
@@ -197,9 +198,11 @@ An officer opens past nights and downloads them as a spreadsheet.
 ## Assumptions
 
 - Both 20-player raids run side by side on Tuesday and Thursday, 8 to 11 PM Eastern.
-- Each person gets 2 different reserves. The guild uses no hard reserves and no duplicate reserves.
+- Each person gets 2 different reserves per sheet. The guild uses no hard reserves and no duplicate reserves.
 - softres.it includes a Discord user for people who sign in there, and leaves it out for the rest.
 - Pugs sign up in Raid-Helper and reserve on the same sheet as everyone else.
+- Tuesday and Thursday each have their own Raid-Helper event.
+- The 10-player raids have their own sheet, and Onyxia's Lair may have one.
 - Role targets for 10 and 40-player raids have not been given. Officers set them before the first split.
 - The needed-buff list starts from a published WoW Forever guide and officers correct it.
 - Officers share one private link.
