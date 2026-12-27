@@ -31,9 +31,13 @@ if (root) {
   createRoot(root).render(
     <>
       <div className="brand">
-        <img src="/logo.png" alt="" width="64" height="64" />
-        Last Call
-        <a href="/help">Help</a>
+        <a href="/" className="home">
+          <img src="/logo.png" alt="" width="64" height="64" />
+          Last Call
+        </a>
+        <a href="/help" className="help">
+          Help
+        </a>
       </div>
       <Page />
     </>,
