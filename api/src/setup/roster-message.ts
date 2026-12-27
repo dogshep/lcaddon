@@ -1,7 +1,7 @@
-import { type NightView, type RosterPostState, rosterPost } from '@raid/shared';
+import { jobsPost, type NightView, type RosterPostState, rosterPost } from '@raid/shared';
 import { hash } from '../auth/officer.ts';
 import type { Services } from '../services.ts';
-import { messageFor } from './discord-webhook.ts';
+import { jobsMessageFor, messageFor } from './discord-webhook.ts';
 
 /** Where a night's rosters are in Discord. */
 export interface PostRecord {
@@ -16,6 +16,8 @@ export interface PostRecord {
     /** Stands for what the message says and shows. */
     print: string;
     siteUrl: string;
+    /** The message with the boss jobs, if there is one. */
+    jobs?: { messageId: string; print: string } | null;
   } | null;
   /** An officer is posting until this time. */
   busyUntil: string | null;
@@ -24,6 +26,14 @@ export interface PostRecord {
 export function messageOf(data: NightView, siteUrl: string) {
   const post = rosterPost(data);
   const message = messageFor(post, `${siteUrl}/night/${data.night.id}`);
+  return { post, message, print: hash(JSON.stringify([message, post])) };
+}
+
+/** The message with the boss jobs, or null while nobody has one. */
+export function jobsMessageOf(data: NightView, siteUrl: string) {
+  const post = jobsPost(data);
+  if (!post) return null;
+  const message = jobsMessageFor(post, `${siteUrl}/night/${data.night.id}`);
   return { post, message, print: hash(JSON.stringify([message, post])) };
 }
 
@@ -37,7 +47,9 @@ export async function postState(s: Services, data: NightView): Promise<RosterPos
         ? {
             at: sent.at,
             link: sent.link,
-            changed: messageOf(data, sent.siteUrl).print !== sent.print,
+            changed:
+              messageOf(data, sent.siteUrl).print !== sent.print ||
+              (!data.jobsFailed && jobsMessageOf(data, sent.siteUrl)?.print !== sent.jobs?.print),
           }
         : null,
   };

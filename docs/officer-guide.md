@@ -20,7 +20,7 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    the top, and nobody moves.
 7. Select **Post rosters to Discord**, check the picture, then **Post rosters**. It appears under
    the night's signup, and nobody is pinged. You can also post before locking, and the post then
-   says the rosters may still change.
+   says the rosters may still change. Boss jobs you saved go in a second message below the rosters.
 8. Raid leaders with the Last Call addon select **Copy for addon**, add any in-game names it asks
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
@@ -86,7 +86,7 @@ Jobs say who does what on a boss, such as who sheeps the left add. Every raid st
    keep the job they had in that raid last time.
 3. **Check and save:** pick someone else for any job, then select **Save jobs**. Raiders see their own
    jobs when they type their name. **Copy jobs** gives you text for raid chat or Discord, and
-   **Copy for addon** takes the jobs into the game.
+   **Copy for addon** takes the jobs into the game. **Post rosters to Discord** posts them too.
 
 If someone leaves the raid, their job shows as open. **Fill open jobs** finds someone new and leaves
 everyone else alone. You can change jobs while the rosters are locked. **Add a job for tonight** adds one
@@ -135,10 +135,10 @@ between their rosters and yours.
 
 The top of the page lists who. Select **Unlock rosters**, make the change, then **Save and lock**.
 
-### I changed the rosters after posting them. What now?
+### I changed the rosters or jobs after posting them. What now?
 
 The page says when the Discord post is out of date. Select **Update rosters in Discord**. It changes
-the same post, so raiders never see two versions.
+the same posts, so raiders never see two versions.
 
 ### Who is listed under "Reserved but not signed up"?
 
@@ -159,5 +159,5 @@ Yes, and it can't be undone. Reopening a night keeps its loot.
 
 ### Does deleting a raid night delete the Discord post?
 
-No. Delete the Raid-Helper signup, the roster post, the softres.it sheet and the Google Sheet tab
+No. Delete the Raid-Helper signup, the roster and job posts, the softres.it sheet and the Google Sheet tab
 yourself.

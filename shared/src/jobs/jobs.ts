@@ -99,3 +99,5 @@ export function switchToList(raid: RaidJobs, list: Job[]): RaidJobs {
     people: Object.fromEntries(jobs.map((job) => [job.id, placesOf(raid, job)])),
   };
 }
+
+export const jobLabel = (job: Job) => (job.mark ? `${job.name} (${job.mark})` : job.name);

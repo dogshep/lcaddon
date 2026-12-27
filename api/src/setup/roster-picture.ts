@@ -1,7 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename } from 'node:path';
-import { CLASS_COLORS, type PostedPerson, type RosterPost, type SpecIcon } from '@raid/shared';
+import {
+  CLASS_COLORS,
+  type JobsPost,
+  type PostedPerson,
+  type RosterPost,
+  type SpecIcon,
+} from '@raid/shared';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import satori, { type Font } from 'satori';
 import files from '../../picture-files.json' with { type: 'json' };
@@ -159,18 +165,66 @@ async function start(): Promise<Font[]> {
   ];
 }
 
-/** Draws the rosters as a PNG. */
-export async function drawRosters(post: RosterPost, readIcon: IconReader): Promise<Uint8Array> {
+const JOB_COLUMN = (WIDTH - 2 * EDGE - GAP) / 2;
+
+/** A person with a job, beside others who share it. */
+function chip(person: PostedPerson | null, turn: number | null, pictures: Map<string, string>) {
+  const color = person ? (person.className ? CLASS_COLORS[person.className] : LOOK.text) : null;
+  return box(
+    { alignItems: 'center', gap: 8, maxWidth: '100%', fontSize: 24, color: color ?? LOOK.accent },
+    ...(turn ? [box({ color: LOOK.muted, flexShrink: 0 }, `${turn}.`)] : []),
+    ...(person ? [iconOf(person, pictures.get(person.icon?.id ?? ''))] : []),
+    box({ ...oneLine, display: 'block' }, person ? readable(person.name) : 'Open'),
+  );
+}
+
+function jobsBox(raid: JobsPost['raids'][number], pictures: Map<string, string>) {
+  return box(
+    { flexDirection: 'column', width: WIDTH - 2 * EDGE },
+    box({ fontFamily: 'Tilt Neon', fontSize: 38, color: LOOK.neon }, readable(raid.name)),
+    box(
+      { flexWrap: 'wrap', gap: GAP, marginTop: 8 },
+      ...raid.bosses.map((boss) =>
+        box(
+          {
+            flexDirection: 'column',
+            gap: 12,
+            width: raid.bosses.length === 1 ? WIDTH - 2 * EDGE : JOB_COLUMN,
+            boxSizing: 'border-box',
+            padding: '12px 16px 16px',
+            borderRadius: 8,
+            background: LOOK.panel,
+          },
+          box({ fontSize: 28 }, readable(boss.name)),
+          ...boss.jobs.map((job) =>
+            box(
+              { flexDirection: 'column', gap: 4 },
+              box({ fontSize: 22, color: LOOK.muted }, readable(job.name)),
+              ...(job.tip ? [box({ fontSize: 20, color: LOOK.faint }, readable(job.tip))] : []),
+              box(
+                { flexWrap: 'wrap', columnGap: 24, rowGap: 6 },
+                ...job.people.map((p, i) => chip(p, job.inOrder ? i + 1 : null, pictures)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Draws a page as a PNG. The people are only needed for their icons. */
+async function draw(
+  people: PostedPerson[],
+  readIcon: IconReader,
+  content: (pictures: Map<string, string>) => Element[],
+): Promise<Uint8Array> {
   ready ??= start();
   const fonts = await ready.catch((error) => {
     ready = undefined;
     throw error;
   });
-  const icons = new Map(
-    post.raids
-      .flatMap((raid) => raid.groups.flatMap((g) => g.people.flatMap((p) => p.icon ?? [])))
-      .map((icon) => [icon.id, icon]),
-  );
+  const icons = new Map(people.flatMap((p) => p.icon ?? []).map((icon) => [icon.id, icon]));
   const pictures = new Map<string, string>();
   await Promise.all(
     [...icons.values()].map(async (icon) => {
@@ -195,7 +249,7 @@ export async function drawRosters(post: RosterPost, readIcon: IconReader): Promi
         .join(', '),
       fontWeight: 600,
     },
-    ...post.raids.map((raid) => raidBox(raid, pictures)),
+    ...content(pictures),
   );
   const svg = await satori(page, { width: WIDTH, fonts });
   const drawing = new Resvg(svg);
@@ -206,3 +260,21 @@ export async function drawRosters(post: RosterPost, readIcon: IconReader): Promi
   drawing.free();
   return png;
 }
+
+/** Draws the rosters as a PNG. */
+export const drawRosters = (post: RosterPost, readIcon: IconReader) =>
+  draw(
+    post.raids.flatMap((raid) => raid.groups.flatMap((g) => g.people)),
+    readIcon,
+    (pictures) => post.raids.map((raid) => raidBox(raid, pictures)),
+  );
+
+/** Draws the boss jobs as a PNG. */
+export const drawJobs = (post: JobsPost, readIcon: IconReader) =>
+  draw(
+    post.raids.flatMap((raid) =>
+      raid.bosses.flatMap((b) => b.jobs.flatMap((j) => j.people.flatMap((p) => p ?? []))),
+    ),
+    readIcon,
+    (pictures) => post.raids.map((raid) => jobsBox(raid, pictures)),
+  );

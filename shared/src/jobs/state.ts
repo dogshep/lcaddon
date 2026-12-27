@@ -1,5 +1,5 @@
 import type { Person } from '../types.ts';
-import { byBoss, canDo, type Job, placesOf, type RaidJobs } from './jobs.ts';
+import { byBoss, canDo, type Job, jobLabel, placesOf, type RaidJobs } from './jobs.ts';
 
 export interface JobPlace {
   /** Null while the place is open. */
@@ -46,8 +46,6 @@ export function jobsOf(raid: RaidJobs, person: string): string[] {
     }),
   );
 }
-
-export const jobLabel = (job: Job) => (job.mark ? `${job.name} (${job.mark})` : job.name);
 
 /** One place in one job. The in-game addon will read these too. */
 export interface JobRow {

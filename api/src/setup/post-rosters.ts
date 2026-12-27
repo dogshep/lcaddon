@@ -1,4 +1,4 @@
-import { type NightView, nightLabel, placedIds, rosterPost } from '@raid/shared';
+import { jobsPost, type NightView, nightLabel, placedIds, rosterPost } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
 import { eventAddress } from '../imports/raid-helper.ts';
@@ -8,14 +8,16 @@ import { check, DiscordId, parse } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
 import { type DiscordWebhook, QUIET } from './discord-webhook.ts';
 import { channelLink, type Reply } from './raid-helper-api.ts';
-import { messageOf, type PostRecord } from './roster-message.ts';
-import { drawRosters } from './roster-picture.ts';
+import { jobsMessageOf, messageOf, type PostRecord } from './roster-message.ts';
+import { drawJobs, drawRosters } from './roster-picture.ts';
 
 const BUSY_MS = 60_000;
 
 const PostShape = z.object({
   nightVersion: z.string(),
   rostersVersion: z.string().nullable(),
+  /** The save of each raid's jobs that the preview showed. */
+  jobs: z.record(z.string(), z.number()).default({}),
   siteUrl: z.string().regex(/^https?:\/\/[a-z0-9.:-]+$/i),
 });
 
@@ -64,6 +66,24 @@ async function signupPlace(s: Services, eventId: string): Promise<string> {
   return place.channelId;
 }
 
+async function sendOnce(
+  discord: DiscordWebhook,
+  thread: string,
+  message: object,
+  picture: Uint8Array,
+): Promise<Reply> {
+  const reply = await discord
+    .call('POST', `?wait=true${thread}`, { ...message, ...QUIET }, picture)
+    .catch(() => null);
+  if (!reply || reply.status >= 500) {
+    throw new UserError(
+      502,
+      'Discord did not confirm the post, so it may be there already. Look before you try again, and delete it if it is',
+    );
+  }
+  return reply;
+}
+
 async function sendNew(
   s: Services,
   discord: DiscordWebhook,
@@ -82,18 +102,7 @@ async function sendNew(
   const { night } = data;
   const place = night.eventId ? await signupPlace(s, night.eventId) : home.channel_id;
   const thread = place === home.channel_id ? '' : `&thread_id=${place}`;
-  const send = async (extra: object = {}) => {
-    const reply = await discord
-      .call('POST', `?wait=true${thread}`, { ...message, ...QUIET, ...extra }, picture)
-      .catch(() => null);
-    if (!reply || reply.status >= 500) {
-      throw new UserError(
-        502,
-        'Discord did not confirm the post, so it may be there already. Look before you try again, and delete it if it is',
-      );
-    }
-    return reply;
-  };
+  const send = (extra: object = {}) => sendOnce(discord, thread, { ...message, ...extra }, picture);
   let reply = await send();
   // Without a signup there is no thread yet, and a forum only takes posts in threads.
   if (!thread && codeOf(reply) === FORUM_NEEDS_THREAD) {
@@ -128,10 +137,53 @@ async function changeOld(
   return true;
 }
 
-/** The picture an officer checks before posting it. */
-export async function previewRosters(s: Services, id: string): Promise<{ png: string }> {
-  const picture = await drawRosters(rosterPost(await view(s, id, false)), s.icons);
-  return { png: Buffer.from(picture).toString('base64') };
+type Sent = NonNullable<PostRecord['sent']>;
+
+/** Posts, changes or takes away the jobs, which go right after the rosters. */
+async function postJobs(
+  s: Services,
+  discord: DiscordWebhook,
+  place: Pick<Sent, 'threadId'>,
+  old: Sent['jobs'],
+  jobs: ReturnType<typeof jobsMessageOf>,
+): Promise<Sent['jobs']> {
+  if (!jobs) {
+    if (!old) return null;
+    const thread = place.threadId ? `?thread_id=${place.threadId}` : '';
+    const reply = await discord
+      .call('DELETE', `/messages/${old.messageId}${thread}`)
+      .catch(() => null);
+    if (!reply) throw new UserError(502, 'Discord did not answer');
+    const code = codeOf(reply);
+    if (code !== null && code !== UNKNOWN_MESSAGE && code !== UNKNOWN_CHANNEL) throw refused(reply);
+    return null;
+  }
+  const { post, message, print } = jobs;
+  const picture = await drawJobs(post, s.icons);
+  if (old && (await changeOld(discord, { ...place, ...old }, message, picture))) {
+    return { messageId: old.messageId, print };
+  }
+  const thread = place.threadId ? `&thread_id=${place.threadId}` : '';
+  const reply = await sendOnce(discord, thread, message, picture);
+  if (reply.status >= 300) throw refused(reply);
+  const made = parse(Message, reply.text);
+  if (!made) throw new UserError(502, 'Discord sent data this tool does not understand');
+  return { messageId: made.id, print };
+}
+
+const base64 = (picture: Uint8Array) => Buffer.from(picture).toString('base64');
+
+/** The pictures an officer checks before posting them. */
+export async function previewRosters(
+  s: Services,
+  id: string,
+): Promise<{ png: string; jobsPng: string | null }> {
+  const data = await view(s, id, false);
+  const jobs = jobsPost(data);
+  return {
+    png: base64(await drawRosters(rosterPost(data), s.icons)),
+    jobsPng: jobs && base64(await drawJobs(jobs, s.icons)),
+  };
 }
 
 /** Posts the saved rosters beside the night's signup, or updates the post made earlier. */
@@ -145,9 +197,16 @@ export async function postRosters(s: Job, id: string, body: unknown) {
   if (data.nightVersion !== input.nightVersion || data.rostersVersion !== input.rostersVersion) {
     throw new VersionConflict();
   }
+  const raidIds = new Set([...Object.keys(data.jobs), ...Object.keys(input.jobs)]);
+  for (const raidId of raidIds) {
+    if (!data.jobsFailed && data.jobs[raidId]?.version !== input.jobs[raidId]) {
+      throw new VersionConflict();
+    }
+  }
   if (placedIds(data.rosters).size === 0) throw new UserError(400, 'Save the rosters first');
   const { post, message, print } = messageOf(data, input.siteUrl);
   const picture = await drawRosters(post, s.icons);
+  const jobs = jobsMessageOf(data, input.siteUrl);
 
   const record = await s.store.get<PostRecord>('roster-post', id);
   const busy = new UserError(400, 'These rosters are being posted right now. Try again shortly');
@@ -170,6 +229,7 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       sent?.webhookId === discord.id && (await changeOld(discord, sent, message, picture))
         ? sent
         : null;
+    const oldJobs = sent?.webhookId === discord.id ? sent.jobs : null;
     const place = updated ?? (await sendNew(s, discord, data, message, picture));
     sent = {
       webhookId: discord.id,
@@ -179,8 +239,20 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       at: now.toISOString(),
       print,
       siteUrl: input.siteUrl,
+      jobs: oldJobs,
     };
     s.did(updated ? 'updated the rosters in Discord' : 'posted the rosters in Discord', data.night);
+    if (data.jobsFailed) {
+      throw new UserError(502, 'The rosters are in Discord, but the boss jobs could not be read');
+    }
+    // The rosters are saved as posted even if this part fails, so trying again makes no second post.
+    sent.jobs = await postJobs(s, discord, place, oldJobs, jobs).catch((error) => {
+      if (!(error instanceof UserError)) throw error;
+      throw new UserError(
+        error.status,
+        `The rosters are in Discord, but the boss jobs are not up to date. ${error.message}`,
+      );
+    });
   } finally {
     await s.store.put<PostRecord>('roster-post', id, { sent, busyUntil: null }, version);
   }

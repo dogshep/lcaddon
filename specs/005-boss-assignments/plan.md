@@ -74,7 +74,7 @@ web/src/pages/JobLists.tsx          # the officers' page for the lists
 | A class can't do what the list says | Officers can pick anyone. Correcting the ability list is a one-line change. |
 | It grows as complicated as oxm.gg | Maps, positions, conditions and timers are out of scope. A job has three required fields. |
 | Tier or talent changes make someone a poor pick | The tool only knows the spec. Officers swap people, and the swap is kept on Thursday. |
-| Discord takes the rosters but not the jobs | The page says which part is missing, and posting again sends only that. |
+| Discord takes the rosters but not the jobs | The page says so, and posting again adds the jobs without a second roster post. |
 
 ## Complexity Tracking
 

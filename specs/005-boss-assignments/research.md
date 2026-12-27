@@ -67,7 +67,7 @@ Rosters and jobs are changed at different moments, and jobs may change while the
 
 ### Jobs go to Discord with the rosters
 
-- **Why**: Shep suggested it, and officers then have one button. The jobs are a second message below the rosters, because one Discord message is too short for both.
+- **Why**: Shep suggested it, and officers then have one button. The jobs are a second message below the rosters, because Discord shrinks tall pictures. They are a picture like the rosters, so no list is too long.
 - **Order**: after the first release. It builds on [roster posting](../007-roster-posting/plan.md), whose first real post is still to come.
 
 ### Each night keeps a copy of its job list

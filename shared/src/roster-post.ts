@@ -1,8 +1,9 @@
 import { type SpecIcon, specIcon } from './game-data/spec-icons.ts';
+import { byBoss, jobLabel, placesOf } from './jobs/jobs.ts';
 import { matchPeople } from './matching.ts';
 import { raidTime, shortDate } from './schedule.ts';
 import { pugNeeds, raidNotes } from './split/notes.ts';
-import type { ClassName, Night } from './types.ts';
+import type { ClassName, Night, Signup } from './types.ts';
 import type { NightView } from './view.ts';
 
 export interface PostedPerson {
@@ -24,6 +25,13 @@ export interface RosterPost {
     groups: { name: string; people: PostedPerson[]; open: number }[];
   }[];
 }
+
+const posted = ({ name, spec, className }: Signup): PostedPerson => ({
+  name,
+  spec,
+  className,
+  icon: specIcon(className, spec),
+});
 
 /** Titles usually hold the date already. */
 export const nightLabel = ({ title, startTime }: Pick<Night, 'title' | 'startTime'>) =>
@@ -54,12 +62,7 @@ export function rosterPost(
           const here = group.flatMap((p) => p ?? []);
           return {
             name: `Group ${g + 1}`,
-            people: here.map(({ name, spec, className }) => ({
-              name,
-              spec,
-              className,
-              icon: specIcon(className, spec),
-            })),
+            people: here.map(posted),
             open: group.length - here.length,
           };
         }).filter((group) => group.people.length > 0),
@@ -75,6 +78,67 @@ export const rosterWords = (post: RosterPost) =>
       [
         `${raid.name}, ${raid.about}`,
         ...raid.groups.map((g) => `${g.name}: ${g.people.map((p) => p.name).join(', ')}`),
+      ].join('. '),
+    )
+    .join('. ');
+
+/** What the boss jobs look like in Discord, before they are drawn. */
+export interface JobsPost {
+  title: string;
+  raids: {
+    name: string;
+    bosses: {
+      name: string;
+      jobs: {
+        name: string;
+        tip: string;
+        inOrder: boolean;
+        /** `null` is an open place. */
+        people: (PostedPerson | null)[];
+      }[];
+    }[];
+  }[];
+}
+
+/** The saved jobs of the raids where someone has one, or null if there are none. */
+export function jobsPost(
+  view: Pick<NightView, 'night' | 'signups' | 'gone' | 'rosters' | 'jobs'>,
+): JobsPost | null {
+  const people = new Map([...view.signups, ...view.gone].map((p) => [p.id, p]));
+  const raids = view.night.raids.flatMap((raid) => {
+    const saved = view.jobs[raid.id];
+    if (!saved) return [];
+    const inRaid = new Set(view.rosters.slots[raid.id]?.map((slot) => slot?.id));
+    const bosses = byBoss(saved.jobs).map(({ boss, jobs }) => ({
+      name: boss || 'Whole raid',
+      jobs: jobs.map((job) => ({
+        name: jobLabel(job),
+        tip: job.tip,
+        inOrder: job.inOrder,
+        people: placesOf(saved, job).map((id) => {
+          const person = id && inRaid.has(id) ? people.get(id) : undefined;
+          return person ? posted(person) : null;
+        }),
+      })),
+    }));
+    const anyone = bosses.some((b) => b.jobs.some((j) => j.people.some((p) => p)));
+    return anyone ? [{ name: raid.name, bosses }] : [];
+  });
+  return raids.length > 0 ? { title: nightLabel(view.night), raids } : null;
+}
+
+/** The same jobs in words, for people who can't see the picture. */
+export const jobsWords = (post: JobsPost) =>
+  post.raids
+    .map((raid) =>
+      [
+        `Jobs in ${raid.name}`,
+        ...raid.bosses.map(
+          (boss) =>
+            `${boss.name}: ${boss.jobs
+              .map((job) => `${job.name}, ${job.people.map((p) => p?.name ?? 'open').join(', ')}`)
+              .join('; ')}`,
+        ),
       ].join('. '),
     )
     .join('. ');
