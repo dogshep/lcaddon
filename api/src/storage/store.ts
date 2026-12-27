@@ -24,6 +24,7 @@ export type Kind =
   | 'posting'
   | 'schedule'
   | 'officers'
+  | 'trophies'
   | 'activity';
 
 export interface Store {

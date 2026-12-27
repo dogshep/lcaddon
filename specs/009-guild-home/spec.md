@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-27
 
 **Input**: User description: "14 - yes. 100%. The goal will be moving the raid tooling behind a general Last Call home page that has links to our warcraft logs, upcoming raids, discord, etc". Number 14 asked whether the home page should list upcoming raid nights, which anyone with the site's address could then see. Later the same day: "Add a note about whispering an Officer in game for a Discord invite, and if they're currently in a PUG run by us to ask the raid leader", and "I'd love to had a trophy case of sorts where we have a list of our accomplishments for speed runs throughout classic, sod, and forever".
 
@@ -111,7 +111,7 @@ Anyone sees a trophy case on the home page with Last Call's speed runs in every 
 **Trophy case**
 
 - **FR-012**: The page MUST show the guild's runs grouped by game, with Forever first, then Season of Discovery, then the Classic expansions from newest to oldest, and in the order officers choose.
-- **FR-013**: Each run MUST have a game, what was done and a result. The month and a link to the log are optional.
+- **FR-013**: Each run MUST have a game, what was done and a result. A result can be a time or a rank. More detail, the month and a link to the log are optional.
 - **FR-014**: Any officer MUST be able to add, change, reorder and remove up to 60 runs in Settings. Changes MUST be in the activity log.
 
 **Raid tools**

@@ -202,7 +202,7 @@ function DeleteNight({ view, send }: { view: NightView; send: Send }) {
       className="stack"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await send('DELETE', `nights/${view.night.id}`, undefined)) location.href = '/';
+        if (await send('DELETE', `nights/${view.night.id}`, undefined)) location.href = '/raids';
       }}
     >
       <p>

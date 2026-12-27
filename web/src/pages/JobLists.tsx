@@ -217,7 +217,7 @@ export function JobListsPage() {
     <main className="narrow">
       <header className="top">
         <h1>Job lists</h1>
-        <a href="/">All raid nights</a>
+        <a href="/raids">All raid nights</a>
       </header>
       <p>
         List the jobs a raid always needs, such as who sheeps what. On each raid night, the planner

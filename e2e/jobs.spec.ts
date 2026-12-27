@@ -31,7 +31,7 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await list.getByRole('button', { name: 'Turn on' }).click();
   await expect(list.getByRole('button', { name: 'Turn off' })).toBeVisible();
 
-  await page.goto('/');
+  await page.goto('/raids');
   await page.getByRole('radio', { name: 'Onyxia' }).check();
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');

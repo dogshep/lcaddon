@@ -119,7 +119,7 @@ export function NightHeader(props: {
             </a>
           )}
           <a href={`/activity?night=${night.id}`}>Activity</a>
-          <a href="/">All raid nights</a>
+          <a href="/raids">All raid nights</a>
         </div>
       )}
     </header>

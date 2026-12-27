@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Waiting for Shep to approve the plan.
+- Shep approved the plan on 2026-12-27 by merging it.

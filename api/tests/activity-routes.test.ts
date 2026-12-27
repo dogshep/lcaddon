@@ -53,6 +53,13 @@ it('has an entry for every call that changes something', async () => {
     googleLink: `https://docs.google.com/spreadsheets/d/${'made-up-id'.repeat(4)}/edit`,
   });
 
+  await change('PUT', 'trophies', {
+    version: null,
+    trophies: [
+      { game: 'sod', title: 'Example raid', result: '45:06', detail: null, month: null, url: null },
+    ],
+  });
+
   const raids = [{ typeId: 'hyjal-summit', name: 'Raid 1' }];
   await change('POST', 'nights/post', {
     title: 'Hyjal',

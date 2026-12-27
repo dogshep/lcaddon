@@ -18,6 +18,14 @@ export const calendarDate = (day: string) =>
     day: 'numeric',
   });
 
+/** For a month such as "2024-06". */
+export const monthName = (month: string) =>
+  new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  });
+
 export function ago(iso: string, now: number) {
   const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return 'just now';

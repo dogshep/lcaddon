@@ -50,7 +50,7 @@ export function LootPage() {
     <main className="narrow">
       <header className="top">
         <h1>Loot</h1>
-        {officerKey() && <a href="/">All raid nights</a>}
+        {officerKey() && <a href="/raids">All raid nights</a>}
       </header>
       <p className="muted">
         Who won what, newest first.

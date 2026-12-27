@@ -1,100 +1,113 @@
-import type { NightSummary, OfficersView } from '@raid/shared';
+import { byGame, type HomeView, type Trophy } from '@raid/shared';
 import { useEffect, useState } from 'react';
-import { ApiError, api, forgetOfficerKey, messageOf, officerKey } from '../api.ts';
-import { raidDate, raidTime } from '../format.ts';
-import { YourName } from '../parts/YourName.tsx';
-import { NewNight } from './NewNight.tsx';
+import { api, messageOf, officerKey } from '../api.ts';
+import { monthName, raidDate, raidTime } from '../format.ts';
 
-/** Posts any weekly raid that is due, in case the automatic check is late. */
-async function catchUp(): Promise<boolean> {
-  let posted = 0;
-  for (let i = 0; i < 5; i++) {
-    const result = await api<{ posted: number; more: boolean }>('POST', 'schedule/run');
-    posted += result.posted;
-    if (!result.more) break;
-  }
-  return posted > 0;
+function Night({ night }: { night: HomeView['nights'][number] }) {
+  return (
+    <li>
+      <a className="title" href={`/night/${night.id}`}>
+        {night.title}
+      </a>
+      <span>
+        {raidDate(night.startTime)}, {raidTime(night.startTime)}
+      </span>
+      <span className="links">
+        {night.eventId && <a href={`https://raid-helper.xyz/event/${night.eventId}`}>Sign up</a>}
+        {night.sheets.map((sheet) => (
+          <a key={sheet.id} href={`https://softres.it/raid/${sheet.id}`}>
+            Reserve loot{night.sheets.length > 1 && ` for ${sheet.raids.join(', ')}`}
+          </a>
+        ))}
+      </span>
+    </li>
+  );
 }
 
-const NightList = ({ nights }: { nights: NightSummary[] }) => (
-  <ul className="nights">
-    {nights.map((n) => (
-      <li key={n.id}>
-        <a href={`/night/${n.id}`}>{n.title}</a>
+function TrophyLine({ trophy }: { trophy: Trophy }) {
+  const about = [trophy.detail, trophy.month && monthName(trophy.month)].filter(Boolean).join('. ');
+  return (
+    <li>
+      <span>{trophy.title}</span>
+      <strong>{trophy.result}</strong>
+      {(about || trophy.url) && (
         <span className="muted">
-          {raidDate(n.startTime)}, {raidTime(n.startTime)}
-          {n.status === 'locked' && ', locked'}
+          {about}
+          {about && trophy.url && '. '}
+          {trophy.url && <a href={trophy.url}>See the log</a>}
         </span>
-      </li>
-    ))}
-  </ul>
-);
+      )}
+    </li>
+  );
+}
 
+/** The guild's front door, for anyone. */
 export function Home() {
-  const [nights, setNights] = useState<NightSummary[] | null>(null);
+  const [view, setView] = useState<HomeView | null>(null);
   const [error, setError] = useState('');
-  const [officers, setOfficers] = useState<OfficersView | null>(null);
 
   useEffect(() => {
-    if (!officerKey()) return;
-    api<NightSummary[]>('GET', 'nights').then(
-      async (list) => {
-        setNights(list);
-        api<OfficersView>('GET', 'officers').then(setOfficers, () => {});
-        // The weekly raids page shows what went wrong, so this page stays quiet.
-        if (await catchUp().catch(() => false)) {
-          await api<NightSummary[]>('GET', 'nights').then(setNights, () => {});
-        }
-      },
-      (problem) => {
-        if (problem instanceof ApiError && problem.status === 401) {
-          forgetOfficerKey();
-          setError('This officer link no longer works. Ask another officer for your own link.');
-        } else setError(messageOf(problem));
-      },
-    );
+    api<HomeView>('GET', 'home').then(setView, (problem) => setError(messageOf(problem)));
   }, []);
 
-  if (!officerKey() || error) {
-    return (
-      <main className="narrow">
-        <h1>Raid planner</h1>
-        <p role={error ? 'alert' : undefined}>
-          {error ||
-            'To see your raid, open the link an officer posted. Officers use their own link.'}
-        </p>
-        <p>
-          <a href="/loot">See who won what</a>
-        </p>
-      </main>
-    );
-  }
+  const games = byGame(view?.trophies ?? []);
   return (
-    <main className="narrow">
-      <header className="top">
-        <h1>Raid planner</h1>
-        <nav className="links">
-          <a href="/schedule">Weekly raids</a>
-          <a href="/loot">Loot</a>
-          <a href="/jobs">Job lists</a>
-          <a href="/activity">Activity</a>
-          <a href="/settings">Settings</a>
-        </nav>
+    <main className="narrow guild">
+      <header>
+        {officerKey() && (
+          <a className="tools" href="/raids">
+            Raid tools
+          </a>
+        )}
+        <img src="/logo.png" alt="" width="192" height="192" />
+        <h1>Last Call</h1>
       </header>
-      {officers?.you === 'shared' && <YourName />}
-      <NewNight nights={nights ?? []} />
-      <section>
-        <h2>Raid nights</h2>
-        {!nights && <p className="muted">Loading…</p>}
-        {nights?.length === 0 && <p className="muted">The nights you plan will be listed here.</p>}
-        <NightList nights={(nights ?? []).filter((n) => n.status !== 'finished').reverse()} />
+      <nav className="guild-links" aria-label="Guild links">
+        {view?.links.map((link) => (
+          <a key={`${link.name} ${link.url}`} href={link.url}>
+            {link.name}
+          </a>
+        ))}
+        <a href="/loot">Loot history</a>
+        <a href="/help">How to join</a>
+      </nav>
+      <section className="panel stack" aria-label="Upcoming raids">
+        <h2>Upcoming raids</h2>
+        {error && <p role="alert">{error}</p>}
+        {!view && !error && <p className="muted">Loading…</p>}
+        {view?.nights.length === 0 && (
+          <p className="muted">Nothing is planned yet. New raids will be listed here.</p>
+        )}
+        {view && view.nights.length > 0 && (
+          <ul className="upcoming">
+            {view.nights.map((night) => (
+              <Night key={night.id} night={night} />
+            ))}
+          </ul>
+        )}
       </section>
-      {nights?.some((n) => n.status === 'finished') && (
-        <section>
-          <h2>Finished nights</h2>
-          <NightList nights={nights.filter((n) => n.status === 'finished')} />
+      {games.length > 0 && (
+        <section className="panel stack" aria-label="Trophy case">
+          <h2>Trophy case</h2>
+          {games.map((game) => (
+            <div key={game.id}>
+              <h3>{game.name}</h3>
+              <ul className="trophies">
+                {game.trophies.map((trophy) => (
+                  <TrophyLine key={JSON.stringify(trophy)} trophy={trophy} />
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
       )}
+      <section className="panel stack">
+        <h2>Join our Discord</h2>
+        <p>
+          Whisper any Last Call officer in the game and ask for an invite. In a pug we're running
+          right now? Ask the raid leader.
+        </p>
+      </section>
     </main>
   );
 }

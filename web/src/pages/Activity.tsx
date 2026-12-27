@@ -95,7 +95,7 @@ export function ActivityPage() {
     <main className="narrow">
       <header className="top">
         <h1>Activity</h1>
-        <a href="/">All raid nights</a>
+        <a href="/raids">All raid nights</a>
       </header>
       <p className="muted">
         What officers changed, newest first. Entries are kept for 12 months, and only officers can

@@ -2,8 +2,10 @@ import { BUFFS, RAID_TYPES, type SettingsView, type Targets } from '@raid/shared
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { DiscordForm } from '../parts/DiscordForm.tsx';
+import { GuildLinks } from '../parts/GuildLinks.tsx';
 import { Officers } from '../parts/Officers.tsx';
 import { RangeFields } from '../parts/RaidsForm.tsx';
+import { Trophies } from '../parts/Trophies.tsx';
 
 function GoogleSheet(props: { settings: SettingsView; onSaved: (s: SettingsView) => void }) {
   const { version, google } = props.settings;
@@ -107,7 +109,7 @@ export function SettingsPage() {
     <main className="narrow">
       <header className="top">
         <h1>Settings</h1>
-        <a href="/">All raid nights</a>
+        <a href="/raids">All raid nights</a>
       </header>
       {error && (
         <p className="problem" role="alert">
@@ -172,6 +174,8 @@ export function SettingsPage() {
             </button>
             {note && <p role="status">{note}</p>}
           </form>
+          <GuildLinks settings={settings} onSaved={setSettings} />
+          <Trophies />
           <DiscordForm settings={settings} onSaved={setSettings} />
           <GoogleSheet key={settings.version} settings={settings} onSaved={setSettings} />
           <Officers
