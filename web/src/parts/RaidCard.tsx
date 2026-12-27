@@ -24,6 +24,15 @@ export const drag = (picked: Picked) => ({
   },
 });
 
+/** While the rosters are locked, trying to drag a person selects them, which explains why. */
+export const refuseDrag = (onTry: () => void) => ({
+  draggable: true,
+  onDragStart: (e: DragEvent) => {
+    e.preventDefault();
+    onTry();
+  },
+});
+
 export const drop = (onDrop: (picked: Picked) => void) => ({
   onDragOver: (e: DragEvent) => e.preventDefault(),
   onDrop: (e: DragEvent) => {
@@ -123,6 +132,8 @@ interface Props {
   /** Officers' notes, by person. */
   notes: Record<string, string>;
   editable: boolean;
+  /** Selects a person while the rosters are locked. Only officers have this. */
+  onLocked?: (picked: Picked) => void;
   picked: Picked | null;
   found: string | null;
   onSpot: (index: number, id: string | null) => void;
@@ -130,7 +141,7 @@ interface Props {
 }
 
 export function RaidCard(props: Props) {
-  const { raid, slots, people, gone, editable, picked, found } = props;
+  const { raid, slots, people, gone, editable, onLocked, picked, found } = props;
   const members = slots.flatMap((s) => {
     const person = s && people.get(s.id);
     return person ? [person] : [];
@@ -193,6 +204,15 @@ export function RaidCard(props: Props) {
                           onClick={() => props.onSpot(index, person?.id ?? null)}
                           {...(person ? drag({ id: person.id, raidId: raid.id }) : {})}
                           {...drop((p) => props.onDropPerson(p, index))}
+                        >
+                          {line}
+                        </button>
+                      ) : person && onLocked ? (
+                        <button
+                          type="button"
+                          className={classes}
+                          onClick={() => onLocked({ id: person.id, raidId: raid.id })}
+                          {...refuseDrag(() => onLocked({ id: person.id, raidId: raid.id }))}
                         >
                           {line}
                         </button>

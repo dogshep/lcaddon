@@ -80,7 +80,17 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
 
   await page.getByRole('button', { name: 'Save and lock' }).click();
   await expect(page.getByText('Rosters are final.')).toBeVisible();
-  await expect(raid(page, to).getByRole('button')).toHaveCount(0);
+  await expect(raid(page, to).getByRole('button', { name: /^Open spot/ })).toHaveCount(0);
+
+  // Trying to move someone now says why it does not work, and unlocking keeps them selected.
+  const bar = page.getByRole('toolbar');
+  await raid(page, to).getByRole('button', { name: /^Aldo/ }).click();
+  await expect(bar).toContainText('Rosters are locked.');
+  await bar.getByRole('button', { name: 'Unlock rosters' }).click();
+  await expect(bar).toContainText('Choose a spot to move them to.');
+  await bar.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Lock rosters', exact: true }).click();
+  await expect(page.getByText('Rosters are final.')).toBeVisible();
 
   await page.getByText('Add a person or an alt by hand').click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Latecomer');
@@ -88,6 +98,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await page.getByRole('button', { name: 'Add person' }).click();
   const visitor = await asRaider(browser, page.url());
   await expect(visitor.getByText('New signups: Latecomer')).toBeVisible();
+  await expect(raid(visitor, to).getByRole('button')).toHaveCount(0);
   await expect(raid(visitor, to)).toContainText('14 of 20');
 });
 
@@ -124,6 +135,13 @@ test('an officer drags a person out and back', async ({ page, isMobile }) => {
       .last(),
   );
   await expect(raid(page, 2).getByRole('button', { name: /^Cato/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Save and lock' }).click();
+  await expect(page.getByText('Rosters are final.')).toBeVisible();
+  await raid(page, 2)
+    .getByRole('button', { name: /^Cato/ })
+    .dragTo(raid(page, 1).getByRole('heading', { name: 'Raid 1' }));
+  await expect(page.getByRole('toolbar')).toContainText('Rosters are locked.');
 });
 
 test('two officers cannot overwrite each other by accident', async ({ page, browser }) => {

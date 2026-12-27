@@ -17,7 +17,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf, officerKey } from '../api.ts';
 import { ago, raidDate, raidTime } from '../format.ts';
-import { drag, drop, PersonLine, type Picked, RaidCard } from '../parts/RaidCard.tsx';
+import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { FinishNight, type Send, SpecSelect, specOf, Tools } from '../parts/Tools.tsx';
 
@@ -233,7 +233,8 @@ export function NightPage({ id }: { id: string }) {
       api<NightView>('PATCH', `nights/${id}`, { version: saved.nightVersion, status }),
     );
     if (next) setView(next);
-    setPicked(null);
+    // After unlocking, the person an officer wanted to move is still selected.
+    if (status === 'locked') setPicked(null);
   }
 
   async function split() {
@@ -508,6 +509,7 @@ export function NightPage({ id }: { id: string }) {
                 savedElsewhere={(p) => savedElsewhere(p, raid)}
                 notes={notes}
                 editable={editable}
+                onLocked={officer && locked ? setPicked : undefined}
                 picked={picked}
                 found={found?.id ?? null}
                 onSpot={(index, person) => {
@@ -553,6 +555,15 @@ export function NightPage({ id }: { id: string }) {
                         >
                           {line}
                         </button>
+                      ) : officer && locked ? (
+                        <button
+                          type="button"
+                          className={`slot${mark}`}
+                          onClick={() => setPicked({ id: p.id, raidId: null })}
+                          {...refuseDrag(() => setPicked({ id: p.id, raidId: null }))}
+                        >
+                          {line}
+                        </button>
                       ) : (
                         <div className={`slot${mark}`}>{line}</div>
                       )}
@@ -595,7 +606,20 @@ export function NightPage({ id }: { id: string }) {
           <p>
             <strong>{pickedPerson.name}</strong>
             {editable && <span className="muted"> Choose a spot to move them to.</span>}
+            {locked && (
+              <span className="muted"> Rosters are locked. Unlock them to move people.</span>
+            )}
           </p>
+          {locked && (
+            <button
+              type="button"
+              className="main"
+              disabled={busy !== ''}
+              onClick={() => setStatus('open')}
+            >
+              Unlock rosters
+            </button>
+          )}
           <NoteForm
             key={picked.id}
             name={pickedPerson.name}
