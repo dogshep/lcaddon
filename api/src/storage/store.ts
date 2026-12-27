@@ -15,6 +15,7 @@ export type Kind =
   | 'roster-post'
   | 'sheet'
   | 'matches'
+  | 'characters'
   | 'settings'
   | 'saves'
   | 'posting'

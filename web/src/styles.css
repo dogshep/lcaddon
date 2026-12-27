@@ -597,6 +597,22 @@ fieldset.panel legend {
   padding-left: 1.5rem;
 }
 
+.names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.names > li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 12rem) minmax(0, 24rem);
+  gap: 0.75rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
 .guide li + li {
   margin-top: 0.5rem;
 }
@@ -633,6 +649,11 @@ fieldset.panel legend {
 }
 
 @media (max-width: 40rem) {
+  .names > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
   .signups li {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 0.6rem;

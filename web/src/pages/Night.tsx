@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { raidTime } from '../format.ts';
+import { CopyRosters } from '../parts/CopyRosters.tsx';
 import { NightHeader } from '../parts/NightHeader.tsx';
 import { NightNotices } from '../parts/NightNotices.tsx';
 import { PickedBar } from '../parts/PickedBar.tsx';
@@ -42,6 +43,7 @@ export function NightPage({ id }: { id: string }) {
   const [error, setError] = useState('');
   const [finishing, setFinishing] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [now, setNow] = useState(Date.now);
 
   const load = useCallback(
@@ -242,10 +244,23 @@ export function NightPage({ id }: { id: string }) {
         onStatus={setStatus}
         onFinish={() => setFinishing(true)}
         onPost={() => setPosting(true)}
+        onCopy={() => {
+          setCopying(true);
+          // The copy should hold the newest reserves.
+          run('refresh', () => load(true));
+        }}
       />
       <NightNotices view={view} now={now} busy={busy !== ''} error={error} send={send} />
       {posting && !draft && !finished && (
         <PostRosters view={view} send={send} onClose={() => setPosting(false)} />
+      )}
+      {copying && !draft && !finished && (
+        <CopyRosters
+          view={view}
+          reading={busy === 'refresh'}
+          send={send}
+          onClose={() => setCopying(false)}
+        />
       )}
       {finishing && locked && (
         <FinishNight view={view} send={send} onClose={() => setFinishing(false)} />

@@ -1,4 +1,5 @@
 import {
+  type CharacterNames,
   type Flag,
   type Matches,
   type Night,
@@ -56,6 +57,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     saves,
     tab,
     notes,
+    characters,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
@@ -65,6 +67,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     savesFor(s, night.value),
     s.store.get<TabRecord>('tab', id),
     s.store.get<NotesRecord>('notes', id),
+    officer ? s.store.get<CharacterNames>('characters', 'guild') : null,
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
@@ -91,6 +94,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     officer: null,
   };
   if (!officer) return data;
+  const known = new Set([...here, ...data.gone.map((x) => x.id)]);
   return {
     ...data,
     officer: {
@@ -100,6 +104,9 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
         Object.entries(notes?.value ?? {}).flatMap(([person, { text }]) =>
           text ? [[person, text]] : [],
         ),
+      ),
+      characters: Object.fromEntries(
+        Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
       ),
       unfinished: await unfinishedBefore(s, night.value),
       google: settings.spreadsheetId
