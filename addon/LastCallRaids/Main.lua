@@ -23,9 +23,9 @@ events:SetScript("OnEvent", function(_, event, message)
   if event == "CHAT_MSG_SYSTEM" then LC.Actions.heard(message) else refreshSoon() end
 end)
 
-SLASH_LASTCALL1 = "/lastcall"
-SLASH_LASTCALL2 = "/lc"
-SlashCmdList.LASTCALL = function(text)
+SLASH_LASTCALLRAIDS1 = "/lc"
+SLASH_LASTCALLRAIDS2 = "/lcr"
+SlashCmdList.LASTCALLRAIDS = function(text)
   local command, rest = (text or ""):match("^%s*(%S*)%s*(.-)%s*$")
   if command:lower() == "check" then return LC.Check.run(rest) end
   if command:lower() == "ml" then
@@ -33,8 +33,8 @@ SlashCmdList.LASTCALL = function(text)
     return LC.Window.show()
   end
   if command ~= "" then
-    print("|cffe8b04aLast Call|r /lc opens the window. /lc check tests the addon in this game version.")
-    print("|cffe8b04aLast Call|r /lc ml First Last makes someone the Master Looter.")
+    print("|cffe8b04aLast Call Raids|r /lc opens the window. /lc check tests the addon in this game version.")
+    print("|cffe8b04aLast Call Raids|r /lc ml First Last makes someone the Master Looter.")
     return
   end
   LC.Window.toggle()

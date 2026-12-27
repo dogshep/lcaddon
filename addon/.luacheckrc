@@ -1,7 +1,7 @@
 std = "lua51"
 max_line_length = 110
 allow_defined_top = false
-globals = { "LastCallDB", "SLASH_LASTCALL1", "SLASH_LASTCALL2", "SlashCmdList" }
+globals = { "LastCallRaidsDB", "SLASH_LASTCALLRAIDS1", "SLASH_LASTCALLRAIDS2", "SlashCmdList" }
 read_globals = {
   "C_ChatInfo", "C_PartyInfo", "C_Timer", "ChatFontNormal", "CreateFrame", "GameFontHighlight", "GameFontNormal",
   "GetBuildInfo", "GetLootSlotLink", "GetMasterLootCandidate", "GetNumGroupMembers",

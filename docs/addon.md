@@ -1,4 +1,4 @@
-# The Last Call addon
+# The Last Call Raids addon
 
 The addon shows a raid leader who is missing, invites them, and sorts the groups. It also
 shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
@@ -6,19 +6,20 @@ Loot comes later, so keep using Gargul for that.
 
 ## Install
 
-1. Download [LastCall.zip](https://icy-grass-0d0d21110.3.azurestaticapps.net/LastCall.zip).
+1. Download [LastCallRaids.zip](https://icy-grass-0d0d21110.3.azurestaticapps.net/LastCallRaids.zip).
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns`. Afterwards there is a folder
-   `AddOns\LastCall` with `LastCall.toc` directly inside it.
-3. Restart the game. **Last Call** is now in the AddOns list on the character screen.
+   `AddOns\LastCallRaids` with `LastCallRaids.toc` directly inside it.
+3. Restart the game. **Last Call Raids** is now in the AddOns list on the character screen.
 
-To update, do the same and replace the old folder.
+To update, do the same and replace the old folder. Until version 0.3.0 the folder was called `LastCall`.
+Delete that one if you have it.
 
 ## On raid night
 
 1. In the planner, open the night and select **Copy for addon**. Add the in-game names it asks for.
    People need both their first and last name. You enter each name once.
 2. Select **Copy night**.
-3. In the game, type `/lc`, select **Paste night**, press Ctrl+V, then **Read night**.
+3. In the game, type `/lc` (or `/lcr`, if another addon uses `/lc`), select **Paste night**, press Ctrl+V, then **Read night**.
 4. Choose the raid you are leading.
 5. Select **Invite**. The addon turns the group into a raid once the first person joins. Select it
    again later, and only the people still missing are invited.

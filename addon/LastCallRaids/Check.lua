@@ -21,11 +21,11 @@ local function report(ok, text)
   local lines = Check.lines()
   lines[#lines + 1] = line
   if #lines > MOST_LINES then table.remove(lines, 1) end
-  print("|cffe8b04aLast Call|r " .. line)
+  print("|cffe8b04aLast Call Raids|r " .. line)
 end
 
 local function note(text)
-  print("|cffe8b04aLast Call|r " .. text)
+  print("|cffe8b04aLast Call Raids|r " .. text)
 end
 
 local NEEDED = {

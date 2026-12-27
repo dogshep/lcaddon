@@ -323,7 +323,7 @@ local function readPaste()
 end
 
 local function build()
-  frame = CreateFrame("Frame", "LastCallWindow", UIParent, "BasicFrameTemplateWithInset")
+  frame = CreateFrame("Frame", "LastCallRaidsWindow", UIParent, "BasicFrameTemplateWithInset")
   frame:SetSize(WIDTH, HEIGHT)
   frame:SetFrameStrata("HIGH")
   frame:SetClampedToScreen(true)
@@ -338,8 +338,8 @@ local function build()
   end)
   local at = LC.Night.db().window
   frame:SetPoint(at.point or "CENTER", UIParent, at.relative or "CENTER", at.x or 0, at.y or 0)
-  table.insert(UISpecialFrames, "LastCallWindow")
-  if frame.TitleText then frame.TitleText:SetText("Last Call") end
+  table.insert(UISpecialFrames, "LastCallRaidsWindow")
+  if frame.TitleText then frame.TitleText:SetText("Last Call Raids") end
 
   status = label(frame)
   status:SetPoint("TOPLEFT", 16, -32)
@@ -389,12 +389,12 @@ end
 function Window.showText(text)
   local copy = Window.copy
   if not copy then
-    copy = CreateFrame("Frame", "LastCallCopy", UIParent, "BasicFrameTemplateWithInset")
+    copy = CreateFrame("Frame", "LastCallRaidsCopy", UIParent, "BasicFrameTemplateWithInset")
     copy:SetSize(WIDTH, 320)
     copy:SetPoint("CENTER")
     copy:SetFrameStrata("DIALOG")
     copy:EnableMouse(true)
-    table.insert(UISpecialFrames, "LastCallCopy")
+    table.insert(UISpecialFrames, "LastCallRaidsCopy")
     if copy.TitleText then copy.TitleText:SetText("Press Ctrl+C to copy") end
     copy.scroll, copy.box = textBox(copy)
     copy.scroll:SetPoint("TOPLEFT", 16, -34)
