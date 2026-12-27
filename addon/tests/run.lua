@@ -152,14 +152,16 @@ test("pastes, invites a raid of 20 and sorts it", function()
   local w = World.new("Anna Tester", people)
   w.command("")
   w.paste(nightOf(people))
-  has(w.rows(), "Missing (19)")
+  assert(w.shows("1 of 20 here, 19 missing"))
+  has(w.rows(), "Tnna: missing")
   w.button("Invite"):Click()
   w.pass(60)
   same(#w.people, 20)
   same(#w.invited, 19)
   same(w.raid, true)
   w.pass(2)
-  assert(not w.rows():find("Missing"), "nobody should be missing")
+  assert(w.shows("20 of 20 here, 0 missing"))
+  assert(not w.rows():find("missing"), "nobody should be missing")
   has(w.LC.Actions.notice, "Check the loot method")
 
   -- Mix the groups up, with a guest in the way.
@@ -169,7 +171,7 @@ test("pastes, invites a raid of 20 and sorts it", function()
   w.fire("GROUP_ROSTER_UPDATE")
   w.pass(2)
   has(w.rows(), "Not on the roster (1)")
-  has(w.rows(), "In the wrong group")
+  has(w.rows(), "Bnna: move to 1")
   w.button("Sort groups"):Click()
   w.pass(60)
   for i = 1, 19 do same(w.groupOf(people[i]), math.ceil(i / 5)) end
@@ -185,9 +187,9 @@ test("invites again only those who are still missing, and says why they are", fu
   w.paste(nightOf(people))
   w.button("Invite"):Click()
   w.pass(20)
-  has(w.rows(), "Missing (3)")
-  has(w.rows(), "Cnna Tester: Fire Mage, declined")
-  has(w.rows(), "Hnna Tester: Fire Mage, not online")
+  assert(w.shows("5 of 8 here, 3 missing"))
+  has(w.rows(), "Cnna: declined")
+  has(w.rows(), "Hnna: not online")
   w.declines, w.invited = {}, {}
   w.button("Invite"):Click()
   w.pass(20)
@@ -274,16 +276,15 @@ test("keeps the good night, the chosen raid and stand-ins", function()
   w.paste(SAMPLE)
   same(w.LC.Night.raid(), nil)
   w.button("Raid 1"):Click()
-  has(w.rows(), "Missing (3)")
-  has(w.rows(), "Kev: Frost Mage, no in-game name")
+  assert(w.shows("0 of 3 here, 3 missing"))
+  has(w.rows(), "Group 1\nMoro: missing")
+  has(w.rows(), "Kev: no game name")
   has(w.rows(), "Bench (1)")
-  local function row(text)
-    for _, x in ipairs(w.widgets) do if rawget(x, "note") and x.name.text == text then return x end end
-  end
-  row("Alt Name"):Click()
-  has(w.rows(), "Who is Alt Name? (3)")
-  row("Moro Dawnhoof"):Click()
-  has(w.rows(), "here as Moro Dawnhoof")
+  w.row("Alt Name"):Click()
+  has(w.rows(), "Who is Alt Name?: click the missing person")
+  w.row("Moro"):Click()
+  has(w.rows(), "Alt: stand-in")
+  same(w.row("Alt").tip[3], "Here as Moro Dawnhoof. Click to undo.")
 
   w.paste("LASTCALL;1\nnight;x")
   has(w.LC.Actions.notice, "Part of the text is missing")
@@ -291,9 +292,11 @@ test("keeps the good night, the chosen raid and stand-ins", function()
   for _, x in ipairs(w.widgets) do if x.kind == "EditBox" then x:SetText(SAMPLE) end end
   w.button("Read night"):Click()
   same(w.LC.Night.raid().number, 1)
-  has(w.rows(), "here as Moro Dawnhoof")
+  has(w.rows(), "Alt: stand-in")
+  w.row("Alt"):Click()
+  has(w.rows(), "Moro: missing")
   w.paste(nightOf({ "Moro Dawnhoof" }, "n-2"))
-  has(w.rows(), "Missing (1)")
+  assert(w.shows("0 of 1 here, 1 missing"))
 end)
 
 test("lets the leader make someone else the Master Looter", function()
@@ -311,18 +314,12 @@ test("lets the leader make someone else the Master Looter", function()
 
   w.raid = true
   w.paste(nightOf({ "Anna Tester", "Bo Second" }))
-  has(w.rows(), "Master Looter: Bo Second: click to choose")
-  local function row(text)
-    for _, x in ipairs(w.widgets) do
-      if rawget(x, "note") and x.shown and x.name.text == text then return x end
-    end
-  end
-  row("Master Looter: Bo Second"):Click()
+  w.button("Looter: Bo"):Click()
   has(w.rows(), "Who is the Master Looter?")
-  row("Anna Tester"):Click()
+  w.row("Anna Tester"):Click()
   w.pass(1)
   same(w.looter, "Anna Tester")
-  has(w.rows(), "Master Looter: Anna Tester")
+  w.button("Looter: Anna")
 
   w.stuck = true
   w.command("ml Bo Second")
@@ -340,31 +337,27 @@ test("shows boss jobs and posts one boss to raid chat", function()
   w.button("Raid 1"):Click()
   w.raid = true
   w.join("Kev Stoneward")
-  local function row(text)
-    for _, x in ipairs(w.widgets) do
-      if rawget(x, "note") and x.shown and x.name.text == text then return x end
-    end
-    error("there is no row called " .. text)
-  end
   w.pass(1)
-  row("Boss jobs"):Click()
-  has(w.rows(), "Interrupt Shriek (Skull): Call your turn")
-  has(w.rows(), "    1. Kev Stoneward\n")
-  has(w.rows(), "    2. open\n")
-  has(w.rows(), "    3. Sela Ashwind: not in the group")
-  has(w.rows(), "Whole raid\nPull trash\n    Moro Dawnhoof")
+  w.button("Boss jobs"):Click()
+  same(w.rows(), "Interrupt Shriek: on Skull\n1. Kev Stoneward\n2. open\n"
+    .. "3. Sela Ashwind: not in the group\nCall your turn")
 
-  row("Kathris").invite:Click()
+  w.button("Post these jobs to raid chat"):Click()
   w.pass(5)
   same(table.concat(w.said, "\n"), "RAID: Jobs for Kathris:\nRAID: {skull} Interrupt Shriek: "
     .. "1. Kev Stoneward, 2. open, 3. Sela Ashwind (not here). Call your turn")
 
   w.locked, w.said = true, {}
-  row("Whole raid").invite:Click()
+  w.button("Whole raid"):Click()
+  same(w.rows(), "Pull trash\nMoro Dawnhoof")
+  w.button("Post these jobs to raid chat"):Click()
   has(w.LC.Actions.notice, "does not let addons post here")
   same(w.LC.Window.copy.box:GetText(), "Jobs for the whole raid:\nPull trash: Moro Dawnhoof")
-  row("Boss jobs"):Click()
-  has(w.rows(), "Missing (1)")
+  w.button("Raid"):Click()
+  has(w.rows(), "Sela: missing")
+  w.paste(nightOf({ "Moro Dawnhoof" }, "n-3"))
+  w.button("Boss jobs"):Click()
+  has(w.rows(), "No boss jobs yet")
 end)
 
 test("cuts long jobs into messages the game accepts", function()

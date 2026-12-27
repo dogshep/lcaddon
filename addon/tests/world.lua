@@ -2,8 +2,8 @@
 -- It does not show how WoW Forever behaves, so releases are also checked in the game.
 local World = {}
 
-local function widget(world, kind)
-  local w = { kind = kind, shown = true, scripts = {}, text = "" }
+local function widget(world, kind, parent)
+  local w = { kind = kind, parent = parent, shown = true, scripts = {}, text = "" }
   local special = {
     SetScript = function(self, name, run) self.scripts[name] = run end,
     SetText = function(self, text) self.text = text end,
@@ -18,12 +18,25 @@ local function widget(world, kind)
     IsShown = function(self) return self.shown end,
     SetShown = function(self, on) if on then self:Show() else self:Hide() end end,
     SetEnabled = function(self, on) self.enabled = on and true or false end,
-    CreateFontString = function() return widget(world, "FontString") end,
+    CreateFontString = function(self)
+      local text = widget(world, "FontString", self)
+      table.insert(world.texts, text)
+      return text
+    end,
+    CreateTexture = function() return widget(world, "Texture") end,
+    GetTextWidth = function(self) return #self.text * 7 end,
+    GetFrameLevel = function() return 1 end,
+    GetHeight = function() return 0 end,
+    GetVerticalScroll = function() return 0 end,
+    GetVerticalScrollRange = function() return 0 end,
     RegisterEvent = function(self, event)
       world.listeners[event] = world.listeners[event] or {}
       table.insert(world.listeners[event], self)
     end,
-    Click = function(self) self.scripts.OnClick(self) end,
+    Click = function(self)
+      assert(self.enabled ~= false, "this button is off: " .. self.text)
+      self.scripts.OnClick(self)
+    end,
   }
   return setmetatable(w, {
     __index = function(_, key)
@@ -39,7 +52,7 @@ end
 -- online: names that can be invited. Everyone accepts after a second, unless declines[name].
 function World.new(player, online)
   local world = {
-    clock = 0, timers = {}, listeners = {}, widgets = {}, raid = false, combat = false,
+    clock = 0, timers = {}, listeners = {}, widgets = {}, texts = {}, raid = false, combat = false,
     leader = player, invited = {}, declines = {}, online = {}, moves = 0,
     people = { { name = player, group = 1 } },
   }
@@ -102,8 +115,10 @@ function World.new(player, online)
   env.ERR_BAD_PLAYER_NAME_S = "Cannot find player '%s'."
   env.ERR_DECLINE_GROUP_S = "%s declines your group invitation."
   env.ERR_ALREADY_IN_GROUP_S = "%s is already in a group."
-  env.CreateFrame = function(kind, name)
-    local w = widget(world, kind)
+  env.CreateFont = function() return widget(world, "Font") end
+  env.GameTooltip = widget(world, "GameTooltip")
+  env.CreateFrame = function(kind, name, parent)
+    local w = widget(world, kind, parent)
     table.insert(world.widgets, w)
     if name then env[name] = w end
     return w
@@ -210,9 +225,14 @@ function World.new(player, online)
   world.env, world.LC = env, LC
 
   function world.command(text) env.SlashCmdList.LASTCALLRAIDS(text) end
+  local function visible(w)
+    return not w or w.shown and visible(w.parent)
+  end
+  -- "Invite" also finds "Invite 3".
   function world.button(text)
     for _, w in ipairs(world.widgets) do
-      if w.kind == "Button" and w.text == text and w.shown then return w end
+      local shows = w.text:match("^(Invite) %d+$") or w.text
+      if w.kind == "Button" and shows == text and visible(w) then return w end
     end
     error("there is no button called " .. text)
   end
@@ -220,11 +240,25 @@ function World.new(player, online)
   function world.rows()
     local rows = {}
     for _, w in ipairs(world.widgets) do
-      if rawget(w, "note") and w.shown then
+      if rawget(w, "note") and w.name.text ~= "" and visible(w) then
         rows[#rows + 1] = w.name.text .. (w.note.text ~= "" and (": " .. w.note.text) or "")
       end
     end
     return table.concat(rows, "\n")
+  end
+  -- The visible row or tile that shows this text.
+  function world.row(text)
+    for _, w in ipairs(world.widgets) do
+      if rawget(w, "note") and w.name.text == text and visible(w) then return w end
+    end
+    error("there is no row called " .. text .. " in:\n" .. world.rows())
+  end
+  -- Any other text in the window, such as the count above the groups.
+  function world.shows(text)
+    for _, w in ipairs(world.texts) do
+      if w.text:find(text, 1, true) and visible(w) then return true end
+    end
+    return false
   end
   function world.paste(text)
     world.button("Paste night"):Click()

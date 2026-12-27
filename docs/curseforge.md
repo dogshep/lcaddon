@@ -49,7 +49,8 @@ and the addon compares it with the people in your group.
 - **Master Looter:** make anyone in the raid the Master Looter, not only the leader.
 - **Boss jobs:** see who does what on each boss, and post it to raid chat with one button.
 
-The addon never removes anyone from the raid, and only posts in chat when you select **Post**.
+The addon never removes anyone from the raid, and only posts in chat when you select
+**Post these jobs to raid chat**.
 
 ### Who it is for
 

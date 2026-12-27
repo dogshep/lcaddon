@@ -2,6 +2,13 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.0
+
+- A new neon look, with a tab for the raid and one for the boss jobs.
+- See the raid as its groups, with who is missing and who has to move.
+- Point at someone to see their spec, and why an invite did not work. Click a missing person to
+  invite only them.
+
 ## 0.3.0
 
 - The addon is now called Last Call Raids, because another addon is called Last Call. If you have a
