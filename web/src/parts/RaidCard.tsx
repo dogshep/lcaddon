@@ -3,7 +3,6 @@ import {
   pugNeeds,
   type Raid,
   type RaidNotes,
-  type Reserve,
   raidNotes,
   type Slots,
 } from '@raid/shared';
@@ -53,14 +52,6 @@ const STATUS_WORDS = {
   bench: 'Bench',
   absent: 'Not coming',
 };
-
-export const Items = ({ reserves }: { reserves: Reserve[] }) => (
-  <span className="items">
-    {reserves.map((r) => (
-      <span key={r.itemId}>{r.item}</span>
-    ))}
-  </span>
-);
 
 export function PersonLine(props: {
   person: Person;

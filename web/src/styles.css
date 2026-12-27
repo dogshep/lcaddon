@@ -419,10 +419,29 @@ fieldset.panel legend {
   gap: 0.25rem 0.4rem;
 }
 
-.items span {
+.items > * {
   background: var(--ground);
+  border: 1px solid transparent;
   border-radius: 6px;
   padding: 0.1rem 0.5rem;
+}
+
+/* Reserved by more than one person */
+.shared-item {
+  min-height: 0;
+  border-color: var(--accent);
+  text-align: left;
+}
+
+.shared-item .count {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.shared-item[aria-pressed="true"],
+.shared-item[aria-pressed="true"] .count {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .contested li,

@@ -139,6 +139,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 - **FR-003**: Officers MUST be able to paste a softres.it export, or add a person by hand, if automatic reading fails.
 - **FR-026**: On a night without a Raid-Helper signup, officers MUST be able to add everyone who reserved on softres.it in one press. Each person keeps the Discord user, class and spec from the sheet. Nobody already on the list is added again or changed, and someone whose Discord user has two characters is added once, with the other left for an officer. The page MUST name anyone whose spec it does not know. Officers can remove anyone they added.
 - **FR-004**: The page MUST show signups, reserves, rosters, bench, open spots and flags together.
+- **FR-027**: The signup list MUST mark each item that more than one person reserved with how many people reserved it, and let anyone highlight everyone who reserved it. People who aren't coming don't count.
 - **FR-005**: The page MUST show when its data was last updated and keep the last good data if a refresh fails.
 - **FR-006**: Anyone with the page link MUST be able to view it without an account.
 - **FR-007**: The tool MUST match signups to reserves by the Discord user both sites already record. For anyone it cannot match, it MUST let an officer match them once and remember it.

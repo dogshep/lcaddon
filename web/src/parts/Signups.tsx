@@ -1,7 +1,7 @@
-import type { MatchResult, Person } from '@raid/shared';
+import type { MatchResult, Person, Reserve } from '@raid/shared';
 import { useState } from 'react';
 import { plural } from '../format.ts';
-import { Items, PersonLine } from './RaidCard.tsx';
+import { PersonLine } from './RaidCard.tsx';
 
 interface Props {
   signups: Person[];
@@ -16,8 +16,41 @@ interface Props {
   onAddReservers?: () => Promise<unknown>;
 }
 
+/** An item more than one person reserved shows how many, and selecting it lights up every copy. */
+function Items(props: {
+  reserves: Reserve[];
+  /** Names of the people who reserved each item. */
+  wanted: Map<number, string[]>;
+  lit: number | null;
+  onLight: (item: number | null) => void;
+}) {
+  const { reserves, wanted, lit, onLight } = props;
+  return (
+    <span className="items">
+      {reserves.map((r) => {
+        const names = wanted.get(r.itemId) ?? [];
+        return names.length > 1 ? (
+          <button
+            key={r.itemId}
+            type="button"
+            className="shared-item"
+            aria-pressed={lit === r.itemId}
+            title={`Reserved by ${names.join(', ')}`}
+            onClick={() => onLight(lit === r.itemId ? null : r.itemId)}
+          >
+            {r.item} <span className="count">×{names.length}</span>
+          </button>
+        ) : (
+          <span key={r.itemId}>{r.item}</span>
+        );
+      })}
+    </span>
+  );
+}
+
 export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddReservers }: Props) {
   const [adding, setAdding] = useState(false);
+  const [lit, setLit] = useState<number | null>(null);
   const reservesOf = (id: string) =>
     sheets.flatMap(({ result }) => result.people.find((p) => p.id === id)?.reserves ?? []);
   const coming = signups.filter((p) => p.status !== 'absent');
@@ -25,6 +58,16 @@ export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddR
   const unmatched = sheets.flatMap(({ id, result }) =>
     result.unmatched.map((u) => ({ ...u, key: `${id}/${u.character}` })),
   );
+  const wanted = new Map<number, string[]>();
+  const count = (name: string, reserves: Reserve[]) => {
+    // Two sheets can hold the same item for one person, who still counts once.
+    for (const item of new Set(reserves.map((r) => r.itemId))) {
+      wanted.set(item, [...(wanted.get(item) ?? []), name]);
+    }
+  };
+  for (const p of coming) count(p.name, reservesOf(p.id));
+  for (const u of unmatched) count(u.character, u.reserves);
+  const shared = { wanted, lit, onLight: setLit };
   const unknownSpec = coming.filter((p) => !p.role);
   return (
     <section className="panel">
@@ -33,6 +76,11 @@ export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddR
         {plural(coming.length, 'person', 'people')} signed up.
         {sheets.length > 0 && without.length > 0 && ` ${without.length} without reserves.`}
       </p>
+      {[...wanted.values()].some((names) => names.length > 1) && (
+        <p className="muted">
+          A number means that many people reserved the item. Select it to see them all.
+        </p>
+      )}
       {onAddReservers && unknownSpec.length > 0 && (
         <p className="warn">
           Select these people to pick their class and spec:{' '}
@@ -66,7 +114,7 @@ export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddR
             {unmatched.map((u) => (
               <li key={u.key}>
                 <span className={`name ${u.className.toLowerCase()}`}>{u.character}</span>
-                <Items reserves={u.reserves} />
+                <Items reserves={u.reserves} {...shared} />
                 {onMatch && (
                   <select
                     aria-label={`Who is ${u.character}?`}
@@ -101,7 +149,12 @@ export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddR
                 </div>
               )}
               {reserves.length > 0 ? (
-                <Items reserves={reserves} />
+                <Items
+                  reserves={reserves}
+                  {...shared}
+                  // Someone who isn't coming isn't competing for the item.
+                  wanted={p.status === 'absent' ? new Map() : wanted}
+                />
               ) : (
                 sheets.length > 0 && <span className="muted">No reserves</span>
               )}

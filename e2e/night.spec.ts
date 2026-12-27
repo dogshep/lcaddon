@@ -59,6 +59,26 @@ test('an officer adds everyone who reserved when signups are elsewhere', async (
   await expect(raid(page, 1)).toContainText('13 of 20');
 });
 
+test('anyone sees which items several people reserved', async ({ page, browser }) => {
+  await planNight(page);
+  const visitor = await asRaider(browser, page.url());
+  const list = visitor.locator('section', {
+    has: visitor.getByRole('heading', { name: 'Signups and reserves' }),
+  });
+  const shared = list.getByRole('button', { name: /×\d+$/ }).first();
+  const name = (await shared.innerText()).trim();
+  const copies = list.getByRole('button', { name, exact: true });
+  await expect(copies).toHaveCount(Number(name.split('×')[1]));
+
+  await shared.click();
+  for (const copy of await copies.all()) {
+    await expect(copy).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(list.locator('[aria-pressed="true"]')).toHaveCount(await copies.count());
+  await shared.click();
+  await expect(list.locator('[aria-pressed="true"]')).toHaveCount(0);
+});
+
 test('the Last Call title goes to the home page', async ({ page, browser }) => {
   await planNight(page);
   const visitor = await asRaider(browser, page.url());
