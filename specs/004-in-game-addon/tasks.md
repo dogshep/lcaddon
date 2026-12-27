@@ -2,7 +2,7 @@
 
 **Input**: [plan.md](./plan.md), [spec.md](./spec.md), [night text](./contracts/night-text.md), [API](./contracts/api.md), [data model](./data-model.md)
 
-No feature code starts before Shep approves the plan. `[P]` tasks can be done side by side.
+No feature code starts before Shep approves the plan. Start from `main` after PR 21, which splits the night files, is merged. `[P]` tasks can be done side by side.
 
 ## Phase 1: Find out
 
@@ -14,7 +14,7 @@ No feature code starts before Shep approves the plan. `[P]` tasks can be done si
 ## Phase 2: In-game names (US1)
 
 - [ ] T003 [US1] Write tests, then pick each person's name in `shared/src/characters.ts`
-- [ ] T004 [US1] Save names with `PUT /characters` in `api/src/nights.ts` and `api/src/router.ts`, with an activity entry and tests. Skip if 002 already built it
+- [ ] T004 [US1] Save names with `PUT /characters` in `api/src/nights/people.ts` and `api/src/router.ts`, with an activity entry and tests. Skip if 002 already built it
 - [ ] T005 [US1] List rostered people without a name, with a box for each, in `web/src/parts/CopyRosters.tsx`
 
 ## Phase 3: Copy for Gargul (US2) 🎯 Release 1
