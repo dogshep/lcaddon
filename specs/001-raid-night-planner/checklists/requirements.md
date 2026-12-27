@@ -31,4 +31,4 @@
 
 ## Notes
 
-- FR-024 and FR-025 wait for Shep's answers. Planning starts after that.
+- FR-024 waits for Shep's answer. Planning starts after that.

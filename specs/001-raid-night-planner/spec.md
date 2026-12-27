@@ -168,7 +168,7 @@ An officer opens past nights and downloads them as a spreadsheet.
 **Needs an answer**
 
 - **FR-024**: Reserves MUST apply to [NEEDS CLARIFICATION: is there one sheet for the whole week, with the same 2 reserves on Tuesday and Thursday, or a new sheet each night?]
-- **FR-025**: Thursday MUST [NEEDS CLARIFICATION: continue each Tuesday raid with the same group, or start with new groups?] User Story 4 assumes the same groups continue.
+- **FR-025**: On Thursday, each raid MUST continue Tuesday's raid with the same group. New people MAY fill its open spots.
 
 ### Key Entities
 
