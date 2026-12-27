@@ -105,7 +105,7 @@ export function easternTime(date: string, time: string): string {
 
 const addDays = (date: string, days: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
-const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
+export const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
 
 export function onDate(raid: WeeklyRaid, date: string): RaidDate {
   const before = (raid.weekday - raid.opensWeekday + 7) % 7 || 7;

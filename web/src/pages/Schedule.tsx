@@ -149,8 +149,8 @@ export function SchedulePage() {
         <a href="/">All raid nights</a>
       </header>
       <p>
-        Signups for these raids are posted for you. Raids of the same kind in one raid week share a
-        softres.it sheet.
+        Signups for these raids are posted for you. Tuesday and Thursday raids of the same kind
+        share the week's softres.it sheet. Other days get their own.
       </p>
       {error && (
         <p className="problem" role="alert">

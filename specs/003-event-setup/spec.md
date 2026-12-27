@@ -171,7 +171,7 @@ officers then choose it like any other raid.
 
 ## Changes made while building
 
-- Every night of one raid in the same raid week shares one sheet. Officers do not choose this for each weekly raid.
+- Tuesday and Thursday nights of one raid in the same raid week share one sheet by default. Any other day gets a new sheet, unless an officer picks another in the Create form.
 - A weekly raid has one kind of raid and a number of raids. They are always named Raid 1, Raid 2 and so on, so Thursday continues Tuesday without anyone matching names.
 - A night an officer already made for the same raid and day counts as posted.
 

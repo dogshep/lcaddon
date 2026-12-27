@@ -182,6 +182,19 @@ describe('posting the weekly raids', () => {
     expect(raidHelper.posted[1]?.description).toContain('https://softres.it/raid/Sheet0');
   });
 
+  it('gives a raid on any other day its own sheet, without waiting for Tuesday', async () => {
+    await add('tue');
+    await add('sat', { weekday: 6, opensWeekday: 1 });
+    raidHelper.mode = 'refuses';
+    at('2027-01-11T23:17:00Z');
+    await hourlyCheck();
+    expect(await on('2027-01-16')).toMatchObject({ state: 'failed' });
+    raidHelper.mode = 'fine';
+    at('2027-01-12T00:17:00Z');
+    expect(await hourlyCheck()).toEqual({ posted: 2, failed: 0 });
+    expect(raidHelper.posted.map((e) => e.softresId)).toEqual(['Sheet0', 'Sheet1']);
+  });
+
   it('posts a date early when an officer asks, then never again', async () => {
     await save('tue');
     expect((await act('tue', '2027-01-12', 'post')).status).toBe(200);

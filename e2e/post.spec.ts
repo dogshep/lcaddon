@@ -10,7 +10,7 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   // Each run needs its own title, because the same raid is never posted twice.
   const title = `Hyjal ${Date.now()}`;
   await page.getByLabel('Title').fill(title);
-  await page.getByLabel('Raid starts (your time)').fill('2032-01-07T20:00');
+  await page.getByLabel('Raid starts (your time)').fill('2032-01-06T20:00');
   await page.getByLabel('softres.it sheet').selectOption('Make a new sheet');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.getByText('New, 2 per character')).toBeVisible();
@@ -24,11 +24,13 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
     'https://softres.it/raid/Ab12Cd34',
   );
 
+  // Thursday shares Tuesday's sheet. Any other day starts with a new one.
   await page.goto('/');
+  const chosen = page.getByLabel('softres.it sheet').locator('option:checked');
+  await page.getByLabel('Raid starts (your time)').fill('2032-01-08T20:00');
+  await expect(chosen).toContainText('Same as Hyjal');
   await page.getByLabel('Raid starts (your time)').fill('2032-01-09T20:00');
-  await expect(page.getByLabel('softres.it sheet').locator('option:checked')).toContainText(
-    'Same as Hyjal',
-  );
+  await expect(chosen).toHaveText('Make a new sheet');
   // 8 PM in the test browser's time is still the same day in Eastern time.
   await expect(page.getByLabel('Title')).toHaveValue('Hyjal Summit, Fri Jan 9');
 });

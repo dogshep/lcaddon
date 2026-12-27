@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type Person, type SaveEntry, saveFor, splitNight, weekOf } from '../src/index.ts';
+import {
+  type Person,
+  type SaveEntry,
+  saveFor,
+  sharesSheet,
+  splitNight,
+  weekOf,
+} from '../src/index.ts';
 import { crowd, EMPTY, ids, NO_RULES, raid, twoHyjals } from './people.ts';
 
 describe('the raid week', () => {
@@ -12,6 +19,18 @@ describe('the raid week', () => {
     ['2027-07-06T14:00:00Z', '2027-07-06'],
   ])('puts %s in the week of %s', (time, week) => {
     expect(weekOf(time)).toBe(week);
+  });
+});
+
+describe('sharing a softres.it sheet', () => {
+  const TUESDAY = '2026-12-30T01:00:00Z'; // 8 PM Eastern on Tuesday, Dec 29
+  it.each([
+    ['Thursday that week', '2027-01-01T01:00:00Z', true],
+    ['Friday that week', '2027-01-01T16:53:00Z', false],
+    ['Tuesday a week later', '2027-01-06T01:00:00Z', false],
+  ])('%s: %s', (_, time, shares) => {
+    expect(sharesSheet(TUESDAY, time)).toBe(shares);
+    expect(sharesSheet(time, TUESDAY)).toBe(shares);
   });
 });
 

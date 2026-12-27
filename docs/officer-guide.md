@@ -6,8 +6,9 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 ## Before the raid
 
 1. On the front page, choose the kind of night and **Create the signup and sheet**. Check the
-   preview, then select **Post to Discord**. For Thursday, pick Tuesday's sheet so both nights share
-   it. If you made the signup and sheet yourself, choose **Paste links I already have**.
+   preview, then select **Post to Discord**. Tuesday and Thursday share a sheet
+   unless you pick another. Any other day starts with a new one. If you made the signup and sheet
+   yourself, choose **Paste links I already have**.
 2. Under **Reserved but not signed up**, tell the page who anyone it couldn't match is. It
    remembers them.
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and

@@ -6,10 +6,10 @@ import {
   raidDates,
   type ScheduledDate,
   type ScheduleView,
+  sharesSheet,
   shortDate,
   WEEKDAYS,
   type WeeklyRaid,
-  weekOf,
 } from '@raid/shared';
 import { z } from 'zod';
 import { hash, matches } from '../auth/officer.ts';
@@ -91,7 +91,7 @@ function waitsFor(w: World, raid: WeeklyRaid, day: RaidDate): string | null {
     for (const { date, startTime } of raidDates(other, new Date(day.startTime), -6, 0)) {
       if (
         startTime < day.startTime &&
-        weekOf(startTime) === weekOf(day.startTime) &&
+        sharesSheet(startTime, day.startTime) &&
         new Date(startTime) > w.now &&
         !other.skipped.includes(date) &&
         w.postings.get(postingId(other, date))?.state !== 'posted' &&
@@ -278,11 +278,11 @@ async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
   }
   const blocked = waitsFor(w, raid, day);
   if (blocked) throw new UserError(409, blocked);
-  // One sheet covers the whole raid week, whichever night was posted first.
+  // One sheet covers Tuesday and Thursday, whichever was posted first.
   const sheetNight = w.nights
     .filter(
       (n) =>
-        weekOf(n.startTime) === weekOf(day.startTime) &&
+        sharesSheet(n.startTime, day.startTime) &&
         n.raids.some((r) => r.typeId === raid.typeId && r.sheetId),
     )
     .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
