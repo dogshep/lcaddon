@@ -137,3 +137,6 @@ export const shortDate = (iso: string) =>
       day: 'numeric',
     })
     .replace(',', '');
+
+export const raidTime = (iso: string) =>
+  `${new Date(iso).toLocaleTimeString('en-US', { timeZone: GUILD_ZONE, hour: 'numeric', minute: '2-digit' })} Eastern`;

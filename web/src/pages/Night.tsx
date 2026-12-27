@@ -17,6 +17,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf, officerKey } from '../api.ts';
 import { ago, raidDate, raidTime } from '../format.ts';
+import { PostRosters } from '../parts/PostRosters.tsx';
 import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { FinishNight, type Send, SpecSelect, specOf, Tools } from '../parts/Tools.tsx';
@@ -70,6 +71,7 @@ export function NightPage({ id }: { id: string }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [finishing, setFinishing] = useState(false);
+  const [posting, setPosting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now);
 
@@ -148,6 +150,7 @@ export function NightPage({ id }: { id: string }) {
   const { night } = view;
   const officer = view.officer !== null;
   const notes = view.officer?.notes ?? {};
+  const discordPost = view.officer?.discordPost;
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const editable = officer && night.status === 'open';
@@ -338,6 +341,17 @@ export function NightPage({ id }: { id: string }) {
                 {draft ? 'Save and lock' : 'Lock rosters'}
               </button>
             )}
+            {!finished && placedIds(view.rosters).size > 0 && (
+              // Unsaved changes would not be in the post.
+              <button
+                type="button"
+                className={locked && !discordPost?.sent ? 'main' : undefined}
+                disabled={busy !== '' || draft !== null}
+                onClick={() => setPosting(true)}
+              >
+                {discordPost?.sent ? 'Update rosters in Discord' : 'Post rosters to Discord'}
+              </button>
+            )}
             <button
               type="button"
               onClick={async () => {
@@ -427,6 +441,19 @@ export function NightPage({ id }: { id: string }) {
           is not finished. Finish it first, so everyone stays in the raid they started this week.
         </p>
       ))}
+      {discordPost?.sent && !finished && (
+        <p className={discordPost.sent.changed ? 'problem' : 'muted'} role="status">
+          {discordPost.sent.changed
+            ? 'The rosters changed since they were posted in Discord.'
+            : `Rosters posted in Discord ${ago(discordPost.sent.at, now)}.`}{' '}
+          <a href={discordPost.sent.link} target="_blank" rel="noreferrer">
+            Open the post
+          </a>
+        </p>
+      )}
+      {posting && !draft && !finished && (
+        <PostRosters view={view} send={send} onClose={() => setPosting(false)} />
+      )}
       {finishing && locked && (
         <FinishNight view={view} send={send} onClose={() => setFinishing(false)} />
       )}

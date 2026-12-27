@@ -35,7 +35,15 @@ export interface NightView {
     unfinished: NightSummary[];
     /** The guild's Google Sheet, or null while it is not set up. */
     google: { link: string; writtenAt: string | null; error: string | null } | null;
+    discordPost: RosterPostState;
   } | null;
+}
+
+export interface RosterPostState {
+  /** Whether the Discord webhook is saved in Azure. */
+  ready: boolean;
+  /** The post made earlier. `changed` means the rosters are no longer what it says. */
+  sent: { at: string; link: string; changed: boolean } | null;
 }
 
 export interface NightSummary {
@@ -53,6 +61,8 @@ export interface SettingsView {
   targets: Record<string, Targets>;
   /** Whether the Raid-Helper key is saved in Azure. The key itself is never sent. */
   hasRaidHelperKey: boolean;
+  /** Whether the webhook for posting rosters is saved in Azure. It is never sent either. */
+  hasDiscordWebhook: boolean;
   /** Where new signups are posted, once an officer has set it up. */
   discord: { channelLink: string } | null;
   /** `email` is null until the Google key is saved in Azure. */

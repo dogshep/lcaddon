@@ -78,6 +78,19 @@ export function DiscordForm(props: {
         {busy ? 'Saving…' : 'Save Discord setup'}
       </button>
       {note && <p role="status">{note}</p>}
+      <p className="muted">
+        {settings.hasDiscordWebhook ? (
+          'Posting rosters is set up.'
+        ) : (
+          <>
+            Posting rosters needs its own{' '}
+            <a href="https://github.com/dogshep/lcaddon/blob/main/docs/azure-setup.md#let-the-planner-post-rosters">
+              setup steps
+            </a>
+            , once.
+          </>
+        )}
+      </p>
     </form>
   );
 }

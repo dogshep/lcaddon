@@ -1,5 +1,6 @@
 import { RAID_HELPER_SPECS } from '@raid/shared';
 import type { Fetcher } from '../imports/fetch.ts';
+import type { DiscordWebhook } from '../setup/discord-webhook.ts';
 import type { RaidHelper } from '../setup/raid-helper-api.ts';
 
 /** Made-up people in the formats the two sites send, for trying the page without real data. */
@@ -28,6 +29,7 @@ const discordId = (i: number) => String(800000000000000000n + BigInt(i));
 const event = (url: string) =>
   JSON.stringify({
     title: 'Hyjal Summit (made-up people)',
+    channelId: '710000000000000009',
     serverId: '700000000000000001',
     templateId: 'wowforever',
     leaderId: discordId(0),
@@ -76,3 +78,16 @@ export const sampleRaidHelper: RaidHelper = async (method) => ({
       : { postedEvents: [] },
   ),
 });
+
+/** Pretends to post rosters. Nothing leaves your computer. */
+export const sampleDiscord: DiscordWebhook = {
+  id: '720000000000000001',
+  call: async (method) => ({
+    status: 200,
+    text: JSON.stringify(
+      method === 'GET'
+        ? { channel_id: '710000000000000001', guild_id: '700000000000000001' }
+        : { id: '730000000000000001', channel_id: '710000000000000009' },
+    ),
+  }),
+};

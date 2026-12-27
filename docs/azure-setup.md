@@ -34,6 +34,21 @@ After that, every change merged to `main` goes online once its checks pass.
 
 Without this key, pasting links still works.
 
+## Let the planner post rosters
+
+1. In Discord, open the settings of the forum (or channel) your signups go to, then
+   **Integrations > Webhooks > New Webhook**. You need the Manage Webhooks permission. Name it, for
+   example "Last Call rosters", and select **Copy Webhook URL**.
+2. In the Static Web App, open **Environment variables**, add `DISCORD_WEBHOOK` with that address as
+   its value, and select **Apply**. Anyone who has the address can post in your forum, so treat it
+   like a key.
+3. Post the rosters of a test night, and check that they land under its signup.
+
+A webhook only reaches the forum it was made in. If signups move to another forum, change the
+webhook's channel in Discord. Posts made with an earlier webhook can't be updated by a new one.
+
+Without a webhook, **Copy link for raiders** still works.
+
 ## Post weekly raids automatically
 
 GitHub calls the planner once an hour, and the planner posts what is due.

@@ -14,6 +14,13 @@ it('has an entry for every call that changes something', async () => {
           status: 200,
           text: JSON.stringify({ status: 'success', event: { id: EVENT, softresId: 'Ab12Cd34' } }),
         };
+  w.services.discord = {
+    id: '720000000000000001',
+    call: async () => ({
+      status: 200,
+      text: JSON.stringify({ id: EVENT, channel_id: EVENT, guild_id: SERVER }),
+    }),
+  };
   const missing = new Set(CHANGES);
   for (const path of NOT_CHANGES) {
     for (const route of CHANGES) if (route.path.test(path)) missing.delete(route);
@@ -68,6 +75,9 @@ it('has an entry for every call that changes something', async () => {
       benched: [],
     },
   });
+  const { nightVersion, rostersVersion }: NightView = await call('GET', `nights/${id}`);
+  const siteUrl = 'https://example.com';
+  await change('POST', `nights/${id}/rosters/post`, { nightVersion, rostersVersion, siteUrl });
   await change('POST', `nights/${id}/google-sheet`);
   const locked: NightView = await change('PATCH', `nights/${id}`, {
     version: view.nightVersion,

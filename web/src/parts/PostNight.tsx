@@ -1,4 +1,4 @@
-import { easternDate, type NightSummary, shortDate, weekOf } from '@raid/shared';
+import { easternDate, type NightSummary, nightLabel, shortDate, weekOf } from '@raid/shared';
 import { type FormEvent, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { raidDate, raidTime } from '../format.ts';
@@ -9,10 +9,6 @@ import {
   toLocalInput,
   toRaidInput,
 } from './RaidsForm.tsx';
-
-/** Titles usually hold the date already. */
-const nightLabel = ({ title, startTime }: NightSummary) =>
-  title.includes(shortDate(startTime)) ? title : `${title}, ${shortDate(startTime)}`;
 
 /** Posts the Raid-Helper signup and makes its softres.it sheet, after a preview. */
 export function PostNight(props: {

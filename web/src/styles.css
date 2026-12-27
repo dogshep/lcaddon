@@ -310,6 +310,39 @@ fieldset.panel legend {
   font-weight: 600;
 }
 
+/* Roughly how Discord shows the post */
+.discord-post {
+  display: grid;
+  gap: 0.75rem;
+  background: var(--ground);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.discord-post section {
+  display: grid;
+  gap: 0.25rem;
+  background: var(--raised);
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+}
+
+.discord-post h3,
+.discord-post h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.discord-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
 /* Raids */
 
 .raids {

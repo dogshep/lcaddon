@@ -37,7 +37,9 @@ import {
 import type { Fetcher } from './imports/fetch.ts';
 import { eventIdFrom, readEvent } from './imports/raid-helper.ts';
 import { parseReserves, readSheet, sheetIdFrom } from './imports/softres.ts';
+import type { DiscordWebhook } from './setup/discord-webhook.ts';
 import { channelLink, type RaidHelper } from './setup/raid-helper-api.ts';
+import { postState } from './setup/roster-message.ts';
 import { type Store, update, VersionConflict } from './storage/store.ts';
 
 export interface Services {
@@ -45,6 +47,8 @@ export interface Services {
   get: Fetcher;
   /** Null until the Raid-Helper key is saved in Azure. */
   raidHelper: RaidHelper | null;
+  /** Null until the webhook for posting rosters is saved in Azure. */
+  discord: DiscordWebhook | null;
   google: GoogleSheets | null;
   /** Lets the automatic check run, and nothing else. */
   scheduleKey: string | undefined;
@@ -207,7 +211,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
   const here = new Set(signups.map((x) => x.id));
-  return {
+  const data: NightView = {
     night: night.value,
     nightVersion: night.version,
     signups,
@@ -226,25 +230,29 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     ),
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
-    officer: officer
-      ? {
-          pairs: settings.pairs,
-          settingsVersion,
-          notes: Object.fromEntries(
-            Object.entries(notes?.value ?? {}).flatMap(([person, { text }]) =>
-              text ? [[person, text]] : [],
-            ),
-          ),
-          unfinished: await unfinishedBefore(s, night.value),
-          google: settings.spreadsheetId
-            ? {
-                link: spreadsheetLink(settings.spreadsheetId),
-                writtenAt: tab?.value.writtenAt ?? null,
-                error: tab?.value.error ?? null,
-              }
-            : null,
-        }
-      : null,
+    officer: null,
+  };
+  if (!officer) return data;
+  return {
+    ...data,
+    officer: {
+      pairs: settings.pairs,
+      settingsVersion,
+      notes: Object.fromEntries(
+        Object.entries(notes?.value ?? {}).flatMap(([person, { text }]) =>
+          text ? [[person, text]] : [],
+        ),
+      ),
+      unfinished: await unfinishedBefore(s, night.value),
+      google: settings.spreadsheetId
+        ? {
+            link: spreadsheetLink(settings.spreadsheetId),
+            writtenAt: tab?.value.writtenAt ?? null,
+            error: tab?.value.error ?? null,
+          }
+        : null,
+      discordPost: await postState(s, data),
+    },
   };
 }
 
@@ -691,6 +699,7 @@ export async function remove(s: Job, id: string) {
   await s.store.remove('signups', id);
   await s.store.remove('tab', id);
   await s.store.remove('notes', id);
+  await s.store.remove('roster-post', id);
   await s.store.remove('night', id);
   s.did('deleted this night', night);
 }
@@ -885,6 +894,7 @@ function settingsView(s: Services, value: Settings, version: string): SettingsVi
     pairs: value.pairs,
     targets,
     hasRaidHelperKey: s.raidHelper !== null,
+    hasDiscordWebhook: s.discord !== null,
     discord: value.discord ? { channelLink: channelLink(value.discord) } : null,
     google: {
       email: s.google?.email ?? null,

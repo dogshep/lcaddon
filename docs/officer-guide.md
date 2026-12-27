@@ -14,9 +14,13 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    the pugs to look for.
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
    pinned, so splitting again leaves them there.
-5. Select **Save rosters**, then **Copy link for raiders**. That link is safe to post.
+5. Select **Save rosters**. Saving posts nothing in Discord. **Copy link for raiders** gives you a
+   link that is safe to share.
 6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown at
    the top, and nobody moves.
+7. Select **Post rosters to Discord**, check the preview, then **Post rosters**. They appear under
+   the night's signup, and nobody is pinged. You can also post before locking, and the post then
+   says the rosters may still change.
 
 ## After the raid
 
@@ -88,6 +92,11 @@ between their rosters and yours.
 
 The top of the page lists who. Select **Unlock rosters**, make the change, then **Save and lock**.
 
+### I changed the rosters after posting them. What now?
+
+The page says when the Discord post is out of date. Select **Update rosters in Discord**. It changes
+the same post, so raiders never see two versions.
+
 ### Who is listed under "Reserved but not signed up"?
 
 People on the softres.it sheet the planner couldn't match to a signup. If they did sign up, pick their
@@ -99,4 +108,5 @@ Yes. Open the night and select **Reopen night**.
 
 ### Does deleting a raid night delete the Discord post?
 
-No. Delete the Raid-Helper signup, the softres.it sheet and the Google Sheet tab yourself.
+No. Delete the Raid-Helper signup, the roster post, the softres.it sheet and the Google Sheet tab
+yourself.
