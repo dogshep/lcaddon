@@ -632,7 +632,7 @@ async function syncTab(s: Services, spreadsheetId: string, id: string, written: 
  * Syncs the night's tab with the planner. It writes only if something changed, or always with
  * `force`. A problem is saved for the page to show, and stops nothing else.
  */
-export async function writeTab(s: Services, id: string, force = false) {
+async function writeTab(s: Services, id: string, force = false) {
   const { spreadsheetId } = await settingsOf(s);
   if (!spreadsheetId) return;
   const until = () => new Date(s.now().getTime() + TAB_BUSY_MS).toISOString();

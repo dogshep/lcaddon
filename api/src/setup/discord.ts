@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import type { DiscordSetup } from '../auth/officer.ts';
-import { loadSettings } from '../auth/officer.ts';
+import { type DiscordSetup, loadSettings } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
-import { eventIdFrom } from '../imports/raid-helper.ts';
+import { eventAddress, eventIdFrom } from '../imports/raid-helper.ts';
 import { check, type Job } from '../nights.ts';
+import { DiscordId, parse } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 
 const SetupShape = z.object({
@@ -12,8 +12,8 @@ const SetupShape = z.object({
   siteUrl: z.string().regex(/^https?:\/\/[a-z0-9.:-]+$/i),
 });
 const EventShape = z.object({
-  serverId: z.string().regex(/^\d{17,20}$/),
-  leaderId: z.string().regex(/^\d{17,20}$/),
+  serverId: DiscordId,
+  leaderId: DiscordId,
   templateId: z.string().regex(/^[\w-]{1,40}$/),
 });
 
@@ -32,13 +32,9 @@ export function channelFrom(link: string): { serverId: string; channelId: string
 export async function saveDiscord(s: Job, body: unknown) {
   const input = check(SetupShape, body);
   const channel = channelFrom(input.channelLink);
-  const text = await s.get(`https://raid-helper.xyz/api/v4/events/${eventIdFrom(input.eventLink)}`);
-  let event: z.infer<typeof EventShape>;
-  try {
-    event = EventShape.parse(JSON.parse(text));
-  } catch {
-    throw new UserError(502, 'Raid-Helper sent data this tool does not understand');
-  }
+  const text = await s.get(eventAddress(eventIdFrom(input.eventLink)));
+  const event = parse(EventShape, text);
+  if (!event) throw new UserError(502, 'Raid-Helper sent data this tool does not understand');
   if (channel.serverId !== event.serverId) {
     throw new UserError(400, 'The channel and the signup are in different Discord servers');
   }
