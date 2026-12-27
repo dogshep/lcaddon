@@ -2,6 +2,7 @@ import {
   type Person,
   pugNeeds,
   type Raid,
+  type RaidMove,
   type RaidNotes,
   raidNotes,
   type Slots,
@@ -125,6 +126,8 @@ interface Props {
   editable: boolean;
   /** Selects a person while the rosters are locked. Only officers have this. */
   onLocked?: (picked: Picked) => void;
+  /** Who the last split moved, while that is on show. */
+  changes?: RaidMove[];
   picked: Picked | null;
   found: string | null;
   onSpot: (index: number, id: string | null) => void;
@@ -165,6 +168,8 @@ export function RaidCard(props: Props) {
                 {slots.slice(g * 5, g * 5 + 5).map((slot, n) => {
                   const index = g * 5 + n;
                   const person = slot ? people.get(slot.id) : undefined;
+                  const move = person && props.changes?.find((m) => m.id === person.id);
+                  const arrived = move?.joined.includes(raid.name) ? move : undefined;
                   const line = person ? (
                     <>
                       <PersonLine
@@ -173,6 +178,11 @@ export function RaidCard(props: Props) {
                         saved={props.savedElsewhere(person)}
                         note={props.notes[person.id]}
                       />
+                      {arrived && (
+                        <span className="tag moved">
+                          {arrived.left.length > 0 ? `From ${arrived.left.join(' and ')}` : 'New'}
+                        </span>
+                      )}
                       {editable && slot?.pinned && <span className="tag">Pinned</span>}
                     </>
                   ) : (
@@ -181,7 +191,7 @@ export function RaidCard(props: Props) {
                   const isPicked = person && picked?.id === person.id && picked.raidId === raid.id;
                   const classes = `slot${isPicked ? ' picked' : ''}${
                     person && person.id === found ? ' found' : ''
-                  }`;
+                  }${arrived ? ' arrived' : ''}`;
                   return (
                     <li key={index}>
                       {editable ? (

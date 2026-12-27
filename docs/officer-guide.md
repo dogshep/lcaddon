@@ -20,7 +20,8 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and
    the pugs to look for.
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
-   pinned, so splitting again leaves them there.
+   pinned, so splitting again leaves them there. After **Split again**, a list shows who changed raid,
+   who was added and who came out, and those people are marked in the raids until you save or discard.
 5. Select **Save rosters**. Saving posts nothing in Discord. **Copy link for raiders** gives you a
    link that is safe to share.
 6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown at

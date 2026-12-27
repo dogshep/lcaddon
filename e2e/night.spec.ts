@@ -136,6 +136,40 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await expect(raid(visitor, to)).toContainText('14 of 20');
 });
 
+test('splitting again shows what it changed', async ({ page }) => {
+  await planNight(page);
+  const changes = page.getByRole('region', { name: 'What this split changed' });
+  await page.getByRole('button', { name: 'Split into raids' }).click();
+  await expect(raid(page, 1)).toContainText('14 of 20');
+  await expect(changes).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+
+  await page.getByRole('button', { name: 'Split again' }).click();
+  await expect(changes).toContainText('Everyone stays in their raid.');
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(changes).toHaveCount(0);
+
+  await page.getByText('Add a person or an alt by hand').click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Latecomer');
+  await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
+  await page.getByRole('button', { name: 'Add person' }).click();
+  await page.getByRole('button', { name: 'Split again' }).click();
+  await expect(changes).toContainText(/Added to Raid [12]: Latecomer/);
+  const latecomer = page
+    .getByRole('region', { name: /^Raid \d$/ })
+    .getByRole('button', { name: /^Latecomer/ });
+  await expect(latecomer).toContainText('New');
+
+  // Taking them out by hand afterward keeps the list true.
+  await latecomer.click();
+  await page.getByRole('button', { name: 'Take out' }).click();
+  await expect(changes).not.toContainText('Latecomer');
+
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  await expect(changes).toHaveCount(0);
+  await expect(page.locator('.tag.moved')).toHaveCount(0);
+});
+
 test('an officer writes a note that raiders cannot see', async ({ page, browser }) => {
   await planNight(page);
   const signups = page.locator('.signups');

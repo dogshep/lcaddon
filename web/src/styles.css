@@ -394,6 +394,10 @@ fieldset.panel legend {
   background: var(--raised);
 }
 
+.arrived {
+  border-color: var(--accent);
+}
+
 .found {
   outline: 2px solid var(--accent);
   border-radius: 6px;
@@ -407,6 +411,14 @@ fieldset.panel legend {
 .tag {
   font-size: 0.8125rem;
   color: var(--warn);
+}
+
+.tag.moved {
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
 
 .tag.bad {
