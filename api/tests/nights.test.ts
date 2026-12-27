@@ -296,6 +296,26 @@ describe('matching and settings', () => {
     expect((await see(id)).matches).toEqual({});
   });
 
+  it('remembers an in-game name, for officers only', async () => {
+    const id = await newNight();
+    const cato = (await see(id)).signups[2]?.id ?? '';
+    await ok('PUT', 'characters', { person: cato, name: '  Cato   Ironfoot ' });
+    await ok('PUT', 'characters', { person: 'someone-else', name: 'Not Here' });
+    expect((await see(id)).officer?.characters).toEqual({ [cato]: 'Cato Ironfoot' });
+    const open = await handle(w.services, {
+      method: 'GET',
+      path: `nights/${id}`,
+      key: null,
+      body: {},
+    });
+    expect(JSON.stringify(open.body)).not.toContain('Ironfoot');
+    for (const name of ['a;b', 'a|b', 'a\nb', 'x', 'x'.repeat(49)]) {
+      expect((await call('PUT', 'characters', { person: cato, name })).status).toBe(400);
+    }
+    await ok('PUT', 'characters', { person: cato, name: null });
+    expect((await see(id)).officer?.characters).toEqual({});
+  });
+
   it('uses changed targets for new raids', async () => {
     const { version, targets } = await ok<SettingsView>('GET', 'settings');
     const hyjal = targets['hyjal-summit'];

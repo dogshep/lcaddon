@@ -7,12 +7,8 @@
 
 ## Test build (one officer and two helpers)
 
-`/lc check` leads through these and prints ok or FAILED for each.
-
-1. Invite both helpers, become a raid, and move one to another group and back.
-2. Fight something, and read the group's names during the fight.
-3. Have both helpers `/roll` and `/roll 99`. The full names must be recognized.
-4. Set Master Looter, open a body with an uncommon item, and give it to a helper.
+Follow [Check a new game version](../../docs/addon.md#check-a-new-game-version). It covers group moves,
+names during a fight, rolls and master loot. Invites are tested with the Invite button itself.
 
 ## Release 1: Raid
 

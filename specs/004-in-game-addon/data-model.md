@@ -8,7 +8,7 @@ beside `matches`, which ties a signup to a softres.it character and stays as it 
 The name used for a person is the first of these that exists:
 
 1. the name an officer entered
-2. the matched character on softres.it
+2. the matched character on softres.it, if it has a first and a last name
 3. the signup name, marked as not an in-game name
 
 An alt has its own signup id, so mains and alts keep separate names.
@@ -26,7 +26,7 @@ Saved for the whole account in `LastCallDB`:
 | `raid` | Number of the chosen raid |
 | `standIns` | Character in the raid to rostered name, cleared with each new night |
 | `awards` | Awards by night and raid: id, time, item number and link, winner, off-spec, rolls, taken back, traded |
-| `window` | Position and whether it was open |
+| `window` | Position |
 
 Pasting a new copy of the same night keeps its awards. Awards are kept for 60 days, so a forgotten export
 can still be made. The game writes all of this only on logout or reload.

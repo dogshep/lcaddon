@@ -57,9 +57,10 @@ history. See [research](./research.md) for what was checked and what still needs
 5. **Inviting**: one invite every half second, pausing at five people until the game reports a raid. Someone counts as in only when they appear in the group, because the game's replies are unclear. Only the leader can invite, so the button says so for everyone else.
 6. **Sorting**: `Groups.lua` works out the moves first and uses a swap when a group is full. One move at a time, each confirmed by the game. It stops when combat starts and offers to continue after.
 7. **Loot rules**: `LootRules.lua` takes an item, the reserves, the people present and the rolls, and returns who may roll, the order, and ties.
-8. **Awarding**: with the body open, the game gives the item to the winner. The award is recorded only after the game reports the item gone. With the item in the loot master's bags, it goes on the trade list instead.
-9. **Copying loot**: `LootText.lua` writes the [loot text](./contracts/loot-text.md).
-10. **Game calls**: `Game.lua` is the only file that calls the game, so a patch that changes something means one file to fix.
+8. **Download**: each release builds the addon as a zip on the planner's own site, so the two always fit together and no GitHub account is needed.
+9. **Awarding**: with the body open, the game gives the item to the winner. The award is recorded only after the game reports the item gone. With the item in the loot master's bags, it goes on the trade list instead.
+10. **Copying loot**: `LootText.lua` writes the [loot text](./contracts/loot-text.md).
+11. **Game calls**: apart from drawing the window and `/lc check`, `Game.lua` is the only file that calls the game, so a patch that changes something means one file to fix.
 
 `/lastcall` or `/lc` opens the window, `/lc check` prints which game features work, and `/lc loot test`
 runs a practice roll that posts nothing.
@@ -73,7 +74,11 @@ api/src/nights/people.ts          # saves in-game names
 api/src/router.ts                 # the new route
 web/src/parts/CopyRosters.tsx     # missing names and the copy button
 addon/LastCall/LastCall.toc       # name, version and the game's version number
+addon/LastCall/Text.lua           # comparing names
 addon/LastCall/NightText.lua      # reads the paste
+addon/LastCall/Night.lua          # the pasted night and chosen raid
+addon/LastCall/Actions.lua        # inviting and sorting, step by step
+addon/LastCall/Check.lua          # /lc check
 addon/LastCall/Compare.lua        # missing, extra, misplaced
 addon/LastCall/Groups.lua         # which moves put everyone in place
 addon/LastCall/LootRules.lua      # who may roll and who is ahead
