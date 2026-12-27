@@ -22,6 +22,7 @@ const services: Services = {
   get: SAMPLE ? readSample : fetchText,
   raidHelper: SAMPLE ? sampleRaidHelper : connectRaidHelper(process.env.RAID_HELPER_KEY),
   google: SAMPLE ? pretendGoogle : connectGoogle(GOOGLE_KEY, () => new Date()),
+  scheduleKey: process.env.SCHEDULE_KEY,
   now: () => new Date(),
   firstOfficerKey: OFFICER_KEY,
   log: (error) => console.error(error),
@@ -36,6 +37,7 @@ export async function answer(request: IncomingMessage, response: ServerResponse)
     method: request.method ?? 'GET',
     path: (request.url ?? '/').split('?')[0]?.replace(/^\/(api\/)?/, '') ?? '',
     key: request.headers['x-officer-key']?.toString() ?? null,
+    scheduleKey: request.headers['x-schedule-key']?.toString() ?? null,
     body: text ? JSON.parse(text) : undefined,
   });
   response.writeHead(reply.status, { 'content-type': 'application/json' });

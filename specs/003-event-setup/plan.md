@@ -64,7 +64,7 @@ The button and the schedule share these steps. A night made by the button gets a
 ```text
 shared/src/schedule.ts             # due dates, clock changes, sheet sharing
 shared/src/game-data/raids.ts      # adds each raid's softres.it name
-api/src/setup/create-event.ts      # the Raid-Helper call
+api/src/setup/raid-helper-api.ts   # the Raid-Helper call
 api/src/setup/post-night.ts        # claim, post, save, recover
 api/src/setup/schedule.ts          # weekly raids and the hourly check
 web/src/pages/NewNight.tsx         # Create, or paste links

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, waiting for Shep's review
+**Status**: Approved by Shep on 2026-12-27
 
 **Input**: User description: "Have this tool create the softres and Raid-Helper links instead of relying on us making them manually for a new raid night. The end goal is scheduled raids auto posting."
 
@@ -169,6 +169,12 @@ officers then choose it like any other raid.
 - Changing or cancelling a posted event is done in Raid-Helper, as today.
 - Posting finished rosters to Discord is a separate feature in [the roadmap](../../docs/roadmap.md).
 
+## Changes made while building
+
+- Every night of one raid in the same raid week shares one sheet. Officers do not choose this for each weekly raid.
+- A weekly raid has one kind of raid and a number of raids. They are always named Raid 1, Raid 2 and so on, so Thursday continues Tuesday without anyone matching names.
+- A night an officer already made for the same raid and day counts as posted.
+
 ## Answers from Shep (2026-12-27)
 
 1. Tuesday's and Thursday's signups both open on the Friday before, at 6 PM Eastern.
@@ -176,3 +182,4 @@ officers then choose it like any other raid.
 3. Raiders do not have to sign in with Discord on softres.it.
 4. New signups do not ping a role.
 5. A new raid comes out every 3 to 6 months, and the tool must keep up.
+6. Each night gets its own thread in a Discord forum, titled like "Hyjal Summit, Tue Dec 29".

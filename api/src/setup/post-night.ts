@@ -1,4 +1,4 @@
-import { type Night, RAID_TYPES } from '@raid/shared';
+import { easternDate, type Night, RAID_TYPES } from '@raid/shared';
 import { z } from 'zod';
 import { hash } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
@@ -15,11 +15,15 @@ import { VersionConflict } from '../storage/store.ts';
 import { createEvent, findEvent, type MadeEvent, Refused, Unsure } from './raid-helper-api.ts';
 
 /** Saved before Raid-Helper is called, so one raid night can never be posted twice. */
-interface Posting {
+export interface Posting {
   state: 'posting' | 'posted' | 'unsure' | 'failed';
   night: Night;
   wantsSheet: boolean;
   triedAt: string;
+  /** Why it is not posted, in plain words. */
+  reason?: string;
+  /** When the schedule last looked at it without success. */
+  checkedAt?: string;
 }
 
 /** After this long, whoever was posting has stopped. */
@@ -45,7 +49,7 @@ const PostShape = z.object({
     z.object({ kind: z.literal('none') }),
   ]),
 });
-type Input = z.infer<typeof PostShape>;
+export type Input = z.infer<typeof PostShape>;
 
 /** Every raid on one sheet must be the same kind of raid. */
 function raidTypeOf(input: Input) {
@@ -87,7 +91,7 @@ async function finish(s: Services, id: string, posting: Posting, made: MadeEvent
     // Another officer finished the same recovery first.
     if (!(error instanceof VersionConflict)) throw error;
   }
-  await mark(s, id, { ...posting, state: 'posted' });
+  await mark(s, id, { ...posting, state: 'posted', reason: undefined });
   await refresh(s, night.id, true);
   return { id: night.id };
 }
@@ -97,13 +101,62 @@ async function mark(s: Services, id: string, posting: Posting) {
   await s.store.put('posting', id, posting, saved?.version ?? null);
 }
 
+/** Where to post, once the one-time setup is done. */
+export async function setupOf(s: Services) {
+  const settings = await settingsOf(s);
+  if (!s.raidHelper) throw new UserError(409, 'The Raid-Helper key is not saved in Azure yet');
+  if (!settings.discord) throw new UserError(409, 'Choose a Discord channel in Settings first');
+  return { settings, raidHelper: s.raidHelper, discord: settings.discord };
+}
+
 export async function postNight(s: Services, body: unknown): Promise<{ id: string }> {
   const input = check(PostShape, body);
-  const settings = await settingsOf(s);
-  const { raidHelper } = s;
-  const { discord } = settings;
-  if (!raidHelper) throw new UserError(409, 'The Raid-Helper key is not saved in Azure yet');
-  if (!discord) throw new UserError(409, 'Choose a Discord channel in Settings first');
+  const { discord } = await setupOf(s);
+  // The same raid at the same time in the same channel is the same night, whoever presses Create.
+  const id = hash(
+    JSON.stringify([
+      discord.channelId,
+      new Date(input.startTime).toISOString(),
+      input.title.toLowerCase(),
+    ]),
+  );
+  return postOnce(s, id, input);
+}
+
+/** Whether both nights are the same kind of raid on the same day. */
+export const sameRaidDay = (a: Night, b: Night) =>
+  easternDate(a.startTime) === easternDate(b.startTime) &&
+  a.raids.some((r) => b.raids.some((other) => other.typeId === r.typeId));
+
+/**
+ * Finds out what became of an earlier try. Returns its night if the signup was posted,
+ * null if it certainly was not, and throws while nobody can tell.
+ */
+export async function settle(s: Services, id: string, posting: Posting) {
+  const { state, night, triedAt } = posting;
+  if (state === 'posted') return { id: night.id };
+  if (state === 'failed') return null;
+  const { raidHelper, discord } = await setupOf(s);
+  const age = s.now().getTime() - new Date(triedAt).getTime();
+  if (state === 'posting' && age < STOPPED_AFTER_MS) throw busy();
+  const made = await findEvent(raidHelper, discord.serverId, night).catch((error) => {
+    throw error instanceof Unsure ? unsure(error) : error;
+  });
+  if (made) return finish(s, id, posting, made);
+  if (age < LISTED_AFTER_MS) {
+    throw new UserError(409, 'Raid-Helper does not list the signup yet. Try again in a minute');
+  }
+  return null;
+}
+
+/** `id` names this night's posting. However often this is called with it, one signup is posted. */
+export async function postOnce(
+  s: Services,
+  id: string,
+  input: Input,
+  channelId?: string,
+): Promise<{ id: string }> {
+  const { settings, raidHelper, discord } = await setupOf(s);
   if (new Date(input.startTime) <= s.now()) {
     throw new UserError(400, 'Choose a start time in the future');
   }
@@ -115,33 +168,13 @@ export async function postNight(s: Services, body: unknown): Promise<{ id: strin
     sheetId: shared,
   }));
 
-  // The same raid at the same time in the same channel is the same night, whoever presses Create.
-  const id = hash(
-    JSON.stringify([
-      discord.channelId,
-      new Date(input.startTime).toISOString(),
-      input.title.toLowerCase(),
-    ]),
-  );
   const saved = await s.store.get<Posting>('posting', id);
   let nightId = saved?.value.night.id ?? newNightId();
   if (saved) {
-    const { state, night, triedAt } = saved.value;
-    const age = s.now().getTime() - new Date(triedAt).getTime();
-    if (state === 'posted') {
-      if (await s.store.get('night', night.id)) return { id: night.id };
-      nightId = newNightId();
-    } else if (state === 'posting' && age < STOPPED_AFTER_MS) {
-      throw busy();
-    } else if (state !== 'failed') {
-      const made = await findEvent(raidHelper, discord.serverId, night).catch((error) => {
-        throw error instanceof Unsure ? unsure(error) : error;
-      });
-      if (made) return finish(s, id, saved.value, made);
-      if (age < LISTED_AFTER_MS) {
-        throw new UserError(409, 'Raid-Helper does not list the signup yet. Try again in a minute');
-      }
-    }
+    const earlier = await settle(s, id, saved.value);
+    // An officer may post again after deleting the night.
+    if (earlier && (await s.store.get('night', earlier.id))) return earlier;
+    if (earlier) nightId = newNightId();
   }
 
   const posting: Posting = {
@@ -162,6 +195,20 @@ export async function postNight(s: Services, body: unknown): Promise<{ id: strin
   } catch (error) {
     throw error instanceof VersionConflict ? busy() : error;
   }
+  // The button and the schedule can reach the same raid at the same moment.
+  const others = await s.store.list<Posting>('posting');
+  if (
+    others.some(
+      ({ id: other, value }) =>
+        other !== id &&
+        value.state === 'posting' &&
+        s.now().getTime() - new Date(value.triedAt).getTime() < STOPPED_AFTER_MS &&
+        sameRaidDay(value.night, posting.night),
+    )
+  ) {
+    await mark(s, id, { ...posting, state: 'failed', reason: busy().message });
+    throw busy();
+  }
 
   const reserves = shared ? `https://softres.it/raid/${shared}` : sheetName ? '{softres}' : null;
   const description = [
@@ -175,6 +222,7 @@ export async function postNight(s: Services, body: unknown): Promise<{ id: strin
   try {
     made = await createEvent(raidHelper, {
       ...discord,
+      ...(channelId && { channelId }),
       title: input.title,
       description,
       startTime: input.startTime,
@@ -182,11 +230,12 @@ export async function postNight(s: Services, body: unknown): Promise<{ id: strin
     });
   } catch (error) {
     if (error instanceof Refused) {
-      await mark(s, id, { ...posting, state: 'failed' });
-      throw new UserError(502, `${error.message}. Nothing was posted`);
+      const reason = `${error.message}. Nothing was posted`;
+      await mark(s, id, { ...posting, state: 'failed', reason });
+      throw new UserError(502, reason);
     }
     if (error instanceof Unsure) {
-      await mark(s, id, { ...posting, state: 'unsure' });
+      await mark(s, id, { ...posting, state: 'unsure', reason: error.message });
       throw unsure(error);
     }
     throw error;

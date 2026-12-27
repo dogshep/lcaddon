@@ -16,6 +16,7 @@ function start(): Services {
     get: fetchText,
     raidHelper: connectRaidHelper(process.env.RAID_HELPER_KEY),
     google: connectGoogle(process.env.GOOGLE_KEY, () => new Date()),
+    scheduleKey: process.env.SCHEDULE_KEY,
     now: () => new Date(),
     firstOfficerKey: process.env.OFFICER_KEY,
     log: (error) => console.error(error),
@@ -39,6 +40,7 @@ app.http('api', {
       method: request.method,
       path: request.params.path ?? '',
       key: request.headers.get('x-officer-key'),
+      scheduleKey: request.headers.get('x-schedule-key'),
       body,
     });
     return {

@@ -44,12 +44,11 @@ Azure's free functions [only run when called](https://learn.microsoft.com/en-us/
 
 Shep's first real post, on 2026-12-27, settled these:
 
-- Creating works without Premium in a text channel. A forum is still untried, but the guild's earlier test signup, made in Discord, is a forum post with its own thread, named after the signup's title. Shep wants a thread for each night, titled like "Hyjal Summit, Tue Dec 29".
+- Creating works without Premium, in a text channel and in a forum. In a forum, Raid-Helper opens a new thread named after the signup's title.
 - The sheet is made, linked in the text, and its ID is in the event. Its owner is the event leader's Discord account.
 - The signup offers the same classes and specs as one made in Discord.
 
-T002 still has to answer the rest of these:
+Still open, to watch during the first weeks:
 
-1. Creating works in a forum channel.
-2. How failures and rate limits look.
-3. Whether a new sheet stops one person reserving the same item twice, which the guild does not allow. The documentation has no setting for it.
+1. How failures and rate limits look.
+2. Whether a new sheet stops one person reserving the same item twice, which the guild does not allow. The documentation has no setting for it.

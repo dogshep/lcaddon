@@ -47,6 +47,8 @@ export interface Services {
   /** Null until the Raid-Helper key is saved in Azure. */
   raidHelper: RaidHelper | null;
   google: GoogleSheets | null;
+  /** Lets the automatic check run, and nothing else. */
+  scheduleKey: string | undefined;
   now: () => Date;
   firstOfficerKey: string | undefined;
   log: (error: unknown) => void;

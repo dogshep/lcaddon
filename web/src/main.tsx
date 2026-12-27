@@ -3,12 +3,14 @@ import { createRoot } from 'react-dom/client';
 import { saveOfficerKey } from './api.ts';
 import { Home } from './pages/Home.tsx';
 import { NightPage } from './pages/Night.tsx';
+import { SchedulePage } from './pages/Schedule.tsx';
 import { SettingsPage } from './pages/Settings.tsx';
 import './styles.css';
 
 function Page() {
   const [, first, second] = location.pathname.split('/');
   if (first === 'night' && second) return <NightPage id={second} />;
+  if (first === 'schedule') return <SchedulePage />;
   if (first === 'settings') return <SettingsPage />;
   return <Home />;
 }

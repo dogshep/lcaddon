@@ -1,0 +1,39 @@
+name: Weekly raids
+on:
+  schedule:
+    # Away from the top of the hour, when GitHub is busiest.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: weekly-raids
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # This log is public, so it prints only counts.
+      - name: Post what is due
+        env:
+          SCHEDULE_KEY: ${{ secrets.SCHEDULE_KEY }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          if [ -z "$SCHEDULE_KEY" ] || [ -z "$SITE_URL" ]; then
+            echo "Not set up yet"
+            exit 0
+          fi
+          posted=0
+          failed=0
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            if ! reply=$(curl --fail --silent --max-time 60 --request POST \
+              --header "x-schedule-key: $SCHEDULE_KEY" --header 'content-type: application/json' \
+              --data '{}' "${SITE_URL%/}/api/schedule/run"); then
+              echo "The planner did not answer, or did not accept the key"
+              exit 1
+            fi
+            posted=$((posted + $(jq '.posted | numbers' <<<"$reply")))
+            failed=$((failed + $(jq '.failed | numbers' <<<"$reply")))
+            [ "$(jq '.more' <<<"$reply")" = true ] || break
+          done
+          echo "Posted: $posted, failed: $failed"
+          # A failed run makes GitHub send an email, so a missing signup is noticed.
+          [ "$failed" -eq 0 ]

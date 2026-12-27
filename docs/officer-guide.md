@@ -28,6 +28,13 @@ Each night gets its own tab in the guild's Google Sheet when you lock it, and th
 once you finish it. **Open Google Sheet** takes you there. The planner rewrites the whole tab each
 time, so keep your own notes on another tab.
 
+## Weekly raids
+
+**Weekly raids**, linked from the front page, posts the usual signups for you. Pausing stops them,
+**Skip** leaves out one date, and **Post now** opens one early. Changes apply to the next signup, not
+to ones already posted. A night you made yourself for the same raid and day counts, so it isn't
+posted again. Opening the front page also posts anything that is due.
+
 ## Good to know
 
 - With 20 signups or fewer, the split fills one 20-player raid.

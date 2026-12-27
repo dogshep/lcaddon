@@ -7,7 +7,15 @@ export interface Stored<T> {
 export class VersionConflict extends Error {}
 
 export type Kind =
-  'night' | 'signups' | 'rosters' | 'sheet' | 'matches' | 'settings' | 'saves' | 'posting';
+  | 'night'
+  | 'signups'
+  | 'rosters'
+  | 'sheet'
+  | 'matches'
+  | 'settings'
+  | 'saves'
+  | 'posting'
+  | 'schedule';
 
 export interface Store {
   get<T>(kind: Kind, id: string): Promise<Stored<T> | null>;
