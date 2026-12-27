@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, waiting for Shep's review
+**Status**: Shep answered the open questions on 2026-12-27. Merging the plan approves building it
 
 **Input**: User description: "Auto assignment should do nothing currently, but we want to be able to, if future raids require assignments for different things, like this person needs to sheep this person, that setup is available to easily automatically do."
 
@@ -72,16 +72,16 @@ Someone cancels or is moved to the other raid after the jobs are set. The page s
 
 ---
 
-### User Story 5 - Set up a raid's job list (Priority: P2)
+### User Story 5 - Set up a raid's job list (Priority: P1)
 
-An officer opens the job list of a raid, turns it on, and adds, changes, reorders or removes jobs. New raids can be set up this way without a change to the code.
+An officer opens the job list of a raid, turns it on, and adds, changes, reorders or removes jobs. Every raid starts with an empty list, because the current raids don't need assignments. A new raid is set up this way without a change to the code.
 
 **Independent Test**: Add a boss with three jobs to a raid with an empty list, turn it on, and fill a night from it.
 
 **Acceptance Scenarios**:
 
-1. **Given** a raid with a starter list, **When** an officer opens it, **Then** the usual jobs are there to accept or change.
-2. **Given** a new raid without a starter list, **When** an officer adds a job, **Then** they need only a boss, a name and what the job needs.
+1. **Given** any raid, **When** an officer first opens its list, **Then** it is empty and off.
+2. **Given** an empty list, **When** an officer adds a job, **Then** they need only a boss, a name and what the job needs.
 3. **Given** a changed job list, **When** it is saved, **Then** nights that already have jobs keep the jobs they had until an officer asks to use the new list.
 4. **Given** a raid whose jobs are turned off, **When** a night is made for it, **Then** officers and raiders see nothing new.
 
@@ -89,14 +89,16 @@ An officer opens the job list of a raid, turns it on, and adds, changes, reorder
 
 ### User Story 6 - Share the jobs (Priority: P2)
 
-An officer copies the jobs as plain text for Discord or raid chat.
+An officer posts the rosters to Discord and the jobs go with them. They can also copy the jobs as plain text for raid chat.
 
-**Independent Test**: Copy the jobs for one boss and paste them into a text field.
+**Independent Test**: Post a test night's rosters with jobs, change a job and post again. Discord shows the rosters and the new jobs, once each.
 
 **Acceptance Scenarios**:
 
 1. **Given** saved jobs, **When** an officer selects **Copy jobs**, **Then** they get short lines for the whole raid or one boss, in boss order.
-2. **Given** a name that looks like a mention, **When** it is copied, **Then** it pings nobody in Discord.
+2. **Given** saved jobs, **When** an officer posts the rosters, **Then** the preview and the post hold the jobs too, and nobody is pinged.
+3. **Given** jobs that changed after posting, **When** an officer opens the page, **Then** it says the post is out of date, and posting again updates it.
+4. **Given** a night without jobs, **When** the rosters are posted, **Then** the post is the same as today.
 
 ---
 
@@ -118,6 +120,7 @@ People who interrupted on Tuesday are picked for the same job on Thursday if the
 - A finished night: its jobs can be read but not changed.
 - A job is removed from the list: nights that already use it keep it.
 - An alt is in the raid: the alt's class counts, not the main's.
+- The jobs are too long for Discord: the rosters are still posted, and the page says to share the link for the jobs.
 - The guild's list says a class can do something it can't: officers can pick anyone, and the ability list is data that can be corrected.
 
 ## Requirements *(mandatory)*
@@ -135,6 +138,7 @@ People who interrupted on Tuesday are picked for the same job on Thursday if the
 - **FR-011**: A night MUST keep its own copy of its jobs, so later changes to a list don't rewrite past nights.
 - **FR-012**: Saved jobs MUST identify the raid, boss, mark, order and character, so the in-game addon can show them later.
 - **FR-013**: If jobs can't be loaded, the rosters MUST still be shown.
+- **FR-014**: The tool MUST NOT come with jobs for any raid. Every list starts empty.
 
 ## Success Criteria *(mandatory)*
 
@@ -145,14 +149,12 @@ People who interrupted on Tuesday are picked for the same job on Thursday if the
 - **SC-005**: Raids with jobs turned off look exactly as they do today.
 - **SC-006**: The feature adds no noticeable monthly cost.
 
-## Questions for Shep
+## Shep's answers (2026-12-27)
 
-The plan works with the suggested answers. Changing one later is cheap.
-
-1. **Which jobs should the starter lists cover?** Suggested: tanks, tank healers, interrupts, dispels, crowd control and special jobs such as kiting. The alternative leaves out tanks and healers, which shortens the lists if those are already settled on voice.
-2. **Where should raiders read their jobs?** Suggested: the raid page and copied text first. Posting them to Discord beside the rosters can follow as a small addition.
-3. **Should people keep their job from Tuesday to Thursday?** Suggested: yes (User Story 7).
-4. **Who can check the starter lists?** Someone who has raided Hyjal should read [the lists](./research.md#starter-job-lists), because online guides disagree with each other.
+1. **Starter lists**: none. Build the framework only, because the current raids don't need assignments.
+2. **Where raiders read their jobs**: the raid page first. Discord later, possibly in the same press that posts the rosters.
+3. **Same job on Thursday as on Tuesday**: yes.
+4. **Who checks the game facts**: Shep is asking an officer. Without starter lists, only [who can do what](./research.md#who-can-do-what) needs the check.
 
 ## Assumptions
 

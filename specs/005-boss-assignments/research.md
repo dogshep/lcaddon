@@ -2,63 +2,26 @@
 
 Checked on 2026-12-27.
 
-## What the raids need
+## What a job list must be able to hold
 
-Hyjal Summit went live on 9 December 2026, so public guides are young. They disagree on boss order, on names and on some mechanics. The lists below are a **starting point for an officer to correct**, not facts.
+The tool ships without jobs, because Shep said on 2026-12-27 that the current raids don't need assignments. Public guides for those raids still show what kinds of jobs a raid can ask for:
 
-| Source | Used for |
-| --- | --- |
-| [oxm.gg's public demo](https://oxm.gg/raid-planner) | Which bosses need named people for interrupts, dispels, curses, kiting and similar |
-| [WoWCalc's Hyjal guide](https://wowcalc.net/en/forever/guides/raids/hyjal-summit) | Second source for Hyjal |
-| [MetaMMO's Hyjal guide](https://metammo.com/wow-forever/raids/hyjal-summit) | Third source, written from spell text |
-| [Skycoach's Barrow Deeps guide](https://skycoach.gg/blog/wow-forever/articles/barrow-deeps-raid-guide) | Barrow Deeps |
-| [Warcraft Tavern's Onyxia guide](https://www.warcrafttavern.com/forever/guides/onyxias-lair/) | Onyxia |
-| [wow.gg's class utility guide](https://wow.gg/guides/wow-forever-class-group-utility) | Some class abilities |
-
-No source covered crowd control on trash. Shep's example, "who sheeps what", most likely lives there, so officers need to supply those jobs.
-
-## Starter job lists
-
-"Two sources" means at least two of the sources above describe a mechanic that needs the job. Everything else rests on one.
-
-### Hyjal Summit
-
-Every boss also starts with "Main tank", "Second tank", "Heal the main tank" and "Heal the second tank" (one person each) unless noted.
-
-| Boss | Extra jobs | Support |
+| Kind of job | Example | What the framework needs |
 | --- | --- | --- |
-| Bandalar | Dispel Entangling Roots (magic, 2) | Two sources |
-| Ancient of Decay | Cure Mycosis (disease, 3, in order) | Two sources |
-| Time-Lost Battalion | Dispel Fel Kindling (magic, 2) | Two sources |
-| Sylvestris Dusksong | Remove Ruination (curse, 3) | Two sources |
-| Old Gloomlurker | None | |
-| Gharalis the Abyssal | None | |
-| Kathris the Haunted | Interrupt Shriek (3, in order); remove Tortured Mind (curse, 3); fear protection (1) | Two sources |
-| Anara Chillwind | Dispel the tank (magic, 1); dispel marked players (magic, 2) | Two sources |
-| Elder Minderel | Kite Druid of the Claw (1); remove Prismatic Affliction (curse, 3) | Two sources for the kite, one for the curse |
-| Tracker Stillwind | None | |
-| Council of Thorns | One tank and one healer for each of the four druids; interrupt Tranquility (2, in order); Tranquilizing Shot (1); cure Mass Insect Swarm (poison, 2) | Two sources for tanks and poison, one for the rest |
-| Nythus the Dreambound | None. Sources disagree on what is needed | |
-| The Wild King | Cure Malignancy (poison, 3); fear protection (2) | Two sources |
+| Turns | Interrupt Shriek on Kathris the Haunted | Several people in order |
+| Dispels | Remove curses on Sylvestris Dusksong | A need by type: magic, curse, poison or disease |
+| Several tanks | Council of Thorns | One job for each target |
+| Special | Kite the Druid of the Claw on Elder Minderel | A free name and a class need |
+| Crowd control | "This person sheeps Moon" | A need and a raid mark |
+| All night | Tremor Totem at Onyxia | A job without a boss or a need |
 
-A raid has only 2 to 3 tanks, so the Council's fourth tank job may stay open. That is worth asking an officer about.
-
-### Barrow Deeps
-
-One source, so every line needs checking. The usual two tanks and two healers, plus:
-
-- **Ravus and Darlissa**: slow or sheep players hit by Primal Attraction (2)
-- **Umbrinoth**: dispel Mark of Doom (magic, 1); pick up Infernals and Imps (1)
-
-### Onyxia's Lair
-
-- Main tank; whelp and guard tanks (2)
-- Heal the main tank (3)
-- Fear Ward on the main tank (2, in order); Tremor Totem (2)
+Sources: [oxm.gg's demo](https://oxm.gg/raid-planner), [WoWCalc](https://wowcalc.net/en/forever/guides/raids/hyjal-summit) and [Warcraft Tavern](https://www.warcrafttavern.com/forever/guides/onyxias-lair/). They disagree on several bosses, which is one more reason to leave the lists to officers.
 
 ## Who can do what
 
 The tool needs a small list of abilities. The class list below follows Classic where no WoW Forever source was found, so **an officer must confirm it** (T004), as with the buff list.
+
+Main source: [wow.gg's class utility guide](https://wow.gg/guides/wow-forever-class-group-utility).
 
 | Need | Who | WoW Forever source found |
 | --- | --- | --- |
@@ -85,7 +48,7 @@ The tool needs a small list of abilities. The class list below follows Classic w
 ### Officers edit job lists on the site
 
 - **Why**: new raids come every 3 to 6 months and strategies change weekly. A list that lives only in code would need Claude or a developer for each change.
-- **Starter lists stay in code** as data, like the raid list. The site uses them until an officer saves their own.
+- **No ready-made jobs**: every list starts empty and off.
 - **Not chosen**: rules an officer builds from conditions, as oxm.gg's logic groups do. Picking one need from a list covers the examples found.
 
 ### Filling runs in the browser, in shared code
@@ -101,6 +64,11 @@ Filling never touches a job that has someone, so the tool doesn't need to rememb
 ### Jobs have their own saved record
 
 Rosters and jobs are changed at different moments, and jobs may change while the roster is locked. Separate records keep one from blocking the other.
+
+### Jobs go to Discord with the rosters
+
+- **Why**: Shep suggested it, and officers then have one button. The jobs are a second message below the rosters, because one Discord message is too short for both.
+- **Order**: after the first release. It builds on [roster posting](../007-roster-posting/plan.md), whose first real post is still to come.
 
 ### Each night keeps a copy of its job list
 

@@ -35,7 +35,7 @@ Each kind of raid gets a job list, stored as data that officers can edit. A shar
 | III. No Accounts for Raiders | Pass. Jobs are on the page that anyone with the link can open. |
 | IV. Officers Decide | Pass. Filling never replaces a person, and open jobs say why. |
 | V. Raid Night Must Not Break | Pass. Jobs are a separate record, so a problem there leaves the rosters showing. |
-| VI. Public Code, Private Guild Data | Pass. Starter lists hold public game content only. |
+| VI. Public Code, Private Guild Data | Pass. The code holds no jobs, only which class can do what. |
 | VII. Game Content Is Data | Pass. Abilities and jobs are data, and officers can change jobs without code. |
 
 Checked again after the design: no change.
@@ -53,7 +53,6 @@ Checked again after the design: no change.
 
 ```text
 shared/src/game-data/abilities.ts   # who can do what
-shared/src/game-data/jobs.ts        # starter lists
 shared/src/jobs/fill.ts             # picks people
 shared/src/jobs/state.ts            # open, lost, doubled and unusual, plus rows for copying and the addon
 api/src/jobs.ts                     # job lists and saved assignments
@@ -61,17 +60,17 @@ web/src/parts/JobsCard.tsx          # the Jobs section on a raid's card
 web/src/pages/JobLists.tsx          # the officers' page for the lists
 ```
 
-**Structure Decision**: new files hold nearly everything. The names above assume [PR 21](https://github.com/dogshep/lcaddon/pull/21) has merged. This feature adds a few lines to its `api/src/nights/view.ts` (showing jobs), `api/src/nights/lifecycle.ts` (deleting a night) and `web/src/pages/Night.tsx`.
+**Structure Decision**: new files hold nearly everything. This feature adds a few lines to its `api/src/nights/view.ts` (showing jobs), `api/src/nights/lifecycle.ts` (deleting a night) and `web/src/pages/Night.tsx`.
 
 ## Risks
 
 | Risk | Plan |
 | --- | --- |
-| The starter lists are wrong | They are off until an officer has read them (T004). Sources and doubts are in the [research](./research.md). |
+| Nothing uses the feature until a raid needs it, so a fault stays hidden | Tests and a test night cover it with made-up jobs, and the first release is checked with [quickstart](./quickstart.md). |
 | A class can't do what the list says | Officers can pick anyone. Correcting the ability list is a one-line change. |
 | It grows as complicated as oxm.gg | Maps, positions, conditions and timers are out of scope. A job has three required fields. |
 | Tier or talent changes make someone a poor pick | The tool only knows the spec. Officers swap people, and the swap is kept on Thursday. |
-| Other features change the same page | Build after the open cleanup pull requests merge, starting from the latest `main`. |
+| Discord takes the rosters but not the jobs | The page says which part is missing, and posting again sends only that. |
 
 ## Complexity Tracking
 

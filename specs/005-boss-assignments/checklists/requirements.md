@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Four questions for Shep are in the spec, each with the answer the plan uses until Shep says otherwise.
-- The starter job lists and abilities still need an officer's review (T004).
+- Shep answered the four questions on 2026-12-27. The answers are in the spec.
+- An officer still has to check which class can do what (T004).

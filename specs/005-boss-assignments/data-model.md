@@ -13,8 +13,6 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 | classes, specs | Rogue, Shaman | Same shape as the buff list |
 | roles | `tank` | For needs that come from the signup's role |
 
-`shared/src/game-data/jobs.ts` holds the starter list for each raid type. A raid type without one starts empty.
-
 ## Job
 
 | Field | Required | Notes |
@@ -35,8 +33,9 @@ Jobs are kept in the order they are shown. Bosses appear in the order of their f
 
 | Record | Key | Fields |
 | --- | --- | --- |
-| `jobs` | raid type | on, jobs. Missing means off, with the starter list |
+| `jobs` | raid type | on, jobs. Missing means off and empty |
 | `assignments` | night | for each raid of the night: its own copy of the jobs, and the people for each job |
+| `roster-post` | night | gains the message that holds the jobs, and a hash of its text (User Story 6) |
 
 People are the same one-way signup codes that rosters use. `people[jobId]` is a list as long as `count`, with `null` for an open place, so the second interrupter stays second when the first is missing.
 
