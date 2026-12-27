@@ -1,0 +1,38 @@
+# Contract: Night Text
+
+What **Copy for addon** writes and the Last Call addon reads. Gargul gets its own text, recorded in
+`gargul-text.md` once T001 has shown the exact form.
+
+```text
+LASTCALL;1
+night;n-123;Hyjal Summit, Tue Jan 5;2027-01-05T23:10:00Z
+raid;1;Raid 1;20
+in;1;1;Moro Dawnhoof;Druid;Guardian;tank
+in;1;1;Sela Ashwind;Priest;Holy;healer
+in;1;2;?Kev;Mage;Frost;ranged
+raid;2;Raid 2;20
+in;2;1;Tarn Oxblood;Warrior;Protection;tank
+bench;Wisp Emberfall;Mage;Fire;ranged
+end;9
+```
+
+| Line | Fields after the first |
+| --- | --- |
+| `LASTCALL` | Version of this format. Always the first line. |
+| `night` | Night id, title, when the rosters were saved (UTC) |
+| `raid` | Raid number, name, size |
+| `in` | Raid number, group, in-game name, class, spec, role |
+| `bench` | In-game name, class, spec, role |
+| `job` | Reserved for 005: raid number, boss, job, target or marker, in-game name, backup |
+| `end` | How many lines come before this one |
+
+## Rules
+
+- Text is UTF-8. Lines end with a line feed, and the reader accepts Windows line endings and blank lines at the end.
+- The writer removes semicolons, line breaks and `|` from every value.
+- A name starting with `?` is a signup name, because the in-game name is not known. The addon shows it and never invites it.
+- Unknown class, spec or role is left empty. Open spots are not written: the size minus the people is the number of pugs.
+- The reader skips line types it does not know and ignores extra fields at the end of a line.
+- The reader refuses a missing `end`, a wrong count, or a higher version, and says "Update the addon" for the last one.
+- The version goes up only when an old reader would misread the text. New line types do not count.
+- It never contains Discord IDs, notes, links or reserves.
