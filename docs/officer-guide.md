@@ -177,6 +177,11 @@ It never makes a first post, and a post you deleted in Discord stays deleted.
 People on the softres.it sheet the planner couldn't match to a signup. If they did sign up, pick their
 name. If they didn't, remind them to.
 
+### Someone shows "reserved as" the wrong character. How do I fix it?
+
+The planner remembers every name you pick under **Reserved but not signed up**, so one wrong pick comes
+back on later nights. Select the person, then **Undo name match**.
+
 ### I finished a night by mistake. Can I undo it?
 
 Yes. Open the night and select **Reopen night**.

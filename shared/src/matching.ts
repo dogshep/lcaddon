@@ -11,7 +11,11 @@ export interface MatchResult {
   unmatched: { character: string; className: string; reserves: Reserve[] }[];
 }
 
-/** Joins signups to reserves by an officer's saved match, then by Discord user. */
+/**
+ * Joins signups to reserves by an officer's saved match and by Discord user. A saved match lasts
+ * from sheet to sheet, so it may be wrong or old. It never takes a character that another Discord
+ * user reserved when the sheet itself shows whose that is.
+ */
 export function matchPeople(signups: Signup[], reserves: Reserve[], saved: Matches): MatchResult {
   const characters = new Map<string, Reserve[]>();
   for (const reserve of reserves) {
@@ -21,26 +25,35 @@ export function matchPeople(signups: Signup[], reserves: Reserve[], saved: Match
   const taken = new Set<string>();
   const chosen = new Map<string, string>();
 
-  for (const signup of signups) {
-    const key = saved[signup.id];
-    if (key && characters.has(key) && !taken.has(key)) {
+  const choose = (pick: (signup: Signup) => string | undefined) => {
+    for (const signup of signups) {
+      if (chosen.has(signup.id)) continue;
+      const key = pick(signup);
+      if (!key || !characters.has(key) || taken.has(key)) continue;
       chosen.set(signup.id, key);
       taken.add(key);
     }
-  }
-  for (const signup of signups) {
-    if (chosen.has(signup.id)) continue;
+  };
+  const bySaved = (signup: Signup) => saved[signup.id];
+  const byDiscord = (signup: Signup) => {
     const own = [...characters].filter(
       ([key, list]) => !taken.has(key) && list[0]?.playerId === signup.id,
     );
     // Someone may reserve on a main and an alt, so prefer the class they signed up with.
     const sameClass = own.filter(([, list]) => list[0]?.className === signup.className);
-    const pick = own.length === 1 ? own[0] : sameClass.length === 1 ? sameClass[0] : undefined;
-    if (pick) {
-      chosen.set(signup.id, pick[0]);
-      taken.add(pick[0]);
-    }
-  }
+    return (own.length === 1 ? own[0] : sameClass.length === 1 ? sameClass[0] : undefined)?.[0];
+  };
+
+  choose((signup) => {
+    const key = bySaved(signup);
+    const owner = characters.get(key ?? '')?.[0]?.playerId;
+    return !owner || owner === signup.id ? key : undefined;
+  });
+  choose(byDiscord);
+  // Someone may reserve for a friend, so an officer can still hand over a character left over.
+  choose(bySaved);
+  // That can leave someone with two characters only one to pick from.
+  choose(byDiscord);
 
   const people = signups.map((signup): Person => {
     const own = characters.get(chosen.get(signup.id) ?? '') ?? [];
