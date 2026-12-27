@@ -23,7 +23,7 @@ A Discord webhook posts the saved rosters in the thread Raid-Helper opened for t
 | I. Simple First | Pass. One button on the raid night's page. |
 | II. Keep the Tools People Know | Pass. Raiders read the rosters where they signed up. |
 | III. No Accounts for Raiders | Pass. |
-| IV. Officers Decide | Pass. Nothing is posted without a preview and a press. |
+| IV. Officers Decide | Pass. The first post needs a preview and a press. Later updates only show what officers saved. |
 | V. Raid Night Must Not Break | Pass. The link for raiders works without Discord. |
 | VI. Public Code, Private Guild Data | Pass. The webhook's address stays in Azure. |
 | VII. Game Content Is Data | Not affected. |
@@ -36,6 +36,7 @@ A Discord webhook posts the saved rosters in the thread Raid-Helper opened for t
 4. Spec icons are read from Discord while drawing and kept in memory. They are not in this repository, because they are the game's artwork.
 5. A `roster-post` record keeps the message, its thread and a hash of what it shows. The page compares the hash with the current rosters to say whether the post is out of date.
 6. The record is marked busy before Discord is called, so two presses make one post.
+7. Before a raid, a timer calls `POST /schedule/run`, which updates the posts that are due. The timer is a small Azure Logic App ([docs/timer.json](../../docs/timer.json)), that runs every 15 minutes from 3 PM to midnight Eastern, because the free hosting has no timer and GitHub's hourly runs were hours late on 2026-12-27. Each due time is saved once done, so a late or repeated call is harmless. It calls twice each time, so Tuesday's and Thursday's signups both open on time. That is at most 3,348 of the 4,000 actions a month Azure includes, checked on 2026-12-27.
 
 ## Project Structure
 

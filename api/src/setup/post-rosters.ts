@@ -1,14 +1,22 @@
-import { jobsPost, type NightView, nightLabel, placedIds, rosterPost } from '@raid/shared';
+import {
+  jobsPost,
+  type Night,
+  type NightView,
+  nightLabel,
+  placedIds,
+  rosterPost,
+} from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
 import { eventAddress } from '../imports/raid-helper.ts';
+import { refresh } from '../nights/refresh.ts';
 import { view } from '../nights/view.ts';
 import type { Job, Services } from '../services.ts';
 import { check, DiscordId, parse } from '../shapes.ts';
-import { VersionConflict } from '../storage/store.ts';
+import { update, VersionConflict } from '../storage/store.ts';
 import { type DiscordWebhook, QUIET, withUpdateTime } from './discord-webhook.ts';
 import { channelLink, type Reply } from './raid-helper-api.ts';
-import { jobsMessageOf, messageOf, type PostRecord } from './roster-message.ts';
+import { jobsMessageOf, messageOf, type PostRecord, postState } from './roster-message.ts';
 import { drawJobs, drawRosters } from './roster-picture.ts';
 
 const BUSY_MS = 60_000;
@@ -204,10 +212,22 @@ export async function postRosters(s: Job, id: string, body: unknown) {
     }
   }
   if (placedIds(data.rosters).size === 0) throw new UserError(400, 'Save the rosters first');
-  const { post, message: words, print } = messageOf(data, input.siteUrl);
+  await publish(s, discord, data, input.siteUrl);
+}
+
+/** With `onlyChange`, a post that someone deleted in Discord stays deleted. */
+async function publish(
+  s: Job,
+  discord: DiscordWebhook,
+  data: NightView,
+  siteUrl: string,
+  onlyChange = false,
+) {
+  const { id } = data.night;
+  const { post, message: words, print } = messageOf(data, siteUrl);
   const message = withUpdateTime(words, s.now());
   const picture = await drawRosters(post, s.icons);
-  const jobs = jobsMessageOf(data, input.siteUrl);
+  const jobs = jobsMessageOf(data, siteUrl);
 
   const record = await s.store.get<PostRecord>('roster-post', id);
   const busy = new UserError(400, 'These rosters are being posted right now. Try again shortly');
@@ -230,6 +250,7 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       sent?.webhookId === discord.id && (await changeOld(discord, sent, message, picture))
         ? sent
         : null;
+    if (!updated && onlyChange) return;
     const oldJobs = sent?.webhookId === discord.id ? sent.jobs : null;
     const place = updated ?? (await sendNew(s, discord, data, message, picture));
     sent = {
@@ -239,7 +260,7 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       link: place.link,
       at: now.toISOString(),
       print,
-      siteUrl: input.siteUrl,
+      siteUrl,
       jobs: oldJobs,
     };
     s.did(updated ? 'updated the rosters in Discord' : 'posted the rosters in Discord', data.night);
@@ -257,4 +278,47 @@ export async function postRosters(s: Job, id: string, body: unknown) {
   } finally {
     await s.store.put<PostRecord>('roster-post', id, { sent, busyUntil: null }, version);
   }
+}
+
+const MINUTE_MS = 60_000;
+/** When a post updates itself, in minutes before the raid. */
+const UPDATE_BEFORE = [120, 60, 15];
+
+/** The last of those times that has passed, or null if none has or the raid has begun. */
+function lastUpdateTime(startTime: string, now: Date): string | null {
+  const start = new Date(startTime).getTime();
+  const passed = UPDATE_BEFORE.map((m) => start - m * MINUTE_MS).filter((t) => t <= now.getTime());
+  return passed.length > 0 && now.getTime() < start
+    ? new Date(Math.max(...passed)).toISOString()
+    : null;
+}
+
+/** Brings the posts of raids that start soon up to date. It never makes a first post. */
+export async function updatePosts(s: Job) {
+  const { discord } = s;
+  if (!discord) return;
+  const nights = await s.store.list<Night>('night');
+  for (const { id, value: night } of nights) {
+    const time = night.status === 'finished' ? null : lastUpdateTime(night.startTime, s.now());
+    if (!time) continue;
+    // One night's problem must not stop the others. The next check tries again.
+    await updatePost(s, discord, id, time).catch(s.log);
+  }
+}
+
+async function updatePost(s: Job, discord: DiscordWebhook, id: string, time: string) {
+  const record = (await s.store.get<PostRecord>('roster-post', id))?.value;
+  const sent = record?.sent;
+  if (!sent || sent.webhookId !== discord.id) return;
+  if (sent.at >= time || (record.checkedAt ?? '') >= time) return;
+  await refresh(s, id, true);
+  const data = await view(s, id, false);
+  if (placedIds(data.rosters).size > 0 && (await postState(s, data)).sent?.changed) {
+    await publish(s, discord, data, sent.siteUrl, true);
+  }
+  const checkedAt = s.now().toISOString();
+  await update<PostRecord>(s.store, 'roster-post', id, { sent, busyUntil: null }, (r) => ({
+    ...r,
+    checkedAt,
+  }));
 }

@@ -51,7 +51,8 @@ Without a webhook, **Copy link for raiders** still works.
 
 ## Post weekly raids automatically
 
-GitHub calls the planner once an hour, and the planner posts what is due.
+GitHub calls the planner about once an hour, and the planner posts what is due. GitHub often skips
+hours, so also set up the [timer](#update-rosters-before-a-raid), which uses the same password.
 
 1. Make a long random password with only letters, numbers, `-` and `_`. Do not reuse the officer key.
 2. In the Static Web App, open **Environment variables**, add `SCHEDULE_KEY` with that password, and
@@ -68,3 +69,25 @@ The password can only start this check. If a raid can't be posted, the run fails
 you, depending on your notification settings. GitHub stops hourly runs after 60 days without changes
 to the repository, and the planner's page warns when no check has run for a day. To start it again,
 open **Actions > Weekly raids** and enable it.
+
+## Update rosters before a raid
+
+A free timer in Azure calls the planner every 15 minutes from 3 PM to midnight Eastern, also after the
+clocks change. The planner then updates a posted roster 2 hours, 1 hour and 15 minutes before its raid.
+Raids that start before 5 PM may miss some of these updates.
+
+1. In the Static Web App, open **Environment variables** and copy the value of `SCHEDULE_KEY`. If there
+   is none, do steps 1 and 2 of [Post weekly raids automatically](#post-weekly-raids-automatically) first.
+2. Open [the timer's form in Azure](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdogshep%2Flcaddon%2Fmain%2Fdocs%2Ftimer.json).
+3. Choose the planner's resource group, enter the planner's address, such as `https://YOUR-SITE`, and
+   paste the password as **Schedule Key**. Select **Review + create**, then **Create**.
+4. Open the new `raid-planner-timer`, select **Run** once, and look at **Runs history**. It should say
+   **Succeeded**.
+
+The timer also posts the weekly raids that are turned on, a minute or two after signups open. Set them
+to open between 3 PM and midnight Eastern. Up to two can open at once, and a third waits 15 minutes.
+
+It stays free because Azure includes 4,000 actions a month and this uses at most 3,348: a start and two
+calls, 36 times a day. Don't make it run more often, and don't add other Logic Apps without checking the
+[current price](https://azure.microsoft.com/en-us/pricing/details/logic-apps/). To stop it, open it and
+select **Disable**.

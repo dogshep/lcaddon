@@ -14,3 +14,5 @@
 - [ ] T010 Shep updates a test night's post and checks the picture on a computer (done 2026-12-27) and a phone
 - [x] T011 Link the softres.it sheets in the post, and mark who has no soft reserves
 - [x] T012 [US2] Say in the post when it was last updated
+- [x] T013 [US2] Update posts 2 hours, 1 hour and 15 minutes before the raid, with a free timer for Azure
+- [ ] T014 Shep sets up the timer and sees a post update itself
