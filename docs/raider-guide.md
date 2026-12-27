@@ -42,3 +42,8 @@ Ask an officer if you're not sure.
 ### Can other people see my reserves?
 
 Yes. Anyone with the raid page or the softres.it link can see them.
+
+### Where can I see who won what?
+
+On the raid page, under **Loot**, once an officer has added it after the raid. Past loot doesn't
+change which raid you're put in.

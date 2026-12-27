@@ -206,7 +206,8 @@ function DeleteNight({ view, send }: { view: NightView; send: Send }) {
       }}
     >
       <p>
-        This removes the night, its rosters and its record of who raided. It cannot be undone.
+        This removes the night, its rosters, its record of who raided
+        {view.loot && view.loot.awards.length > 0 && ' and its loot'}. It cannot be undone.
         Raid-Helper and softres.it are not changed.
       </p>
       <label className="check">

@@ -139,7 +139,8 @@ async function rememberNames(s: Job, data: NightView, awards: Award[]) {
   const names: CharacterNames = {};
   for (const { personId, character, source } of awards) {
     const person = signups.find((p) => p.id === personId);
-    if (!person || source === 'hand' || character.length < 2 || names[person.id]) continue;
+    // Invites need a first and a last name.
+    if (!person || source === 'hand' || !character.includes(' ') || names[person.id]) continue;
     const known = sheets.some((people) =>
       people.some((p) => p.id === person.id && inGameName(p, saved)),
     );

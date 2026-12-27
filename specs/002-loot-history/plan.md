@@ -50,8 +50,8 @@ Officers paste Gargul's export on the raid night's page. Each night keeps its aw
 shared/src/loot/gargul.ts              # reads both exports
 shared/src/loot/loot.ts                # picks, matches and merges awards
 shared/src/game-data/items.ts          # item numbers and names for each raid
-api/src/loot.ts                        # saves and lists loot
-api/src/characters.ts                  # shared with 004
+api/src/nights/loot.ts                   # saves and lists loot
+api/src/nights/people.ts                # shared with 004
 api/src/google-sheet.ts                # Loot tab
 web/src/parts/Loot.tsx                 # paste, check and correct on a night
 web/src/pages/Loot.tsx                 # look up people and items

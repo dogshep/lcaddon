@@ -140,8 +140,11 @@ describe('saving loot', () => {
     const old = one.loot?.awards ?? [];
     const two = await saved(one, [...old, award({ personId: aldo, character: 'Aldo Altson' })]);
     expect(two.officer?.characters).toEqual({ [aldo]: 'Aldo Tankard' });
-    // What an officer types by hand may be a nickname.
-    await saved(two, [award({ personId: bree, character: 'Bree', source: 'hand' })]);
+    // One word is not a full name, and what an officer enters by hand may be a nickname.
+    await saved(two, [
+      award({ personId: bree, character: 'Bree' }),
+      award({ personId: bree, character: 'Bree the Healer', source: 'hand' }),
+    ]);
     expect((await see(view.night.id)).officer?.characters).toEqual({ [aldo]: 'Aldo Tankard' });
   });
 });
