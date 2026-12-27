@@ -4,6 +4,7 @@ export * from './game-data/buffs.ts';
 export * from './game-data/classes.ts';
 export * from './game-data/items.ts';
 export * from './game-data/raids.ts';
+export * from './game-data/spec-icons.ts';
 export * from './jobs/fill.ts';
 export * from './jobs/jobs.ts';
 export * from './jobs/state.ts';

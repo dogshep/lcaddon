@@ -57,8 +57,9 @@ export interface NightView {
 export interface RosterPostState {
   /** Whether the Discord webhook is saved in Azure. */
   ready: boolean;
-  /** The post made earlier. `changed` means the rosters are no longer what it says. */
-  sent: { at: string; link: string; changed: boolean } | null;
+  /** The post made earlier. `changed` means the rosters are no longer what it says. `noIcons`
+   * means Discord did not allow the spec icons. */
+  sent: { at: string; link: string; changed: boolean; noIcons: boolean } | null;
 }
 
 export interface NightSummary {

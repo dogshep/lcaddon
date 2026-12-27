@@ -23,6 +23,7 @@ let messages: Map<string, string>;
 /** What the webhook belongs to, and the threads it can reach. */
 let isForum: boolean;
 let threads: Set<string>;
+let iconsAllowed: boolean;
 let fail: { status: number; text: string } | 'silent' | null;
 
 const problem = (status: number, code: number) => ({
@@ -45,7 +46,7 @@ const discord: DiscordWebhook = {
     if (method === 'PATCH') {
       const id = url.pathname.split('/').at(-1) ?? '';
       return messages.get(id) === (thread ?? FORUM)
-        ? { status: 200, text: '{}' }
+        ? { status: 200, text: JSON.stringify(body) }
         : problem(404, 10008);
     }
     const name = (body as { thread_name?: string }).thread_name;
@@ -56,7 +57,10 @@ const discord: DiscordWebhook = {
     }
     const id = String(730000000000000000n + BigInt(messages.size));
     messages.set(id, thread ?? FORUM);
-    return { status: 200, text: JSON.stringify({ id, channel_id: thread ?? FORUM }) };
+    const seen = iconsAllowed
+      ? body
+      : JSON.parse(JSON.stringify(body).replace(/<(:\w+:)\d+>/g, '$1'));
+    return { status: 200, text: JSON.stringify({ ...seen, id, channel_id: thread ?? FORUM }) };
   },
 };
 
@@ -110,6 +114,7 @@ beforeEach(() => {
   sent = [];
   messages = new Map();
   isForum = true;
+  iconsAllowed = true;
   threads = new Set([EVENT]);
   fail = null;
 });
@@ -125,7 +130,7 @@ describe('posting rosters', () => {
       method: 'POST',
       path: `?wait=true&thread_id=${EVENT}`,
       body: {
-        content: `**Rosters for Test Hyjal, Tue Jan 5**\nThese may still change. Find your raid: <${SITE}/night/${id}>`,
+        content: `**Test Hyjal, Tue Jan 5**\nRosters may still change. [Open the raid page](<${SITE}/night/${id}>)`,
         allowed_mentions: { parse: [] },
         flags: 4096,
       },
@@ -133,19 +138,24 @@ describe('posting rosters', () => {
     expect(sent[0]?.body.embeds).toHaveLength(2);
     expect(sent[0]?.body.embeds[0]).toMatchObject({
       title: 'Raid 1',
-      description: expect.stringMatching(/^8:00 PM Eastern, 2 of 20\nOpen for pugs: 1 tank, /),
+      description: '8:00 PM Eastern, 2 of 20',
+      footer: { text: expect.stringMatching(/^Open for pugs: 1 tank, /) },
     });
-    expect(sent[0]?.body.embeds[0].fields[0]).toEqual({
-      name: 'Group 1',
-      value: '**Aldo** Protection Warrior\n**Bree** Holy Paladin\n3 open',
-      inline: true,
-    });
+    expect(sent[0]?.body.embeds[0].fields).toEqual([
+      {
+        name: 'Group 1',
+        value:
+          '<:WarriorProtection:637564444834136065> Aldo\n<:PaladinHoly:637564297622454272> Bree',
+        inline: true,
+      },
+    ]);
     expect(body.officer.discordPost).toEqual({
       ready: true,
       sent: {
         at: w.clock.toISOString(),
         link: `https://discord.com/channels/${SERVER}/${EVENT}/730000000000000000`,
         changed: false,
+        noIcons: false,
       },
     });
     expect(JSON.stringify(await see(id, null))).not.toContain('discordPost');
@@ -166,9 +176,27 @@ describe('posting rosters', () => {
       path: `/messages/730000000000000000?thread_id=${EVENT}`,
       body: { allowed_mentions: { parse: [] } },
     });
-    expect(sent[1]?.body.embeds[0].fields[0].value).toMatch(/^\*\*Bree/);
+    expect(sent[1]?.body.embeds[0].fields[0].value).toMatch(/^<:PaladinHoly:\d+> Bree\n/);
     const { entries } = (await call('GET', 'activity')).body;
     expect(entries[0].text).toBe('updated the rosters in Discord');
+  });
+
+  it('says when Discord hides the icons, until an update shows them', async () => {
+    iconsAllowed = false;
+    const id = await plan(TWO);
+    await fill(id);
+    expect((await post(id)).body.officer.discordPost.sent.noIcons).toBe(true);
+    iconsAllowed = true;
+    expect((await post(id)).body.officer.discordPost.sent.noIcons).toBe(false);
+  });
+
+  it('puts two groups in each row', async () => {
+    const id = await plan(Array.from({ length: 16 }, (_, n) => ({ n, name: `P${n}` })));
+    await fill(id);
+    await post(id);
+    const names = sent[0]?.body.embeds[0].fields.map((f: { name: string }) => f.name);
+    const blank = '\u200b';
+    expect(names).toEqual(['Group 1', 'Group 2', blank, 'Group 3', 'Group 4', blank]);
   });
 
   it('posts again if someone deleted the post', async () => {
@@ -206,11 +234,11 @@ describe('posting rosters', () => {
     await fill(id);
     await post(id);
     expect(sent[0]?.body.embeds[0].fields[0].value).toContain(
-      '**\\<\\@123456789012345678\\> \\@everyone \\*\\*x\\*\\* \\[a\\](https\\://b)** Fury',
+      '> \\<\\@123456789012345678\\> \\@everyone \\*\\*x\\*\\* \\[a\\](https\\://b)',
     );
   });
 
-  it('leaves out specs when the post would be too long', async () => {
+  it('leaves out icons when the post would be too long', async () => {
     const people = Array.from({ length: 40 }, (_, n) => ({
       n,
       name: `${n}`.padEnd(32, 'w'),
@@ -231,7 +259,7 @@ describe('posting rosters', () => {
     });
     expect(saved.status).toBe(200);
     expect((await post(id)).status).toBe(200);
-    expect(JSON.stringify(sent[0]?.body)).not.toContain('Marksmanship');
+    expect(JSON.stringify(sent[0]?.body)).not.toContain('<:');
   });
 });
 

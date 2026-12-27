@@ -11,7 +11,9 @@ A Discord webhook posts the saved rosters in the thread Raid-Helper opened for t
 - A webhook can post in an existing thread of its own forum with `thread_id`, and edit its own messages there ([Discord's documentation](https://docs.discord.com/developers/resources/webhook)).
 - For a signup in a forum, Raid-Helper's event has the thread's id as its `channelId`. Read from the guild's test event on 2026-12-27.
 - `allowed_mentions` with an empty list stops every ping, and the `SUPPRESS_NOTIFICATIONS` flag stops the sound and pop-up.
-- **Not yet checked**: a real post. The tests use a stand-in for Discord.
+- Shep's first real post worked on 2026-12-27.
+- Raid-Helper's events carry the emoji of each spec. A webhook made in Discord can show emojis of other servers if @everyone has **Use External Emojis** in that channel ([a Discord report that explains it](https://github.com/discord/discord-api-docs/issues/5274)). Discord's reply shows whether it kept them.
+- **Not yet checked**: the icons in a real post.
 
 ## Constitution Check
 

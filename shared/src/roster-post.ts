@@ -1,3 +1,4 @@
+import { type SpecIcon, specIcon } from './game-data/spec-icons.ts';
 import { matchPeople } from './matching.ts';
 import { raidTime, shortDate } from './schedule.ts';
 import { pugNeeds, raidNotes } from './split/notes.ts';
@@ -8,6 +9,7 @@ export interface PostedPerson {
   name: string;
   /** Such as "Holy Paladin", or null when the signup does not say. */
   spec: string | null;
+  icon: SpecIcon | null;
 }
 
 /** What the rosters look like in Discord, before Discord's own formatting. */
@@ -18,7 +20,8 @@ export interface RosterPost {
     name: string;
     about: string;
     pugs: string | null;
-    groups: { name: string; people: PostedPerson[]; open: number }[];
+    /** Only groups with someone in them. */
+    groups: { name: string; people: PostedPerson[] }[];
   }[];
 }
 
@@ -35,7 +38,7 @@ export function rosterPost(
   );
   return {
     title: nightLabel(night),
-    status: night.status === 'open' ? 'These may still change.' : 'These are final.',
+    status: night.status === 'open' ? 'Rosters may still change.' : 'Rosters are final.',
     raids: night.raids.map((raid) => {
       const spots = Array.from({ length: raid.size }, (_, i) =>
         people.get(rosters.slots[raid.id]?.[i]?.id ?? ''),
@@ -46,18 +49,17 @@ export function rosterPost(
         name: raid.name,
         about: `${raidTime(raid.startTime)}, ${members.length} of ${raid.size}`,
         pugs: members.length < raid.size ? needs.join(', ') : null,
-        groups: Array.from({ length: Math.ceil(raid.size / 5) }, (_, g) => {
-          const group = spots.slice(g * 5, g * 5 + 5);
-          const here = group.flatMap((p) => p ?? []);
-          return {
-            name: `Group ${g + 1}`,
-            people: here.map(({ name, spec, className }) => ({
+        groups: Array.from({ length: Math.ceil(raid.size / 5) }, (_, g) => ({
+          name: `Group ${g + 1}`,
+          people: spots
+            .slice(g * 5, g * 5 + 5)
+            .flatMap((p) => p ?? [])
+            .map(({ name, spec, className }) => ({
               name,
               spec: [spec, className].filter(Boolean).join(' ') || null,
+              icon: specIcon(className, spec),
             })),
-            open: group.length - here.length,
-          };
-        }),
+        })).filter((group) => group.people.length > 0),
       };
     }),
   };

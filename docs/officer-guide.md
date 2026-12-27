@@ -140,6 +140,11 @@ The top of the page lists who. Select **Unlock rosters**, make the change, then 
 The page says when the Discord post is out of date. Select **Update rosters in Discord**. It changes
 the same post, so raiders never see two versions.
 
+### Why does the Discord post say :WarriorFury: instead of showing an icon?
+
+The forum doesn't allow icons from other servers. In its permissions on Discord, turn on **Use
+External Emojis** for @everyone, then select **Update rosters in Discord**.
+
 ### Who is listed under "Reserved but not signed up"?
 
 People on the softres.it sheet the planner couldn't match to a signup. If they did sign up, pick their

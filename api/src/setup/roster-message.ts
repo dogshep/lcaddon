@@ -16,6 +16,8 @@ export interface PostRecord {
     /** Stands for what the message says. */
     print: string;
     siteUrl: string;
+    /** Discord showed names instead of icons. */
+    noIcons?: boolean;
   } | null;
   /** An officer is posting until this time. */
   busyUntil: string | null;
@@ -36,6 +38,7 @@ export async function postState(s: Services, data: NightView): Promise<RosterPos
         ? {
             at: sent.at,
             link: sent.link,
+            noIcons: sent.noIcons ?? false,
             changed: printOf(messageOf(data, sent.siteUrl)) !== sent.print,
           }
         : null,

@@ -42,7 +42,9 @@ Without this key, pasting links still works.
 2. In the Static Web App, open **Environment variables**, add `DISCORD_WEBHOOK` with that address as
    its value, and select **Apply**. Anyone who has the address can post in your forum, so treat it
    like a key.
-3. Post the rosters of a test night, and check that they land under its signup.
+3. In the same settings, under **Permissions**, check that **Use External Emojis** is on for
+   @everyone. The class and spec icons are Raid-Helper's own, and Discord hides them without it.
+4. Post the rosters of a test night, and check that they land under its signup.
 
 A webhook only reaches the forum it was made in. If signups move to another forum, change the
 webhook's channel in Discord. Posts made with an earlier webhook can't be updated by a new one.

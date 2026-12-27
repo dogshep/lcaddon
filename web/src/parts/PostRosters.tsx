@@ -1,4 +1,4 @@
-import { type NightView, placedIds, rosterPost } from '@raid/shared';
+import { iconUrl, type NightView, placedIds, rosterPost } from '@raid/shared';
 import { useState } from 'react';
 import type { Send } from './Tools.tsx';
 
@@ -66,15 +66,14 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
       )}
       <div className="discord-post">
         <p>
-          <strong>Rosters for {post.title}</strong>
+          <strong>{post.title}</strong>
           <br />
-          {post.status} Find your raid: {location.origin}/night/{night.id}
+          {post.status} <a href={`/night/${night.id}`}>Open the raid page</a>
         </p>
         {post.raids.map((raid) => (
           <section key={raid.name} aria-label={`${raid.name} in Discord`}>
             <h3>{raid.name}</h3>
             <p>{raid.about}</p>
-            {raid.pugs && <p>Open for pugs: {raid.pugs}</p>}
             <div className="discord-groups">
               {raid.groups.map((group) => (
                 <div key={group.name}>
@@ -83,14 +82,16 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
                     {group.people.map((p, i) => (
                       // biome-ignore lint/suspicious/noArrayIndexKey: two people can share a name
                       <li key={i}>
-                        <strong>{p.name}</strong> {p.spec}
+                        {p.icon && <img src={iconUrl(p.icon)} alt="" title={p.spec ?? ''} />}
+                        {p.name}
+                        {!p.icon && p.spec && ` (${p.spec})`}
                       </li>
                     ))}
-                    {group.open > 0 && <li>{group.open} open</li>}
                   </ul>
                 </div>
               ))}
             </div>
+            {raid.pugs && <p className="muted">Open for pugs: {raid.pugs}</p>}
           </section>
         ))}
       </div>

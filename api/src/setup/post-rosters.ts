@@ -6,7 +6,7 @@ import { view } from '../nights/view.ts';
 import type { Job, Services } from '../services.ts';
 import { check, DiscordId, parse } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
-import { type DiscordWebhook, QUIET } from './discord-webhook.ts';
+import { type DiscordWebhook, lostIcons, QUIET } from './discord-webhook.ts';
 import { channelLink, type Reply } from './raid-helper-api.ts';
 import { messageOf, type PostRecord, printOf } from './roster-message.ts';
 
@@ -96,18 +96,19 @@ async function sendNew(s: Services, discord: DiscordWebhook, data: NightView, me
   const made = parse(Message, reply.text);
   if (!made) throw new UserError(502, 'Discord sent data this tool does not understand');
   return {
+    noIcons: lostIcons(message, reply.text),
     messageId: made.id,
     threadId: made.channel_id === home.channel_id ? null : made.channel_id,
     link: `${channelLink({ serverId: home.guild_id, channelId: made.channel_id })}/${made.id}`,
   };
 }
 
-/** Changes the earlier message. Returns false if someone deleted it in Discord. */
-async function changeOld(
+/** Changes the earlier message. Returns null if someone deleted it in Discord. */
+async function changeOld<T extends { messageId: string; threadId: string | null }>(
   discord: DiscordWebhook,
-  sent: { messageId: string; threadId: string | null },
+  sent: T,
   message: object,
-): Promise<boolean> {
+) {
   const thread = sent.threadId ? `?thread_id=${sent.threadId}` : '';
   const reply = await discord
     .call('PATCH', `/messages/${sent.messageId}${thread}`, message)
@@ -115,9 +116,9 @@ async function changeOld(
       throw new UserError(502, 'Discord did not answer. Try again in a minute');
     });
   const code = codeOf(reply);
-  if (code === UNKNOWN_MESSAGE || code === UNKNOWN_CHANNEL) return false;
+  if (code === UNKNOWN_MESSAGE || code === UNKNOWN_CHANNEL) return null;
   if (code !== null) throw refused(reply);
-  return true;
+  return { ...sent, noIcons: lostIcons(message, reply.text) };
 }
 
 /** Posts the saved rosters beside the night's signup, or updates the post made earlier. */
@@ -154,8 +155,7 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       throw error instanceof VersionConflict ? busy : error;
     });
   try {
-    const updated =
-      sent?.webhookId === discord.id && (await changeOld(discord, sent, message)) ? sent : null;
+    const updated = sent?.webhookId === discord.id ? await changeOld(discord, sent, message) : null;
     const place = updated ?? (await sendNew(s, discord, data, message));
     sent = {
       webhookId: discord.id,
@@ -165,6 +165,7 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       at: now.toISOString(),
       print: printOf(message),
       siteUrl: input.siteUrl,
+      noIcons: place.noIcons,
     };
     s.did(updated ? 'updated the rosters in Discord' : 'posted the rosters in Discord', data.night);
   } finally {
