@@ -1,47 +1,15 @@
 import type { NightView, SettingsView } from '@raid/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handle } from '../src/router.ts';
-import { connectRaidHelper, type RaidHelper } from '../src/setup/raid-helper-api.ts';
+import { connectRaidHelper } from '../src/setup/raid-helper-api.ts';
+import { FakeRaidHelper } from './fake-raid-helper.ts';
 import { csv, discordId, EVENT, KEY, SERVER, type World, world } from './samples.ts';
 
 const CHANNEL = '710000000000000001';
 const START = '2027-01-06T01:00:00.000Z';
 
-interface Posted {
-  id: string;
-  title: string;
-  description: string;
-  startTime: number;
-  softresId?: string;
-}
-
 let w: World;
-/** Every signup the stand-in for Raid-Helper really posted. */
-let discord: Posted[];
-let sent: { path: string; body: Record<string, unknown> }[];
-let mode: 'fine' | 'lost reply' | 'down' | 'refuses' | 'no sheet';
-let listing: boolean;
-
-const raidHelper: RaidHelper = async (method, path, options) => {
-  if (method === 'GET') {
-    if (!listing) throw new Error('down');
-    return { status: 200, text: JSON.stringify({ postedEvents: discord }) };
-  }
-  const body = options?.body as Record<string, unknown>;
-  sent.push({ path, body });
-  if (mode === 'down') throw new Error('down');
-  if (mode === 'refuses') return { status: 403, text: '{"reason":"missing permission"}' };
-  const event: Posted = {
-    id: String(910000000000000000n + BigInt(discord.length)),
-    title: String(body.title),
-    description: String(body.description),
-    startTime: Number(body.date),
-    ...(body.softres && mode !== 'no sheet' ? { softresId: `Sheet${discord.length}` } : {}),
-  };
-  discord.push(event);
-  if (mode === 'lost reply') throw new Error('cut off');
-  return { status: 200, text: JSON.stringify({ status: 'success', event }) };
-};
+let raidHelper: FakeRaidHelper;
 
 async function call(method: string, path: string, body?: unknown, key: string | null = KEY) {
   const reply = await handle(w.services, { method, path, key, body });
@@ -74,11 +42,8 @@ const later = (seconds: number) => {
 
 beforeEach(async () => {
   w = world([], csv([{ n: 1, name: 'Aldo' }]));
-  w.services.raidHelper = raidHelper;
-  discord = [];
-  sent = [];
-  mode = 'fine';
-  listing = true;
+  raidHelper = new FakeRaidHelper();
+  w.services.raidHelper = raidHelper.call;
   expect((await setUp()).status).toBe(200);
 });
 
@@ -86,7 +51,7 @@ describe('creating a night', () => {
   it('posts one signup with its sheet and links everything together', async () => {
     const { status, body } = await post({ text: 'Bring potions' });
     expect(status).toBe(200);
-    expect(sent).toEqual([
+    expect(raidHelper.sent).toEqual([
       {
         path: `servers/${SERVER}/channels/${CHANNEL}/event`,
         body: {
@@ -109,7 +74,7 @@ describe('creating a night', () => {
     ]);
     const { night } = await see(body.id);
     expect(night).toMatchObject({ title: 'Hyjal Summit', startTime: START });
-    expect(night.eventId).toBe(discord[0]?.id);
+    expect(night.eventId).toBe(raidHelper.posted[0]?.id);
     expect(night.raids.map((r) => r.sheetId)).toEqual(['Sheet0', 'Sheet0']);
   });
 
@@ -119,16 +84,16 @@ describe('creating a night', () => {
       startTime: '2027-01-08T01:00:00.000Z',
       sheet: { kind: 'night', nightId: tuesday },
     });
-    expect(sent[1]?.body).not.toHaveProperty('softres');
-    expect(sent[1]?.body.description).toContain('https://softres.it/raid/Sheet0');
+    expect(raidHelper.sent[1]?.body).not.toHaveProperty('softres');
+    expect(raidHelper.sent[1]?.body.description).toContain('https://softres.it/raid/Sheet0');
     expect((await see(body.id)).night.raids[0]?.sheetId).toBe('Sheet0');
   });
 
   it('keeps the signup when the sheet was not made', async () => {
-    mode = 'no sheet';
+    raidHelper.mode = 'no sheet';
     const { body } = await post();
     const { night, nightVersion } = await see(body.id);
-    expect(night).toMatchObject({ sheetMissing: true, eventId: discord[0]?.id });
+    expect(night).toMatchObject({ sheetMissing: true, eventId: raidHelper.posted[0]?.id });
     const raids = night.raids.map(({ id, typeId, name }) => ({
       id,
       typeId,
@@ -137,7 +102,7 @@ describe('creating a night', () => {
     }));
     await call('PATCH', `nights/${body.id}`, { version: nightVersion, raids });
     expect((await see(body.id)).night.sheetMissing).toBeUndefined();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 
   it('refuses what Raid-Helper cannot make, before posting anything', async () => {
@@ -149,7 +114,7 @@ describe('creating a night', () => {
     expect((await post({ startTime: '2027-01-01T01:00:00.000Z' })).status).toBe(400);
     expect((await post({ sheet: { kind: 'night', nightId: 'nothing' } })).status).toBe(400);
     expect((await call('POST', 'nights/post', hyjal(), null)).status).toBe(401);
-    expect(sent).toHaveLength(0);
+    expect(raidHelper.sent).toHaveLength(0);
   });
 
   it('explains what is missing, and pasted links still work', async () => {
@@ -166,56 +131,56 @@ describe('never posting twice', () => {
   it('handles two presses at once', async () => {
     const replies = await Promise.all([post(), post()]);
     expect(replies.map((r) => r.status).sort()).toEqual([200, 409]);
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 
   it('opens the same night when it is created again', async () => {
     const first = await post();
     expect((await post()).body).toEqual(first.body);
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 
   it('finds the signup after a lost reply', async () => {
-    mode = 'lost reply';
+    raidHelper.mode = 'lost reply';
     expect((await post()).status).toBe(502);
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     const { status, body } = await post();
     expect(status).toBe(200);
-    expect(discord).toHaveLength(1);
-    expect((await see(body.id)).night).toMatchObject({ eventId: discord[0]?.id });
+    expect(raidHelper.posted).toHaveLength(1);
+    expect((await see(body.id)).night).toMatchObject({ eventId: raidHelper.posted[0]?.id });
     expect((await see(body.id)).night.raids[0]?.sheetId).toBe('Sheet0');
   });
 
   it('waits while it cannot tell, then posts once it can', async () => {
-    mode = 'down';
-    listing = false;
+    raidHelper.mode = 'down';
+    raidHelper.listing = false;
     expect((await post()).status).toBe(502);
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     later(300);
     expect((await post()).status).toBe(502);
-    listing = true;
+    raidHelper.listing = true;
     expect((await post()).status).toBe(200);
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 
   it('gives a signup time to be listed', async () => {
-    mode = 'down';
+    raidHelper.mode = 'down';
     await post();
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     later(10);
     expect((await post()).status).toBe(409);
-    expect(discord).toHaveLength(0);
+    expect(raidHelper.posted).toHaveLength(0);
     later(60);
     expect((await post()).status).toBe(200);
   });
 
   it('tries again after a clear no', async () => {
-    mode = 'refuses';
+    raidHelper.mode = 'refuses';
     const refused = await post();
     expect(refused.body.error).toContain('missing permission');
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     expect((await post()).status).toBe(200);
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 });
 

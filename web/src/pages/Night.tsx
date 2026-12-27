@@ -12,15 +12,17 @@ import {
   savedRaid,
   saveState,
   sitOut,
-  togglePin,
 } from '@raid/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError, api, messageOf, officerKey } from '../api.ts';
-import { ago, raidDate, raidTime } from '../format.ts';
+import { ApiError, api, messageOf } from '../api.ts';
+import { raidTime } from '../format.ts';
+import { NightHeader } from '../parts/NightHeader.tsx';
+import { NightNotices } from '../parts/NightNotices.tsx';
+import { PickedBar } from '../parts/PickedBar.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
 import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
 import { Signups } from '../parts/Signups.tsx';
-import { FinishNight, type Send, SpecSelect, specOf, Tools } from '../parts/Tools.tsx';
+import { FinishNight, type Send, Tools } from '../parts/Tools.tsx';
 
 const REFRESH_MS = 2 * 60_000;
 
@@ -28,38 +30,6 @@ const REFRESH_MS = 2 * 60_000;
 interface Draft {
   rosters: Rosters;
   base: string | null;
-}
-
-function NoteForm(props: {
-  name: string;
-  note: string;
-  busy: boolean;
-  onSave: (text: string) => void;
-}) {
-  // Until an officer types here, a note that changes in the Google Sheet shows up.
-  const [typed, setTyped] = useState<string | null>(null);
-  const text = typed ?? props.note;
-  return (
-    <form
-      className="row note-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        props.onSave(text);
-        setTyped(null);
-      }}
-    >
-      <input
-        aria-label={`Note about ${props.name}`}
-        placeholder="Note for officers"
-        maxLength={500}
-        value={text}
-        onChange={(e) => setTyped(e.target.value)}
-      />
-      <button type="submit" disabled={props.busy || text === props.note}>
-        Save note
-      </button>
-    </form>
-  );
 }
 
 export function NightPage({ id }: { id: string }) {
@@ -72,7 +42,6 @@ export function NightPage({ id }: { id: string }) {
   const [error, setError] = useState('');
   const [finishing, setFinishing] = useState(false);
   const [posting, setPosting] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now);
 
   const load = useCallback(
@@ -150,7 +119,6 @@ export function NightPage({ id }: { id: string }) {
   const { night } = view;
   const officer = view.officer !== null;
   const notes = view.officer?.notes ?? {};
-  const discordPost = view.officer?.discordPost;
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const editable = officer && night.status === 'open';
@@ -259,198 +227,23 @@ export function NightPage({ id }: { id: string }) {
     edit(placePerson(rosters, night.raids, person.id, raid.id, index));
 
   const pickedPerson = picked ? people.get(picked.id) : undefined;
-  const pickedPinned =
-    picked &&
-    (picked.raidId === null
-      ? rosters.benched.includes(picked.id)
-      : rosters.slots[picked.raidId]?.some((s) => s?.id === picked.id && s.pinned));
   const hasRosters = placed.size > 0;
-  const flagNames = (kind: string) =>
-    view.flags
-      .filter((f) => f.kind === kind)
-      .map((f) => f.name)
-      .join(', ');
-  const siteProblems = [
-    view.signupsError && `Raid-Helper: ${view.signupsError}.`,
-    ...view.sheets.map((s) => s.error && `softres.it: ${s.error}.`),
-  ].filter(Boolean);
 
   return (
     <main className={picked ? 'with-bar' : undefined}>
-      <header className="top">
-        <div>
-          <h1>{night.title}</h1>
-          <p>
-            {raidDate(night.startTime)}, {raidTime(night.startTime)}.{' '}
-            {finished
-              ? 'This night is finished.'
-              : locked
-                ? 'Rosters are final.'
-                : hasRosters
-                  ? 'Rosters are a draft and may change.'
-                  : 'Rosters are not out yet.'}
-          </p>
-          <p className="muted">
-            {view.signupsRefreshedAt
-              ? `Signups read ${ago(view.signupsRefreshedAt, now)}.`
-              : 'Signups have not been read yet.'}{' '}
-            <button
-              type="button"
-              className="link"
-              disabled={busy !== ''}
-              onClick={() => run('refresh', () => load(true))}
-            >
-              {busy === 'refresh' ? 'Reading…' : 'Refresh'}
-            </button>
-          </p>
-        </div>
-        {officer && (
-          <div className="row">
-            {editable && (
-              <button
-                type="button"
-                className={hasRosters ? undefined : 'main'}
-                disabled={busy !== '' || signups.length === 0}
-                onClick={split}
-              >
-                {busy === 'split' ? 'Splitting…' : hasRosters ? 'Split again' : 'Split into raids'}
-              </button>
-            )}
-            {locked && (
-              <>
-                <button type="button" disabled={busy !== ''} onClick={() => setStatus('open')}>
-                  Unlock rosters
-                </button>
-                <button type="button" onClick={() => setFinishing(true)}>
-                  Finish night
-                </button>
-              </>
-            )}
-            {finished && (
-              <button type="button" disabled={busy !== ''} onClick={() => setStatus('locked')}>
-                Reopen night
-              </button>
-            )}
-            {editable && hasRosters && (
-              <button
-                type="button"
-                className={draft ? undefined : 'main'}
-                disabled={busy !== ''}
-                onClick={() => setStatus('locked')}
-              >
-                {draft ? 'Save and lock' : 'Lock rosters'}
-              </button>
-            )}
-            {!finished && placedIds(view.rosters).size > 0 && (
-              // Unsaved changes would not be in the post.
-              <button
-                type="button"
-                className={locked && !discordPost?.sent ? 'main' : undefined}
-                disabled={busy !== '' || draft !== null}
-                onClick={() => setPosting(true)}
-              >
-                {discordPost?.sent ? 'Update rosters in Discord' : 'Post rosters to Discord'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={async () => {
-                await navigator.clipboard.writeText(`${location.origin}/night/${id}`);
-                setCopied(true);
-              }}
-            >
-              {copied ? 'Link copied' : 'Copy link for raiders'}
-            </button>
-            {view.officer?.google && (
-              <a href={view.officer.google.link} target="_blank" rel="noreferrer">
-                Open Google Sheet
-              </a>
-            )}
-            <a href={`/activity?night=${id}`}>Activity</a>
-            <a href="/">All raid nights</a>
-          </div>
-        )}
-      </header>
-
-      {!finished && (night.eventId || view.sheets.length > 0) && (
-        <p className="links">
-          {night.eventId && (
-            <a href={`https://raid-helper.xyz/event/${night.eventId}`}>Signup on Raid-Helper</a>
-          )}
-          {view.sheets.map((sheet) => (
-            <a key={sheet.id} href={`https://softres.it/raid/${sheet.id}`}>
-              Reserve loot on softres.it
-              {view.sheets.length > 1 &&
-                ` (${night.raids
-                  .filter((r) => r.sheetId === sheet.id)
-                  .map((r) => r.name)
-                  .join(', ')})`}
-            </a>
-          ))}
-        </p>
-      )}
-      {officer && night.sheetMissing && (
-        <p className="problem" role="alert">
-          The signup was posted, but its softres.it sheet was not made. Make one on softres.it, then
-          add its link to each raid under Officer tools.
-        </p>
-      )}
-      {error && (
-        <p className="problem" role="alert">
-          {error}
-        </p>
-      )}
-      {!officer && officerKey() && (
-        <p className="problem" role="alert">
-          Your officer link no longer works. Ask another officer for your own link.
-        </p>
-      )}
-      {siteProblems.length > 0 && (
-        <p className="problem" role="status">
-          {siteProblems.join(' ')} The page shows the last data it could read.
-        </p>
-      )}
-      {view.flags.length > 0 && (
-        <div className="problem" role="status">
-          <strong>Changed since the rosters were locked</strong>
-          <ul>
-            {flagNames('cancelled') && <li>No longer coming: {flagNames('cancelled')}</li>}
-            {flagNames('new') && <li>New signups: {flagNames('new')}</li>}
-            {flagNames('changed') && <li>Changed class or spec: {flagNames('changed')}</li>}
-          </ul>
-        </div>
-      )}
-      {view.officer?.google?.error && (
-        <p className="problem" role="status">
-          This night is not up to date in the Google Sheet. {view.officer.google.error}.{' '}
-          <button
-            type="button"
-            className="link"
-            disabled={busy !== ''}
-            onClick={() => send('POST', `nights/${id}/google-sheet`, {})}
-          >
-            Try again
-          </button>
-        </p>
-      )}
-      {view.officer?.unfinished.map((n) => (
-        <p key={n.id} className="problem" role="status">
-          <a href={`/night/${n.id}`}>
-            {n.title}, {raidDate(n.startTime)}
-          </a>{' '}
-          is not finished. Finish it first, so everyone stays in the raid they started this week.
-        </p>
-      ))}
-      {discordPost?.sent && !finished && (
-        <p className={discordPost.sent.changed ? 'problem' : 'muted'} role="status">
-          {discordPost.sent.changed
-            ? 'The rosters changed since they were posted in Discord.'
-            : `Rosters posted in Discord ${ago(discordPost.sent.at, now)}.`}{' '}
-          <a href={discordPost.sent.link} target="_blank" rel="noreferrer">
-            Open the post
-          </a>
-        </p>
-      )}
+      <NightHeader
+        view={view}
+        now={now}
+        busy={busy}
+        unsaved={draft !== null}
+        hasRosters={hasRosters}
+        onRefresh={() => run('refresh', () => load(true))}
+        onSplit={split}
+        onStatus={setStatus}
+        onFinish={() => setFinishing(true)}
+        onPost={() => setPosting(true)}
+      />
+      <NightNotices view={view} now={now} busy={busy !== ''} error={error} send={send} />
       {posting && !draft && !finished && (
         <PostRosters view={view} send={send} onClose={() => setPosting(false)} />
       )}
@@ -629,92 +422,17 @@ export function NightPage({ id }: { id: string }) {
       {officer && <Tools view={view} send={send} />}
 
       {officer && !finished && picked && pickedPerson && (
-        <div className="bar" role="toolbar" aria-label={`Change ${pickedPerson.name}`}>
-          <p>
-            <strong>{pickedPerson.name}</strong>
-            {editable && <span className="muted"> Choose a spot to move them to.</span>}
-            {locked && (
-              <span className="muted"> Rosters are locked. Unlock them to move people.</span>
-            )}
-          </p>
-          {locked && (
-            <button
-              type="button"
-              className="main"
-              disabled={busy !== ''}
-              onClick={() => setStatus('open')}
-            >
-              Unlock rosters
-            </button>
-          )}
-          <NoteForm
-            key={picked.id}
-            name={pickedPerson.name}
-            note={notes[picked.id] ?? ''}
-            busy={busy !== ''}
-            onSave={(text) => send('PUT', `nights/${id}/notes/${picked.id}`, { text })}
-          />
-          <div className="row">
-            {editable && picked.raidId !== null && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => edit(togglePin(rosters, picked.id, picked.raidId))}
-                >
-                  {pickedPinned ? 'Unpin' : 'Pin to this raid'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => edit(sitOut(rosters, picked.id, picked.raidId))}
-                >
-                  Take out
-                </button>
-              </>
-            )}
-            {editable && picked.raidId === null && canRaid(pickedPerson) && (
-              <button type="button" onClick={() => edit(togglePin(rosters, picked.id, null))}>
-                {pickedPinned ? 'Include in splits' : 'Sit out tonight'}
-              </button>
-            )}
-            <SpecSelect
-              label={`Class and spec for ${pickedPerson.name}`}
-              value={pickedPerson.className ? `${pickedPerson.className}/${pickedPerson.spec}` : ''}
-              onChange={(v) => send('PATCH', `nights/${id}/signups/${picked.id}`, specOf(v))}
-            />
-            {!pickedPerson.altOf && (
-              <button
-                type="button"
-                onClick={() =>
-                  send('PATCH', `nights/${id}/signups/${picked.id}`, { alt: !pickedPerson.alt })
-                }
-              >
-                {pickedPerson.alt ? 'Mark as main' : 'Mark as alt'}
-              </button>
-            )}
-            {view.matches[picked.id] && (
-              <button
-                type="button"
-                onClick={() => send('PUT', 'matches', { person: picked.id, character: null })}
-              >
-                Undo name match
-              </button>
-            )}
-            {pickedPerson.manual && !placed.has(picked.id) && (
-              <button
-                type="button"
-                onClick={async () => {
-                  const path = `nights/${id}/signups/${picked.id}`;
-                  if (await send('PATCH', path, { remove: true })) setPicked(null);
-                }}
-              >
-                Remove signup
-              </button>
-            )}
-            <button type="button" className="quiet" onClick={() => setPicked(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <PickedBar
+          view={view}
+          picked={picked}
+          person={pickedPerson}
+          rosters={rosters}
+          busy={busy !== ''}
+          send={send}
+          onEdit={edit}
+          onUnlock={() => setStatus('open')}
+          onClose={() => setPicked(null)}
+        />
       )}
     </main>
   );

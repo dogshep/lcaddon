@@ -1,0 +1,72 @@
+import { ALL_SPECS, type Night, type Rosters, type Sheet, type Signup } from '@raid/shared';
+import { UserError } from '../errors.ts';
+import type { Services } from '../services.ts';
+
+export interface SignupsRecord {
+  imported: Signup[];
+  manual: Signup[];
+  /** What an officer corrected, by person. */
+  corrections: Record<string, { className?: string; spec?: string; alt?: boolean }>;
+  refreshedAt: string | null;
+  triedAt: string | null;
+  error: string | null;
+}
+
+export const NO_SIGNUPS: SignupsRecord = {
+  imported: [],
+  manual: [],
+  corrections: {},
+  refreshedAt: null,
+  triedAt: null,
+  error: null,
+};
+
+export interface RostersRecord {
+  rosters: Rosters;
+  /** People on a roster as they were when it was saved, in case they cancel. */
+  known: Signup[];
+  /** Everyone's signup when the rosters were locked. */
+  lockedSignups: Signup[] | null;
+  /** The reserves as they were when the night was finished. */
+  finalSheets?: Sheet[];
+}
+
+export const NO_ROSTERS: Rosters = { slots: {}, benched: [] };
+
+/** By person. `sheet` is what the Google Sheet showed last, which tells which side changed. */
+export type NotesRecord = Record<string, { text: string; sheet: string }>;
+
+export const emptySheet = (id: string): Sheet => ({
+  id,
+  reserves: [],
+  refreshedAt: null,
+  source: null,
+  error: null,
+});
+
+export async function getNight(s: Services, id: string) {
+  const night = await s.store.get<Night>('night', id);
+  if (!night) throw new UserError(404, 'There is no raid night at this link');
+  return night;
+}
+
+/** Officer corrections win over what Raid-Helper says. */
+export function currentSignups(record: SignupsRecord): Signup[] {
+  return [...record.imported, ...record.manual].map((signup) => {
+    const fix = record.corrections[signup.id];
+    const spec = fix && ALL_SPECS.find((x) => x.className === fix.className && x.spec === fix.spec);
+    return { ...signup, ...spec, ...(fix?.alt === undefined ? {} : { alt: fix.alt }) };
+  });
+}
+
+export const sheetIds = (night: Night) => [
+  ...new Set(night.raids.flatMap((r) => (r.sheetId ? [r.sheetId] : []))),
+];
+
+export async function loadSheets(s: Services, night: Night): Promise<Sheet[]> {
+  return Promise.all(
+    sheetIds(night).map(
+      async (id) => (await s.store.get<Sheet>('sheet', id))?.value ?? emptySheet(id),
+    ),
+  );
+}

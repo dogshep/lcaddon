@@ -14,7 +14,8 @@ import {
 import { z } from 'zod';
 import { hash, matches } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
-import { check, type Job, type Services, settingsOf } from '../nights.ts';
+import { type Job, type Services, settingsOf } from '../services.ts';
+import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import { channelFrom } from './discord.ts';
 import { type Posting, postOnce, sameRaidDay, settle, setupOf } from './post-night.ts';
@@ -267,7 +268,6 @@ async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
   if (existing) return;
   const id = postingId(raid, day.date);
   // Another try at the same raid, such as an officer's Create button, may have gone through.
-  const names = Array.from({ length: raid.raidCount }, (_, i) => `Raid ${i + 1}`);
   const wanted = {
     startTime: day.startTime,
     raids: [{ typeId: raid.typeId }],
@@ -286,6 +286,7 @@ async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
         n.raids.some((r) => r.typeId === raid.typeId && r.sheetId),
     )
     .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+  const names = Array.from({ length: raid.raidCount }, (_, i) => `Raid ${i + 1}`);
   await postOnce(
     s,
     id,

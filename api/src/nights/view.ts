@@ -1,0 +1,151 @@
+import {
+  type Flag,
+  type Matches,
+  type Night,
+  type NightSummary,
+  type NightView,
+  type SaveEntry,
+  type Signup,
+  weekOf,
+} from '@raid/shared';
+import { loadSettings } from '../auth/officer.ts';
+import { spreadsheetLink } from '../google-sheet.ts';
+import type { Services } from '../services.ts';
+import { postState } from '../setup/roster-message.ts';
+import type { TabRecord } from './google-tab.ts';
+import {
+  currentSignups,
+  getNight,
+  loadSheets,
+  NO_ROSTERS,
+  NO_SIGNUPS,
+  type NotesRecord,
+  type RostersRecord,
+  type SignupsRecord,
+} from './records.ts';
+
+function flagsSince(before: Signup[] | null, now: Signup[]): Flag[] {
+  if (!before) return [];
+  const active = (x: Signup | undefined) => x && x.status !== 'absent' && x.status !== 'bench';
+  const old = new Map(before.map((x) => [x.id, x]));
+  const fresh = new Map(now.map((x) => [x.id, x]));
+  const flags: Flag[] = [];
+  for (const x of now) {
+    const was = old.get(x.id);
+    if (active(x) && !active(was)) flags.push({ id: x.id, name: x.name, kind: 'new' });
+    else if (was && active(x) && (was.spec !== x.spec || was.className !== x.className)) {
+      flags.push({ id: x.id, name: x.name, kind: 'changed' });
+    }
+  }
+  for (const x of before) {
+    if (active(x) && !active(fresh.get(x.id))) {
+      flags.push({ id: x.id, name: x.name, kind: 'cancelled' });
+    }
+  }
+  return flags;
+}
+
+export async function view(s: Services, id: string, officer: boolean): Promise<NightView> {
+  const night = await getNight(s, id);
+  const [
+    { value: settings, version: settingsVersion },
+    signupsRecord,
+    rostersRecord,
+    sheets,
+    matches,
+    saves,
+    tab,
+    notes,
+  ] = await Promise.all([
+    loadSettings(s.store),
+    s.store.get<SignupsRecord>('signups', id),
+    s.store.get<RostersRecord>('rosters', id),
+    loadSheets(s, night.value),
+    s.store.get<Matches>('matches', 'guild'),
+    savesFor(s, night.value),
+    s.store.get<TabRecord>('tab', id),
+    s.store.get<NotesRecord>('notes', id),
+  ]);
+  const record = signupsRecord?.value ?? NO_SIGNUPS;
+  const signups = currentSignups(record);
+  const here = new Set(signups.map((x) => x.id));
+  const data: NightView = {
+    night: night.value,
+    nightVersion: night.version,
+    signups,
+    signupsRefreshedAt: record.refreshedAt,
+    signupsError: record.error,
+    sheets: (night.value.status === 'finished' && rostersRecord?.value.finalSheets) || sheets,
+    rosters: rostersRecord?.value.rosters ?? NO_ROSTERS,
+    rostersVersion: rostersRecord?.version ?? null,
+    gone: (rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id)),
+    flags:
+      night.value.status === 'locked'
+        ? flagsSince(rostersRecord?.value.lockedSignups ?? null, signups)
+        : [],
+    matches: Object.fromEntries(
+      Object.entries(matches?.value ?? {}).filter(([person]) => here.has(person)),
+    ),
+    importantItems: settings.importantItems,
+    saves: saves.filter((x) => here.has(x.id)),
+    officer: null,
+  };
+  if (!officer) return data;
+  return {
+    ...data,
+    officer: {
+      pairs: settings.pairs,
+      settingsVersion,
+      notes: Object.fromEntries(
+        Object.entries(notes?.value ?? {}).flatMap(([person, { text }]) =>
+          text ? [[person, text]] : [],
+        ),
+      ),
+      unfinished: await unfinishedBefore(s, night.value),
+      google: settings.spreadsheetId
+        ? {
+            link: spreadsheetLink(settings.spreadsheetId),
+            writtenAt: tab?.value.writtenAt ?? null,
+            error: tab?.value.error ?? null,
+          }
+        : null,
+      discordPost: await postState(s, data),
+    },
+  };
+}
+
+const summary = ({ id, title, startTime, status, raids }: Night): NightSummary => ({
+  id,
+  title,
+  startTime,
+  status,
+  raids: raids.map(({ typeId, sheetId }) => ({ typeId, sheetId })),
+});
+
+/** Saves from the other nights of this raid week. */
+async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
+  const week = await s.store.get<SaveEntry[]>('saves', weekOf(night.startTime));
+  return (week?.value ?? []).filter((x) => x.nightId !== night.id);
+}
+
+async function unfinishedBefore(s: Services, night: Night): Promise<NightSummary[]> {
+  if (night.status === 'finished') return [];
+  const types = new Set(night.raids.map((r) => r.typeId));
+  return (await s.store.list<Night>('night'))
+    .map((x) => x.value)
+    .filter(
+      (other) =>
+        other.id !== night.id &&
+        other.status !== 'finished' &&
+        other.startTime < night.startTime &&
+        weekOf(other.startTime) === weekOf(night.startTime) &&
+        other.raids.some((r) => types.has(r.typeId)),
+    )
+    .map(summary);
+}
+
+export async function list(s: Services): Promise<NightSummary[]> {
+  return (await s.store.list<Night>('night'))
+    .map((x) => summary(x.value))
+    .sort((a, b) => b.startTime.localeCompare(a.startTime));
+}

@@ -21,6 +21,8 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `POST /nights/{id}/finish` | Officers | Confirms who raided and writes weekly saves |
 | `GET /settings`, `PATCH /settings` | Officers | Reads or changes targets, important items, pairs and the Google Sheet link |
 | `/officers`, `/activity` | Officers | See [officer links and activity log](../../008-officer-links/contracts/api.md) |
+| `POST /nights/{id}/rosters/post` | Officers | See [roster posting](../../007-roster-posting/plan.md) |
+| `POST /nights/post`, `/schedule`, `POST /settings/discord` | Officers | See [event setup](../../003-event-setup/contracts/api.md) |
 
 ## Rules
 
