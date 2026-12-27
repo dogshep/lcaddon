@@ -1,6 +1,6 @@
 import type { MatchResult, Person } from '@raid/shared';
 import { plural } from '../format.ts';
-import { PersonLine } from './RaidCard.tsx';
+import { Items, PersonLine } from './RaidCard.tsx';
 
 interface Props {
   signups: Person[];
@@ -33,7 +33,7 @@ export function Signups({ signups, sheets, found, onPick, onMatch }: Props) {
             {unmatched.map((u) => (
               <li key={u.key}>
                 <span className={`name ${u.className.toLowerCase()}`}>{u.character}</span>
-                <span className="muted">{u.reserves.map((r) => r.item).join(', ')}</span>
+                <Items reserves={u.reserves} />
                 {onMatch && (
                   <select
                     aria-label={`Who is ${u.character}?`}
@@ -67,9 +67,11 @@ export function Signups({ signups, sheets, found, onPick, onMatch }: Props) {
                   <PersonLine person={p} />
                 </div>
               )}
-              <span className={reserves.length ? undefined : 'muted'}>
-                {reserves.map((r) => r.item).join(', ') || (sheets.length > 0 && 'No reserves')}
-              </span>
+              {reserves.length > 0 ? (
+                <Items reserves={reserves} />
+              ) : (
+                sheets.length > 0 && <span className="muted">No reserves</span>
+              )}
             </li>
           );
         })}

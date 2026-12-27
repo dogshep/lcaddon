@@ -61,6 +61,9 @@ export function RaidsForm(props: { raids: RaidDraft[]; onChange: (raids: RaidDra
     onChange(raids.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   return (
     <div className="stack">
+      <p className="muted">
+        A raid with the same name later in the week continues the same raid, with the same people.
+      </p>
       {raids.map((raid) => {
         const targets = raid.targets;
         return (

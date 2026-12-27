@@ -13,6 +13,10 @@ export interface Signup {
   status: SignupStatus;
   order: number;
   manual?: boolean;
+  /** Mains get spots before alts. */
+  alt?: boolean;
+  /** The main signup of the same player, for an alt added by an officer. */
+  altOf?: string;
 }
 
 export interface Reserve {
@@ -57,7 +61,7 @@ export interface Raid {
   targets: Targets;
 }
 
-export type NightStatus = 'open' | 'locked';
+export type NightStatus = 'open' | 'locked' | 'finished';
 
 export interface Night {
   id: string;
@@ -66,6 +70,17 @@ export interface Night {
   eventId: string | null;
   status: NightStatus;
   raids: Raid[];
+  /** Who raided in each raid, once officers finish the night. */
+  raided?: Record<string, string[]>;
+}
+
+/** Ties a character to a raid until the weekly reset. */
+export interface SaveEntry {
+  id: string;
+  className: ClassName | null;
+  typeId: string;
+  raid: string;
+  nightId: string;
 }
 
 export interface Placed {
@@ -94,6 +109,9 @@ export interface SplitRules {
   importantItems: string[];
   pairs: Pair[];
 }
+
+/** Signups that belong to one player, who can only be in one place at a time. */
+export const playerOf = (signup: Signup) => signup.altOf ?? signup.id;
 
 export interface Person extends Signup {
   character: string | null;

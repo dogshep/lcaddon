@@ -6,13 +6,14 @@ export interface Stored<T> {
 
 export class VersionConflict extends Error {}
 
-export type Kind = 'night' | 'signups' | 'rosters' | 'sheet' | 'matches' | 'settings';
+export type Kind = 'night' | 'signups' | 'rosters' | 'sheet' | 'matches' | 'settings' | 'saves';
 
 export interface Store {
   get<T>(kind: Kind, id: string): Promise<Stored<T> | null>;
   list<T>(kind: Kind): Promise<{ id: string; value: T }[]>;
   /** `version` is the one the change was based on, or null for a new record. */
   put<T>(kind: Kind, id: string, value: T, version: string | null): Promise<string>;
+  remove(kind: Kind, id: string): Promise<void>;
 }
 
 /** Reads, changes and saves a record, and tries again if someone else saved in between. */

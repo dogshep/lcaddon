@@ -5,7 +5,7 @@
 | Record | Key fields | Notes |
 | --- | --- | --- |
 | Night | id, title, start time, event ID, event refresh time, status | The id is random, so a page link can't be guessed |
-| Raid | id, night, raid type, size, start time, week group, sheet ID, targets | Week group ties Tuesday's Raid 1 to Thursday's Raid 1 |
+| Raid | id, night, raid type, size, start time, sheet ID, targets | The name ties Tuesday's Raid 1 to Thursday's Raid 1 |
 | Signup | night, player, display name, class, spec, role, status, order | Copied from Raid-Helper, or added by an officer |
 | Sheet | softres.it ID, raids covered, refresh time, source (auto or pasted) | Shared by several raids and nights |
 | Reserve | sheet, character, item, player if known | At most 2 per character unless the sheet says otherwise |
@@ -14,7 +14,7 @@
 | Player | id, main character | The id is a one-way code made from the Discord user ID, which is never stored |
 | Character | id, player, name, class, spec, role, main or alt | |
 | Match | signup player, reserve character | Saved the first time an officer makes it |
-| Weekly save | reset week, character, week group | Written when officers confirm who raided |
+| Weekly save | reset week, player, class, raid type, raid name | Written when officers confirm who raided |
 | Pair rule | two players, together or apart | Optional |
 | Guild settings | officer link hash, time zone, important items, default targets | One record |
 
@@ -30,15 +30,15 @@ Default targets are 2 to 3 tanks and 4 to 5 healers for 20 players. Barrow Deeps
 
 - A character is in at most one roster slot at a time. A player is in at most one raid at any given time.
 - Reset weeks start Tuesday at 7 AM Pacific.
-- A character with a weekly save can only be placed in that week group.
+- A character with a weekly save can only be placed in the raid of that type with the same name.
 - Raid size is fixed. Open spots across raids of the same split differ by at most one, unless weekly saves or pins make that impossible.
 - Late signups can be placed and are marked. Tentative signups fill gaps only. Bench and Absence are not placed.
 
 ## Night status
 
-`Draft` → `Suggested` → `Locked` → `Finished`
+`Open` → `Locked` → `Finished`
 
-- An officer can unlock a locked night.
+- An officer can unlock a locked night, or reopen a finished one, which removes its weekly saves.
 - Changes in Raid-Helper after locking add flags and never move anyone.
 - Finishing a night asks officers to confirm who raided, then writes the weekly saves.
 

@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  timeout: 15_000,
   use: { baseURL: 'http://localhost:5199' },
   projects: [
     { name: 'computer', use: { ...devices['Desktop Chrome'] } },

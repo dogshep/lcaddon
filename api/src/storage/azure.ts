@@ -76,4 +76,13 @@ export class AzureStore implements Store {
       throw error;
     }
   }
+
+  async remove(kind: Kind, id: string) {
+    await this.open();
+    try {
+      await this.table.deleteEntity(kind, id);
+    } catch (error) {
+      if (status(error) !== 404) throw error;
+    }
+  }
 }

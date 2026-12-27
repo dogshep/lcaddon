@@ -1,4 +1,15 @@
-import type { Person, Raid, Role, Rosters, Signup, Slots, SplitRules } from '../types.ts';
+import {
+  type Person,
+  playerOf,
+  type Raid,
+  type Role,
+  type Rosters,
+  type SaveEntry,
+  type Signup,
+  type Slots,
+  type SplitRules,
+} from '../types.ts';
+import { saveFor, saveState } from '../week.ts';
 import { compareScores, makeScorer, type Score } from './score.ts';
 
 const RESTARTS = 6;
@@ -21,15 +32,18 @@ export const canRaid = (p: Signup) =>
 
 const statusRank = { going: 0, late: 1, tentative: 2, bench: 3, absent: 4 } as const;
 
+/** Who gets a spot first when they compete for one. */
+const byTurn = (a: Person, b: Person) =>
+  Number(a.alt ?? false) - Number(b.alt ?? false) ||
+  statusRank[a.status] - statusRank[b.status] ||
+  a.order - b.order ||
+  a.id.localeCompare(b.id);
+
 /** Picks who plays when there are more people than spots, keeping roles covered. */
 function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person[] {
   const spots = raids.reduce((sum, r) => sum + r.size, 0);
   const queue = [...people].sort(
-    (a, b) =>
-      Number(keep.has(b.id)) - Number(keep.has(a.id)) ||
-      statusRank[a.status] - statusRank[b.status] ||
-      a.order - b.order ||
-      a.id.localeCompare(b.id),
+    (a, b) => Number(keep.has(b.id)) - Number(keep.has(a.id)) || byTurn(a, b),
   );
   if (queue.length <= spots) return queue;
   const need = (role: Role) =>
@@ -111,17 +125,60 @@ interface GroupInput {
   peopleFor: (raid: Raid) => Person[];
   current: Rosters;
   rules: SplitRules;
+  saves: SaveEntry[];
 }
 
-function splitGroup({ raids, peopleFor, current, rules }: GroupInput): Record<string, Slots> {
-  const first = raids[0];
-  if (!first) return {};
+/**
+ * Works out who can join these raids and which raid they must be in, if any. A weekly save beats
+ * a pin. Nobody is tied to a full raid, and a player brings one character at a time.
+ */
+function tiePeople({ raids, peopleFor, current, saves }: GroupInput) {
   const benched = new Set(current.benched);
-  const pinnedTo = new Map<string, number>();
+  const pinned = new Map<string, number>();
   raids.forEach((raid, r) => {
-    for (const slot of current.slots[raid.id] ?? []) if (slot?.pinned) pinnedTo.set(slot.id, r);
+    for (const slot of current.slots[raid.id] ?? []) if (slot?.pinned) pinned.set(slot.id, r);
   });
-  const available = peopleFor(first).filter((p) => canRaid(p) && !benched.has(p.id));
+  const tied = new Map<string, number>();
+  const candidates = (raids[0] ? peopleFor(raids[0]) : []).filter((p) => {
+    if (!canRaid(p) || benched.has(p.id)) return false;
+    const states = raids.map((raid) => saveState(saves, p, raid));
+    let home = states.indexOf('here');
+    if (home < 0 && states.includes('elsewhere')) {
+      home = states.indexOf(null);
+      if (home < 0) return false;
+    }
+    if (home < 0) home = pinned.get(p.id) ?? -1;
+    if (home >= 0) tied.set(p.id, home);
+    return true;
+  });
+  // Someone who might not come should not hold a spot, even in their own raid.
+  const holds = (p: Person) => pinned.has(p.id) || (tied.has(p.id) && p.status !== 'tentative');
+  candidates.sort(
+    (a, b) =>
+      Number(pinned.has(b.id)) - Number(pinned.has(a.id)) ||
+      Number(holds(b)) - Number(holds(a)) ||
+      byTurn(a, b),
+  );
+  const players = new Set<string>();
+  const room = raids.map((r) => r.size);
+  const available = candidates.filter((p) => {
+    const home = tied.get(p.id);
+    if (players.has(playerOf(p)) || (home !== undefined && (room[home] ?? 0) <= 0)) return false;
+    players.add(playerOf(p));
+    if (home !== undefined) room[home] = (room[home] ?? 0) - 1;
+    return true;
+  });
+  return {
+    available,
+    tied,
+    keep: new Set(available.filter(holds).map((p) => p.id)),
+    pinned: new Set(pinned.keys()),
+  };
+}
+
+function splitGroup(input: GroupInput): Record<string, Slots> {
+  const { raids, rules } = input;
+  const { available, tied, keep, pinned } = tiePeople(input);
   const firm = available.filter((p) => p.status !== 'tentative').length;
 
   // Only open as many raids as the signups call for: 20 people make one 20-player raid.
@@ -129,17 +186,11 @@ function splitGroup({ raids, peopleFor, current, rules }: GroupInput): Record<st
   for (let room = 0; wanted < raids.length && (wanted === 0 || room < firm); wanted++) {
     room += raids[wanted]?.size ?? 0;
   }
-  const lastPin = Math.max(
-    -1,
-    ...available.flatMap((p) => {
-      const r = pinnedTo.get(p.id);
-      return r === undefined ? [] : [r];
-    }),
-  );
-  const open = raids.slice(0, Math.max(wanted, lastPin + 1));
+  const lastTie = Math.max(-1, ...available.map((p) => tied.get(p.id) ?? -1));
+  const open = raids.slice(0, Math.max(wanted, lastTie + 1));
 
-  const people = pickPlayers(available, open, new Set(pinnedTo.keys()));
-  const fixed = people.map((p) => pinnedTo.get(p.id) ?? -1);
+  const people = pickPlayers(available, open, keep);
+  const fixed = people.map((p) => tied.get(p.id) ?? -1);
   const quota = shareOut(
     people.length,
     open,
@@ -199,7 +250,6 @@ function splitGroup({ raids, peopleFor, current, rules }: GroupInput): Record<st
     if (!best || compareScores(now, best.score) < 0) best = { home, score: now };
   }
 
-  const pinned = new Set(pinnedTo.keys());
   return Object.fromEntries(
     raids.map((raid, r) => {
       const members = people.filter((_, i) => best?.home[i] === r);
@@ -214,14 +264,26 @@ export function splitNight(
   peopleFor: (raid: Raid) => Person[],
   current: Rosters,
   rules: SplitRules,
+  saves: SaveEntry[] = [],
 ): Rosters {
   const groups = new Map<string, Raid[]>();
   for (const raid of raids) {
     groups.set(raid.startTime, [...(groups.get(raid.startTime) ?? []), raid]);
   }
+  // A character can enter a raid once a week, so raids at other times tonight count as saves too.
+  const tonight = (placed: Record<string, Slots>, only: (pinned: boolean) => boolean) =>
+    raids.flatMap((raid) => {
+      const people = new Map(peopleFor(raid).map((p) => [p.id, p]));
+      return (placed[raid.id] ?? []).flatMap((slot) => {
+        const person = slot && only(slot.pinned) ? people.get(slot.id) : undefined;
+        return person ? [saveFor(person, raid, '')] : [];
+      });
+    });
+  const pins = tonight(current.slots, (pinned) => pinned);
   const slots: Record<string, Slots> = {};
   for (const group of groups.values()) {
-    Object.assign(slots, splitGroup({ raids: group, peopleFor, current, rules }));
+    const known = [...saves, ...pins, ...tonight(slots, () => true)];
+    Object.assign(slots, splitGroup({ raids: group, peopleFor, current, rules, saves: known }));
   }
   return { slots, benched: current.benched };
 }

@@ -4,6 +4,20 @@ import { ApiError, api, forgetOfficerKey, messageOf, officerKey } from '../api.t
 import { raidDate, raidTime } from '../format.ts';
 import { NewNight } from './NewNight.tsx';
 
+const NightList = ({ nights }: { nights: NightSummary[] }) => (
+  <ul className="nights">
+    {nights.map((n) => (
+      <li key={n.id}>
+        <a href={`/night/${n.id}`}>{n.title}</a>
+        <span className="muted">
+          {raidDate(n.startTime)}, {raidTime(n.startTime)}
+          {n.status === 'locked' && ', locked'}
+        </span>
+      </li>
+    ))}
+  </ul>
+);
+
 export function Home() {
   const [nights, setNights] = useState<NightSummary[] | null>(null);
   const [error, setError] = useState('');
@@ -40,18 +54,14 @@ export function Home() {
         <h2>Raid nights</h2>
         {!nights && <p className="muted">Loading…</p>}
         {nights?.length === 0 && <p className="muted">The nights you plan will be listed here.</p>}
-        <ul className="nights">
-          {nights?.map((n) => (
-            <li key={n.id}>
-              <a href={`/night/${n.id}`}>{n.title}</a>
-              <span className="muted">
-                {raidDate(n.startTime)}, {raidTime(n.startTime)}
-                {n.status === 'locked' && ', locked'}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <NightList nights={(nights ?? []).filter((n) => n.status !== 'finished').reverse()} />
       </section>
+      {nights?.some((n) => n.status === 'finished') && (
+        <section>
+          <h2>Finished nights</h2>
+          <NightList nights={nights.filter((n) => n.status === 'finished')} />
+        </section>
+      )}
     </main>
   );
 }

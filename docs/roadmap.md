@@ -4,7 +4,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 
 | # | Feature | What it adds | Status |
 | --- | --- | --- | --- |
-| 001 | [Raid night planner](../specs/001-raid-night-planner/spec.md) | One page per raid night, imports, splits, officer edits, history and export | Spec, plan and tasks in review |
+| 001 | [Raid night planner](../specs/001-raid-night-planner/spec.md) | One page per raid night, imports, splits, officer edits, history and export | Online, with real-raid checks left |
 | 002 | Loot history | Records who won what from Gargul, and lets later splits use it | Not started |
 | 003 | Event setup and posting | Creates Raid-Helper events and softres.it sheets, and posts final rosters to Discord | Not started |
 | 004 | In-game addon | Brings rosters into the game and helps with invites and groups | Not started |
