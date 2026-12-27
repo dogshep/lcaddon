@@ -154,7 +154,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 - **FR-013**: Officers MUST be able to change tank, healer and buff targets for each raid type.
 - **FR-014**: Officers MUST be able to set optional "keep together" and "keep apart" pairs.
 - **FR-015**: Splitting the same data again MUST give the same result.
-- **FR-027**: After splitting again, the page MUST show the officer what that split changed, compared with the rosters on the page just before it, saved or not. It lists people by change (moved from one raid to another, added, no longer in a raid), marks each of them in their new raid with where they came from, and names raids where only the groups changed. If nothing changed, it says so. Moving someone by hand afterward updates the list. It goes away when the rosters are saved or discarded. Raiders never see it, and the first split of a night does not show it.
+- **FR-027**: After splitting again, the page MUST show the officer what that split changed, compared with the rosters on the page just before it, saved or not. It lists people by change (moved from one raid to another, added to a raid, out of a raid), marks each of them in their new raid with where they came from, and names raids where only the groups changed. If nothing changed, it says so. Moving someone by hand afterward updates the list. It goes away when the rosters are saved or discarded. Raiders never see it, and the first split of a night does not show it.
 
 **Editing and access**
 

@@ -1,6 +1,7 @@
 import {
   canRaid,
   characterKey,
+  diffRosters,
   fitRosters,
   jobsOf,
   matchPeople,
@@ -26,6 +27,7 @@ import { PickedBar } from '../parts/PickedBar.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
 import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
 import { Signups } from '../parts/Signups.tsx';
+import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { FinishNight, type Send, Tools } from '../parts/Tools.tsx';
 
 const REFRESH_MS = 2 * 60_000;
@@ -34,6 +36,8 @@ const REFRESH_MS = 2 * 60_000;
 interface Draft {
   rosters: Rosters;
   base: string | null;
+  /** What was on screen before the last split, to show what it changed. Null after a first split. */
+  beforeSplit: Rosters | null;
 }
 
 export function NightPage({ id }: { id: string }) {
@@ -184,8 +188,12 @@ export function NightPage({ id }: { id: string }) {
     }
   }
 
-  const edit = (next: Rosters) => {
-    setDraft({ rosters: next, base: draft ? draft.base : (view.rostersVersion ?? null) });
+  const edit = (next: Rosters, beforeSplit = draft?.beforeSplit ?? null) => {
+    setDraft({
+      rosters: next,
+      base: draft ? draft.base : (view.rostersVersion ?? null),
+      beforeSplit,
+    });
     setPicked(null);
   };
 
@@ -226,7 +234,7 @@ export function NightPage({ id }: { id: string }) {
 
   async function split() {
     const next = await run('split', () => api<Rosters>('POST', `nights/${id}/split`, { rosters }));
-    if (next) edit(next);
+    if (next) edit(next, placed.size > 0 ? rosters : null);
   }
 
   const send: Send = async (method, path, body) => {
@@ -244,6 +252,9 @@ export function NightPage({ id }: { id: string }) {
 
   const pickedPerson = picked ? people.get(picked.id) : undefined;
   const hasRosters = placed.size > 0;
+  const splitChanges = draft?.beforeSplit
+    ? diffRosters(draft.beforeSplit, rosters, night.raids)
+    : null;
 
   return (
     <main className={picked ? 'with-bar' : undefined}>
@@ -324,6 +335,8 @@ export function NightPage({ id }: { id: string }) {
         </div>
       )}
 
+      {splitChanges && <SplitChanges changes={splitChanges} people={people} />}
+
       {hasRosters && (
         <div className="find">
           <label>
@@ -371,6 +384,7 @@ export function NightPage({ id }: { id: string }) {
                 notes={notes}
                 editable={editable}
                 onLocked={officer && locked ? setPicked : undefined}
+                changes={splitChanges?.moves}
                 picked={picked}
                 found={found?.id ?? null}
                 onSpot={(index, person) => {

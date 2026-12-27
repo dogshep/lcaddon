@@ -103,10 +103,10 @@ pressed and compares them with the ones on screen. The comparison is a rule in `
 `web/src/parts`, and `RaidCard` marks the people. Nothing is stored, and there is no new call,
 page or setting. How people are split does not change.
 
-- [ ] T050 Write tests for people who moved, were added or came out, a raid where only groups changed, someone in raids at two times, and a split that changes nothing
-- [ ] T051 Add the comparison, and use it in the activity log's wording
-- [ ] T052 Add the list and the marks, and clear them on save and discard
-- [ ] T053 Update `docs/officer-guide.md`, and add a browser test
+- [x] T050 Write tests for people who moved, were added or came out, a raid where only groups changed, someone in raids at two times, and a split that changes nothing
+- [x] T051 Add the comparison, and use it in the activity log's wording
+- [x] T052 Add the list and the marks, and clear them on save and discard
+- [x] T053 Update `docs/officer-guide.md`, and add a browser test
 
 ## Order
 
