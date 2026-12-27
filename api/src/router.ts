@@ -3,7 +3,9 @@ import * as activity from './activity.ts';
 import { whoIs } from './auth/officer.ts';
 import * as officers from './auth/officers.ts';
 import { UserError } from './errors.ts';
+import * as jobLists from './job-lists.ts';
 import * as googleTab from './nights/google-tab.ts';
+import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
 import * as people from './nights/people.ts';
 import { pasteSheet, refresh, refreshUpcoming } from './nights/refresh.ts';
@@ -111,6 +113,12 @@ const ROUTES: Route[] = [
     await postRosters(s, id, r.body);
     return nights.view(s, id, true);
   }),
+  officer('PUT', 'nights/{id}/jobs', async (s, r, [id = '']) => {
+    await saveJobs(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('GET', 'jobs', (s) => jobLists.view(s)),
+  officer('PUT', 'jobs/{id}', (s, r, [id = '']) => jobLists.save(s, id, r.body)),
   officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => pasteSheet(s, id, r.body)),
   officer('PUT', 'matches', (s, r) => people.saveMatch(s, r.body)),
   officer('GET', 'settings', (s) => settings.getSettings(s)),

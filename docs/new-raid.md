@@ -15,5 +15,9 @@ After the change is merged and online:
    Thursday.
 2. Raid nights that are already posted stay as they are.
 
+If the new raid needs people for certain jobs, such as interrupts, add them under **Job lists** and turn
+them on. That needs no change to the code. What each class can do is in
+[`shared/src/game-data/abilities.ts`](../shared/src/game-data/abilities.ts).
+
 To run the old and the new raid in the same week, add another weekly raid instead. Keep old raids in
 the list, because earlier raid nights still use them.

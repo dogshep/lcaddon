@@ -2,6 +2,7 @@ import {
   canRaid,
   characterKey,
   fitRosters,
+  jobsOf,
   matchPeople,
   type NightView,
   type Person,
@@ -16,6 +17,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { raidTime } from '../format.ts';
+import { JobsCard } from '../parts/JobsCard.tsx';
 import { NightHeader } from '../parts/NightHeader.tsx';
 import { NightNotices } from '../parts/NightNotices.tsx';
 import { PickedBar } from '../parts/PickedBar.tsx';
@@ -150,6 +152,17 @@ export function NightPage({ id }: { id: string }) {
         return i < 0
           ? []
           : [`${raid.name}, group ${Math.floor(i / 5) + 1}, at ${raidTime(raid.startTime)}`];
+      })
+    : [];
+
+  const savedPlaces = fitRosters(view.rosters, night.raids).slots;
+  const inRaid = (raid: Raid, id: string) => savedPlaces[raid.id]?.some((s) => s?.id === id);
+  const foundJobs = found
+    ? night.raids.flatMap((raid) => {
+        const jobs = view.jobs[raid.id];
+        return jobs && inRaid(raid, found.id)
+          ? jobsOf(jobs, found.id).map((text) => ({ raid: raid.name, text }))
+          : [];
       })
     : [];
 
@@ -312,6 +325,18 @@ export function NightPage({ id }: { id: string }) {
                 ? `${found.name}: ${spots.join('; ') || 'not in a raid'}`
                 : `Nobody called “${find.trim()}” has signed up.`)}
           </p>
+          {foundJobs.length > 0 && (
+            <section className="my-jobs" aria-label={`Jobs for ${found?.name}`}>
+              <ul>
+                {foundJobs.map(({ raid, text }) => (
+                  <li key={`${raid} ${text}`}>
+                    {spots.length > 1 && `${raid}, `}
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       )}
 
@@ -338,7 +363,17 @@ export function NightPage({ id }: { id: string }) {
                   else if (person) setPicked({ id: person, raidId: raid.id });
                 }}
                 onDropPerson={(p, index) => place(p, raid, index)}
-              />
+              >
+                <JobsCard
+                  view={view}
+                  raid={raid}
+                  people={people}
+                  away={goneIds}
+                  rosterUnsaved={draft !== null}
+                  onSaved={setView}
+                  onOutdated={() => load(false).catch(() => {})}
+                />
+              </RaidCard>
             ))}
           </div>
           {(out.length > 0 || editable) && (

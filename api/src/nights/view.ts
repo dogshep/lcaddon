@@ -13,6 +13,7 @@ import { spreadsheetLink } from '../google-sheet.ts';
 import type { Services } from '../services.ts';
 import { postState } from '../setup/roster-message.ts';
 import type { TabRecord } from './google-tab.ts';
+import { jobsFor } from './jobs.ts';
 import {
   currentSignups,
   getNight,
@@ -56,6 +57,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     saves,
     tab,
     notes,
+    jobs,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
@@ -65,6 +67,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     savesFor(s, night.value),
     s.store.get<TabRecord>('tab', id),
     s.store.get<NotesRecord>('notes', id),
+    jobsFor(s, night.value, officer),
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
@@ -88,6 +91,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     ),
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
+    jobs: jobs.saved,
+    jobsFailed: jobs.failed,
     officer: null,
   };
   if (!officer) return data;
@@ -110,6 +115,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
           }
         : null,
       discordPost: await postState(s, data),
+      jobLists: jobs.lists,
+      jobsBefore: jobs.before,
     },
   };
 }

@@ -53,10 +53,14 @@ Checked again after the design: no change.
 
 ```text
 shared/src/game-data/abilities.ts   # who can do what
+shared/src/jobs/jobs.ts             # what a job is
 shared/src/jobs/fill.ts             # picks people
+shared/src/jobs/match.ts            # finds the best set of people for a boss
 shared/src/jobs/state.ts            # open, lost, doubled and unusual, plus rows for copying and the addon
-api/src/jobs.ts                     # job lists and saved assignments
+api/src/job-lists.ts                # the usual jobs of each raid
+api/src/nights/jobs.ts              # a night's jobs
 web/src/parts/JobsCard.tsx          # the Jobs section on a raid's card
+web/src/parts/JobForm.tsx           # adding or changing a job
 web/src/pages/JobLists.tsx          # the officers' page for the lists
 ```
 

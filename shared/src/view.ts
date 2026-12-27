@@ -1,3 +1,4 @@
+import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
 import type { Matches } from './matching.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
 
@@ -25,6 +26,10 @@ export interface NightView {
   /** Where people already raided this week, from other nights. */
   saves: SaveEntry[];
   importantItems: string[];
+  /** Saved boss jobs by raid. Raids whose jobs are off are left out. */
+  jobs: Record<string, SavedJobs>;
+  /** The jobs could not be read. The rosters still can. */
+  jobsFailed: boolean;
   /** Only sent to officers. */
   officer: {
     pairs: Pair[];
@@ -36,6 +41,10 @@ export interface NightView {
     /** The guild's Google Sheet, or null while it is not set up. */
     google: { link: string; writtenAt: string | null; error: string | null } | null;
     discordPost: RosterPostState;
+    /** The usual jobs of each raid tonight whose jobs are on, by raid. */
+    jobLists: Record<string, Job[]>;
+    /** Who had each job in the same raid's last night, by raid. */
+    jobsBefore: Record<string, JobsBefore>;
   } | null;
 }
 

@@ -451,6 +451,80 @@ fieldset.panel legend {
   padding: 0.25rem 0;
 }
 
+/* Jobs */
+
+.jobs,
+.my-jobs {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.jobs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.jobs h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.jobs .job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 0.25rem 1rem;
+  padding: 0.4rem 0;
+}
+
+.jobs .places {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.jobs .place {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.jobs .place select {
+  flex: 1;
+  min-width: 0;
+}
+
+.jobs .unsaved {
+  position: static;
+}
+
+.find .my-jobs {
+  flex-basis: 100%;
+}
+
+.job-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+
+.job-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.job-form .row {
+  grid-column: 1 / -1;
+}
+
 /* Signups */
 
 .unmatched {

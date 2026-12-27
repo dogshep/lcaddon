@@ -14,6 +14,8 @@ export type Kind =
   | 'notes'
   | 'roster-post'
   | 'sheet'
+  | 'assignments'
+  | 'jobs'
   | 'matches'
   | 'settings'
   | 'saves'

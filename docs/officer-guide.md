@@ -49,6 +49,23 @@ row moves. A finished night stops reading the sheet.
 to ones already posted. A night you made yourself for the same raid and day counts, so it isn't
 posted again. Opening the front page also posts anything that is due.
 
+## Boss jobs
+
+Jobs say who does what on a boss, such as who sheeps the left add. Every raid starts without them.
+
+1. **Set them up once:** open **Job lists** from the front page, find the raid and select **Add a
+   job**. Say what it needs, such as Interrupt, and how many people. Select **Save job list**, then
+   **Turn on**.
+2. **Fill them:** on the raid night, save the rosters, then select **Fill jobs** under a raid. The
+   planner picks people who can do each job and gives everyone one job per boss where it can. People
+   keep the job they had in that raid last time.
+3. **Check and save:** pick someone else for any job, then select **Save jobs**. Raiders see their own
+   jobs when they type their name. **Copy jobs** gives you text for raid chat or Discord.
+
+If someone leaves the raid, their job shows as open. **Fill open jobs** finds someone new and leaves
+everyone else alone. You can change jobs while the rosters are locked. **Add a job for tonight** adds one
+to this night only. The planner knows classes, specs and roles, not talents or gear, so check its picks.
+
 ## Officers and activity
 
 - **Your own link:** if you still use the link all officers shared, the front page asks for your name

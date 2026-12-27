@@ -183,6 +183,7 @@ export async function remove(s: Job, id: string) {
   await s.store.remove('signups', id);
   await s.store.remove('tab', id);
   await s.store.remove('notes', id);
+  await s.store.remove('assignments', id);
   await s.store.remove('roster-post', id);
   await s.store.remove('night', id);
   s.did('deleted this night', night);
