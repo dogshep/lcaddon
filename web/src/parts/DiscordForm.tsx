@@ -44,8 +44,11 @@ export function DiscordForm(props: {
         </p>
       )}
       <label>
-        Discord channel link
-        <span className="muted">In Discord, right-click the channel and choose Copy Link.</span>
+        Discord channel or forum link
+        <span className="muted">
+          In Discord, right-click the channel or forum and choose Copy Link. For a forum, link the
+          forum itself, not a thread in it.
+        </span>
         <input
           required
           value={channelLink}

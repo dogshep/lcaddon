@@ -1,4 +1,5 @@
 import type { Reserve } from '@raid/shared';
+import { z } from 'zod';
 import { UserError } from '../errors.ts';
 import type { Fetcher } from './fetch.ts';
 
@@ -65,15 +66,29 @@ export function parseReserves(text: string, toId: (discordId: string) => string)
   });
 }
 
+const EmptySheet = z.object({ hide_reserves: z.literal(false), reserves: z.array(z.any()).max(0) });
+
+function isEmptySheet(text: string): boolean {
+  try {
+    return EmptySheet.safeParse(JSON.parse(text)).success;
+  } catch {
+    return false;
+  }
+}
+
 export async function readSheet(
   get: Fetcher,
   sheetId: string,
   toId: (discordId: string) => string,
 ): Promise<Reserve[]> {
-  const text = await get(`https://softres.it/api/raid/${sheetId}/csv`);
+  const sheet = `https://softres.it/api/raid/${sheetId}`;
+  const text = await get(`${sheet}/csv`);
   try {
     return parseReserves(text, toId);
   } catch {
+    // A sheet nobody has used yet has no CSV headings. Check that it really is empty,
+    // so a bad answer never wipes reserves that were already read.
+    if (isEmptySheet(await get(sheet))) return [];
     throw new UserError(502, 'softres.it sent data this tool does not understand');
   }
 }

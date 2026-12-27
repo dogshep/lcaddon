@@ -5,7 +5,7 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   await expect(page).toHaveURL('/');
   await page.goto('/settings');
   await page
-    .getByLabel('Discord channel link')
+    .getByLabel('Discord channel or forum link')
     .fill('https://discord.com/channels/700000000000000001/710000000000000001');
   await page.getByLabel('A Raid-Helper signup to copy').fill('900000000000000000');
   await page.getByRole('button', { name: 'Save Discord setup' }).click();
@@ -35,4 +35,6 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   await expect(page.getByLabel('softres.it sheet').locator('option:checked')).toContainText(
     'Same as Hyjal',
   );
+  // 8 PM in the test browser's time is still the same day in Eastern time.
+  await expect(page.getByLabel('Title')).toHaveValue('Hyjal Summit, Fri Jan 9');
 });

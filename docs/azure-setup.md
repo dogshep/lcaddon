@@ -26,6 +26,6 @@ After that, every change merged to `main` goes online once its checks pass.
    value, and select **Apply**.
 3. On the planner's **Settings** page, under **Posting signups to Discord**, paste the channel's link
    and the link of any earlier Raid-Helper signup from your server. Start with a private test
-   channel.
+   channel. For a forum, link the forum itself, so each night should get its own thread.
 
 Without this key, pasting links still works.
