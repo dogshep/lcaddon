@@ -1,0 +1,37 @@
+# Notes for Claude
+
+The raid planner for one WoW Forever guild. Start with the [README](README.md) for commands and the
+[project rules](.specify/memory/constitution.md), which win over this file.
+
+## Rules that are easy to miss
+
+- Merging to `main` releases to the live site.
+- No feature code before Shep approves its spec, plan and tasks in `specs/`. Fixes and cleanups don't
+  need a spec.
+- The repository is public. Never commit keys, officer links, rosters or exports. Tests use made-up
+  people, and no test calls a real site.
+
+## Where code goes
+
+- `shared/src`: every raid rule. The page and the server run the same code, so a rule is never
+  written twice.
+- `shared/src/game-data`: raids, classes and buffs. A new raid is a new entry here, not new code.
+- `api/src/router.ts`: every call the site can make, marked `anyone` or `officer`.
+- `api/src/nights`: one raid night. `records.ts` says what is stored, `view.ts` builds what the page
+  gets, and the other files each hold one kind of change.
+- `api/src/imports`: reading Raid-Helper and softres.it. `api/src/setup`: posting to Discord.
+- `web/src/pages`: one file per page. `web/src/parts`: pieces of pages.
+
+## Habits to keep
+
+- Check what an officer sends with `check`, and what another site sends with `parse`, both in
+  `api/src/shapes.ts`.
+- Throw `UserError` for problems people should see. Say what to do next in plain words.
+- Every change an officer makes calls `s.did(...)` for the activity log. A test fails without it.
+- Save with the `version` that was read, or with `update`, so two officers can't overwrite each other.
+- After a change to a night, call `writeTab` so the Google Sheet follows.
+- When what officers or raiders see changes, update `docs/officer-guide.md` or `docs/raider-guide.md`.
+  They are also the site's Help page.
+- Comments say why, not what.
+
+Run `npm run check`, `npm test` and `npm run e2e` before opening a pull request.

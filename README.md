@@ -9,7 +9,7 @@ reserves from softres.it, splits people into balanced raids, and shows everythin
 - [Azure setup steps](docs/azure-setup.md) and [Google Sheet setup steps](docs/google-sheet-setup.md)
 - [Roadmap](docs/roadmap.md)
 - [First feature spec](specs/001-raid-night-planner/spec.md) and [task list](specs/001-raid-night-planner/tasks.md)
-- [Project rules](.specify/memory/constitution.md)
+- [Project rules](.specify/memory/constitution.md) and [notes for Claude](CLAUDE.md)
 
 ## Try it on your computer
 
