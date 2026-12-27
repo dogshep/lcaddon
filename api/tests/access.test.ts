@@ -18,6 +18,8 @@ it('opens only these calls to people without an officer link', () => {
   expect(OPEN.map((r) => `${r.method} ${r.path.source}`)).toEqual([
     'GET ^nights\\/([A-Za-z0-9_-]{1,64})$',
     'POST ^nights\\/([A-Za-z0-9_-]{1,64})\\/refresh$',
+    // Shep wants everyone to see all loot. It must not give away links to raid nights.
+    'GET ^loot$',
     // Checks the schedule key itself.
     'POST ^schedule\\/run$',
   ]);

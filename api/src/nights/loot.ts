@@ -192,8 +192,11 @@ export async function saveLoot(s: Job, id: string, body: unknown) {
   await writeLootTab(s);
 }
 
-/** Every award of every night, newest first. */
-export async function lootView(s: Services): Promise<LootView> {
+/**
+ * Every award of every night, newest first. A night's id is the link to its page, which officers
+ * share themselves, so nobody else gets it here.
+ */
+export async function lootView(s: Services, officer: boolean): Promise<LootView> {
   const [loot, nights, names] = await Promise.all([
     s.store.list<LootRecord>('loot'),
     s.store.list<Night>('night'),
@@ -207,7 +210,7 @@ export async function lootView(s: Services): Promise<LootView> {
       const { title, startTime } = night;
       return value.awards.map((a) => ({
         ...a,
-        night: { id, title, startTime },
+        night: { id: officer ? id : null, title, startTime },
         raid: night.raids.find((r) => r.id === a.raidId)?.name ?? null,
       }));
     })
@@ -230,7 +233,7 @@ export const LOOT_TAB = 'loot';
 /** Brings the Loot tab up to date. A problem is saved for the night's page to show. */
 export const writeLootTab = (s: Services, force = false) =>
   writeOnce(s, LOOT_TAB, force, async (spreadsheetId, google, written) => {
-    const rows = lootRows(await lootView(s));
+    const rows = lootRows(await lootView(s, true));
     const print = hash(JSON.stringify([spreadsheetId, rows]));
     if (print !== written) await google.writeList(spreadsheetId, LOOT_TAB, 'Loot', rows);
     return print;

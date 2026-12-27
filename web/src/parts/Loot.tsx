@@ -299,6 +299,7 @@ export function Loot({ view, now, send }: { view: NightView; now: number; send: 
           </ul>
         </div>
       ))}
+      {!officer && <a href="/loot">All loot</a>}
       {officer && started && (
         <>
           {pasting ? (

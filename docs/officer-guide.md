@@ -65,7 +65,7 @@ selected, so select it if you raided past midnight.
 Everyone with the night's link sees its loot. Select **Change** beside an item to correct or remove
 it, or use **Add an item by hand**. If nothing dropped, select **No loot tonight**.
 
-**Loot**, linked from the front page, shows every night for officers. Pick a person or an item to see
+**Loot**, linked from the front page, shows every night. Raiders can open it too. Pick a person or an item to see
 who won what and when. The guild's Google Sheet has the same list on its **Loot** tab, which the
 planner rewrites after every change.
 

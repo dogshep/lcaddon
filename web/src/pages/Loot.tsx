@@ -1,6 +1,6 @@
 import type { LootView, PastAward } from '@raid/shared';
 import { useEffect, useState } from 'react';
-import { api, messageOf } from '../api.ts';
+import { api, messageOf, officerKey } from '../api.ts';
 import { raidDate } from '../format.ts';
 import { AwardMarks } from '../parts/Loot.tsx';
 import { ItemName } from '../parts/PasteLoot.tsx';
@@ -42,18 +42,19 @@ export function LootPage() {
   );
   const nights = new Map<string, PastAward[]>();
   for (const a of found.slice(0, shown)) {
-    nights.set(a.night.id, [...(nights.get(a.night.id) ?? []), a]);
+    const key = `${a.night.startTime}/${a.night.title}/${a.night.id}`;
+    nights.set(key, [...(nights.get(key) ?? []), a]);
   }
 
   return (
     <main className="narrow">
       <header className="top">
         <h1>Loot</h1>
-        <a href="/">All raid nights</a>
+        {officerKey() && <a href="/">All raid nights</a>}
       </header>
       <p className="muted">
-        Who won what, newest first. Only officers can see this page. To correct something, open its
-        raid night.
+        Who won what, newest first.
+        {officerKey() && ' To correct something, open its raid night.'}
       </p>
       <div className="raid-form">
         <label>
@@ -100,11 +101,15 @@ export function LootPage() {
       {view && found.length === 0 && (
         <p>{awards.length === 0 ? 'No loot has been recorded yet.' : 'Nothing was found.'}</p>
       )}
-      {[...nights].map(([id, list]) => (
-        <section key={id}>
+      {[...nights].map(([key, list]) => (
+        <section key={key}>
           <h2>
-            <a href={`/night/${id}`}>{list[0]?.night.title}</a>,{' '}
-            {raidDate(list[0]?.night.startTime ?? '')}
+            {list[0]?.night.id ? (
+              <a href={`/night/${list[0].night.id}`}>{list[0].night.title}</a>
+            ) : (
+              list[0]?.night.title
+            )}
+            , {raidDate(list[0]?.night.startTime ?? '')}
           </h2>
           <ul className="loot">
             {list.map((a) => {

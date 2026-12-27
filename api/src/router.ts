@@ -119,7 +119,7 @@ const ROUTES: Route[] = [
     await loot.saveLoot(s, id, r.body);
     return nights.view(s, id, true);
   }),
-  officer('GET', 'loot', (s) => loot.lootView(s)),
+  anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null)),
   officer('PUT', 'nights/{id}/jobs', async (s, r, [id = '']) => {
     await saveJobs(s, id, r.body);
     return nights.view(s, id, true);
