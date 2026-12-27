@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { Pair, Range } from '@raid/shared';
-import { type Store, VersionConflict } from '../storage/store.ts';
+import { easternDate, type Pair, type Range, type Who } from '@raid/shared';
+import { type Store, update, VersionConflict } from '../storage/store.ts';
 
 /** Where and how new signups are posted. */
 export interface DiscordSetup {
@@ -13,8 +13,10 @@ export interface DiscordSetup {
 }
 
 export interface Settings {
-  /** Hash of the officer key. Empty until officers replace the first one. */
+  /** Hash of the shared officer key, if officers ever replaced the first one. */
   officerHash: string | null;
+  /** Set once the shared link is turned off, with the hash of Azure's key at that time. */
+  sharedOff?: { azureHash: string | null };
   /** Mixed into player ids so they cannot be traced back to a Discord user. */
   salt: string;
   importantItems: string[];
@@ -47,14 +49,61 @@ export async function loadSettings(store: Store): Promise<{ value: Settings; ver
   }
 }
 
-/** `firstKey` comes from Azure's settings and stops working once officers replace the link. */
-export function isOfficer(settings: Settings, firstKey: string | undefined, key: string | null) {
-  const wanted = settings.officerHash ?? (firstKey ? hash(firstKey) : null);
-  return wanted !== null && matches(wanted, key);
+export interface Officer {
+  id: string;
+  name: string;
+  keyHash: string;
+  createdAt: string;
+  /** Eastern date. */
+  lastUsed: string | null;
 }
+
+/** Everyone who uses the shared link looks the same. */
+export const SHARED: Who = { id: 'shared', name: 'Shared link' };
+
+export const loadOfficers = async (store: Store) =>
+  (await store.get<Officer[]>('officers', 'guild'))?.value ?? [];
 
 export const matches = (wantedHash: string, key: string | null) =>
   key !== null && timingSafeEqual(Buffer.from(hash(key)), Buffer.from(wantedHash));
+
+/**
+ * What the shared link's key must match, or null while it is off. `firstKey` comes from Azure's
+ * settings. Once the shared link is off, only a new value there works, as a way back in.
+ */
+export function sharedHash(settings: Settings, firstKey: string | undefined): string | null {
+  if (settings.officerHash) return settings.officerHash;
+  if (!firstKey || hash(firstKey) === settings.sharedOff?.azureHash) return null;
+  return hash(firstKey);
+}
+
+/** Whose key this is, or null if it is not an officer's. */
+export async function whoIs(
+  store: Store,
+  firstKey: string | undefined,
+  key: string | null,
+  now: Date,
+): Promise<Who | null> {
+  if (!key) return null;
+  const [officers, settings] = await Promise.all([loadOfficers(store), loadSettings(store)]);
+  const officer = officers.find((x) => matches(x.keyHash, key));
+  if (officer) {
+    const today = easternDate(now.toISOString());
+    if (officer.lastUsed !== today) {
+      await update<Officer[]>(
+        store,
+        'officers',
+        'guild',
+        [],
+        (all) => all.map((x) => (x.id === officer.id ? { ...x, lastUsed: today } : x)),
+        // Only a note for the officer list, so it must not keep anyone out.
+      ).catch(() => {});
+    }
+    return { id: officer.id, name: officer.name };
+  }
+  const shared = sharedHash(settings.value, firstKey);
+  return shared && matches(shared, key) ? SHARED : null;
+}
 
 /** People added by hand get the same id every time, so matches and weekly saves carry over. */
 export const manualId = (salt: string, name: string) =>

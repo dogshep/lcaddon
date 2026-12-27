@@ -1,7 +1,8 @@
 import { BUFFS, RAID_TYPES, type SettingsView, type Targets } from '@raid/shared';
 import { type FormEvent, useEffect, useState } from 'react';
-import { api, messageOf, officerLink, saveOfficerKey } from '../api.ts';
+import { api, messageOf } from '../api.ts';
 import { DiscordForm } from '../parts/DiscordForm.tsx';
+import { Officers } from '../parts/Officers.tsx';
 import { RangeFields } from '../parts/RaidsForm.tsx';
 
 function GoogleSheet(props: { settings: SettingsView; onSaved: (s: SettingsView) => void }) {
@@ -68,8 +69,6 @@ export function SettingsPage() {
   const [items, setItems] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
-  const [asking, setAsking] = useState(false);
-  const [link, setLink] = useState('');
 
   useEffect(() => {
     api<SettingsView>('GET', 'settings').then(
@@ -96,19 +95,6 @@ export function SettingsPage() {
       });
       setSettings(saved);
       setNote('Saved. New raid nights will use these numbers.');
-    } catch (problem) {
-      setError(messageOf(problem));
-    }
-  }
-
-  async function replaceLink() {
-    setAsking(false);
-    setError('');
-    try {
-      const { key } = await api<{ key: string }>('POST', 'settings/officer-link');
-      saveOfficerKey(key);
-      setLink(officerLink(key));
-      setSettings(await api<SettingsView>('GET', 'settings'));
     } catch (problem) {
       setError(messageOf(problem));
     }
@@ -188,36 +174,11 @@ export function SettingsPage() {
           </form>
           <DiscordForm settings={settings} onSaved={setSettings} />
           <GoogleSheet key={settings.version} settings={settings} onSaved={setSettings} />
-          <section className="panel stack">
-            <h2>Officer link</h2>
-            <p>Anyone with this link can change rosters. Replace it if it gets out.</p>
-            {link ? (
-              <>
-                <p role="status">The old link no longer works. Send this one to your officers:</p>
-                <input readOnly aria-label="New officer link" value={link} />
-                <button
-                  type="button"
-                  className="start"
-                  onClick={() => navigator.clipboard.writeText(link)}
-                >
-                  Copy link
-                </button>
-              </>
-            ) : asking ? (
-              <div className="row">
-                <button type="button" className="danger" onClick={replaceLink}>
-                  Replace it now
-                </button>
-                <button type="button" className="quiet" onClick={() => setAsking(false)}>
-                  Keep the old one
-                </button>
-              </div>
-            ) : (
-              <button type="button" className="start" onClick={() => setAsking(true)}>
-                Replace officer link
-              </button>
-            )}
-          </section>
+          <Officers
+            onSharedOff={() =>
+              api<SettingsView>('GET', 'settings').then(setSettings, (e) => setError(messageOf(e)))
+            }
+          />
         </>
       )}
     </main>

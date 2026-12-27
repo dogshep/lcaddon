@@ -14,8 +14,12 @@ You do this once. Keep the keys out of chat, screenshots and this repository.
    repository on GitHub, open **Settings > Secrets and variables > Actions** and save it as
    `AZURE_STATIC_WEB_APPS_API_TOKEN`.
 5. **First release:** on GitHub, open **Actions > Release** and re-run the latest run.
-6. **Officer link:** open `https://YOUR-SITE/officer#key=YOUR-OFFICER-KEY`, then use
-   **Settings > Replace officer link** and send the new link to your officers.
+6. **Officer link:** open `https://YOUR-SITE/officer#key=YOUR-OFFICER-KEY`, then enter
+   your name to get your own link. Add the other officers under **Settings > Officers**, send each
+   their link, then turn off the shared link there.
+
+If every officer loses their link, set `OFFICER_KEY` to a password you never used before and open the
+address in step 6 with it. The one that was there when the shared link was turned off stays off.
 
 After that, every change merged to `main` goes online once its checks pass.
 

@@ -1,7 +1,8 @@
-import type { NightSummary } from '@raid/shared';
+import type { NightSummary, OfficersView } from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { ApiError, api, forgetOfficerKey, messageOf, officerKey } from '../api.ts';
 import { raidDate, raidTime } from '../format.ts';
+import { YourName } from '../parts/YourName.tsx';
 import { NewNight } from './NewNight.tsx';
 
 /** Posts any weekly raid that is due, in case the automatic check is late. */
@@ -32,12 +33,14 @@ const NightList = ({ nights }: { nights: NightSummary[] }) => (
 export function Home() {
   const [nights, setNights] = useState<NightSummary[] | null>(null);
   const [error, setError] = useState('');
+  const [officers, setOfficers] = useState<OfficersView | null>(null);
 
   useEffect(() => {
     if (!officerKey()) return;
     api<NightSummary[]>('GET', 'nights').then(
       async (list) => {
         setNights(list);
+        api<OfficersView>('GET', 'officers').then(setOfficers, () => {});
         // The weekly raids page shows what went wrong, so this page stays quiet.
         if (await catchUp().catch(() => false)) {
           await api<NightSummary[]>('GET', 'nights').then(setNights, () => {});
@@ -46,7 +49,7 @@ export function Home() {
       (problem) => {
         if (problem instanceof ApiError && problem.status === 401) {
           forgetOfficerKey();
-          setError('Your officer link has been replaced. Ask another officer for the new one.');
+          setError('This officer link no longer works. Ask another officer for your own link.');
         } else setError(messageOf(problem));
       },
     );
@@ -69,9 +72,11 @@ export function Home() {
         <h1>Raid planner</h1>
         <nav className="links">
           <a href="/schedule">Weekly raids</a>
+          <a href="/activity">Activity</a>
           <a href="/settings">Settings</a>
         </nav>
       </header>
+      {officers?.you === 'shared' && <YourName />}
       <NewNight nights={nights ?? []} />
       <section>
         <h2>Raid nights</h2>

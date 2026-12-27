@@ -1,5 +1,9 @@
+import type { Who } from '@raid/shared';
+import * as activity from './activity.ts';
+import { whoIs } from './auth/officer.ts';
+import * as officers from './auth/officers.ts';
 import { UserError } from './errors.ts';
-import type { Services } from './nights.ts';
+import type { Job, Services } from './nights.ts';
 import * as nights from './nights.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
@@ -13,106 +17,133 @@ export interface ApiRequest {
   key: string | null;
   /** Sent only by the automatic check. */
   scheduleKey?: string | null;
+  /** What follows the ? in the address. */
+  query?: Record<string, string>;
   body: unknown;
 }
+
+/** `who` is null for anyone without an officer link. */
+type Known = ApiRequest & { who: Who | null };
+type FromOfficer = ApiRequest & { who: Who };
 
 export interface ApiResponse {
   status: number;
   body: unknown;
 }
 
-type Handler = (s: Services, r: ApiRequest, args: string[]) => Promise<unknown>;
+type Handler<R> = (s: Job, r: R, args: string[]) => Promise<unknown>;
 
 interface Route {
   method: string;
   path: RegExp;
-  officer: boolean;
-  run: Handler;
+  run: Handler<Known>;
 }
 
-const route = (method: string, path: string, officer: boolean, run: Handler): Route => ({
+const pattern = (path: string) =>
+  new RegExp(`^${path.replace(/\{id\}/g, '([A-Za-z0-9_-]{1,64})')}$`);
+
+const anyone = (method: string, path: string, run: Handler<Known>): Route => ({
   method,
-  path: new RegExp(`^${path.replace(/\{id\}/g, '([A-Za-z0-9_-]{1,64})')}$`),
-  officer,
+  path: pattern(path),
   run,
 });
 
+const officer = (method: string, path: string, run: Handler<FromOfficer>): Route => ({
+  method,
+  path: pattern(path),
+  run: async (s, r, args) => {
+    if (!r.who) throw new UserError(401, 'You need an officer link to do that');
+    return run(s, { ...r, who: r.who }, args);
+  },
+});
+
 const ROUTES: Route[] = [
-  route('GET', 'nights/{id}', false, (s, r, [id = '']) => nights.view(s, id, r.key)),
-  route('POST', 'nights/{id}/refresh', false, async (s, r, [id = '']) => {
+  anyone('GET', 'nights/{id}', (s, r, [id = '']) => nights.view(s, id, r.who !== null)),
+  anyone('POST', 'nights/{id}/refresh', async (s, r, [id = '']) => {
     await nights.refresh(s, id);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, r.who !== null);
   }),
-  route('GET', 'nights', true, (s) => nights.list(s)),
-  route('POST', 'nights', true, (s, r) => nights.create(s, r.body)),
-  route('POST', 'nights/post', true, (s, r) => postNight(s, r.body)),
-  route('PATCH', 'nights/{id}', true, async (s, r, [id = '']) => {
+  officer('GET', 'nights', (s) => nights.list(s)),
+  officer('POST', 'nights', (s, r) => nights.create(s, r.body)),
+  officer('POST', 'nights/post', (s, r) => postNight(s, r.body)),
+  officer('PATCH', 'nights/{id}', async (s, r, [id = '']) => {
     await nights.change(s, id, r.body);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, true);
   }),
-  route('DELETE', 'nights/{id}', true, (s, _r, [id = '']) => nights.remove(s, id)),
-  route('POST', 'nights/{id}/finish', true, async (s, r, [id = '']) => {
+  officer('DELETE', 'nights/{id}', (s, _r, [id = '']) => nights.remove(s, id)),
+  officer('POST', 'nights/{id}/finish', async (s, r, [id = '']) => {
     await nights.finish(s, id, r.body);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, true);
   }),
-  route('POST', 'nights/{id}/google-sheet', true, async (s, r, [id = '']) => {
-    await nights.writeTab(s, id, true);
-    return nights.view(s, id, r.key);
+  officer('POST', 'nights/{id}/google-sheet', async (s, _r, [id = '']) => {
+    await nights.retryGoogle(s, id);
+    return nights.view(s, id, true);
   }),
-  route('POST', 'nights/{id}/signups', true, async (s, r, [id = '']) => {
+  officer('POST', 'nights/{id}/signups', async (s, r, [id = '']) => {
     await nights.addSignup(s, id, r.body);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, true);
   }),
-  route('PATCH', 'nights/{id}/signups/{id}', true, async (s, r, [id = '', person = '']) => {
+  officer('PATCH', 'nights/{id}/signups/{id}', async (s, r, [id = '', person = '']) => {
     await nights.correctSignup(s, id, person, r.body);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, true);
   }),
-  route('PUT', 'nights/{id}/notes/{id}', true, async (s, r, [id = '', person = '']) => {
+  officer('PUT', 'nights/{id}/notes/{id}', async (s, r, [id = '', person = '']) => {
     await nights.saveNote(s, id, person, r.body);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, true);
   }),
-  route('POST', 'nights/{id}/split', true, (s, r, [id = '']) => nights.split(s, id, r.body)),
-  route('PUT', 'nights/{id}/rosters', true, async (s, r, [id = '']) => {
+  officer('POST', 'nights/{id}/split', (s, r, [id = '']) => nights.split(s, id, r.body)),
+  officer('PUT', 'nights/{id}/rosters', async (s, r, [id = '']) => {
     await nights.saveRosters(s, id, r.body);
-    return nights.view(s, id, r.key);
+    return nights.view(s, id, true);
   }),
-  route('POST', 'sheets/{id}/paste', true, (s, r, [id = '']) => nights.pasteSheet(s, id, r.body)),
-  route('PUT', 'matches', true, (s, r) => nights.saveMatch(s, r.body)),
-  route('GET', 'settings', true, (s) => nights.getSettings(s)),
-  route('PATCH', 'settings', true, (s, r) => nights.changeSettings(s, r.body)),
-  route('POST', 'settings/discord', true, async (s, r) => {
+  officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => nights.pasteSheet(s, id, r.body)),
+  officer('PUT', 'matches', (s, r) => nights.saveMatch(s, r.body)),
+  officer('GET', 'settings', (s) => nights.getSettings(s)),
+  officer('PATCH', 'settings', (s, r) => nights.changeSettings(s, r.body)),
+  officer('POST', 'settings/discord', async (s, r) => {
     await saveDiscord(s, r.body);
     return nights.getSettings(s);
   }),
-  route('GET', 'schedule', true, (s) => schedule.view(s)),
-  route('PUT', 'schedule/raids/{id}', true, (s, r, [id = '']) => schedule.save(s, id, r.body)),
-  route('DELETE', 'schedule/raids/{id}', true, (s, _r, [id = '']) => schedule.remove(s, id)),
-  route('POST', 'schedule/raids/{id}/dates/{id}', true, (s, r, [id = '', date = '']) =>
+  officer('GET', 'schedule', (s) => schedule.view(s)),
+  officer('PUT', 'schedule/raids/{id}', (s, r, [id = '']) => schedule.save(s, id, r.body)),
+  officer('DELETE', 'schedule/raids/{id}', (s, _r, [id = '']) => schedule.remove(s, id)),
+  officer('POST', 'schedule/raids/{id}/dates/{id}', (s, r, [id = '', date = '']) =>
     schedule.changeDate(s, id, date, r.body),
   ),
-  route('POST', 'schedule/run', false, async (s, r) => {
+  anyone('POST', 'schedule/run', async (s, r) => {
     const automatic = schedule.isAutomaticCheck(s, r.scheduleKey ?? null);
-    if (!automatic && !(await nights.checkOfficer(s, r.key))) {
-      throw new UserError(401, 'You need the officer link to do that');
-    }
+    if (!automatic && !r.who) throw new UserError(401, 'You need an officer link to do that');
     const result = await schedule.run(s, automatic);
     // Posting a raid takes a while, so the last call of the check does this.
     if (automatic && !result.more) await nights.refreshUpcoming(s);
     return result;
   }),
-  route('POST', 'settings/officer-link', true, (s) => nights.replaceOfficerKey(s)),
+  officer('GET', 'officers', (s, r) => officers.view(s, r.who)),
+  officer('POST', 'officers', (s, r) => officers.add(s, r.body)),
+  officer('POST', 'officers/shared-off', (s, r) => officers.turnOffShared(s, r.who)),
+  officer('POST', 'officers/{id}/replace', (s, _r, [id = '']) => officers.replace(s, id)),
+  officer('DELETE', 'officers/{id}', (s, _r, [id = '']) => officers.remove(s, id)),
+  officer('GET', 'activity', (s, r) => activity.list(s, r.query ?? {})),
 ];
+
+/** Every call that is more than a look, for the test that each one is in the activity log. */
+export const CHANGES = ROUTES.filter((r) => r.method !== 'GET');
 
 export async function handle(s: Services, request: ApiRequest): Promise<ApiResponse> {
   const matching = ROUTES.filter((r) => r.path.test(request.path));
   const found = matching.find((r) => r.method === request.method);
+  const changes: activity.NewEntry[] = [];
+  const job: Job = {
+    ...s,
+    did: (text, night) =>
+      changes.push({ text, night: night ? { id: night.id, title: night.title } : null }),
+  };
+  let who: Who | null = null;
   try {
     if (!found) throw new UserError(matching.length ? 405 : 404, 'There is nothing here');
-    if (found.officer && !(await nights.checkOfficer(s, request.key))) {
-      throw new UserError(401, 'You need the officer link to do that');
-    }
+    who = await whoIs(s.store, s.firstOfficerKey, request.key, s.now());
     const args = (request.path.match(found.path) ?? []).slice(1);
-    return { status: 200, body: (await found.run(s, request, args)) ?? {} };
+    return { status: 200, body: (await found.run(job, { ...request, who }, args)) ?? {} };
   } catch (error) {
     if (error instanceof UserError) return { status: error.status, body: { error: error.message } };
     if (error instanceof VersionConflict) {
@@ -120,5 +151,9 @@ export async function handle(s: Services, request: ApiRequest): Promise<ApiRespo
     }
     s.log(error);
     return { status: 500, body: { error: 'Something went wrong. Please try again.' } };
+  } finally {
+    // Also after an error, because part of the work may already be saved.
+    const automatic = request.path === 'schedule/run';
+    await activity.record(s, automatic || !who ? activity.SCHEDULE : who, changes);
   }
 }

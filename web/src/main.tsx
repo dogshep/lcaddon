@@ -1,6 +1,7 @@
 import '@fontsource/tilt-neon/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { saveOfficerKey } from './api.ts';
+import { ActivityPage } from './pages/Activity.tsx';
 import { HelpPage } from './pages/Help.tsx';
 import { Home } from './pages/Home.tsx';
 import { NightPage } from './pages/Night.tsx';
@@ -11,6 +12,7 @@ import './styles.css';
 function Page() {
   const [, first, second] = location.pathname.split('/');
   if (first === 'night' && second) return <NightPage id={second} />;
+  if (first === 'activity') return <ActivityPage />;
   if (first === 'schedule') return <SchedulePage />;
   if (first === 'settings') return <SettingsPage />;
   if (first === 'help') return <HelpPage />;

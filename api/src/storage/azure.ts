@@ -61,6 +61,21 @@ export class AzureStore implements Store {
     return rows;
   }
 
+  /** Azure returns records sorted by id. */
+  async page<T>(kind: Kind, after: string, limit: number) {
+    await this.open();
+    const rows: { id: string; value: T }[] = [];
+    const filter = odata`PartitionKey eq ${kind} and RowKey gt ${after}`;
+    const pages = this.table
+      .listEntities({ queryOptions: { filter } })
+      .byPage({ maxPageSize: limit });
+    for await (const page of pages) {
+      for (const entity of page) rows.push({ id: String(entity.rowKey), value: unpack<T>(entity) });
+      if (rows.length >= limit) break;
+    }
+    return rows.slice(0, limit);
+  }
+
   async put<T>(kind: Kind, id: string, value: T, version: string | null): Promise<string> {
     await this.open();
     const entity = { partitionKey: kind, rowKey: id, ...pack(value) };

@@ -27,7 +27,7 @@ You can change how it runs with environment variables:
 
 - `SAMPLE=1` uses made-up signups and reserves. Any valid-looking links work, such as
   `900000000000000001` and `Ab12Cd34`.
-- `OFFICER_KEY` changes the officer key from `local`.
+- `OFFICER_KEY` changes the shared officer key from `local`.
 - `STORAGE_CONNECTION` saves to Azure Table Storage, or to its emulator (`npx azurite-table`).
 
 ## Check a change
@@ -44,7 +44,7 @@ need `npx playwright install chromium` once.
 ## Where things are
 
 - `shared/`: raid rules, matching and the splitter
-- `api/`: imports, storage and the officer link
+- `api/`: imports, storage and the officer links
 - `web/`: the page
 - `e2e/`: browser tests
 

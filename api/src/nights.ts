@@ -10,10 +10,12 @@ import {
   type NightSummary,
   type NightView,
   nightRows,
+  type Pair,
   playerOf,
   RAID_TYPES,
   type Raid,
   type Rosters,
+  rosterChanges,
   type SaveEntry,
   type SettingsView,
   type Sheet,
@@ -24,15 +26,7 @@ import {
   weekOf,
 } from '@raid/shared';
 import { z } from 'zod';
-import {
-  hash,
-  isOfficer,
-  loadSettings,
-  manualId,
-  newKey,
-  playerId,
-  type Settings,
-} from './auth/officer.ts';
+import { hash, loadSettings, manualId, playerId, type Settings } from './auth/officer.ts';
 import { UserError } from './errors.ts';
 import {
   type GoogleSheets,
@@ -57,6 +51,12 @@ export interface Services {
   now: () => Date;
   firstOfficerKey: string | undefined;
   log: (error: unknown) => void;
+}
+
+/** One officer's request, or one automatic check. */
+export interface Job extends Services {
+  /** Notes a finished change for the activity log. The text continues the officer's name. */
+  did: (text: string, night?: { id: string; title: string }) => void;
 }
 
 interface SignupsRecord {
@@ -132,9 +132,6 @@ export function check<T>(shape: z.ZodType<T>, body: unknown): T {
 
 export const settingsOf = async (s: Services) => (await loadSettings(s.store)).value;
 
-export const checkOfficer = async (s: Services, key: string | null) =>
-  isOfficer(await settingsOf(s), s.firstOfficerKey, key);
-
 async function getNight(s: Services, id: string) {
   const night = await s.store.get<Night>('night', id);
   if (!night) throw new UserError(404, 'There is no raid night at this link');
@@ -186,7 +183,7 @@ async function loadSheets(s: Services, night: Night): Promise<Sheet[]> {
   );
 }
 
-export async function view(s: Services, id: string, key: string | null): Promise<NightView> {
+export async function view(s: Services, id: string, officer: boolean): Promise<NightView> {
   const night = await getNight(s, id);
   const [
     { value: settings, version: settingsVersion },
@@ -210,7 +207,6 @@ export async function view(s: Services, id: string, key: string | null): Promise
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
   const here = new Set(signups.map((x) => x.id));
-  const officer = isOfficer(settings, s.firstOfficerKey, key);
   return {
     night: night.value,
     nightVersion: night.version,
@@ -417,7 +413,7 @@ export function buildRaids(
   });
 }
 
-export async function create(s: Services, body: unknown): Promise<{ id: string }> {
+export async function create(s: Job, body: unknown): Promise<{ id: string }> {
   const input = check(CreateShape, body);
   const settings = await settingsOf(s);
   const eventId = input.eventLink?.trim() ? eventIdFrom(input.eventLink) : null;
@@ -439,6 +435,7 @@ export async function create(s: Services, body: unknown): Promise<{ id: string }
     raids: buildRaids(input.raids, startTime, settings),
   };
   await s.store.put('night', id, night, null);
+  s.did('planned this night', night);
   await refresh(s, id, true);
   return { id };
 }
@@ -450,7 +447,40 @@ const ChangeShape = z.object({
   raids: z.array(RaidInput).min(1).max(8).optional(),
 });
 
-export async function change(s: Services, id: string, body: unknown) {
+const STATUS_CHANGE = {
+  open: 'unlocked the rosters',
+  locked: 'locked the rosters',
+  finished: 'finished the night',
+};
+
+function nightChanges(before: Night, after: Night): string[] {
+  const parts: string[] = [];
+  if (before.title !== after.title) parts.push(`renamed the night from ${before.title}`);
+  if (before.status !== after.status) {
+    parts.push(before.status === 'finished' ? 'reopened the night' : STATUS_CHANGE[after.status]);
+  }
+  const old = new Map(before.raids.map((r) => [r.id, r]));
+  for (const raid of after.raids) {
+    const was = old.get(raid.id);
+    old.delete(raid.id);
+    if (!was) {
+      parts.push(`added ${raid.name}`);
+      continue;
+    }
+    if (was.name !== raid.name) parts.push(`renamed ${was.name} to ${raid.name}`);
+    const changed = [
+      was.typeId !== raid.typeId && 'raid',
+      was.startTime !== raid.startTime && 'start time',
+      was.sheetId !== raid.sheetId && 'softres.it sheet',
+      JSON.stringify(was.targets) !== JSON.stringify(raid.targets) && 'needed roles and buffs',
+    ].filter(Boolean);
+    if (changed.length > 0) parts.push(`changed the ${changed.join(', ')} of ${raid.name}`);
+  }
+  for (const raid of old.values()) parts.push(`removed ${raid.name}`);
+  return parts;
+}
+
+export async function change(s: Job, id: string, body: unknown) {
   const input = check(ChangeShape, body);
   const { value: night, version } = await getNight(s, id);
   if (version !== input.version) throw new VersionConflict();
@@ -467,6 +497,8 @@ export async function change(s: Services, id: string, body: unknown) {
   if (next.status !== 'finished') delete next.raided;
   if (next.raids.every((r) => r.sheetId)) delete next.sheetMissing;
   await s.store.put('night', id, next, version);
+  const changes = nightChanges(night, next);
+  if (changes.length > 0) s.did(changes.join('; '), next);
   if (night.status === 'finished' && next.status !== 'finished') await writeSaves(s, night, []);
   if (next.status === 'locked' && night.status === 'open') {
     const signups = currentSignups(
@@ -492,7 +524,7 @@ const FinishShape = z.object({
 });
 
 /** Records who raided, so the week's later nights keep them in the same raid. */
-export async function finish(s: Services, id: string, body: unknown) {
+export async function finish(s: Job, id: string, body: unknown) {
   const { version, raided } = check(FinishShape, body);
   const { value: night, version: current } = await getNight(s, id);
   if (version !== current) throw new VersionConflict();
@@ -502,8 +534,14 @@ export async function finish(s: Services, id: string, body: unknown) {
   const people = new Map(
     [...(saved?.value.known ?? []), ...currentSignups(signups)].map((x) => [x.id, x]),
   );
+  const missed: string[] = [];
   const entries = night.raids.flatMap((raid) => {
     const placed = new Set(saved?.value.rosters.slots[raid.id]?.map((x) => x?.id));
+    for (const personId of placed) {
+      if (personId && !raided[raid.id]?.includes(personId)) {
+        missed.push(people.get(personId)?.name ?? 'someone');
+      }
+    }
     return (raided[raid.id] ?? []).map((personId) => {
       const person = people.get(personId);
       if (!person || !placed.has(personId)) {
@@ -517,6 +555,10 @@ export async function finish(s: Services, id: string, body: unknown) {
     await s.store.put('rosters', id, { ...saved.value, finalSheets }, saved.version);
   }
   await s.store.put('night', id, { ...night, status: 'finished', raided }, version);
+  s.did(
+    `finished the night${missed.length > 0 ? `; marked as not raiding: ${missed.join(', ')}` : ''}`,
+    night,
+  );
   await writeSaves(s, night, entries);
   await writeTab(s, id, true);
 }
@@ -525,7 +567,7 @@ const TAB_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York'
 
 /** What the night's tab should hold now. */
 async function tabOf(s: Services, spreadsheetId: string, id: string) {
-  const data = await view(s, id, null);
+  const data = await view(s, id, false);
   const title = `${TAB_DATE.format(new Date(data.night.startTime))} ${data.night.title}`;
   const rows = nightRows(data);
   return { title, rows, print: hash(JSON.stringify([spreadsheetId, title, rows])) };
@@ -620,20 +662,29 @@ export async function writeTab(s: Services, id: string, force = false) {
   }
 }
 
-export async function saveNote(s: Services, id: string, person: string, body: unknown) {
+export async function saveNote(s: Job, id: string, person: string, body: unknown) {
   const { text } = check(z.object({ text: z.string().trim().max(500) }), body);
-  const data = await view(s, id, null);
-  if (![...data.signups, ...data.gone].some((x) => x.id === person)) {
+  const data = await view(s, id, false);
+  const { name } = [...data.signups, ...data.gone].find((x) => x.id === person) ?? {};
+  if (!name) {
     throw new UserError(404, 'That person is not on this night');
   }
   await update<NotesRecord>(s.store, 'notes', id, {}, (notes) => ({
     ...notes,
     [person]: { text, sheet: notes[person]?.sheet ?? '' },
   }));
+  s.did(`${text ? 'changed' : 'removed'} the note on ${name}`, data.night);
   await writeTab(s, id);
 }
 
-export async function remove(s: Services, id: string) {
+export async function retryGoogle(s: Job, id: string) {
+  const { value: night } = await getNight(s, id);
+  await writeTab(s, id, true);
+  const tab = await s.store.get<TabRecord>('tab', id);
+  if (tab && !tab.value.error) s.did('updated the Google Sheet', night);
+}
+
+export async function remove(s: Job, id: string) {
   const { value: night } = await getNight(s, id);
   await writeSaves(s, night, []);
   await s.store.remove('rosters', id);
@@ -641,6 +692,7 @@ export async function remove(s: Services, id: string) {
   await s.store.remove('tab', id);
   await s.store.remove('notes', id);
   await s.store.remove('night', id);
+  s.did('deleted this night', night);
 }
 
 const SpecShape = z.object({ className: z.string(), spec: z.string() });
@@ -650,7 +702,7 @@ const findSpec = (input: z.infer<typeof SpecShape>) => {
   return spec;
 };
 
-export async function addSignup(s: Services, id: string, body: unknown) {
+export async function addSignup(s: Job, id: string, body: unknown) {
   const input = check(
     SpecShape.extend({
       name: z.string().trim().min(1).max(40),
@@ -659,7 +711,7 @@ export async function addSignup(s: Services, id: string, body: unknown) {
     body,
   );
   const spec = findSpec(input);
-  await getNight(s, id);
+  const { value: night } = await getNight(s, id);
   const personId = manualId((await settingsOf(s)).salt, input.name);
   await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
     const everyone = [...r.imported, ...r.manual];
@@ -680,6 +732,10 @@ export async function addSignup(s: Services, id: string, body: unknown) {
     };
     return { ...r, manual: [...r.manual, signup] };
   });
+  s.did(
+    `added ${input.name} by hand as ${input.altOf ? 'an alt, ' : ''}${spec.spec} ${spec.className}`,
+    night,
+  );
   await writeTab(s, id);
 }
 
@@ -689,15 +745,20 @@ const CorrectionShape = z.union([
   SpecShape,
 ]);
 
-export async function correctSignup(s: Services, id: string, person: string, body: unknown) {
+export async function correctSignup(s: Job, id: string, person: string, body: unknown) {
   const input = check(CorrectionShape, body);
-  await getNight(s, id);
+  const { value: night } = await getNight(s, id);
   if ('spec' in input) findSpec(input);
+  let name = 'someone';
   await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
+    name = [...r.imported, ...r.manual].find((x) => x.id === person)?.name ?? name;
     if ('remove' in input) return { ...r, manual: r.manual.filter((x) => x.id !== person) };
     const correction = { ...r.corrections[person], ...input };
     return { ...r, corrections: { ...r.corrections, [person]: correction } };
   });
+  if ('remove' in input) s.did(`removed the signup of ${name}`, night);
+  else if ('alt' in input) s.did(`marked ${name} as ${input.alt ? 'an alt' : 'a main'}`, night);
+  else s.did(`changed ${name} to ${input.spec} ${input.className}`, night);
   await writeTab(s, id);
 }
 
@@ -713,7 +774,7 @@ const RostersShape = z.object({ version: z.string().nullable(), rosters: RosterI
 /** Suggests rosters without saving. Pins come from the officer's page, saved or not. */
 export async function split(s: Services, id: string, body: unknown): Promise<Rosters> {
   const sent = check(z.object({ rosters: RosterInput }).optional(), body);
-  const [data, settings] = await Promise.all([view(s, id, null), settingsOf(s)]);
+  const [data, settings] = await Promise.all([view(s, id, false), settingsOf(s)]);
   if (data.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const peopleFor = (raid: Raid) => {
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
@@ -728,7 +789,7 @@ export async function split(s: Services, id: string, body: unknown): Promise<Ros
   );
 }
 
-export async function saveRosters(s: Services, id: string, body: unknown) {
+export async function saveRosters(s: Job, id: string, body: unknown) {
   const { version, rosters } = check(RostersShape, body);
   const { value: night } = await getNight(s, id);
   if (night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
@@ -765,10 +826,17 @@ export async function saveRosters(s: Services, id: string, body: unknown) {
     lockedSignups: null,
   };
   await s.store.put('rosters', id, next, version);
+  const changes = rosterChanges(
+    current?.value.rosters ?? NO_ROSTERS,
+    rosters,
+    night.raids,
+    (person) => people.get(person)?.name ?? 'someone',
+  );
+  if (changes) s.did(changes, night);
   await writeTab(s, id);
 }
 
-export async function pasteSheet(s: Services, id: string, body: unknown) {
+export async function pasteSheet(s: Job, id: string, body: unknown) {
   const { csv } = check(z.object({ csv: z.string().max(500_000) }), body);
   const { salt } = await settingsOf(s);
   const reserves = parseReserves(csv, (x) => playerId(salt, x));
@@ -779,17 +847,33 @@ export async function pasteSheet(s: Services, id: string, body: unknown) {
     source: 'pasted',
     error: null,
   }));
+  s.did(`pasted a softres.it export with ${reserves.length} reserves`);
   return { reserves: reserves.length };
 }
 
-export async function saveMatch(s: Services, body: unknown) {
+/** Matches and pairs belong to the whole guild, so any night may know the person. */
+async function namesOf(s: Services): Promise<(id: string) => string> {
+  const names = new Map<string, string>();
+  for (const { value } of await s.store.list<SignupsRecord>('signups')) {
+    for (const x of [...value.imported, ...value.manual]) names.set(x.id, x.name);
+  }
+  return (id) => names.get(id) ?? 'someone';
+}
+
+export async function saveMatch(s: Job, body: unknown) {
   const input = check(z.object({ person: z.string(), character: z.string().nullable() }), body);
+  const name = (await namesOf(s))(input.person);
   await update<Matches>(s.store, 'matches', 'guild', {}, (saved) => {
     const next = { ...saved };
     if (input.character) next[input.person] = characterKey(input.character);
     else delete next[input.person];
     return next;
   });
+  s.did(
+    input.character
+      ? `matched ${name} to the character ${input.character}`
+      : `undid the name match of ${name}`,
+  );
 }
 
 function settingsView(s: Services, value: Settings, version: string): SettingsView {
@@ -825,7 +909,36 @@ const SettingsShape = z.object({
   googleLink: z.string().max(300).optional(),
 });
 
-export async function changeSettings(s: Services, body: unknown): Promise<SettingsView> {
+async function settingsChanges(s: Services, before: Settings, after: Settings) {
+  const parts: string[] = [];
+  const differs = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
+  for (const type of RAID_TYPES) {
+    const of = (x: Settings) => x.targets[type.id] ?? type.targets;
+    if (differs(of(before), of(after))) {
+      parts.push(`changed the needed roles and buffs for ${type.name}`);
+    }
+  }
+  if (differs(before.importantItems, after.importantItems)) {
+    parts.push('changed the loot to spread first');
+  }
+  if ((before.spreadsheetId ?? null) !== (after.spreadsheetId ?? null)) {
+    parts.push(after.spreadsheetId ? 'connected a Google Sheet' : 'disconnected the Google Sheet');
+  }
+  if (differs(before.pairs, after.pairs)) {
+    const nameOf = await namesOf(s);
+    const missingFrom = (list: Pair[]) => (p: Pair) => !list.some((x) => !differs(x, p));
+    const say = ({ a, b, kind }: Pair) => `keep ${nameOf(a)} and ${nameOf(b)} ${kind}`;
+    for (const p of after.pairs.filter(missingFrom(before.pairs))) {
+      parts.push(`asked to ${say(p)}`);
+    }
+    for (const p of before.pairs.filter(missingFrom(after.pairs))) {
+      parts.push(`no longer asks to ${say(p)}`);
+    }
+  }
+  return parts;
+}
+
+export async function changeSettings(s: Job, body: unknown): Promise<SettingsView> {
   const { version, googleLink, ...changes } = check(SettingsShape, body);
   const { value } = await loadSettings(s.store);
   const next: Settings = { ...value, ...changes };
@@ -837,12 +950,8 @@ export async function changeSettings(s: Services, body: unknown): Promise<Settin
     // Opening it now shows a sharing problem here, not on raid night.
     if (next.spreadsheetId) await s.google?.name(next.spreadsheetId);
   }
-  return settingsView(s, next, await s.store.put('settings', 'guild', next, version));
-}
-
-export async function replaceOfficerKey(s: Services): Promise<{ key: string }> {
-  const { value, version } = await loadSettings(s.store);
-  const key = newKey();
-  await s.store.put('settings', 'guild', { ...value, officerHash: hash(key) }, version);
-  return { key };
+  const parts = await settingsChanges(s, value, next);
+  const saved = await s.store.put('settings', 'guild', next, version);
+  if (parts.length > 0) s.did(parts.join('; '));
+  return settingsView(s, next, saved);
 }

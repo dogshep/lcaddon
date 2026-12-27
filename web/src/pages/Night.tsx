@@ -351,6 +351,7 @@ export function NightPage({ id }: { id: string }) {
                 Open Google Sheet
               </a>
             )}
+            <a href={`/activity?night=${id}`}>Activity</a>
             <a href="/">All raid nights</a>
           </div>
         )}
@@ -386,7 +387,7 @@ export function NightPage({ id }: { id: string }) {
       )}
       {!officer && officerKey() && (
         <p className="problem" role="alert">
-          Your officer link has been replaced. Ask another officer for the new one.
+          Your officer link no longer works. Ask another officer for your own link.
         </p>
       )}
       {siteProblems.length > 0 && (

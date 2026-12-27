@@ -14,7 +14,7 @@ import {
 import { z } from 'zod';
 import { hash, matches } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
-import { check, type Services, settingsOf } from '../nights.ts';
+import { check, type Job, type Services, settingsOf } from '../nights.ts';
 import { update } from '../storage/store.ts';
 import { channelFrom } from './discord.ts';
 import { type Posting, postOnce, sameRaidDay, settle, setupOf } from './post-night.ts';
@@ -159,7 +159,35 @@ export async function view(s: Services): Promise<ScheduleView> {
   };
 }
 
-export async function save(s: Services, id: string, body: unknown): Promise<ScheduleView> {
+const FIELD_NAMES: [keyof WeeklyRaid, string][] = [
+  ['title', 'title'],
+  ['typeId', 'raid'],
+  ['raidCount', 'number of raids'],
+  ['weekday', 'day'],
+  ['time', 'start time'],
+  ['opensWeekday', 'day signups open'],
+  ['opensTime', 'time signups open'],
+  ['text', 'signup text'],
+  ['reserveLimit', 'reserve limit'],
+  ['discordLogin', 'softres.it sign-in'],
+  ['channelLink', 'channel'],
+];
+
+const weeklyName = (raid: WeeklyRaid) => `weekly raid ${raid.title} on ${WEEKDAYS[raid.weekday]}`;
+
+function raidChanges(old: WeeklyRaid | undefined, raid: WeeklyRaid): string | null {
+  if (!old) return `added the ${weeklyName(raid)}, paused`;
+  const fields = FIELD_NAMES.filter(([field]) => old[field] !== raid[field]).map(
+    ([, name]) => name,
+  );
+  const parts = [
+    fields.length > 0 && `changed the ${fields.join(', ')} of the ${weeklyName(old)}`,
+    old.on !== raid.on && `${raid.on ? 'turned on' : 'paused'} the ${weeklyName(raid)}`,
+  ].filter(Boolean);
+  return parts.join('; ') || null;
+}
+
+export async function save(s: Job, id: string, body: unknown): Promise<ScheduleView> {
   const { version, ...input } = check(RaidShape, body);
   const { value: schedule } = (await load(s)) ?? { value: EMPTY };
   const old = schedule.raids.find((r) => r.id === id);
@@ -196,17 +224,22 @@ export async function save(s: Services, id: string, body: unknown): Promise<Sche
     ? schedule.raids.map((r) => (r.id === id ? raid : r))
     : [...schedule.raids, raid];
   await s.store.put('schedule', 'guild', { raids }, version);
+  const changes = raidChanges(old, raid);
+  if (changes) s.did(changes);
   return view(s);
 }
 
-export async function remove(s: Services, id: string): Promise<ScheduleView> {
-  await update<Schedule>(s.store, 'schedule', 'guild', EMPTY, ({ raids }) => ({
-    raids: raids.filter((r) => r.id !== id),
-  }));
+export async function remove(s: Job, id: string): Promise<ScheduleView> {
+  let old: WeeklyRaid | undefined;
+  await update<Schedule>(s.store, 'schedule', 'guild', EMPTY, ({ raids }) => {
+    old = raids.find((r) => r.id === id);
+    return { raids: raids.filter((r) => r.id !== id) };
+  });
+  if (old) s.did(`removed the ${weeklyName(old)}`);
   return view(s);
 }
 
-export async function changeDate(s: Services, id: string, date: string, body: unknown) {
+export async function changeDate(s: Job, id: string, date: string, body: unknown) {
   const { action } = check(ActionShape, body);
   const raids = (await load(s))?.value.raids ?? [];
   const raid = raids.find((r) => r.id === id);
@@ -224,10 +257,12 @@ export async function changeDate(s: Services, id: string, date: string, body: un
       return { ...r, skipped: action === 'skip' ? [...others, date] : others };
     }),
   }));
+  const verb = action === 'skip' ? 'skipped' : 'stopped skipping';
+  s.did(`${verb} ${raid.title}, ${shortDate(day.startTime)}`);
   return view(s);
 }
 
-async function post(s: Services, w: World, raid: WeeklyRaid, day: RaidDate) {
+async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
   const existing = nightOn(w, raid, day.date);
   if (existing) return;
   const id = postingId(raid, day.date);
@@ -271,7 +306,7 @@ export const isAutomaticCheck = (s: Services, key: string | null) =>
   Boolean(s.scheduleKey) && matches(hash(s.scheduleKey ?? ''), key);
 
 /** Posts at most one due raid. The reply holds only counts, because the check's log is public. */
-export async function run(s: Services, automatic: boolean) {
+export async function run(s: Job, automatic: boolean) {
   if (automatic) {
     const at = s.now().toISOString();
     await update(s.store, 'schedule', 'check', { at }, () => ({ at }));
