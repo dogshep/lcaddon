@@ -86,7 +86,7 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 
 **Acceptance Scenarios**:
 
-1. **Given** the planner holds jobs for a boss, **When** the officer opens that boss, **Then** each job shows the person and their backup.
+1. **Given** the planner holds jobs for a boss, **When** the officer opens that boss, **Then** each job shows its people, in turn order when there is one, with the raid mark and instruction.
 2. **Given** someone with a job is not in the raid, **When** the officer opens the boss, **Then** that job is marked.
 3. **Given** pugs without the addon, **When** the officer posts a boss, **Then** they can read their job in raid chat.
 4. **Given** a paste without jobs, **When** it is opened, **Then** the rest of the addon works as before.

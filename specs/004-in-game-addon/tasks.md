@@ -43,7 +43,7 @@ No feature code starts before Shep approves the plan. `[P]` tasks can be done si
 
 ## Phase 6: Boss assignments (US4, after 005)
 
-- [ ] T021 [US4] Agree the `job` line with 005, then write and read it
+- [ ] T021 [US4] Write and read the `job` line, using 005's saved jobs
 - [ ] T022 [US4] Show jobs for each boss, and mark people who are not in the raid
 - [ ] T023 [US4] Post one boss to raid chat from a button, spaced out so the game accepts every line
 - [ ] T024 [US4] Try it on a real raid night

@@ -23,7 +23,7 @@ end;9
 | `raid` | Raid number, name, size |
 | `in` | Raid number, group, in-game name, class, spec, role |
 | `bench` | In-game name, class, spec, role |
-| `job` | Reserved for 005: raid number, boss, job, target or marker, in-game name, backup |
+| `job` | For 005: raid number, boss, job, place in the turn order, raid mark, in-game name, instruction |
 | `end` | How many lines come before this one |
 
 ## Rules
@@ -31,6 +31,7 @@ end;9
 - Text is UTF-8. Lines end with a line feed, and the reader accepts Windows line endings and blank lines at the end.
 - The writer removes semicolons, line breaks and `|` from every value.
 - A name starting with `?` is a signup name, because the in-game name is not known. The addon shows it and never invites it.
+- A `job` line holds one person, so a job shared by three people has three lines. An empty boss means all night, an empty name means nobody has the job yet, and place, mark and instruction may be empty. Job names hold up to 60 characters and instructions up to 120.
 - Unknown class, spec or role is left empty. Open spots are not written: the size minus the people is the number of pugs.
 - The reader skips line types it does not know and ignores extra fields at the end of a line.
 - The reader refuses a missing `end`, a wrong count, or a higher version, and says "Update the addon" for the last one.
