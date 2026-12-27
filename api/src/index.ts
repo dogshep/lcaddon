@@ -2,6 +2,7 @@ import { app } from '@azure/functions';
 import { fetchText } from './imports/fetch.ts';
 import type { Services } from './nights.ts';
 import { handle } from './router.ts';
+import { connectRaidHelper } from './setup/raid-helper-api.ts';
 import { AzureStore } from './storage/azure.ts';
 
 let services: Services | null = null;
@@ -12,6 +13,7 @@ function start(): Services {
   return {
     store: AzureStore.connect(connection),
     get: fetchText,
+    raidHelper: connectRaidHelper(process.env.RAID_HELPER_KEY),
     now: () => new Date(),
     firstOfficerKey: process.env.OFFICER_KEY,
     log: (error) => console.error(error),

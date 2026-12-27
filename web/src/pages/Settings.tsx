@@ -1,6 +1,7 @@
 import { BUFFS, RAID_TYPES, type SettingsView, type Targets } from '@raid/shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, messageOf, officerLink, saveOfficerKey } from '../api.ts';
+import { DiscordForm } from '../parts/DiscordForm.tsx';
 import { RangeFields } from '../parts/RaidsForm.tsx';
 
 export function SettingsPage() {
@@ -126,6 +127,7 @@ export function SettingsPage() {
             </button>
             {note && <p role="status">{note}</p>}
           </form>
+          <DiscordForm settings={settings} onSaved={setSettings} />
           <section className="panel stack">
             <h2>Officer link</h2>
             <p>Anyone with this link can change rosters. Replace it if it gets out.</p>

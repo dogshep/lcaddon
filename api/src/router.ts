@@ -1,6 +1,8 @@
 import { UserError } from './errors.ts';
 import type { Services } from './nights.ts';
 import * as nights from './nights.ts';
+import { saveDiscord } from './setup/discord.ts';
+import { postNight } from './setup/post-night.ts';
 import { VersionConflict } from './storage/store.ts';
 
 export interface ApiRequest {
@@ -40,6 +42,7 @@ const ROUTES: Route[] = [
   }),
   route('GET', 'nights', true, (s) => nights.list(s)),
   route('POST', 'nights', true, (s, r) => nights.create(s, r.body)),
+  route('POST', 'nights/post', true, (s, r) => postNight(s, r.body)),
   route('PATCH', 'nights/{id}', true, async (s, r, [id = '']) => {
     await nights.change(s, id, r.body);
     return nights.view(s, id, r.key);
@@ -66,6 +69,10 @@ const ROUTES: Route[] = [
   route('PUT', 'matches', true, (s, r) => nights.saveMatch(s, r.body)),
   route('GET', 'settings', true, (s) => nights.getSettings(s)),
   route('PATCH', 'settings', true, (s, r) => nights.changeSettings(s, r.body)),
+  route('POST', 'settings/discord', true, async (s, r) => {
+    await saveDiscord(s, r.body);
+    return nights.getSettings(s);
+  }),
   route('POST', 'settings/officer-link', true, (s) => nights.replaceOfficerKey(s)),
 ];
 

@@ -2,6 +2,16 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import type { Pair, Range } from '@raid/shared';
 import { type Store, VersionConflict } from '../storage/store.ts';
 
+/** Where and how new signups are posted. */
+export interface DiscordSetup {
+  serverId: string;
+  channelId: string;
+  templateId: string;
+  leaderId: string;
+  /** This site's own address, for the links in Discord. */
+  siteUrl: string;
+}
+
 export interface Settings {
   /** Hash of the officer key. Empty until officers replace the first one. */
   officerHash: string | null;
@@ -11,6 +21,7 @@ export interface Settings {
   pairs: Pair[];
   /** Changed tank, healer and buff targets, by raid type. */
   targets: Record<string, { tanks: Range; healers: Range; buffs: string[] }>;
+  discord?: DiscordSetup;
 }
 
 export const hash = (text: string) => createHash('sha256').update(text).digest('hex');

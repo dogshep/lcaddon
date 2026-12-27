@@ -1,5 +1,6 @@
 import { RAID_HELPER_SPECS } from '@raid/shared';
 import type { Fetcher } from '../imports/fetch.ts';
+import type { RaidHelper } from '../setup/raid-helper-api.ts';
 
 /** Made-up people in the formats the two sites send, for trying the page without real data. */
 const NAMES =
@@ -27,6 +28,9 @@ const discordId = (i: number) => String(800000000000000000n + BigInt(i));
 const event = (url: string) =>
   JSON.stringify({
     title: 'Hyjal Summit (made-up people)',
+    serverId: '700000000000000001',
+    templateId: 'wowforever',
+    leaderId: discordId(0),
     startTime: Math.floor(Date.UTC(2027, 0, 6 + Number(url.slice(-2)), 1) / 1000),
     signUps: NAMES.map((name, i) => {
       const spec = SPECS[i] ?? '';
@@ -62,3 +66,13 @@ const sheet = () => {
 
 export const readSample: Fetcher = async (url) =>
   url.includes('raid-helper') ? event(url) : sheet();
+
+/** Pretends to post a signup. Nothing leaves your computer. */
+export const sampleRaidHelper: RaidHelper = async (method) => ({
+  status: 200,
+  text: JSON.stringify(
+    method === 'POST'
+      ? { status: 'success', event: { id: '900000000000000000', softresId: 'Ab12Cd34' } }
+      : { postedEvents: [] },
+  ),
+});

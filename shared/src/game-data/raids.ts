@@ -5,6 +5,8 @@ export interface RaidType {
   id: string;
   name: string;
   size: number;
+  /** What Raid-Helper calls this raid's softres.it sheet, or null while it cannot make one. */
+  softres: string | null;
   targets: Targets;
 }
 
@@ -15,7 +17,25 @@ const targets = (tanks: [number, number | null], healers: [number, number | null
 });
 
 export const RAID_TYPES: RaidType[] = [
-  { id: 'hyjal-summit', name: 'Hyjal Summit', size: 20, targets: targets([2, 3], [4, 5]) },
-  { id: 'barrow-deeps', name: 'Barrow Deeps', size: 10, targets: targets([2, 2], [2, 2]) },
-  { id: 'onyxias-lair', name: "Onyxia's Lair", size: 40, targets: targets([2, null], [3, null]) },
+  {
+    id: 'hyjal-summit',
+    name: 'Hyjal Summit',
+    size: 20,
+    softres: 'hyjalsummit',
+    targets: targets([2, 3], [4, 5]),
+  },
+  {
+    id: 'barrow-deeps',
+    name: 'Barrow Deeps',
+    size: 10,
+    softres: 'barrowdeeps',
+    targets: targets([2, 2], [2, 2]),
+  },
+  {
+    id: 'onyxias-lair',
+    name: "Onyxia's Lair",
+    size: 40,
+    softres: 'onyxia-forever',
+    targets: targets([2, null], [3, null]),
+  },
 ];

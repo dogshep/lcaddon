@@ -1,0 +1,204 @@
+import { type Night, RAID_TYPES } from '@raid/shared';
+import { z } from 'zod';
+import { hash } from '../auth/officer.ts';
+import { UserError } from '../errors.ts';
+import {
+  buildRaids,
+  check,
+  newNightId,
+  RaidInput,
+  refresh,
+  type Services,
+  settingsOf,
+} from '../nights.ts';
+import { VersionConflict } from '../storage/store.ts';
+import { createEvent, findEvent, type MadeEvent, Refused, Unsure } from './raid-helper-api.ts';
+
+/** Saved before Raid-Helper is called, so one raid night can never be posted twice. */
+interface Posting {
+  state: 'posting' | 'posted' | 'unsure' | 'failed';
+  night: Night;
+  wantsSheet: boolean;
+  triedAt: string;
+}
+
+/** After this long, whoever was posting has stopped. */
+const STOPPED_AFTER_MS = 2 * 60_000;
+/** A signup can take a moment to show up in Raid-Helper's list. */
+const LISTED_AFTER_MS = 60_000;
+
+const PostShape = z.object({
+  title: z.string().trim().min(1).max(80),
+  startTime: z.iso.datetime(),
+  text: z.string().trim().max(1000).default(''),
+  raids: z
+    .array(RaidInput.omit({ sheetLink: true }))
+    .min(1)
+    .max(8),
+  sheet: z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('new'),
+      reserveLimit: z.number().int().min(1).max(10),
+      discordLogin: z.boolean(),
+    }),
+    z.object({ kind: z.literal('night'), nightId: z.string().max(64) }),
+    z.object({ kind: z.literal('none') }),
+  ]),
+});
+type Input = z.infer<typeof PostShape>;
+
+/** Every raid on one sheet must be the same kind of raid. */
+function raidTypeOf(input: Input) {
+  const [typeId, ...others] = new Set(input.raids.map((r) => r.typeId));
+  if (others.length > 0) {
+    throw new UserError(400, 'One softres.it sheet only covers one kind of raid');
+  }
+  return RAID_TYPES.find((t) => t.id === typeId);
+}
+
+async function sharedSheet(s: Services, input: Input): Promise<string | null> {
+  if (input.sheet.kind !== 'night') return null;
+  const typeId = raidTypeOf(input)?.id;
+  const other = (await s.store.get<Night>('night', input.sheet.nightId))?.value;
+  const sheetId = other?.raids.find((r) => r.typeId === typeId && r.sheetId)?.sheetId;
+  if (!sheetId) throw new UserError(400, 'That raid night has no sheet for this raid');
+  return sheetId;
+}
+
+async function finish(s: Services, id: string, posting: Posting, made: MadeEvent) {
+  let { sheetId } = made;
+  if (posting.wantsSheet && !sheetId) {
+    // The sheet can be ready a moment after the signup.
+    const event = await s
+      .get(`https://raid-helper.xyz/api/v4/events/${made.eventId}`)
+      .then((text) => JSON.parse(text))
+      .catch(() => null);
+    if (/^[A-Za-z0-9]{5,16}$/.test(event?.softresId ?? '')) sheetId = event.softresId;
+  }
+  const night: Night = {
+    ...posting.night,
+    eventId: made.eventId,
+    raids: posting.night.raids.map((r) => ({ ...r, sheetId: sheetId ?? r.sheetId })),
+    ...(posting.wantsSheet && !sheetId && { sheetMissing: true }),
+  };
+  try {
+    await s.store.put('night', night.id, night, null);
+  } catch (error) {
+    // Another officer finished the same recovery first.
+    if (!(error instanceof VersionConflict)) throw error;
+  }
+  await mark(s, id, { ...posting, state: 'posted' });
+  await refresh(s, night.id, true);
+  return { id: night.id };
+}
+
+async function mark(s: Services, id: string, posting: Posting) {
+  const saved = await s.store.get<Posting>('posting', id);
+  await s.store.put('posting', id, posting, saved?.version ?? null);
+}
+
+export async function postNight(s: Services, body: unknown): Promise<{ id: string }> {
+  const input = check(PostShape, body);
+  const settings = await settingsOf(s);
+  const { raidHelper } = s;
+  const { discord } = settings;
+  if (!raidHelper) throw new UserError(409, 'The Raid-Helper key is not saved in Azure yet');
+  if (!discord) throw new UserError(409, 'Choose a Discord channel in Settings first');
+  if (new Date(input.startTime) <= s.now()) {
+    throw new UserError(400, 'Choose a start time in the future');
+  }
+  const newSheet = input.sheet.kind === 'new' ? input.sheet : null;
+  const sheetName = newSheet && raidTypeOf(input)?.softres;
+  const shared = await sharedSheet(s, input);
+  const raids = buildRaids(input.raids, input.startTime, settings).map((r) => ({
+    ...r,
+    sheetId: shared,
+  }));
+
+  // The same raid at the same time in the same channel is the same night, whoever presses Create.
+  const id = hash(
+    JSON.stringify([
+      discord.channelId,
+      new Date(input.startTime).toISOString(),
+      input.title.toLowerCase(),
+    ]),
+  );
+  const saved = await s.store.get<Posting>('posting', id);
+  let nightId = saved?.value.night.id ?? newNightId();
+  if (saved) {
+    const { state, night, triedAt } = saved.value;
+    const age = s.now().getTime() - new Date(triedAt).getTime();
+    if (state === 'posted') {
+      if (await s.store.get('night', night.id)) return { id: night.id };
+      nightId = newNightId();
+    } else if (state === 'posting' && age < STOPPED_AFTER_MS) {
+      throw busy();
+    } else if (state !== 'failed') {
+      const made = await findEvent(raidHelper, discord.serverId, night).catch((error) => {
+        throw error instanceof Unsure ? unsure(error) : error;
+      });
+      if (made) return finish(s, id, saved.value, made);
+      if (age < LISTED_AFTER_MS) {
+        throw new UserError(409, 'Raid-Helper does not list the signup yet. Try again in a minute');
+      }
+    }
+  }
+
+  const posting: Posting = {
+    state: 'posting',
+    night: {
+      id: nightId,
+      title: input.title,
+      startTime: input.startTime,
+      eventId: null,
+      status: 'open',
+      raids,
+    },
+    wantsSheet: newSheet !== null,
+    triedAt: s.now().toISOString(),
+  };
+  try {
+    await s.store.put('posting', id, posting, saved?.version ?? null);
+  } catch (error) {
+    throw error instanceof VersionConflict ? busy() : error;
+  }
+
+  const reserves = shared ? `https://softres.it/raid/${shared}` : sheetName ? '{softres}' : null;
+  const description = [
+    input.text,
+    reserves && `Reserve your loot: ${reserves}`,
+    `See the raids: ${discord.siteUrl}/night/${nightId}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  let made: MadeEvent;
+  try {
+    made = await createEvent(raidHelper, {
+      ...discord,
+      title: input.title,
+      description,
+      startTime: input.startTime,
+      sheet: newSheet && sheetName ? { ...newSheet, raid: sheetName } : null,
+    });
+  } catch (error) {
+    if (error instanceof Refused) {
+      await mark(s, id, { ...posting, state: 'failed' });
+      throw new UserError(502, `${error.message}. Nothing was posted`);
+    }
+    if (error instanceof Unsure) {
+      await mark(s, id, { ...posting, state: 'unsure' });
+      throw unsure(error);
+    }
+    throw error;
+  }
+  return finish(s, id, posting, made);
+}
+
+const busy = () =>
+  new UserError(409, 'This raid night is already being created. Look for it on the list shortly');
+
+const unsure = (error: Unsure) =>
+  new UserError(
+    502,
+    `${error.message}, so the signup may already be in Discord. Wait a minute, change nothing here and try again. The planner looks for it before posting`,
+  );
