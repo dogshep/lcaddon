@@ -22,7 +22,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
       "sheets": [{ "id": "Ab12Cd34", "raids": ["Raid 1", "Raid 2"] }]
     }
   ],
-  "links": [{ "name": "Discord", "url": "https://example.com/" }]
+  "links": [{ "name": "Warcraft Logs", "url": "https://example.com/" }]
 }
 ```
 

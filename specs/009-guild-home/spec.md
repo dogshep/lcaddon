@@ -6,7 +6,7 @@
 
 **Status**: Waiting for Shep's approval
 
-**Input**: User description: "14 - yes. 100%. The goal will be moving the raid tooling behind a general Last Call home page that has links to our warcraft logs, upcoming raids, discord, etc". Number 14 asked whether the home page should list upcoming raid nights, which anyone with the site's address could then see.
+**Input**: User description: "14 - yes. 100%. The goal will be moving the raid tooling behind a general Last Call home page that has links to our warcraft logs, upcoming raids, discord, etc". Number 14 asked whether the home page should list upcoming raid nights, which anyone with the site's address could then see. Later the same day: "Add a note about whispering an Officer in game for a Discord invite, and if they're currently in a PUG run by us to ask the raid leader".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -30,9 +30,9 @@ Anyone opens the site and sees Last Call's name and logo and the next raids. Tod
 
 ### User Story 2 - Find the guild's other places (Priority: P1)
 
-Anyone finds Discord, Warcraft Logs and whatever else the guild uses from one page. Officers choose those links themselves.
+Anyone finds Warcraft Logs and whatever else the guild uses from one page, and learns how to get into its Discord. Officers choose the links themselves.
 
-**Why this priority**: Shep asked for these links by name, and "etc" means the list will grow.
+**Why this priority**: Shep asked for Discord and Warcraft Logs by name, and "etc" means the list will grow.
 
 **Independent Test**: Add a link in Settings, then find it on the home page in a browser without an officer link.
 
@@ -42,6 +42,7 @@ Anyone finds Discord, Warcraft Logs and whatever else the guild uses from one pa
 2. **Given** several links, **When** an officer moves, changes or removes one, **Then** the home page follows.
 3. **Given** an address that is not a normal web link, **When** an officer saves it, **Then** the tool refuses and says what it needs.
 4. **Given** no links have been added, **When** anyone opens the home page, **Then** it still shows the raids, **Loot** and **How to join**, with no empty space where links would be.
+5. **Given** someone who is not in the Discord, **When** they read the home page, **Then** it tells them to whisper an officer in the game for an invite, or to ask the raid leader if they are in a pug the guild is running.
 
 ---
 
@@ -80,20 +81,21 @@ The raid tools move to their own page. An officer who opens their link still lan
 - **FR-003**: Each night MUST show its title, day and Eastern time, and link to its raid page, its signup and its softres.it sheets when it has them.
 - **FR-004**: The page MUST NOT send or show names, signups, notes or anything else only officers see.
 - **FR-005**: The page MUST link to the loot history and the raider guide.
-- **FR-006**: The page MUST use the guild's logo, colors and lettering, and work on a phone.
+- **FR-006**: The page MUST say how to get a Discord invite: whisper an officer in the game, or ask the raid leader when in a pug the guild is running.
+- **FR-007**: The page MUST use the guild's logo, colors and lettering, and work on a phone.
 
 **Links**
 
-- **FR-007**: Any officer MUST be able to add, rename, reorder and remove up to 12 links in Settings.
-- **FR-008**: Links MUST start with `https://`.
-- **FR-009**: Changes to links MUST be in the activity log.
-- **FR-010**: The guild's links MUST NOT be committed to this repository.
+- **FR-008**: Any officer MUST be able to add, rename, reorder and remove up to 12 links in Settings.
+- **FR-009**: Links MUST start with `https://`.
+- **FR-010**: Changes to links MUST be in the activity log.
+- **FR-011**: The guild's links MUST NOT be committed to this repository.
 
 **Raid tools**
 
-- **FR-011**: What is on the front page today MUST move to its own page and otherwise stay the same.
-- **FR-012**: An officer link MUST open the raid tools, and existing officer links and raid page links MUST keep working.
-- **FR-013**: The home page MUST show **Raid tools** only in a browser that has opened an officer link. This is only for tidiness. The server still checks every officer call.
+- **FR-012**: What is on the front page today MUST move to its own page and otherwise stay the same.
+- **FR-013**: An officer link MUST open the raid tools, and existing officer links and raid page links MUST keep working.
+- **FR-014**: The home page MUST show **Raid tools** only in a browser that has opened an officer link. This is only for tidiness. The server still checks every officer call.
 
 ### Key Entities
 
@@ -110,7 +112,7 @@ The raid tools move to their own page. An officer who opens their link still lan
 
 ## Assumptions
 
-- Anyone with the site's address can use the Discord link on it. Officers who don't want that can link to a channel instead of an invite, or leave it out. Search engines are asked to skip the site, as today.
+- The note about Discord takes the place of a public invite link, so officers know who they let in. Search engines are asked to skip the site, as today.
 - Weekly raids appear once their signup is posted, not before.
 - The loot history being open to everyone is a separate change, already under way. This feature only links to it.
 - Showing reports from Warcraft Logs on the page, guild news and recruiting text are not included. A link covers the logs for now.

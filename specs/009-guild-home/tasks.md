@@ -16,7 +16,7 @@
 
 - [ ] T004 [P] [US1] Write tests for which nights are upcoming, then build `shared/src/upcoming.ts`
 - [ ] T005 [US1] Write a test that compares the whole reply, then build `GET /home` in `api/src/home.ts`
-- [ ] T006 [US1] Build `web/src/pages/Home.tsx` with the logo, upcoming raids, **Loot** and **How to join**
+- [ ] T006 [US1] Build `web/src/pages/Home.tsx` with the logo, upcoming raids, **Loot**, **How to join** and the note about Discord invites
 - [ ] T007 [US3] Show **Raid tools** on it in a browser with an officer link
 
 ## Phase 3: Guild links (US2)
@@ -29,7 +29,7 @@
 
 - [ ] T011 Add browser tests for a raider and an officer on the home page, on a computer and a phone
 - [ ] T012 Update `docs/officer-guide.md`, `docs/raider-guide.md`, `README.md` and the site's title
-- [ ] T013 After release, an officer adds Discord and Warcraft Logs in Settings and deletes the test nights
+- [ ] T013 After release, an officer adds Warcraft Logs in Settings and deletes the test nights
 
 ## Order
 

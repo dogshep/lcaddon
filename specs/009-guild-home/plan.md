@@ -31,7 +31,7 @@ The site's address opens a page for the whole guild. Today's front page moves to
 | Principle | Result |
 | --- | --- |
 | I. Simple First | Pass. Each raid night still has one page. The home page adds no step, because raid links and officer links open where they did. |
-| II. Keep the Tools People Know | Pass. The page links to Raid-Helper, softres.it, Discord and Warcraft Logs, and copies none of them. |
+| II. Keep the Tools People Know | Pass. The page links to Raid-Helper, softres.it and Warcraft Logs, says how to join the Discord, and copies none of them. |
 | III. No Accounts for Raiders | Pass. |
 | IV. Officers Decide | Pass. Officers choose the links. |
 | V. Raid Night Must Not Break | Pass. The page reads only what is already saved, so another site being down does not affect it. |
@@ -67,7 +67,6 @@ web/src/main.tsx                 # addresses and the header
 | --- | --- |
 | The open call sends something private | It builds its reply from named fields, and a test compares the whole reply. |
 | A link runs code when selected | Only `https://` addresses are saved, checked on the server. |
-| The Discord invite is misused by a stranger | Any officer can replace it in Settings, and Discord can cancel the old invite. |
 | Test nights show to everyone | The officer guide says so, and Shep deletes the December test nights before sharing the address. |
 | The loot history change also touches the front page | That change goes in first, and this branch starts from it. |
 
