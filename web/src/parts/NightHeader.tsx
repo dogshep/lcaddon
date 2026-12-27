@@ -17,6 +17,7 @@ export function NightHeader(props: {
   onStatus: (status: 'open' | 'locked') => void;
   onFinish: () => void;
   onPost: () => void;
+  onCopy: () => void;
 }) {
   const { view, now, busy, unsaved, hasRosters } = props;
   const [copied, setCopied] = useState(false);
@@ -88,7 +89,7 @@ export function NightHeader(props: {
             </button>
           )}
           {!finished && placedIds(view.rosters).size > 0 && (
-            // Unsaved changes would not be in the post.
+            // Unsaved changes would not be in the post or the copy.
             <button
               type="button"
               className={locked && !discordPost?.sent ? 'main' : undefined}
@@ -96,6 +97,11 @@ export function NightHeader(props: {
               onClick={props.onPost}
             >
               {discordPost?.sent ? 'Update rosters in Discord' : 'Post rosters to Discord'}
+            </button>
+          )}
+          {!finished && placedIds(view.rosters).size > 0 && (
+            <button type="button" disabled={busy !== '' || unsaved} onClick={props.onCopy}>
+              Copy for addon
             </button>
           )}
           <button

@@ -1,0 +1,35 @@
+-- Commands, and keeping the lists up to date.
+local _, LC = ...
+
+local queued = false
+
+-- Twenty people joining cause twenty events, so the list is redrawn at most once a second.
+local function refreshSoon()
+  if queued then return end
+  queued = true
+  LC.Game.after(0.5, function()
+    queued = false
+    LC.Window.refresh()
+  end)
+end
+LC.onChange = function() LC.Window.refresh() end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("GROUP_ROSTER_UPDATE")
+events:RegisterEvent("PLAYER_REGEN_ENABLED")
+events:RegisterEvent("CHAT_MSG_SYSTEM")
+events:SetScript("OnEvent", function(_, event, message)
+  if event == "CHAT_MSG_SYSTEM" then LC.Actions.heard(message) else refreshSoon() end
+end)
+
+SLASH_LASTCALL1 = "/lastcall"
+SLASH_LASTCALL2 = "/lc"
+SlashCmdList.LASTCALL = function(text)
+  local command, rest = (text or ""):match("^%s*(%S*)%s*(.-)%s*$")
+  if command:lower() == "check" then return LC.Check.run(rest) end
+  if command ~= "" then
+    print("|cffe8b04aLast Call|r /lc opens the window. /lc check tests the addon in this game version.")
+    return
+  end
+  LC.Window.toggle()
+end

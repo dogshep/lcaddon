@@ -8,29 +8,29 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 
 - [ ] T001 An officer reads the game's version number ([quickstart.md](./quickstart.md))
 - [ ] T002 Check on a real softres.it sheet whether names hold first and last names, and note it in `research.md`
-- [ ] T003 Make the test build: `/lc check` tries names in and out of combat, invites, moves, swaps, rolls and master loot, and prints ok or FAILED
+- [x] T003 Make the test build: `/lc check` tries names in and out of combat, invites, moves, swaps, rolls and master loot, and prints ok or FAILED
 - [ ] T004 An officer and two helpers run the test build, and the results go in `research.md`
 
 **Decision point**: a FAILED line changes the plan for that part before it is built.
 
 ## Phase 2: Planner side (US1, US2)
 
-- [ ] T005 [US1] Write tests, then pick each person's name in `shared/src/characters.ts`
-- [ ] T006 [US1] Save names with `PUT /characters` in `api/src/nights/people.ts` and `api/src/router.ts`, with an activity entry and tests. Skip if 002 already built it
-- [ ] T007 [US1] List rostered people without a name, with a box for each, in `web/src/parts/CopyRosters.tsx`
-- [ ] T008 [US2] Write `shared/tests/night-sample.txt` and tests, then `shared/src/night-text.ts`, reserves included
-- [ ] T009 [US2] Add **Copy for addon**, asking to save first when there are changes, with a browser test in `e2e/copy-rosters.spec.ts`
+- [x] T005 [US1] Write tests, then pick each person's name in `shared/src/characters.ts`
+- [x] T006 [US1] Save names with `PUT /characters` in `api/src/nights/people.ts` and `api/src/router.ts`, with an activity entry and tests. Skip if 002 already built it
+- [x] T007 [US1] List rostered people without a name, with a box for each, in `web/src/parts/CopyRosters.tsx`
+- [x] T008 [US2] Write `shared/tests/night-sample.txt` and tests, then `shared/src/night-text.ts`, reserves included
+- [x] T009 [US2] Add **Copy for addon**, asking to save first when there are changes, with a browser test in `e2e/copy-rosters.spec.ts`
 
 ## Phase 3: Raid page (US2, US3) 🎯 Release 1
 
-- [ ] T010 [P] Add Lua tests and `luacheck` to `.github/workflows/ci.yml`
-- [ ] T011 [US2] Write tests on the same sample, then `addon/LastCall/NightText.lua`
-- [ ] T012 [US2] Write tests, then `addon/LastCall/Compare.lua`, covering shared first names, accents and stand-ins
-- [ ] T013 [US2] Build the window, raid choice, saved position and commands
-- [ ] T014 [US3] Add **Invite**, with the pause at five people
-- [ ] T015 [US3] Write tests, then plan the moves in `addon/LastCall/Groups.lua`, and add **Sort groups**
-- [ ] T016 Package the addon as a zip in `.github/workflows/`, with one `LastCall/` folder at its root
-- [ ] T017 [P] Write install and use steps in `docs/addon.md` and link them from the officer guide and Help page
+- [x] T010 [P] Add Lua tests and `luacheck` to `.github/workflows/ci.yml`
+- [x] T011 [US2] Write tests on the same sample, then `addon/LastCall/NightText.lua`
+- [x] T012 [US2] Write tests, then `addon/LastCall/Compare.lua`, covering shared first names, accents and stand-ins
+- [x] T013 [US2] Build the window, raid choice, saved position and commands
+- [x] T014 [US3] Add **Invite**, with the pause at five people
+- [x] T015 [US3] Write tests, then plan the moves in `addon/LastCall/Groups.lua`, and add **Sort groups**
+- [x] T016 Package the addon as a zip on the planner's site in `scripts/prepare-release.mjs`, with one `LastCall/` folder at its root
+- [x] T017 [P] Write install and use steps in `docs/addon.md` and link them from the officer guide and Help page
 - [ ] T018 An officer does the Release 1 checks, then uses it on a real raid night
 
 ## Phase 4: Loot page (US4, US5) Release 2

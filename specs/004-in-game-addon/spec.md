@@ -49,7 +49,7 @@ addon shows who is in, who is missing, who is in the wrong group, and who is not
 
 **Acceptance Scenarios**:
 
-1. **Given** the officer copied the night, **When** they paste it, **Then** the addon shows its title, when the rosters were saved, and both raids.
+1. **Given** the officer copied the night, **When** they paste it, **Then** the addon shows its title, when it was copied, and both raids.
 2. **Given** both raids are in the paste, **When** the officer picks theirs, **Then** the addon keeps that choice after a reload.
 3. **Given** a raid is forming, **When** someone joins, leaves or changes group, **Then** the list follows without a click.
 4. **Given** someone joined on another character, **When** the leader selects them and then the missing person, **Then** the addon treats them as that person for the night.
@@ -180,7 +180,7 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 ### Key Entities
 
 - **In-game name**: a character's full name, tied to a signup.
-- **Night copy**: one night's raids, groups, bench, reserves and, later, jobs, with the time the rosters were saved.
+- **Night copy**: one night's raids, groups, bench, reserves and, later, jobs, with the time it was copied.
 - **Roll**: one item, its reservers, the rolls that came in, and how it ended.
 - **Award**: item, winner or disenchanted, time, main or off-spec, and an id that never changes.
 

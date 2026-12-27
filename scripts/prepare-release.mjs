@@ -1,9 +1,13 @@
 // Puts the built page and API in `release/`, in the layout Azure Static Web Apps expects.
+import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 rmSync('release', { recursive: true, force: true });
 mkdirSync('release/api', { recursive: true });
 cpSync('web/dist', 'release/web', { recursive: true });
+// Officers download the addon from the planner, so both always fit together.
+execFileSync('zip', ['-rqX', resolve('release/web/LastCall.zip'), 'LastCall'], { cwd: 'addon' });
 cpSync('api/host.json', 'release/api/host.json');
 cpSync('api/dist/index.mjs', 'release/api/index.mjs');
 // The bundle already holds its dependencies, so Azure has nothing to install.
