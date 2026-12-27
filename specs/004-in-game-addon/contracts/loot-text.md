@@ -22,7 +22,8 @@ end;5
 ## Rules
 
 - Only the loot master's addon records an award. It makes the id once, so an award never has two ids.
-- If the loot master changes, each one copies their own awards.
+- Anyone who holds the awards can write this text, because addons in a raid [share them](./loot-sharing.md). It holds every loot master's awards for that raid, and the ids are the same whoever copies it.
+- The reader tells awards apart by id, so two people can paste the same night. A copy made before an award was taken back can offer that award again, and the officer sees it before saving.
 - A copy holds one night and raid. Awards from other nights have their own copy.
 - The reader refuses a missing or wrong `end`, and skips line types it does not know.
 - Semicolons, line breaks and `|` are removed from item names.

@@ -93,11 +93,12 @@ it. They start a roll, people type `/roll`, and the loot master awards the item 
 4. **Given** nobody reserved it, **When** the roll starts, **Then** `/roll` counts as main spec and `/roll 99` as off-spec, and any main spec roll beats every off-spec roll.
 5. **Given** someone rolls twice, **When** rolls are listed, **Then** only the first one counts, and the second is shown as ignored.
 6. **Given** the time ran out, **When** the rolls are in, **Then** the highest valid roll is on top, ties are marked, and nothing is awarded until the loot master presses **Award**.
-7. **Given** the body is still open, **When** the loot master awards, **Then** the item goes to the winner. **Given** the loot master already holds the item, **Then** it goes on a list of items to trade, with who gets each.
-8. **Given** a wrong award, **When** the loot master takes it back, **Then** the item can be rolled again and the record no longer counts.
-9. **Given** an item nobody wants, **When** the loot master presses **Disenchant**, **Then** it is recorded as disenchanted.
-10. **Given** the loot master chose a person to hold some kinds of loot, **When** the loot master opens a body, **Then** items of those kinds that nobody reserved go to that person, and nobody else needs an addon or has to accept anything.
-11. **Given** pugs without any addon, **When** items are rolled, **Then** they take part by typing `/roll`.
+7. **Given** the body is still open, **When** the loot master awards, **Then** the item goes to the winner. **Given** the loot master already holds the item, **Then** it goes on a list of items to trade, with who gets each and how long it can still be traded.
+8. **Given** items wait on that list, **When** a trade opens with a winner, whoever opened it, **Then** the addon puts that person's items in the window, and the loot master only has to accept.
+9. **Given** a wrong award, **When** the loot master takes it back, **Then** the item can be rolled again and the record no longer counts.
+10. **Given** an item nobody wants, **When** the loot master presses **Disenchant**, **Then** it is recorded as disenchanted.
+11. **Given** the loot master chose a person to hold some kinds of loot, **When** the loot master opens a body, **Then** items of those kinds that nobody reserved go to that person, and nobody else needs an addon or has to accept anything.
+12. **Given** pugs without any addon, **When** items are rolled, **Then** they take part by typing `/roll`.
 
 ---
 
@@ -114,6 +115,26 @@ After the raid, the loot master presses **Copy loot** and pastes it on the raid 
 1. **Given** awards from tonight, **When** the loot master pastes them, **Then** the planner lists each item and winner under the right raid without asking which night it was.
 2. **Given** the loot master changed during the raid, **When** both paste, **Then** every award appears once.
 3. **Given** an award was taken back after the first paste, **When** the loot master pastes again, **Then** the planner offers to remove it.
+
+---
+
+### User Story 7 - Anyone can send the loot (Priority: P2, with Story 5)
+
+The loot master's addon shares each award with everyone in the raid who has the addon. If the loot master
+forgets to copy the loot, someone else presses **Copy loot** and pastes the same list.
+
+**Why this priority**: Shep said on 2026-12-27 that officers forget to export loot.
+
+**Independent Test**: with two people who have the addon, award three test items. The second person copies and pastes them.
+
+**Acceptance Scenarios**:
+
+1. **Given** two people in the raid have the addon, **When** the loot master awards an item, **Then** both hold the award, with no button pressed.
+2. **Given** someone joined late or reloaded, **When** they are back in the raid, **Then** they receive the awards they missed, even if the loot master has left.
+3. **Given** an award is taken back, **When** others have it, **Then** it is taken back for them too.
+4. **Given** a boss fight is on, **When** something has to be shared, **Then** it waits and is sent after the fight.
+5. **Given** two people paste the same night, **When** the planner reads the second paste, **Then** nothing is listed twice.
+6. **Given** a raid has ended and nobody in it copied the loot, **When** someone who holds it leaves the raid or logs in later, **Then** the addon reminds them. Once anyone in the raid has copied it, nobody else there is reminded.
 
 ---
 
@@ -166,11 +187,14 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 
 - **FR-008**: The addon MUST show who in the raid reserved an item, and MUST count only their rolls when anyone did.
 - **FR-009**: The addon MUST keep main spec and off-spec rolls apart and count each person's first roll only.
-- **FR-010**: The addon MUST NOT award, trade or disenchant anything until the loot master presses a button. The one exception is FR-018.
+- **FR-010**: The addon MUST NOT award, trade or disenchant anything until the loot master presses a button. The exceptions are FR-018, and putting items in a trade window that is already open (FR-022). The addon MUST NOT accept a trade.
 - **FR-011**: The loot master MUST be able to award to someone other than the suggested winner, and to take an award back.
 - **FR-012**: The addon MUST keep a list of awarded items that still have to be traded.
+- **FR-022**: When a trade opens with someone who has items on that list, the addon MUST put those items in the window, up to the six it holds. It MUST only do so while the trade window is open, MUST only use the awarded items, and the loot master MUST be able to turn it off. A **Trade** button on the list MUST open the trade with a winner who is close enough.
 - **FR-018**: The loot master MUST be able to choose a person who automatically receives unreserved items of the qualities the loot master picks. It MUST be off until they turn it on, MUST skip reserved and legendary items, and MUST turn off when the group ends.
 - **FR-019**: The raid leader MUST be able to make anyone in the group the Master Looter.
+- **FR-020**: The addon MUST share awards with others in the raid who have it, as the [loot sharing contract](./contracts/loot-sharing.md) says, and anyone who holds a raid's awards MUST be able to copy them.
+- **FR-021**: The addon MUST remind people who hold loot that nobody has copied yet.
 - **FR-013**: The addon MUST export awards in the [loot text](./contracts/loot-text.md) that 002 reads.
 
 **Everything**
@@ -198,11 +222,11 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 
 ## Assumptions
 
-- Only officers install the addon.
-- Loot rules are the guild's: soft reserves only, no hard reserves, two per person, no duplicates. Off-spec by `/roll 99` is a guess (question 1 in the pull request).
+- Only officers install the addon. Sharing helps only when at least two people in a raid have it.
+- Loot rules are the guild's: soft reserves only, no hard reserves, two per person, no duplicates. Shep confirmed `/roll` for main spec and `/roll 99` for off-spec on 2026-12-27.
 - Addons cannot read websites, so copying and pasting is the way in and out.
 - Item value, gold bids and loot councils are not used by the guild.
 
 ## Out of Scope
 
-Gold bid runs, loot council votes, wishlists from other sites, automatic rolling, roll bonuses, attendance export, combat warnings, sharing between officers' addons, other guilds and other versions of WoW.
+Gold bid runs, loot council votes, wishlists from other sites, automatic rolling, roll bonuses, attendance export, combat warnings, sharing rosters or anything but loot between addons, sending loot to the website without pasting, other guilds and other versions of WoW.
