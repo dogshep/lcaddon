@@ -58,6 +58,10 @@ The planner records who won what. It never changes how raids are split.
    raid if it asks.
 4. Select **Save items**.
 
+If the loot master forgot to export, someone else can. Gargul shares each award with everyone in the
+raid who runs Gargul, so anyone who had it on all night can do these steps instead. Two people can
+paste the same night.
+
 If each raid had its own loot master, paste both exports one after the other. Pasting the same loot
 again adds nothing. Loot from other nights is left out. Loot dated the day after is listed but not
 selected, so select it if you raided past midnight.

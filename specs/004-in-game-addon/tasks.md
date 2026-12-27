@@ -44,6 +44,9 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T032 [US4] Let the leader make anyone the Master Looter, from the raid page and `/lc ml`, and add it to `/lc check groups` (officer feedback, 2026-12-27)
 - [ ] T033 [US4] Write tests, then send unreserved items of chosen qualities to a chosen person when the loot master opens a body (officer feedback, 2026-12-27)
 - [ ] T025 [US5] Write tests, then `addon/LastCall/LootText.lua` and **Copy loot**. Its sample file is shared with 002's reader
+- [ ] T034 [US7] Write tests with two pretend addons for lost messages, late joiners, undone awards and a loot master who left, then `addon/LastCall/LootShare.lua`
+- [ ] T035 [US7] Send and receive through `Game.lua`, waiting during boss fights, and add sending to `/lc check`
+- [ ] T036 [US7] Remind people who hold loot nobody copied, and stop once someone has
 - [ ] T026 [P] Add loot to `docs/addon.md`, with the reminder to copy before leaving
 - [ ] T027 An officer does the Release 2 checks, then uses it on a real raid with Gargul ready
 

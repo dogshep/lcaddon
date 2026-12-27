@@ -25,4 +25,5 @@ names during a fight, rolls and master loot. Invites are tested with the Invite 
 3. Award one from the body, and one from your bags by trading it.
 4. Take one award back and roll it again.
 5. Copy the loot and paste it on a test night, twice. Nothing is listed twice.
-6. On the first real raid, keep Gargul installed and switch to it if anything looks wrong.
+6. With a second person who has the addon, award an item, have them reload, and award another. They copy the loot, and it holds both.
+7. On the first real raid, keep Gargul installed and switch to it if anything looks wrong.

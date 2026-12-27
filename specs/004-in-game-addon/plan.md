@@ -60,7 +60,8 @@ history. See [research](./research.md) for what was checked and what still needs
 8. **Download**: each release builds the addon as a zip on the planner's own site, so the two always fit together and no GitHub account is needed.
 9. **Awarding**: with the body open, the game gives the item to the winner. The award is recorded only after the game reports the item gone. With the item in the loot master's bags, it goes on the trade list instead.
 10. **Copying loot**: `LootText.lua` writes the [loot text](./contracts/loot-text.md).
-11. **Game calls**: apart from drawing the window and `/lc check`, `Game.lua` is the only file that calls the game, so a patch that changes something means one file to fix.
+11. **Sharing loot**: `LootShare.lua` keeps everyone's copy of the awards the same, as the [loot sharing contract](./contracts/loot-sharing.md) says. It decides what to send and what to believe, and has no game calls, so tests can run two pretend addons against each other. The saved file holds received awards too, so loot is also safe when one game crashes.
+12. **Game calls**: apart from drawing the window and `/lc check`, `Game.lua` is the only file that calls the game, so a patch that changes something means one file to fix.
 
 `/lastcall` or `/lc` opens the window, `/lc check` prints which game features work, and `/lc loot test`
 runs a practice roll that posts nothing.
@@ -84,6 +85,7 @@ addon/LastCall/Groups.lua         # which moves put everyone in place
 addon/LastCall/Jobs.lua           # one boss's jobs as chat lines
 addon/LastCall/LootRules.lua      # who may roll and who is ahead
 addon/LastCall/LootText.lua       # writes the awards
+addon/LastCall/LootShare.lua      # keeps copies in the raid the same
 addon/LastCall/Game.lua           # every call to the game
 addon/LastCall/Window.lua         # the window, with a file per page beside it
 addon/LastCall/Main.lua           # start, events and commands
@@ -99,6 +101,8 @@ shared/tests/night-sample.txt     # made-up night that both sides must agree on
 | Master loot behaves differently in WoW Forever | The test build tries it on real items before the loot page is built. If it fails, items go through the trade list. |
 | Roll lines show only a first name | The test build checks. If so, two people with the same first name are shown for the loot master to choose. |
 | Awards are lost when the game crashes | The game saves only on logout or reload. The guide says to copy loot before leaving, and 002 lets officers add awards by hand. |
+| Someone in the raid sends made-up awards | Only messages from the Master Looter, the leader and assistants count, and an officer checks the list in the planner before saving. |
+| Nobody else in the raid has the addon | Sharing cannot help then. The guide asks for two people per raid, and the reminder still reaches the loot master. |
 | Both addons react to the same loot | Ours warns when Gargul is running, and the loot page can be turned off. |
 | Few people have a known in-game name, or softres.it has only first names | T002 checks a real sheet. The missing list makes it a quick job, and each name is entered once. |
 | A game patch breaks the addon | All game calls are in one file, `/lc check` says what broke, and the website still works. |
