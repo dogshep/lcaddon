@@ -48,8 +48,8 @@ The `id` can't be trusted and the date has no time. So for each person and item,
 - Reserves already carry names. For the rest, a list of each raid's drops ships with the tool, as the constitution asks of game content. [ForeverDB](https://foreverdb.net/dungeon/2981-hyjal-summit) lists Hyjal Summit, the Barrow Deeps and Onyxia's Lair, with the numbers Gargul uses. One number from a real export was looked up there and found.
 - An unknown number is shown as a number with a link, so a new raid never blocks saving.
 
-### Waiting, and not total loot, changes splits
+### Loot history does not change splits
 
-- **Why**: Shep wants balanced raids first and loot spread as a preference. Weeks spent waiting for one item only touch people who compete for that item.
-- **Rejected**: favoring people with less loot overall. Items aren't equally valuable, so it would need values that officers have to maintain and defend.
-- **Limit**: people stay in their Tuesday group on Thursday, so this mostly affects the first night of the week and the 10-mans.
+- **Why**: Shep chose it on 2026-12-27. The planner shows who won what, and splits stay as they are.
+- **Rejected by Shep**: less competition for whoever waited longest for an item, or for whoever won the least overall.
+- Awards keep the person, item and whether it was reserved, so this can be added later without entering anything again.

@@ -5,13 +5,10 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 | Call | Who | What it does |
 | --- | --- | --- |
 | `PUT /nights/{id}/loot` | Officers | Saves the night's whole list of awards, checked against the version it started from. An empty list means no loot |
-| `GET /loot` | Officers | Every award, plus current waiting weeks, for the Loot page |
+| `GET /loot` | Officers | Every award, for the Loot page |
 | `PUT /characters` | Officers | Shared with 004 |
 
-`GET /nights/{id}` also returns:
-
-- `loot`: the night's awards and version, or null if none were entered. For everyone.
-- `officer.waiting`: waiting weeks for the items reserved this night. For officers.
+`GET /nights/{id}` also returns `loot` to everyone: the night's awards and version, or null if none were entered.
 
 ## Pasted exports
 

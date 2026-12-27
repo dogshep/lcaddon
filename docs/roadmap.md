@@ -5,7 +5,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | # | Feature | What it adds | Status |
 | --- | --- | --- | --- |
 | 001 | [Raid night planner](../specs/001-raid-night-planner/spec.md) | One page per raid night, imports, splits, officer edits, history and export | Online, with real-raid checks left |
-| 002 | [Loot history](../specs/002-loot-history/spec.md) | Records who won what from Gargul, and lets later splits use it | Planned, waiting for approval |
+| 002 | [Loot history](../specs/002-loot-history/spec.md) | Records who won what from Gargul | Planned, waiting for approval |
 | 003 | [Event setup and weekly schedule](../specs/003-event-setup/spec.md) | Creates Raid-Helper events and softres.it sheets with one button, then every week on its own | One-button setup online. Weekly schedule built, waiting for its first real week |
 | 004 | In-game addon | Brings rosters into the game and helps with invites and groups | Not started |
 | 005 | Boss assignments | Fills jobs such as who sheeps which target, for raids that need them | Not started |
