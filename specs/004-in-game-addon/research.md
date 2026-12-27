@@ -1,0 +1,62 @@
+# Research: In-Game Addon
+
+Checked on 2026-12-27. "Reported" means other addon authors saw it. Nothing here has been tried by us in the game yet.
+
+## What Gargul already does
+
+- [Gargul's page](https://www.curseforge.com/wow/addons/gargul) lists a Group Manager that will "auto-invite and sort groups from a raid signup", and a WoW Forever build.
+- Its [release notes](https://github.com/papa-smurf/Gargul/releases) describe a redesigned `/gl groups` window with a drag and drop board, saved rosters and invites, and a later fix for sorting and invites that stalled.
+- Its [Patreon page](https://www.patreon.com/cw/gargul) says it reads rosters made in spreadsheets and Wowhead's raid composition tool.
+- **Not known**: the exact text its import window accepts. It no longer matters, because the planner will not copy rosters into Gargul.
+- For loot, [a guide](https://wowforeveraddons.com/addons/gargul) and its own page list: import reserves, roll out an item, award it, mark it for disenchanting, and automatic looting. It also has gold bid runs, wishlists and roll bonuses, which the guild has not asked for.
+
+**Decision, changed on 2026-12-27**: the first draft used Gargul for invites and groups. Then Shep asked for our addon to handle loot like Gargul does. With loot in our addon, sending officers to Gargul only for invites would mean two addons for one raid, so the plan now does both. Gargul stays as the backup. Shep confirmed this the same day.
+
+## Other addons looked at
+
+| Addon | What it has | Why not |
+| --- | --- | --- |
+| [Raidify](https://www.curseforge.com/wow/addons/raidify) (MIT) | Paste import, invites, sorting, assignments, and a WoW Forever file | Its import comes from its own website |
+| [Raid Roster](https://www.curseforge.com/wow/addons/raid-roster) (MIT) | Invites missing people and arranges groups in WoW Forever | No import mentioned |
+| [Forever Roster](https://www.curseforge.com/wow/addons/forever-roster) (MIT) | Paste import, invites, sorting | Tied to its own website |
+| [Raid Helper Bridge](https://www.curseforge.com/wow/addons/raid-helper-bridge) | Raid-Helper import, invites, sorting | Burning Crusade Classic only, and needs its own web app |
+
+None reads our planner. They do show that all of this is possible in WoW Forever.
+
+## What the game allows
+
+| Topic | Finding | Source |
+| --- | --- | --- |
+| Inviting | `C_PartyInfo.InviteUnit("First Last")`, with a space, works from a click, a timer or an event. Tested by its author on client 1.60.1.71346 with two invites in a row. | [Reported](https://github.com/robpaolella/bureaucracy-forever-addon/issues/195) |
+| Becoming a raid | `C_PartyInfo.ConvertToRaid()` works, and the game reports a raid 0.3 to 0.4 seconds later | Same report |
+| Who can invite | Only the leader sends real invites. An assistant's invite is a suggestion. | Same report |
+| Side effect | Inviting while not in a group resets loot to Group Loot | Same report |
+| Unclear replies | "Cannot find player" covers both offline and misspelled. An unanswered invite reads as declined after about a minute. | Same report |
+| Moving groups | [`SetRaidSubgroup`](https://warcraft.wiki.gg/wiki/API:SetRaidSubgroup) exists in WoW Forever. It is blocked in combat, and the target group must have room. A full group needs a swap. | Warcraft Wiki |
+| Names | `UnitName("player")` gives the first name only. `GetRaidRosterInfo` gives "First Last". | [Reported](https://github.com/robpaolella/bureaucracy-forever-addon/issues/196) |
+| Realm names | Blank since a November hotfix, so nothing may depend on them | [API changes](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes) |
+| Hidden combat values | Some values cannot be compared by addons, checked with `issecretvalue`. Reports cover health, threat and combo points. We need none of those, but the test build checks roster names in combat. | [Addon guide](https://wowforeveraddons.com/articles/wow-forever-addon-api) |
+| Version number | `16001` for 1.60.1. The wiki now lists 1.60.2, so the number must be read in the game with `/dump select(4, GetBuildInfo())`. | [Guide](https://wowforeverguides.com/addons/patterns), Warcraft Wiki |
+| Handing out loot | [`GiveMasterLoot`](https://warcraft.wiki.gg/wiki/API:GiveMasterLoot) exists in WoW Forever. Its interface files list Master Looter, says [a guide](https://wowforeveraddons.com/articles/raid-loot-addons-wow-forever), and Gargul and RCLootCouncil both use it there. [Another guide](https://theforeverguides.com/faq/group-loot/) found no statement from Blizzard about raids. | Warcraft Wiki, guides |
+| Trading later | Raid items can reportedly be traded for 2 hours to people who were at the kill. Blizzard has not confirmed this for WoW Forever. | [Guide](https://foreversync.app/guides/wow-forever-loot-systems) |
+| Reading rolls | `/roll` results arrive as a chat line. Whether that line has the full name is not known, so the test build checks it. | To test |
+| Addon messages | 255 characters each, with a limit on how many. Not used, since each officer pastes. | [Warcraft Wiki](https://warcraft.wiki.gg/wiki/API_C_ChatInfo.SendAddonMessage) |
+
+## Decisions
+
+**Plain text, one fact per line.** The game has no guaranteed JSON reader, and plain lines are easy to
+check by eye. Semicolons separate fields because WoW treats `|` as a special character. The last line
+holds the line count, which catches a cut-off paste.
+
+**Loot rules live in one file with no game calls.** Who may roll, which roll wins and what counts as a tie
+are tested outside the game with made-up rolls, because a mistake there gives an item to the wrong person.
+
+**Gargul's code is not copied.** Ours covers only what the guild uses.
+
+**No addon libraries.** The addon needs one window, one text box and a list. The game provides those.
+
+**Same repository, in `addon/`.** The planner writes the text and the addon reads it, so one pull
+request can change both, and one sample file tests both.
+
+**Not chosen**: a desktop program that writes the addon's saved data, because officers would have to
+install it and the game reads that data only at login or reload.
