@@ -2,7 +2,16 @@ import type { Job, NightView } from '@raid/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handle } from '../src/router.ts';
 import { connectDiscordWebhook, type DiscordWebhook } from '../src/setup/discord-webhook.ts';
-import { EVENT, eventJson, type FakeSignup, KEY, SERVER, type World, world } from './samples.ts';
+import {
+  csv,
+  EVENT,
+  eventJson,
+  type FakeSignup,
+  KEY,
+  SERVER,
+  type World,
+  world,
+} from './samples.ts';
 
 const FORUM = '710000000000000001';
 const NEW_THREAD = '710000000000000002';
@@ -135,7 +144,7 @@ describe('posting rosters', () => {
       method: 'POST',
       path: `?wait=true&thread_id=${EVENT}`,
       body: {
-        content: `**Test Hyjal, Tue Jan 5**\nRosters may still change. [Open the raid page](<${SITE}/night/${id}>)`,
+        content: `**Test Hyjal, Tue Jan 5**\nRosters may still change.\n[Open the raid page](<${SITE}/night/${id}>)`,
         allowed_mentions: { parse: [] },
         flags: 4096,
       },
@@ -174,6 +183,51 @@ describe('posting rosters', () => {
     expect(sent[1]?.picture).not.toEqual(sent[0]?.picture);
     const { entries } = (await call('GET', 'activity')).body;
     expect(entries[0].text).toBe('updated the rosters in Discord');
+  });
+
+  it('links the sheet and marks only people known to have no reserves', async () => {
+    const raids = [
+      { typeId: 'hyjal-summit', name: 'Raid 1', sheetLink: 'Ab12Cd34' },
+      { typeId: 'hyjal-summit', name: 'Raid 2' },
+    ];
+    // Aldo reserved, Bree did not, and Cato reserved on two characters that match neither.
+    w.sheet = csv([
+      { n: 1, name: 'Aldo' },
+      { n: 3, name: 'Catone' },
+      { n: 3, name: 'Catwo' },
+    ]);
+    const id = await plan([...TWO, { n: 3, name: 'Cato', spec: 'Fire' }], {
+      eventLink: EVENT,
+      raids,
+    });
+    await fill(id);
+    await post(id);
+    expect(sent[0]?.body.content).toContain(
+      '\n[Pick or change your soft reserves](<https://softres.it/raid/Ab12Cd34>)\n[Open the raid page]',
+    );
+    const words = () => sent.at(-1)?.body.attachments[0].description;
+    expect(words()).toContain('Group 1: Aldo, Bree, Cato. No soft reserves: Bree. Raid 2');
+
+    w.sheet = csv([1, 2, 3].map((n) => ({ n, name: `Name${n}` })));
+    w.clock = new Date(w.clock.getTime() + 10 * 60_000);
+    await call('POST', `nights/${id}/refresh`);
+    expect((await see(id)).officer?.discordPost.sent?.changed).toBe(true);
+    await post(id);
+    expect(words()).not.toContain('No soft reserves');
+  });
+
+  it('marks nobody while the sheet has never been read', async () => {
+    w.down = true;
+    const id = await plan([], {
+      title: 'Test',
+      startTime: '2027-01-06T01:00:00.000Z',
+      raids: [{ typeId: 'hyjal-summit', name: 'Raid 1', sheetLink: 'Ab12Cd34' }],
+    });
+    await call('POST', `nights/${id}/signups`, { name: 'Aldo', className: 'Mage', spec: 'Fire' });
+    await fill(id);
+    await post(id);
+    expect(sent[0]?.body.attachments[0].description).toContain('Group 1: Aldo');
+    expect(sent[0]?.body.attachments[0].description).not.toContain('No soft reserves');
   });
 
   it('posts again if someone deleted the post', async () => {

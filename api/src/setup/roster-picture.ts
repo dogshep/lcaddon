@@ -7,6 +7,7 @@ import {
   type PostedPerson,
   type RosterPost,
   type SpecIcon,
+  withoutReservesIn,
 } from '@raid/shared';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import satori, { type Font } from 'satori';
@@ -93,6 +94,25 @@ function iconOf({ spec, className }: PostedPerson, picture: string | undefined):
   );
 }
 
+/** Drawn, because the fonts have no such sign. */
+const cross = (): Element => ({
+  type: 'svg',
+  key: null,
+  props: {
+    width: 20,
+    height: 20,
+    viewBox: '0 0 20 20',
+    style: { flexShrink: 0 },
+    children: [
+      {
+        type: 'path',
+        key: null,
+        props: { d: 'M3 3L17 17M17 3L3 17', stroke: LOOK.neon, strokeWidth: 4 },
+      },
+    ],
+  },
+});
+
 const spot = (color: string, background: string, ...children: Child[]) =>
   box(
     {
@@ -136,6 +156,7 @@ function raidBox(raid: RosterPost['raids'][number], pictures: Map<string, string
               `${color}26`,
               iconOf(p, pictures.get(p.icon?.id ?? '')),
               box({ ...oneLine, display: 'block', flexGrow: 1, flexBasis: 0 }, readable(p.name)),
+              ...(p.reserved ? [] : [cross()]),
             );
           }),
           ...Array.from({ length: group.open }, () =>
@@ -266,7 +287,18 @@ export const drawRosters = (post: RosterPost, readIcon: IconReader) =>
   draw(
     post.raids.flatMap((raid) => raid.groups.flatMap((g) => g.people)),
     readIcon,
-    (pictures) => post.raids.map((raid) => raidBox(raid, pictures)),
+    (pictures) => [
+      ...post.raids.map((raid) => raidBox(raid, pictures)),
+      ...(post.raids.some((raid) => withoutReservesIn(raid).length > 0)
+        ? [
+            box(
+              { width: '100%', alignItems: 'center', gap: 10, fontSize: 22, color: LOOK.muted },
+              cross(),
+              'No soft reserves when this was posted',
+            ),
+          ]
+        : []),
+    ],
   );
 
 /** Draws the boss jobs as a PNG. */
