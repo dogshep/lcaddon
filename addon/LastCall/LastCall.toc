@@ -1,0 +1,17 @@
+## Interface: 16001, 16002
+## Title: Last Call
+## Notes: Runs a Last Call raid night from one paste.
+## Author: Last Call
+## Version: 0.1.0
+## SavedVariables: LastCallDB
+
+Text.lua
+NightText.lua
+Compare.lua
+Groups.lua
+Night.lua
+Game.lua
+Actions.lua
+Window.lua
+Check.lua
+Main.lua

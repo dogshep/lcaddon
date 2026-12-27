@@ -17,6 +17,7 @@ export type Kind =
   | 'assignments'
   | 'jobs'
   | 'matches'
+  | 'characters'
   | 'settings'
   | 'saves'
   | 'posting'

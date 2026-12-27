@@ -21,6 +21,9 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 7. Select **Post rosters to Discord**, check the preview, then **Post rosters**. They appear under
    the night's signup, and nobody is pinged. You can also post before locking, and the post then
    says the rosters may still change.
+8. Raid leaders with the Last Call addon select **Copy for addon**, add any in-game names it asks
+   for, and paste the night in the game. The addon then invites people and sorts the groups. The
+   [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
 
 ## After the raid
 

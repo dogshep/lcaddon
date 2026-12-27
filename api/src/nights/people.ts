@@ -1,4 +1,12 @@
-import { ALL_SPECS, characterKey, type Matches, type Signup } from '@raid/shared';
+import {
+  ALL_SPECS,
+  type CharacterNames,
+  characterKey,
+  type Matches,
+  type Signup,
+  tidyName,
+  UNSAFE_IN_NAMES,
+} from '@raid/shared';
 import { z } from 'zod';
 import { manualId } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
@@ -97,5 +105,28 @@ export async function saveMatch(s: Job, body: unknown) {
     input.character
       ? `matched ${name} to the character ${input.character}`
       : `undid the name match of ${name}`,
+  );
+}
+
+const InGameName = z
+  .string()
+  .refine((x) => !UNSAFE_IN_NAMES.test(x), 'Leave out ; and |')
+  .transform(tidyName)
+  .pipe(z.string().min(2).max(48));
+
+/** The full name used for invites. Null goes back to the name from softres.it. */
+export async function saveCharacter(s: Job, body: unknown) {
+  const input = check(z.object({ person: z.string().min(1), name: InGameName.nullable() }), body);
+  const who = (await namesOf(s))(input.person);
+  await update<CharacterNames>(s.store, 'characters', 'guild', {}, (saved) => {
+    const next = { ...saved };
+    if (input.name) next[input.person] = input.name;
+    else delete next[input.person];
+    return next;
+  });
+  s.did(
+    input.name
+      ? `set the in-game name of ${who} to ${input.name}`
+      : `removed the in-game name of ${who}`,
   );
 }

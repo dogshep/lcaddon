@@ -121,6 +121,7 @@ const ROUTES: Route[] = [
   officer('PUT', 'jobs/{id}', (s, r, [id = '']) => jobLists.save(s, id, r.body)),
   officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => pasteSheet(s, id, r.body)),
   officer('PUT', 'matches', (s, r) => people.saveMatch(s, r.body)),
+  officer('PUT', 'characters', (s, r) => people.saveCharacter(s, r.body)),
   officer('GET', 'settings', (s) => settings.getSettings(s)),
   officer('PATCH', 'settings', (s, r) => settings.changeSettings(s, r.body)),
   officer('POST', 'settings/discord', async (s, r) => {

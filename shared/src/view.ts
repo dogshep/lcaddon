@@ -1,3 +1,4 @@
+import type { CharacterNames } from './characters.ts';
 import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
 import type { Matches } from './matching.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
@@ -36,6 +37,8 @@ export interface NightView {
     settingsVersion: string;
     /** What officers wrote about people, by person. */
     notes: Record<string, string>;
+    /** In-game names officers entered for people on this night. */
+    characters: CharacterNames;
     /** Earlier nights this week that share a raid with this one and are not finished. */
     unfinished: NightSummary[];
     /** The guild's Google Sheet, or null while it is not set up. */

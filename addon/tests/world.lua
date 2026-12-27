@@ -1,0 +1,212 @@
+-- A pretend game, just enough to run the addon outside it. It shows that our code does what we mean.
+-- It does not show how WoW Forever behaves, so releases are also checked in the game.
+local World = {}
+
+local function widget(world, kind)
+  local w = { kind = kind, shown = true, scripts = {}, text = "" }
+  local special = {
+    SetScript = function(self, name, run) self.scripts[name] = run end,
+    SetText = function(self, text) self.text = text end,
+    GetText = function(self) return self.text end,
+    SetFormattedText = function(self, ...) self.text = string.format(...) end,
+    Show = function(self)
+      local was = self.shown
+      self.shown = true
+      if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+    end,
+    Hide = function(self) self.shown = false end,
+    IsShown = function(self) return self.shown end,
+    SetShown = function(self, on) if on then self:Show() else self:Hide() end end,
+    SetEnabled = function(self, on) self.enabled = on and true or false end,
+    CreateFontString = function() return widget(world, "FontString") end,
+    RegisterEvent = function(self, event)
+      world.listeners[event] = world.listeners[event] or {}
+      table.insert(world.listeners[event], self)
+    end,
+    Click = function(self) self.scripts.OnClick(self) end,
+  }
+  return setmetatable(w, {
+    __index = function(_, key)
+      if special[key] then return special[key] end
+      -- Every other method, such as SetPoint, does nothing here. Fields stay nil.
+      if type(key) == "string" and key:match("^[A-Z]") and key ~= "TitleText" then
+        return function() end
+      end
+    end,
+  })
+end
+
+-- online: names that can be invited. Everyone accepts after a second, unless declines[name].
+function World.new(player, online)
+  local world = {
+    clock = 0, timers = {}, listeners = {}, widgets = {}, raid = false, combat = false,
+    leader = player, invited = {}, declines = {}, online = {}, moves = 0,
+    people = { { name = player, group = 1 } },
+  }
+  for _, name in ipairs(online or {}) do world.online[name] = true end
+
+  function world.fire(event, ...)
+    for _, frame in ipairs(world.listeners[event] or {}) do frame.scripts.OnEvent(frame, event, ...) end
+  end
+  function world.after(seconds, run)
+    table.insert(world.timers, { at = world.clock + seconds, run = run, n = #world.timers })
+  end
+  function world.pass(seconds)
+    local finish = world.clock + seconds
+    while true do
+      local first
+      for i, t in ipairs(world.timers) do
+        if t.at <= finish and (not first or t.at < world.timers[first].at) then first = i end
+      end
+      if not first then break end
+      local timer = table.remove(world.timers, first)
+      world.clock = timer.at
+      timer.run()
+    end
+    world.clock = finish
+  end
+  local function size(group)
+    local n = 0
+    for _, p in ipairs(world.people) do if p.group == group then n = n + 1 end end
+    return n
+  end
+  function world.join(name)
+    if not world.raid and #world.people >= 5 then return end
+    local group = 1
+    while size(group) >= 5 do group = group + 1 end
+    table.insert(world.people, { name = name, group = group })
+    world.fire("GROUP_ROSTER_UPDATE")
+  end
+  function world.leave(name)
+    for i, p in ipairs(world.people) do
+      if p.name == name then table.remove(world.people, i) end
+    end
+    world.fire("GROUP_ROSTER_UPDATE")
+  end
+  function world.groupOf(name)
+    for _, p in ipairs(world.people) do if p.name == name then return p.group end end
+  end
+  local function person(unit)
+    if unit == "player" then return world.people[1] end
+    local i = tonumber(unit:match("^party(%d)$"))
+    return i and world.people[i + 1]
+  end
+
+  local env = setmetatable({}, { __index = _G })
+  env._G = env
+  env.time, env.date = os.time, os.date
+  env.print = function(text) world.printed = (world.printed or "") .. text .. "\n" end
+  env.UIParent, env.UISpecialFrames, env.SlashCmdList = widget(world), {}, {}
+  env.RAID_CLASS_COLORS = { MAGE = { r = 0, g = 0, b = 1 } }
+  env.RANDOM_ROLL_RESULT = "%s rolls %d (%d-%d)"
+  env.ERR_BAD_PLAYER_NAME_S = "Cannot find player '%s'."
+  env.ERR_DECLINE_GROUP_S = "%s declines your group invitation."
+  env.ERR_ALREADY_IN_GROUP_S = "%s is already in a group."
+  env.CreateFrame = function(kind, name)
+    local w = widget(world, kind)
+    table.insert(world.widgets, w)
+    if name then env[name] = w end
+    return w
+  end
+  env.C_Timer = { After = world.after }
+  env.GetBuildInfo = function() return "1.60.2", "1", "today", 16002 end
+  env.InCombatLockdown = function() return world.combat end
+  env.IsInRaid = function() return world.raid end
+  env.IsInGroup = function() return world.raid or #world.people > 1 or world.formed == true end
+  env.UnitIsGroupLeader = function(unit)
+    return env.IsInGroup() and person(unit).name == world.leader
+  end
+  env.UnitIsGroupAssistant = function() return false end
+  env.UnitExists = function(unit) return person(unit) ~= nil end
+  env.UnitIsConnected = function() return true end
+  env.UnitClass = function() return "Mage", "MAGE" end
+  env.GetUnitName = function(unit) return person(unit) and person(unit).name end
+  env.GetNumGroupMembers = function() return env.IsInGroup() and #world.people or 0 end
+  env.GetRaidRosterInfo = function(i)
+    local p = world.people[i]
+    if p then return p.name, 0, p.group, 60, "Mage", "MAGE", "", true end
+  end
+  env.issecretvalue = function() return world.hidden == true end
+  env.C_PartyInfo = {
+    InviteUnit = function(name)
+      table.insert(world.invited, name)
+      world.formed = true
+      world.after(0.3, function()
+        if not world.online[name] then
+          return world.fire("CHAT_MSG_SYSTEM", ("Cannot find player '%s'."):format(name))
+        end
+        world.after(1, function()
+          if world.declines[name] then
+            world.fire("CHAT_MSG_SYSTEM", ("%s declines your group invitation."):format(name))
+          else
+            world.join(name)
+          end
+        end)
+      end)
+    end,
+    ConvertToRaid = function()
+      world.after(0.4, function()
+        world.raid = true
+        world.fire("GROUP_ROSTER_UPDATE")
+      end)
+    end,
+  }
+  env.SetRaidSubgroup = function(i, group)
+    assert(not world.combat, "moved someone during a fight")
+    assert(size(group) < 5, "moved someone into a full group")
+    world.moves = world.moves + 1
+    if world.stuck then return end
+    local p = world.people[i]
+    world.after(0.3, function()
+      p.group = group
+      world.fire("GROUP_ROSTER_UPDATE")
+    end)
+  end
+  env.SwapRaidSubgroup = function(i, j)
+    assert(not world.combat, "moved someone during a fight")
+    world.moves = world.moves + 1
+    local a, b = world.people[i], world.people[j]
+    world.after(0.3, function()
+      a.group, b.group = b.group, a.group
+      world.fire("GROUP_ROSTER_UPDATE")
+    end)
+  end
+
+  -- Loads the addon the way the game does: the files in the .toc, in order.
+  local LC = {}
+  for line in io.lines("LastCall/LastCall.toc") do
+    local file = line:match("^(%w+%.lua)%s*$")
+    if file then
+      local chunk = assert(loadfile("LastCall/" .. file))
+      setfenv(chunk, env)
+      chunk("LastCall", LC)
+    end
+  end
+  world.env, world.LC = env, LC
+
+  function world.command(text) env.SlashCmdList.LASTCALL(text) end
+  function world.button(text)
+    for _, w in ipairs(world.widgets) do
+      if w.kind == "Button" and w.text == text and w.shown then return w end
+    end
+    error("there is no button called " .. text)
+  end
+  -- What the list on screen says, one line per row.
+  function world.rows()
+    local rows = {}
+    for _, w in ipairs(world.widgets) do
+      if rawget(w, "note") and w.shown then
+        rows[#rows + 1] = w.name.text .. (w.note.text ~= "" and (": " .. w.note.text) or "")
+      end
+    end
+    return table.concat(rows, "\n")
+  end
+  function world.paste(text)
+    world.button("Paste night"):Click()
+    for _, w in ipairs(world.widgets) do if w.kind == "EditBox" then w:SetText(text) end end
+    world.button("Read night"):Click()
+  end
+  return world
+end
+
+return World

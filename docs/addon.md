@@ -1,0 +1,52 @@
+# The Last Call addon
+
+The addon shows a raid leader who is missing, invites them, and sorts the groups. Only officers need
+it. Raiders and pugs install nothing. Loot and boss assignments come later, so keep using Gargul for
+loot.
+
+## Install
+
+1. Download [LastCall.zip](https://icy-grass-0d0d21110.3.azurestaticapps.net/LastCall.zip).
+2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns`. Afterwards there is a folder
+   `AddOns\LastCall` with `LastCall.toc` directly inside it.
+3. Restart the game. **Last Call** is now in the AddOns list on the character screen.
+
+To update, do the same and replace the old folder.
+
+## On raid night
+
+1. In the planner, open the night and select **Copy for addon**. Add the in-game names it asks for.
+   People need both their first and last name. You enter each name once.
+2. Select **Copy night**.
+3. In the game, type `/lc`, select **Paste night**, press Ctrl+V, then **Read night**.
+4. Choose the raid you are leading.
+5. Select **Invite**. The addon turns the group into a raid once the first person joins. Select it
+   again later, and only the people still missing are invited.
+6. Set the loot method, because the game starts a new group with Group Loot.
+7. Select **Sort groups**. The game does not allow moves during a fight.
+
+If the rosters or reserves change, copy and paste again.
+
+| The list shows | What it means |
+| --- | --- |
+| Missing | On the roster, not in the group. The line says if the invite was declined or the person was not online |
+| In the wrong group | Sort groups fixes these |
+| Not on the roster | Pugs, or someone on another character. Select them, then the missing person they are |
+| From the bench | Signed up without a spot, and in the group |
+| In place | Nothing to do |
+| Bench | Signed up without a spot. **Invite** asks one of them |
+
+The addon never removes anyone from the raid and posts nothing in chat.
+
+## Check a new game version
+
+After a big game patch, type `/lc check`. It prints a line for everything the addon needs, with ok or
+FAILED, and tells you what else to try. For a full check:
+
+1. Get into a raid you lead with two others and type `/lc check groups`. It moves two people and puts
+   them back.
+2. Fight something, and have everyone type `/roll`.
+3. Turn on Master Looter and open a body with an uncommon item that nobody needs. Then type
+   `/lc check give` and a person's full name.
+4. Type `/lc check copy`, press Ctrl+C, and send the text to whoever looks after the addon.
+   The results are also kept in the addon's saved file after you type `/reload` or log out.

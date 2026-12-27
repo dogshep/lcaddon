@@ -67,6 +67,7 @@ it('has an entry for every call that changes something', async () => {
   await change('PATCH', `nights/${id}/signups/${person}`, { alt: true });
   await change('PUT', `nights/${id}/notes/${person}`, { text: 'Brings flasks' });
   await change('PUT', 'matches', { person, character: 'Aldotank' });
+  await change('PUT', 'characters', { person, name: 'Aldo Tankard' });
   await change('POST', 'sheets/Ab12Cd34/paste', { csv: w.sheet });
   await change('PUT', `nights/${id}/rosters`, {
     version: null,
