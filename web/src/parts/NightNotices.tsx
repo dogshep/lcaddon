@@ -110,12 +110,6 @@ export function NightNotices(props: {
           </a>
         </p>
       )}
-      {discordPost?.sent?.noIcons && !finished && (
-        <p className="problem" role="status">
-          Discord did not show the class icons. In the forum's permissions, turn on Use External
-          Emojis for @everyone, then update the rosters in Discord.
-        </p>
-      )}
     </>
   );
 }

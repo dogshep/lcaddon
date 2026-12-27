@@ -14,6 +14,7 @@ interface Sent {
   path: string;
   // biome-ignore lint/suspicious/noExplicitAny: the shape is Discord's
   body: any;
+  picture?: Uint8Array;
 }
 
 let w: World;
@@ -23,8 +24,12 @@ let messages: Map<string, string>;
 /** What the webhook belongs to, and the threads it can reach. */
 let isForum: boolean;
 let threads: Set<string>;
-let iconsAllowed: boolean;
 let fail: { status: number; text: string } | 'silent' | null;
+
+const isPng = (picture?: Uint8Array) =>
+  Buffer.from(picture ?? [])
+    .subarray(1, 4)
+    .toString() === 'PNG';
 
 const problem = (status: number, code: number) => ({
   status,
@@ -33,11 +38,11 @@ const problem = (status: number, code: number) => ({
 
 const discord: DiscordWebhook = {
   id: '720000000000000001',
-  call: async (method, path, body) => {
+  call: async (method, path, body, picture) => {
     if (method === 'GET') {
       return { status: 200, text: JSON.stringify({ channel_id: FORUM, guild_id: SERVER }) };
     }
-    sent.push({ method, path, body });
+    sent.push({ method, path, body, picture });
     if (fail === 'silent') throw new Error('cut off');
     if (fail) return fail;
     const url = new URL(path, 'https://x.example/');
@@ -46,7 +51,7 @@ const discord: DiscordWebhook = {
     if (method === 'PATCH') {
       const id = url.pathname.split('/').at(-1) ?? '';
       return messages.get(id) === (thread ?? FORUM)
-        ? { status: 200, text: JSON.stringify(body) }
+        ? { status: 200, text: '{}' }
         : problem(404, 10008);
     }
     const name = (body as { thread_name?: string }).thread_name;
@@ -57,10 +62,7 @@ const discord: DiscordWebhook = {
     }
     const id = String(730000000000000000n + BigInt(messages.size));
     messages.set(id, thread ?? FORUM);
-    const seen = iconsAllowed
-      ? body
-      : JSON.parse(JSON.stringify(body).replace(/<(:\w+:)\d+>/g, '$1'));
-    return { status: 200, text: JSON.stringify({ ...seen, id, channel_id: thread ?? FORUM }) };
+    return { status: 200, text: JSON.stringify({ id, channel_id: thread ?? FORUM }) };
   },
 };
 
@@ -114,7 +116,6 @@ beforeEach(() => {
   sent = [];
   messages = new Map();
   isForum = true;
-  iconsAllowed = true;
   threads = new Set([EVENT]);
   fail = null;
 });
@@ -135,27 +136,16 @@ describe('posting rosters', () => {
         flags: 4096,
       },
     });
-    expect(sent[0]?.body.embeds).toHaveLength(2);
-    expect(sent[0]?.body.embeds[0]).toMatchObject({
-      title: 'Raid 1',
-      description: '8:00 PM Eastern, 2 of 20',
-      footer: { text: expect.stringMatching(/^Open for pugs: 1 tank, /) },
-    });
-    expect(sent[0]?.body.embeds[0].fields).toEqual([
-      {
-        name: 'Group 1',
-        value:
-          '<:WarriorProtection:637564444834136065> Aldo\n<:PaladinHoly:637564297622454272> Bree',
-        inline: true,
-      },
-    ]);
+    expect(sent[0]?.body.attachments[0].description).toBe(
+      'Raid 1, 8:00 PM Eastern, 2 of 20. Group 1: Aldo, Bree. Raid 2, 8:00 PM Eastern, 0 of 20',
+    );
+    expect(isPng(sent[0]?.picture)).toBe(true);
     expect(body.officer.discordPost).toEqual({
       ready: true,
       sent: {
         at: w.clock.toISOString(),
         link: `https://discord.com/channels/${SERVER}/${EVENT}/730000000000000000`,
         changed: false,
-        noIcons: false,
       },
     });
     expect(JSON.stringify(await see(id, null))).not.toContain('discordPost');
@@ -174,29 +164,12 @@ describe('posting rosters', () => {
     expect(sent[1]).toMatchObject({
       method: 'PATCH',
       path: `/messages/730000000000000000?thread_id=${EVENT}`,
-      body: { allowed_mentions: { parse: [] } },
+      body: { allowed_mentions: { parse: [] }, embeds: [] },
     });
-    expect(sent[1]?.body.embeds[0].fields[0].value).toMatch(/^<:PaladinHoly:\d+> Bree\n/);
+    expect(sent[1]?.body.attachments[0].description).toContain('Group 1: Bree, Aldo');
+    expect(sent[1]?.picture).not.toEqual(sent[0]?.picture);
     const { entries } = (await call('GET', 'activity')).body;
     expect(entries[0].text).toBe('updated the rosters in Discord');
-  });
-
-  it('says when Discord hides the icons, until an update shows them', async () => {
-    iconsAllowed = false;
-    const id = await plan(TWO);
-    await fill(id);
-    expect((await post(id)).body.officer.discordPost.sent.noIcons).toBe(true);
-    iconsAllowed = true;
-    expect((await post(id)).body.officer.discordPost.sent.noIcons).toBe(false);
-  });
-
-  it('puts two groups in each row', async () => {
-    const id = await plan(Array.from({ length: 16 }, (_, n) => ({ n, name: `P${n}` })));
-    await fill(id);
-    await post(id);
-    const names = sent[0]?.body.embeds[0].fields.map((f: { name: string }) => f.name);
-    const blank = '\u200b';
-    expect(names).toEqual(['Group 1', 'Group 2', blank, 'Group 3', 'Group 4', blank]);
   });
 
   it('posts again if someone deleted the post', async () => {
@@ -229,37 +202,20 @@ describe('posting rosters', () => {
     expect(sent[2]?.path).toBe(`/messages/730000000000000000?thread_id=${NEW_THREAD}`);
   });
 
-  it('never lets a name mention anyone or change the layout', async () => {
-    const id = await plan([{ n: 1, name: '<@123456789012345678> @everyone **x** [a](https://b)' }]);
+  it('never lets a title mention anyone or change the layout', async () => {
+    const id = await plan(TWO, { eventLink: EVENT, title: '@everyone **x** [a](https://b)' });
     await fill(id);
     await post(id);
-    expect(sent[0]?.body.embeds[0].fields[0].value).toContain(
-      '> \\<\\@123456789012345678\\> \\@everyone \\*\\*x\\*\\* \\[a\\](https\\://b)',
-    );
+    expect(sent[0]?.body.content).toContain('\\@everyone \\*\\*x\\*\\* \\[a\\](https\\://b)');
   });
 
-  it('leaves out icons when the post would be too long', async () => {
-    const people = Array.from({ length: 40 }, (_, n) => ({
-      n,
-      name: `${n}`.padEnd(32, 'w'),
-      spec: 'Marksmanship',
-    }));
-    const size40 = [
-      { typeId: 'onyxias-lair', name: 'A', startTime: '2027-01-06T01:00:00.000Z' },
-      { typeId: 'onyxias-lair', name: 'B', startTime: '2027-01-06T03:00:00.000Z' },
-      { typeId: 'onyxias-lair', name: 'C', startTime: '2027-01-06T05:00:00.000Z' },
-    ];
-    const id = await plan(people, { eventLink: EVENT, raids: size40 });
-    const view = await see(id);
-    const everyone = view.signups.map((p) => ({ id: p.id, pinned: false }));
-    const slots = Object.fromEntries(view.night.raids.map((r) => [r.id, everyone]));
-    const saved = await call('PUT', `nights/${id}/rosters`, {
-      version: null,
-      rosters: { slots, benched: [] },
-    });
-    expect(saved.status).toBe(200);
-    expect((await post(id)).status).toBe(200);
-    expect(JSON.stringify(sent[0]?.body)).not.toContain('<:');
+  it('shows officers the picture before it is posted', async () => {
+    const id = await plan(TWO);
+    await fill(id);
+    const { body } = await call('GET', `nights/${id}/rosters/picture`);
+    await post(id);
+    expect(Buffer.from(body.png, 'base64').equals(Buffer.from(sent[0]?.picture ?? []))).toBe(true);
+    expect((await call('GET', `nights/${id}/rosters/picture`, {}, null)).status).toBe(401);
   });
 });
 
@@ -333,5 +289,15 @@ describe('the webhook address', () => {
       'https://discord.com/api/v10/webhooks/720000000000000001/made-up_token?wait=true',
       expect.objectContaining({ method: 'POST' }),
     );
+  });
+
+  it('sends a picture together with the message', async () => {
+    const send = vi.fn<typeof fetch>(async () => new Response('{}'));
+    const picture = new Uint8Array([1, 2, 3]);
+    await connectDiscordWebhook(address, send)?.call('POST', '', { content: 'Hi' }, picture);
+    const form = send.mock.calls[0]?.[1]?.body as FormData;
+    expect(form.get('payload_json')).toBe('{"content":"Hi"}');
+    const file = form.get('files[0]') as File;
+    expect([file.name, file.type, file.size]).toEqual(['rosters.png', 'image/png', 3]);
   });
 });

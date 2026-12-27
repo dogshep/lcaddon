@@ -37,8 +37,7 @@ const EMOJI: Record<string, string> = {
 };
 
 export interface SpecIcon {
-  /** Discord shows this instead of the picture when it may not use the emoji. */
-  name: string;
+  /** Discord's id for the emoji. */
   id: string;
 }
 
@@ -48,7 +47,5 @@ export function specIcon(className: string | null, spec: string | null): SpecIco
       ([, info]) => info.className === className && info.spec === spec,
     ) ?? [];
   const id = key && EMOJI[key];
-  return id ? { name: `${className}${spec}`.replace(/\W/g, ''), id } : null;
+  return id ? { id } : null;
 }
-
-export const iconUrl = ({ id }: SpecIcon) => `https://cdn.discordapp.com/emojis/${id}.webp?size=48`;

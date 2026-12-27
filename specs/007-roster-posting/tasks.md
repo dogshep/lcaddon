@@ -10,5 +10,5 @@
 - [x] T006 Write tests for places, pings, lost replies, double presses and missing setup, and a browser test
 - [x] T007 Update the officer guide, raider guide and Azure steps
 - [x] T008 Shep saves the webhook in Azure and posts a test night's rosters
-- [x] T009 Show specs as Raid-Helper's icons, two groups side by side, and say when Discord hides them
-- [ ] T010 Shep updates a test night's post and checks the icons on a computer and a phone
+- [x] T009 Draw the rosters as a picture, and use it for the preview and the post
+- [ ] T010 Shep updates a test night's post and checks the picture on a computer and a phone

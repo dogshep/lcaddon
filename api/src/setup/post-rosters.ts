@@ -1,4 +1,4 @@
-import { type NightView, nightLabel, placedIds } from '@raid/shared';
+import { type NightView, nightLabel, placedIds, rosterPost } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
 import { eventAddress } from '../imports/raid-helper.ts';
@@ -6,9 +6,10 @@ import { view } from '../nights/view.ts';
 import type { Job, Services } from '../services.ts';
 import { check, DiscordId, parse } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
-import { type DiscordWebhook, lostIcons, QUIET } from './discord-webhook.ts';
+import { type DiscordWebhook, QUIET } from './discord-webhook.ts';
 import { channelLink, type Reply } from './raid-helper-api.ts';
-import { messageOf, type PostRecord, printOf } from './roster-message.ts';
+import { messageOf, type PostRecord } from './roster-message.ts';
+import { drawRosters } from './roster-picture.ts';
 
 const BUSY_MS = 60_000;
 
@@ -63,7 +64,13 @@ async function signupPlace(s: Services, eventId: string): Promise<string> {
   return place.channelId;
 }
 
-async function sendNew(s: Services, discord: DiscordWebhook, data: NightView, message: object) {
+async function sendNew(
+  s: Services,
+  discord: DiscordWebhook,
+  data: NightView,
+  message: object,
+  picture: Uint8Array,
+) {
   const noAnswer = () => new UserError(502, 'Discord did not answer. Try again in a minute');
   const info = await discord.call('GET', '').catch(() => {
     throw noAnswer();
@@ -77,7 +84,7 @@ async function sendNew(s: Services, discord: DiscordWebhook, data: NightView, me
   const thread = place === home.channel_id ? '' : `&thread_id=${place}`;
   const send = async (extra: object = {}) => {
     const reply = await discord
-      .call('POST', `?wait=true${thread}`, { ...message, ...QUIET, ...extra })
+      .call('POST', `?wait=true${thread}`, { ...message, ...QUIET, ...extra }, picture)
       .catch(() => null);
     if (!reply || reply.status >= 500) {
       throw new UserError(
@@ -96,29 +103,35 @@ async function sendNew(s: Services, discord: DiscordWebhook, data: NightView, me
   const made = parse(Message, reply.text);
   if (!made) throw new UserError(502, 'Discord sent data this tool does not understand');
   return {
-    noIcons: lostIcons(message, reply.text),
     messageId: made.id,
     threadId: made.channel_id === home.channel_id ? null : made.channel_id,
     link: `${channelLink({ serverId: home.guild_id, channelId: made.channel_id })}/${made.id}`,
   };
 }
 
-/** Changes the earlier message. Returns null if someone deleted it in Discord. */
-async function changeOld<T extends { messageId: string; threadId: string | null }>(
+/** Changes the earlier message. Returns false if someone deleted it in Discord. */
+async function changeOld(
   discord: DiscordWebhook,
-  sent: T,
+  sent: { messageId: string; threadId: string | null },
   message: object,
-) {
+  picture: Uint8Array,
+): Promise<boolean> {
   const thread = sent.threadId ? `?thread_id=${sent.threadId}` : '';
   const reply = await discord
-    .call('PATCH', `/messages/${sent.messageId}${thread}`, message)
+    .call('PATCH', `/messages/${sent.messageId}${thread}`, message, picture)
     .catch(() => {
       throw new UserError(502, 'Discord did not answer. Try again in a minute');
     });
   const code = codeOf(reply);
-  if (code === UNKNOWN_MESSAGE || code === UNKNOWN_CHANNEL) return null;
+  if (code === UNKNOWN_MESSAGE || code === UNKNOWN_CHANNEL) return false;
   if (code !== null) throw refused(reply);
-  return { ...sent, noIcons: lostIcons(message, reply.text) };
+  return true;
+}
+
+/** The picture an officer checks before posting it. */
+export async function previewRosters(s: Services, id: string): Promise<{ png: string }> {
+  const picture = await drawRosters(rosterPost(await view(s, id, false)), s.icons);
+  return { png: Buffer.from(picture).toString('base64') };
 }
 
 /** Posts the saved rosters beside the night's signup, or updates the post made earlier. */
@@ -133,10 +146,8 @@ export async function postRosters(s: Job, id: string, body: unknown) {
     throw new VersionConflict();
   }
   if (placedIds(data.rosters).size === 0) throw new UserError(400, 'Save the rosters first');
-  const message = messageOf(data, input.siteUrl);
-  if (!message) {
-    throw new UserError(400, 'These rosters are too long for one Discord post. Post the link');
-  }
+  const { post, message, print } = messageOf(data, input.siteUrl);
+  const picture = await drawRosters(post, s.icons);
 
   const record = await s.store.get<PostRecord>('roster-post', id);
   const busy = new UserError(400, 'These rosters are being posted right now. Try again shortly');
@@ -155,17 +166,19 @@ export async function postRosters(s: Job, id: string, body: unknown) {
       throw error instanceof VersionConflict ? busy : error;
     });
   try {
-    const updated = sent?.webhookId === discord.id ? await changeOld(discord, sent, message) : null;
-    const place = updated ?? (await sendNew(s, discord, data, message));
+    const updated =
+      sent?.webhookId === discord.id && (await changeOld(discord, sent, message, picture))
+        ? sent
+        : null;
+    const place = updated ?? (await sendNew(s, discord, data, message, picture));
     sent = {
       webhookId: discord.id,
       messageId: place.messageId,
       threadId: place.threadId,
       link: place.link,
       at: now.toISOString(),
-      print: printOf(message),
+      print,
       siteUrl: input.siteUrl,
-      noIcons: place.noIcons,
     };
     s.did(updated ? 'updated the rosters in Discord' : 'posted the rosters in Discord', data.night);
   } finally {

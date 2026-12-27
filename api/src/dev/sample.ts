@@ -82,12 +82,12 @@ export const sampleRaidHelper: RaidHelper = async (method) => ({
 /** Pretends to post rosters. Nothing leaves your computer. */
 export const sampleDiscord: DiscordWebhook = {
   id: '720000000000000001',
-  call: async (method, _path, body) => ({
+  call: async (method) => ({
     status: 200,
     text: JSON.stringify(
       method === 'GET'
         ? { channel_id: '710000000000000001', guild_id: '700000000000000001' }
-        : { ...(body as object), id: '730000000000000001', channel_id: '710000000000000009' },
+        : { id: '730000000000000001', channel_id: '710000000000000009' },
     ),
   }),
 };

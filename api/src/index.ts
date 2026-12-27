@@ -5,6 +5,7 @@ import { handle } from './router.ts';
 import type { Services } from './services.ts';
 import { connectDiscordWebhook } from './setup/discord-webhook.ts';
 import { connectRaidHelper } from './setup/raid-helper-api.ts';
+import { connectIcons } from './setup/roster-picture.ts';
 import { AzureStore } from './storage/azure.ts';
 
 /** Room for the longest softres.it export an officer can paste. */
@@ -21,6 +22,7 @@ function start(): Services {
     get: fetchText,
     raidHelper: connectRaidHelper(process.env.RAID_HELPER_KEY),
     discord: connectDiscordWebhook(process.env.DISCORD_WEBHOOK),
+    icons: connectIcons(),
     google: connectGoogle(process.env.GOOGLE_KEY, () => new Date()),
     scheduleKey: process.env.SCHEDULE_KEY,
     now: () => new Date(),

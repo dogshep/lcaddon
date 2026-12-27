@@ -11,9 +11,10 @@ A Discord webhook posts the saved rosters in the thread Raid-Helper opened for t
 - A webhook can post in an existing thread of its own forum with `thread_id`, and edit its own messages there ([Discord's documentation](https://docs.discord.com/developers/resources/webhook)).
 - For a signup in a forum, Raid-Helper's event has the thread's id as its `channelId`. Read from the guild's test event on 2026-12-27.
 - `allowed_mentions` with an empty list stops every ping, and the `SUPPRESS_NOTIFICATIONS` flag stops the sound and pop-up.
-- Shep's first real post worked on 2026-12-27.
-- Raid-Helper's events carry the emoji of each spec. A webhook made in Discord can show emojis of other servers if @everyone has **Use External Emojis** in that channel ([a Discord report that explains it](https://github.com/discord/discord-api-docs/issues/5274)). Discord's reply shows whether it kept them.
-- **Not yet checked**: the icons in a real post.
+- Shep's first real post, as text, worked on 2026-12-27.
+- Raid-Helper's events carry the Discord emoji of each spec, and Discord serves those as PNG files.
+- A webhook can send a picture, and an edit replaces it when `attachments` lists only the new one.
+- **Not yet checked**: a real post with a picture. The tests use a stand-in for Discord.
 
 ## Constitution Check
 
@@ -31,8 +32,10 @@ A Discord webhook posts the saved rosters in the thread Raid-Helper opened for t
 
 1. `POST /nights/{id}/rosters/post` takes the versions the officer previewed and refuses if they are outdated.
 2. The first post asks Discord for the webhook's channel and Raid-Helper for the signup's. If they are the same, it is a normal channel. Otherwise the signup's is used as the thread.
-3. A `roster-post` record keeps the message, its thread and a hash of its text. The page compares the hash with the current rosters to say whether the post is out of date.
-4. The record is marked busy before Discord is called, so two presses make one post.
+3. The server draws the picture with [satori](https://github.com/vercel/satori) and [resvg](https://github.com/thx/resvg-js), which need no installed programs. It is 1000 pixels wide, with four groups side by side, because Discord shrinks tall pictures. Two 20-player raids fit without shrinking further.
+4. Spec icons are read from Discord while drawing and kept in memory. They are not in this repository, because they are the game's artwork.
+5. A `roster-post` record keeps the message, its thread and a hash of what it shows. The page compares the hash with the current rosters to say whether the post is out of date.
+6. The record is marked busy before Discord is called, so two presses make one post.
 
 ## Project Structure
 
@@ -40,6 +43,7 @@ A Discord webhook posts the saved rosters in the thread Raid-Helper opened for t
 shared/src/roster-post.ts           # what the post says, also used for the preview
 api/src/setup/discord-webhook.ts    # the webhook, and Discord's format and limits
 api/src/setup/roster-message.ts     # the saved record, and whether it is out of date
+api/src/setup/roster-picture.ts     # draws the picture
 api/src/setup/post-rosters.ts       # posting and updating
 web/src/parts/PostRosters.tsx       # the preview
 ```

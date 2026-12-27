@@ -16,7 +16,7 @@ test('an officer previews the rosters, posts them and sees when they change', as
 
   const panel = page.getByRole('region', { name: 'Post rosters to Discord' });
   await expect(panel).toContainText('Nobody is pinged.');
-  await expect(panel.getByRole('region', { name: 'Raid 1 in Discord' })).toContainText('14 of 20');
+  await expect(panel.getByRole('img', { name: /Raid 1, 8:00 PM Eastern, 14 of 20/ })).toBeVisible();
   await panel.getByRole('button', { name: 'Post rosters' }).click();
   await expect(page.getByText('Rosters posted in Discord just now.')).toBeVisible();
   await expect(panel).toHaveCount(0);

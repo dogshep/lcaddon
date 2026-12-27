@@ -5,6 +5,7 @@ import { handle } from '../router.ts';
 import type { Services } from '../services.ts';
 import { connectDiscordWebhook } from '../setup/discord-webhook.ts';
 import { connectRaidHelper } from '../setup/raid-helper-api.ts';
+import { connectIcons } from '../setup/roster-picture.ts';
 import { AzureStore } from '../storage/azure.ts';
 import { MemoryStore } from '../storage/memory.ts';
 import { readSample, sampleDiscord, sampleRaidHelper } from './sample.ts';
@@ -25,6 +26,7 @@ const services: Services = {
   get: SAMPLE ? readSample : fetchText,
   raidHelper: SAMPLE ? sampleRaidHelper : connectRaidHelper(process.env.RAID_HELPER_KEY),
   discord: SAMPLE ? sampleDiscord : connectDiscordWebhook(process.env.DISCORD_WEBHOOK),
+  icons: SAMPLE ? async () => null : connectIcons(),
   google: SAMPLE ? pretendGoogle : connectGoogle(GOOGLE_KEY, () => new Date()),
   scheduleKey: process.env.SCHEDULE_KEY,
   now: () => new Date(),

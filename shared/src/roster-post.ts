@@ -2,17 +2,17 @@ import { type SpecIcon, specIcon } from './game-data/spec-icons.ts';
 import { matchPeople } from './matching.ts';
 import { raidTime, shortDate } from './schedule.ts';
 import { pugNeeds, raidNotes } from './split/notes.ts';
-import type { Night } from './types.ts';
+import type { ClassName, Night } from './types.ts';
 import type { NightView } from './view.ts';
 
 export interface PostedPerson {
   name: string;
-  /** Such as "Holy Paladin", or null when the signup does not say. */
+  className: ClassName | null;
   spec: string | null;
   icon: SpecIcon | null;
 }
 
-/** What the rosters look like in Discord, before Discord's own formatting. */
+/** What the rosters look like in Discord, before it is drawn. */
 export interface RosterPost {
   title: string;
   status: string;
@@ -21,7 +21,7 @@ export interface RosterPost {
     about: string;
     pugs: string | null;
     /** Only groups with someone in them. */
-    groups: { name: string; people: PostedPerson[] }[];
+    groups: { name: string; people: PostedPerson[]; open: number }[];
   }[];
 }
 
@@ -49,18 +49,32 @@ export function rosterPost(
         name: raid.name,
         about: `${raidTime(raid.startTime)}, ${members.length} of ${raid.size}`,
         pugs: members.length < raid.size ? needs.join(', ') : null,
-        groups: Array.from({ length: Math.ceil(raid.size / 5) }, (_, g) => ({
-          name: `Group ${g + 1}`,
-          people: spots
-            .slice(g * 5, g * 5 + 5)
-            .flatMap((p) => p ?? [])
-            .map(({ name, spec, className }) => ({
+        groups: Array.from({ length: Math.ceil(raid.size / 5) }, (_, g) => {
+          const group = spots.slice(g * 5, g * 5 + 5);
+          const here = group.flatMap((p) => p ?? []);
+          return {
+            name: `Group ${g + 1}`,
+            people: here.map(({ name, spec, className }) => ({
               name,
-              spec: [spec, className].filter(Boolean).join(' ') || null,
+              spec,
+              className,
               icon: specIcon(className, spec),
             })),
-        })).filter((group) => group.people.length > 0),
+            open: group.length - here.length,
+          };
+        }).filter((group) => group.people.length > 0),
       };
     }),
   };
 }
+
+/** The same rosters in words, for people who can't see the picture. */
+export const rosterWords = (post: RosterPost) =>
+  post.raids
+    .map((raid) =>
+      [
+        `${raid.name}, ${raid.about}`,
+        ...raid.groups.map((g) => `${g.name}: ${g.people.map((p) => p.name).join(', ')}`),
+      ].join('. '),
+    )
+    .join('. ');

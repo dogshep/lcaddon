@@ -3,6 +3,7 @@ import type { GoogleSheets } from './google-sheet.ts';
 import type { Fetcher } from './imports/fetch.ts';
 import type { DiscordWebhook } from './setup/discord-webhook.ts';
 import type { RaidHelper } from './setup/raid-helper-api.ts';
+import type { IconReader } from './setup/roster-picture.ts';
 import type { Store } from './storage/store.ts';
 
 export interface Services {
@@ -12,6 +13,8 @@ export interface Services {
   raidHelper: RaidHelper | null;
   /** Null until the webhook for posting rosters is saved in Azure. */
   discord: DiscordWebhook | null;
+  /** The spec icons for the roster picture. */
+  icons: IconReader;
   google: GoogleSheets | null;
   /** Lets the automatic check run, and nothing else. */
   scheduleKey: string | undefined;
