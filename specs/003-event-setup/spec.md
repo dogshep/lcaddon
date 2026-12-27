@@ -80,6 +80,23 @@ The officers' page lists what will post next, what was posted, and anything that
 2. **Given** Raid-Helper gave no clear answer, **When** the tool checks again, **Then** it first looks for the event in Discord's list and links it instead of posting another.
 3. **Given** the schedule has not been checked for a day, **When** an officer opens the tool, **Then** they see a warning and anything overdue can be posted from there.
 
+---
+
+### User Story 5 - Move on to a new raid (Priority: P2)
+
+A new raid comes out every 3 to 6 months. It is added to the tool's raid list once, and
+officers then choose it like any other raid.
+
+**Why this priority**: Without it, the schedule would go out of date within months.
+
+**Independent Test**: Add a made-up raid to the raid list. Create a night for it and switch the weekly raid to it, with no other change to the tool.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new raid was added to the raid list, **When** an officer creates a night or edits a weekly raid, **Then** it can be chosen.
+2. **Given** the main raid changes from Hyjal Summit, **When** an officer picks the new raid for Tuesday and Thursday, **Then** the next signups use it, and nights already posted stay as they are.
+3. **Given** Raid-Helper cannot make a sheet for the new raid yet, **When** its night is created, **Then** the signup still posts and the page asks for a sheet link.
+
 ### Edge Cases
 
 - Two officers press Create at the same moment, or the schedule runs while an officer posts the same raid.
@@ -120,6 +137,12 @@ The officers' page lists what will post next, what was posted, and anything that
 - **FR-017**: Public logs MUST NOT contain page links, sheet links, channel names or people's IDs.
 - **FR-018**: A sheet's raid-leader token, if the tool ever receives one, MUST be shown only to officers.
 
+**New raids**
+
+- **FR-019**: Adding a raid MUST need only one new entry in the raid list, with its name, size, targets and softres.it name.
+- **FR-020**: Officers MUST be able to switch a weekly raid to another raid, and run an old and a new raid in the same week.
+- **FR-021**: A raid without automatic sheet support MUST still get its signup and page, with a sheet link pasted later.
+
 ### Key Entities
 
 - **Weekly raid**: the recipe for a raid that repeats, with its schedule, channel, raids and sheet choice.
@@ -141,16 +164,15 @@ The officers' page lists what will post next, what was posted, and anything that
 - One Raid-Helper event covers one night. Both 20-player raids share it, as they do today.
 - Tuesday and Thursday each get their own event and share one sheet.
 - Onyxia's Lair and the 10-player raids have their own events and sheets. Four 10-player raids on the same night share one event.
-- Signing in with Discord on the sheet stays optional by default, so pugs are not blocked.
+- Signing in with Discord on the sheet is optional, so pugs are not blocked.
 - Creating an event does not need Raid-Helper Premium. The first test confirms this.
 - Changing or cancelling a posted event is done in Raid-Helper, as today.
 - Posting finished rosters to Discord is a separate feature in [the roadmap](../../docs/roadmap.md).
 
-## Questions for Shep
+## Answers from Shep (2026-12-27)
 
-Each has a suggested answer that is used unless Shep says otherwise. All of them stay changeable in the tool.
-
-1. When should Tuesday's and Thursday's signups open? Suggested: both on Friday at 6 PM Eastern, the week before.
-2. Which raids repeat every week? Suggested: only Tuesday and Thursday. Onyxia and the 10-player raids use the button, because their nights change.
-3. Must raiders sign in with Discord on softres.it? Suggested: no. Signing in makes name matching automatic, but adds a step for pugs.
-4. Should a new signup ping a Discord role? Suggested: no ping.
+1. Tuesday's and Thursday's signups both open on the Friday before, at 6 PM Eastern.
+2. Only the main raid on Tuesday and Thursday repeats every week. Onyxia's Lair and the 10-player raids use the button.
+3. Raiders do not have to sign in with Discord on softres.it.
+4. New signups do not ping a role.
+5. A new raid comes out every 3 to 6 months, and the tool must keep up.

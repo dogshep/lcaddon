@@ -14,7 +14,7 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 
 ## Game data
 
-Each raid type gains its softres.it name: `hyjalsummit`, `barrowdeeps` or `onyxia-forever`.
+Each raid type gains its softres.it name: `hyjalsummit`, `barrowdeeps` or `onyxia-forever`. It is left empty for a new raid that Raid-Helper cannot make a sheet for yet. Forms, targets and the schedule all read this one list.
 
 ## Posting states
 

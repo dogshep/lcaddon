@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Four questions for Shep are listed in the spec. Each has a suggested answer, so none blocks planning.
+- Shep answered the open questions on 2026-12-27. The answers are in the spec.
