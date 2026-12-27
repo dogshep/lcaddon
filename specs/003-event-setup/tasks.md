@@ -33,7 +33,7 @@
 
 ## Phase 4: Weekly schedule (US3 and US4, P2)
 
-- [ ] T013 [P] [US3] Write tests for due dates, clock changes, skipped dates, sheet sharing and running twice
+- [ ] T013 [P] [US3] Write tests for due dates, clock changes, skipped dates, sheet sharing, matching raid names and running twice
 - [ ] T014 [US3] Build the due-date rules in `shared/src/schedule.ts`
 - [ ] T015 [US3] Build weekly raids and the check in `api/src/setup/schedule.ts`
 - [ ] T016 [US3] Build `web/src/pages/Schedule.tsx`
@@ -51,4 +51,4 @@
 
 - T002 comes before everything else, because it can change the plan.
 - Phase 3 is useful on its own and is released first.
-- Building starts after 001's T033 to T040 merge, to avoid two sets of changes in the same files.
+- Building starts from `main` after [PR 5](https://github.com/dogshep/lcaddon/pull/5) merges, because it changes the same files.

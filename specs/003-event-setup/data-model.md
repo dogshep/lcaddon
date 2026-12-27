@@ -36,3 +36,4 @@ Each raid type gains its softres.it name: `hyjalsummit`, `barrowdeeps` or `onyxi
 - A raid is due once its signups should be open and until it starts.
 - "Same as" uses the most recent posting of that weekly raid in the 6 days before. If it was skipped or paused, a new sheet is made. If it failed or is unsure, this raid waits.
 - Weekly raids cannot share sheets in a circle, and both must be for the same raid type.
+- Raids are tied from Tuesday to Thursday by raid type and name. A weekly raid's raid names must be unique within the night, and a weekly raid that shares a sheet must use the same names (Raid 1, Raid 2) as the one it follows.
