@@ -61,7 +61,7 @@ web/src/parts/JobsCard.tsx          # the Jobs section on a raid's card
 web/src/pages/JobLists.tsx          # the officers' page for the lists
 ```
 
-**Structure Decision**: new files hold nearly everything. `api/src/nights.ts` and `web/src/pages/Night.tsx` are already the largest files, and the code cleanliness work may split them, so this feature only adds a few lines to each.
+**Structure Decision**: new files hold nearly everything. The names above assume [PR 21](https://github.com/dogshep/lcaddon/pull/21) has merged. This feature adds a few lines to its `api/src/nights/view.ts` (showing jobs), `api/src/nights/lifecycle.ts` (deleting a night) and `web/src/pages/Night.tsx`.
 
 ## Risks
 

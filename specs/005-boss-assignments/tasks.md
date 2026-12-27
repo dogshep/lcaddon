@@ -50,4 +50,4 @@
 
 - T005 to T009 need T001 and T002. T010 to T013 need T006, T007 and T009.
 - Phase 3 comes before the first release, because a wrong starter list must be correctable on the site.
-- Start from `main` after any open pull request that splits `api/src/nights.ts` or `web/src/pages/Night.tsx`.
+- Start from `main` after [PR 21](https://github.com/dogshep/lcaddon/pull/21) merges, because it splits the night code this feature adds to.
