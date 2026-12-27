@@ -64,6 +64,7 @@ The rosters change after posting. The page says so, and one button updates the s
 - **FR-010**: The picture carries the rosters in words for screen readers.
 - **FR-011**: The post links to each softres.it sheet of the night and to the raid page. Shep asked for this on 2026-12-27.
 - **FR-012**: A red X marks each person who had no soft reserves on their raid's sheet when the rosters were posted. Nobody is marked if the raid has no sheet or it was never read. Shep asked for this on 2026-12-27.
+- **FR-013**: The post says when it was last updated, because it doesn't update by itself. Shep chose this on 2026-12-27 over a paid timer.
 
 ## Success Criteria *(mandatory)*
 

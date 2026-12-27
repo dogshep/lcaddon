@@ -128,6 +128,8 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
           ))}
           <br />
           <a href={`/night/${night.id}`}>Open the raid page</a>
+          <br />
+          Last updated just now
         </p>
         {picture ? (
           <img src={`data:image/png;base64,${picture}`} alt={rosterWords(post)} />

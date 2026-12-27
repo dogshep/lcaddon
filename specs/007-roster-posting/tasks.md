@@ -13,3 +13,4 @@
 - [x] T009 Draw the rosters as a picture, and use it for the preview and the post
 - [ ] T010 Shep updates a test night's post and checks the picture on a computer (done 2026-12-27) and a phone
 - [x] T011 Link the softres.it sheets in the post, and mark who has no soft reserves
+- [x] T012 [US2] Say in the post when it was last updated

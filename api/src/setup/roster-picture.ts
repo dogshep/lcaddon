@@ -294,7 +294,7 @@ export const drawRosters = (post: RosterPost, readIcon: IconReader) =>
             box(
               { width: '100%', alignItems: 'center', gap: 10, fontSize: 22, color: LOOK.muted },
               cross(),
-              'No soft reserves when this was posted',
+              'No soft reserves at the last update',
             ),
           ]
         : []),

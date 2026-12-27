@@ -6,7 +6,7 @@ import { view } from '../nights/view.ts';
 import type { Job, Services } from '../services.ts';
 import { check, DiscordId, parse } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
-import { type DiscordWebhook, QUIET } from './discord-webhook.ts';
+import { type DiscordWebhook, QUIET, withUpdateTime } from './discord-webhook.ts';
 import { channelLink, type Reply } from './raid-helper-api.ts';
 import { jobsMessageOf, messageOf, type PostRecord } from './roster-message.ts';
 import { drawJobs, drawRosters } from './roster-picture.ts';
@@ -204,7 +204,8 @@ export async function postRosters(s: Job, id: string, body: unknown) {
     }
   }
   if (placedIds(data.rosters).size === 0) throw new UserError(400, 'Save the rosters first');
-  const { post, message, print } = messageOf(data, input.siteUrl);
+  const { post, message: words, print } = messageOf(data, input.siteUrl);
+  const message = withUpdateTime(words, s.now());
   const picture = await drawRosters(post, s.icons);
   const jobs = jobsMessageOf(data, input.siteUrl);
 
