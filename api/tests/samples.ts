@@ -1,5 +1,5 @@
 import { UserError } from '../src/errors.ts';
-import type { Services } from '../src/nights.ts';
+import type { Services } from '../src/services.ts';
 import { MemoryStore } from '../src/storage/memory.ts';
 
 /** Everything here is made up. The shapes match what Raid-Helper and softres.it send. */

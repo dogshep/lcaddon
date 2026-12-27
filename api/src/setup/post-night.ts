@@ -2,16 +2,11 @@ import { easternDate, type Night, RAID_TYPES } from '@raid/shared';
 import { z } from 'zod';
 import { hash } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
-import {
-  buildRaids,
-  check,
-  type Job,
-  newNightId,
-  RaidInput,
-  refresh,
-  type Services,
-  settingsOf,
-} from '../nights.ts';
+import { eventAddress } from '../imports/raid-helper.ts';
+import { buildRaids, newNightId, RaidInput } from '../nights/raids.ts';
+import { refresh } from '../nights/refresh.ts';
+import { type Job, type Services, settingsOf } from '../services.ts';
+import { check, parse, SheetId } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
 import { createEvent, findEvent, type MadeEvent, Refused, Unsure } from './raid-helper-api.ts';
 
@@ -74,11 +69,8 @@ async function finish(s: Job, id: string, posting: Posting, made: MadeEvent) {
   let { sheetId } = made;
   if (posting.wantsSheet && !sheetId) {
     // The sheet can be ready a moment after the signup.
-    const event = await s
-      .get(`https://raid-helper.xyz/api/v4/events/${made.eventId}`)
-      .then((text) => JSON.parse(text))
-      .catch(() => null);
-    if (/^[A-Za-z0-9]{5,16}$/.test(event?.softresId ?? '')) sheetId = event.softresId;
+    const text = await s.get(eventAddress(made.eventId)).catch(() => '');
+    sheetId = parse(z.object({ softresId: SheetId }), text)?.softresId ?? null;
   }
   const night: Night = {
     ...posting.night,

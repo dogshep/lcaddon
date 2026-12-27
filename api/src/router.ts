@@ -3,8 +3,14 @@ import * as activity from './activity.ts';
 import { whoIs } from './auth/officer.ts';
 import * as officers from './auth/officers.ts';
 import { UserError } from './errors.ts';
-import type { Job, Services } from './nights.ts';
-import * as nights from './nights.ts';
+import * as googleTab from './nights/google-tab.ts';
+import * as lifecycle from './nights/lifecycle.ts';
+import * as people from './nights/people.ts';
+import { pasteSheet, refresh, refreshUpcoming } from './nights/refresh.ts';
+import * as rosters from './nights/rosters.ts';
+import * as nights from './nights/view.ts';
+import type { Job, Services } from './services.ts';
+import * as settings from './settings.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
 import { postRosters } from './setup/post-rosters.ts';
@@ -38,6 +44,8 @@ interface Route {
   method: string;
   path: RegExp;
   run: Handler<Known>;
+  /** Works without an officer link. */
+  open: boolean;
 }
 
 const pattern = (path: string) =>
@@ -47,6 +55,7 @@ const anyone = (method: string, path: string, run: Handler<Known>): Route => ({
   method,
   path: pattern(path),
   run,
+  open: true,
 });
 
 const officer = (method: string, path: string, run: Handler<FromOfficer>): Route => ({
@@ -56,58 +65,59 @@ const officer = (method: string, path: string, run: Handler<FromOfficer>): Route
     if (!r.who) throw new UserError(401, 'You need an officer link to do that');
     return run(s, { ...r, who: r.who }, args);
   },
+  open: false,
 });
 
 const ROUTES: Route[] = [
   anyone('GET', 'nights/{id}', (s, r, [id = '']) => nights.view(s, id, r.who !== null)),
   anyone('POST', 'nights/{id}/refresh', async (s, r, [id = '']) => {
-    await nights.refresh(s, id);
+    await refresh(s, id);
     return nights.view(s, id, r.who !== null);
   }),
   officer('GET', 'nights', (s) => nights.list(s)),
-  officer('POST', 'nights', (s, r) => nights.create(s, r.body)),
+  officer('POST', 'nights', (s, r) => lifecycle.create(s, r.body)),
   officer('POST', 'nights/post', (s, r) => postNight(s, r.body)),
   officer('PATCH', 'nights/{id}', async (s, r, [id = '']) => {
-    await nights.change(s, id, r.body);
+    await lifecycle.change(s, id, r.body);
     return nights.view(s, id, true);
   }),
-  officer('DELETE', 'nights/{id}', (s, _r, [id = '']) => nights.remove(s, id)),
+  officer('DELETE', 'nights/{id}', (s, _r, [id = '']) => lifecycle.remove(s, id)),
   officer('POST', 'nights/{id}/finish', async (s, r, [id = '']) => {
-    await nights.finish(s, id, r.body);
+    await lifecycle.finish(s, id, r.body);
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/google-sheet', async (s, _r, [id = '']) => {
-    await nights.retryGoogle(s, id);
+    await googleTab.retryGoogle(s, id);
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/signups', async (s, r, [id = '']) => {
-    await nights.addSignup(s, id, r.body);
+    await people.addSignup(s, id, r.body);
     return nights.view(s, id, true);
   }),
   officer('PATCH', 'nights/{id}/signups/{id}', async (s, r, [id = '', person = '']) => {
-    await nights.correctSignup(s, id, person, r.body);
+    await people.correctSignup(s, id, person, r.body);
     return nights.view(s, id, true);
   }),
   officer('PUT', 'nights/{id}/notes/{id}', async (s, r, [id = '', person = '']) => {
-    await nights.saveNote(s, id, person, r.body);
+    await googleTab.saveNote(s, id, person, r.body);
     return nights.view(s, id, true);
   }),
-  officer('POST', 'nights/{id}/split', (s, r, [id = '']) => nights.split(s, id, r.body)),
+  officer('POST', 'nights/{id}/split', (s, r, [id = '']) => rosters.split(s, id, r.body)),
   officer('PUT', 'nights/{id}/rosters', async (s, r, [id = '']) => {
-    await nights.saveRosters(s, id, r.body);
+    await rosters.saveRosters(s, id, r.body);
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/rosters/post', async (s, r, [id = '']) => {
     await postRosters(s, id, r.body);
     return nights.view(s, id, true);
   }),
-  officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => nights.pasteSheet(s, id, r.body)),
-  officer('PUT', 'matches', (s, r) => nights.saveMatch(s, r.body)),
-  officer('GET', 'settings', (s) => nights.getSettings(s)),
-  officer('PATCH', 'settings', (s, r) => nights.changeSettings(s, r.body)),
+  officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => pasteSheet(s, id, r.body)),
+  officer('PUT', 'matches', (s, r) => people.saveMatch(s, r.body)),
+  officer('GET', 'settings', (s) => settings.getSettings(s)),
+  officer('PATCH', 'settings', (s, r) => settings.changeSettings(s, r.body)),
   officer('POST', 'settings/discord', async (s, r) => {
     await saveDiscord(s, r.body);
-    return nights.getSettings(s);
+    return settings.getSettings(s);
   }),
   officer('GET', 'schedule', (s) => schedule.view(s)),
   officer('PUT', 'schedule/raids/{id}', (s, r, [id = '']) => schedule.save(s, id, r.body)),
@@ -120,7 +130,7 @@ const ROUTES: Route[] = [
     if (!automatic && !r.who) throw new UserError(401, 'You need an officer link to do that');
     const result = await schedule.run(s, automatic);
     // Posting a raid takes a while, so the last call of the check does this.
-    if (automatic && !result.more) await nights.refreshUpcoming(s);
+    if (automatic && !result.more) await refreshUpcoming(s);
     return result;
   }),
   officer('GET', 'officers', (s, r) => officers.view(s, r.who)),
@@ -130,6 +140,9 @@ const ROUTES: Route[] = [
   officer('DELETE', 'officers/{id}', (s, _r, [id = '']) => officers.remove(s, id)),
   officer('GET', 'activity', (s, r) => activity.list(s, r.query ?? {})),
 ];
+
+/** Every call open to anyone, for the test that keeps this list short. */
+export const OPEN = ROUTES.filter((r) => r.open);
 
 /** Every call that is more than a look, for the test that each one is in the activity log. */
 export const CHANGES = ROUTES.filter((r) => r.method !== 'GET');

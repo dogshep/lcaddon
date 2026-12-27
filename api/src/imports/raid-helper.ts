@@ -1,7 +1,13 @@
 import { RAID_HELPER_SPECS, type Signup, type SignupStatus } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
+import { parse } from '../shapes.ts';
 import type { Fetcher } from './fetch.ts';
+
+export const RAID_HELPER_API = 'https://raid-helper.xyz/api/v4';
+
+/** Where anyone can read one signup. `eventId` must be checked first. */
+export const eventAddress = (eventId: string) => `${RAID_HELPER_API}/events/${eventId}`;
 
 const EventShape = z.object({
   title: z.string().catch(''),
@@ -43,12 +49,8 @@ export interface RaidHelperEvent {
 }
 
 export function parseEvent(text: string, toId: (discordId: string) => string): RaidHelperEvent {
-  let event: z.infer<typeof EventShape>;
-  try {
-    event = EventShape.parse(JSON.parse(text));
-  } catch {
-    throw new UserError(502, 'Raid-Helper sent data this tool does not understand');
-  }
+  const event = parse(EventShape, text);
+  if (!event) throw new UserError(502, 'Raid-Helper sent data this tool does not understand');
   const seen = new Map<string, Signup>();
   for (const s of event.signUps) {
     // Raid-Helper adds "-2" and so on to the ID when one person signs up twice.
@@ -79,5 +81,5 @@ export async function readEvent(
   eventId: string,
   toId: (discordId: string) => string,
 ): Promise<RaidHelperEvent> {
-  return parseEvent(await get(`https://raid-helper.xyz/api/v4/events/${eventId}`), toId);
+  return parseEvent(await get(eventAddress(eventId)), toId);
 }

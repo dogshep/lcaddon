@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { RAID_HELPER_API } from '../imports/raid-helper.ts';
+import { DiscordId, parse, SheetId } from '../shapes.ts';
 
-const SITE = 'https://raid-helper.xyz/api/v4';
 const TIMEOUT_MS = 30_000;
 
 export interface Reply {
@@ -27,7 +28,7 @@ export function connectRaidHelper(
   const secret = key?.trim();
   if (!secret) return null;
   return async (method, path, { headers, body } = {}) => {
-    const response = await send(`${SITE}/${path}`, {
+    const response = await send(`${RAID_HELPER_API}/${path}`, {
       method,
       redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -63,22 +64,7 @@ export interface MadeEvent {
   sheetId: string | null;
 }
 
-const DiscordId = z.string().regex(/^\d{17,20}$/);
-const SheetId = z
-  .string()
-  .regex(/^[A-Za-z0-9]{5,16}$/)
-  .nullish()
-  .catch(null);
-
 const seconds = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
-
-function parse<T>(shape: z.ZodType<T>, text: string): T | null {
-  try {
-    return shape.parse(JSON.parse(text));
-  } catch {
-    return null;
-  }
-}
 
 const Explained = z.object({
   reason: z.string().optional().catch(undefined),

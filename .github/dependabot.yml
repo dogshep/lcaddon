@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # A week's wait leaves time for a bad release to be noticed. Security fixes don't wait.
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+    ignore:
+      # Follows the Node.js version Azure runs. Change it together with `apiRuntime`.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

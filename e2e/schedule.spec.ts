@@ -1,19 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { connectDiscord, signIn } from './setup.ts';
 
 test('an officer adds a weekly raid, skips a date and posts one early', async ({
   page,
   isMobile,
 }) => {
   test.skip(isMobile, 'The schedule belongs to the whole guild, so two runs at once would clash');
-  await page.goto('/officer#key=browser-test');
-  await expect(page).toHaveURL('/');
-  await page.goto('/settings');
-  await page
-    .getByLabel('Discord channel or forum link')
-    .fill('https://discord.com/channels/700000000000000001/710000000000000001');
-  await page.getByLabel('A Raid-Helper signup to copy').fill('900000000000000000');
-  await page.getByRole('button', { name: 'Save Discord setup' }).click();
-  await expect(page.getByText('New signups will be posted in this channel.')).toBeVisible();
+  await signIn(page);
+  await connectDiscord(page);
 
   await page.goto('/');
   await page.getByRole('link', { name: 'Weekly raids' }).click();

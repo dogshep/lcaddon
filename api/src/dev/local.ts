@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { connectGoogle, type GoogleSheets } from '../google-sheet.ts';
 import { fetchText } from '../imports/fetch.ts';
-import type { Services } from '../nights.ts';
 import { handle } from '../router.ts';
+import type { Services } from '../services.ts';
 import { connectDiscordWebhook } from '../setup/discord-webhook.ts';
 import { connectRaidHelper } from '../setup/raid-helper-api.ts';
 import { AzureStore } from '../storage/azure.ts';

@@ -1,42 +1,14 @@
 import { type ActivityView, type NightView, RAID_TYPES, type ScheduleView } from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handle } from '../src/router.ts';
-import type { RaidHelper } from '../src/setup/raid-helper-api.ts';
+import { FakeRaidHelper } from './fake-raid-helper.ts';
 import { EVENT, KEY, SERVER, type World, world } from './samples.ts';
 
 const CHANNEL = '710000000000000001';
 const SCHEDULE_KEY = 'made-up-schedule-key';
 
-interface Posted {
-  id: string;
-  title: string;
-  description: string;
-  startTime: number;
-  softresId?: string;
-}
-
 let w: World;
-/** Every signup the stand-in for Raid-Helper really posted. */
-let discord: Posted[];
-let paths: string[];
-let mode: 'fine' | 'lost reply' | 'refuses';
-
-const raidHelper: RaidHelper = async (method, path, options) => {
-  if (method === 'GET') return { status: 200, text: JSON.stringify({ postedEvents: discord }) };
-  if (mode === 'refuses') return { status: 403, text: '{"reason":"missing permission"}' };
-  const body = options?.body as Record<string, unknown>;
-  paths.push(path);
-  const event: Posted = {
-    id: String(910000000000000000n + BigInt(discord.length)),
-    title: String(body.title),
-    description: String(body.description),
-    startTime: Number(body.date),
-    ...(body.softres ? { softresId: `Sheet${discord.length}` } : {}),
-  };
-  discord.push(event);
-  if (mode === 'lost reply') throw new Error('cut off');
-  return { status: 200, text: JSON.stringify({ status: 'success', event }) };
-};
+let raidHelper: FakeRaidHelper;
 
 async function call(method: string, path: string, body?: unknown, key: string | null = KEY) {
   const reply = await handle(w.services, { method, path, key, body });
@@ -98,11 +70,9 @@ const FRIDAY = '2027-01-08T23:17:00Z';
 
 beforeEach(async () => {
   w = world();
-  w.services.raidHelper = raidHelper;
+  raidHelper = new FakeRaidHelper();
+  w.services.raidHelper = raidHelper.call;
   w.services.scheduleKey = SCHEDULE_KEY;
-  discord = [];
-  paths = [];
-  mode = 'fine';
   await call('POST', 'settings/discord', {
     eventLink: EVENT,
     channelLink: `https://discord.com/channels/${SERVER}/${CHANNEL}`,
@@ -119,12 +89,12 @@ describe('posting the weekly raids', () => {
     expect(await on('2027-01-12')).toMatchObject({ state: 'planned' });
     at(FRIDAY);
     expect(await hourlyCheck()).toEqual({ posted: 2, failed: 0 });
-    expect(discord.map((e) => [e.title, e.startTime])).toEqual([
+    expect(raidHelper.posted.map((e) => [e.title, e.startTime])).toEqual([
       ['Hyjal Summit, Tue Jan 12', Date.parse('2027-01-13T01:00:00Z') / 1000],
       ['Hyjal Summit, Thu Jan 14', Date.parse('2027-01-15T01:00:00Z') / 1000],
     ]);
-    expect(discord[1]?.softresId).toBeUndefined();
-    expect(discord[1]?.description).toContain('https://softres.it/raid/Sheet0');
+    expect(raidHelper.posted[1]?.softresId).toBeUndefined();
+    expect(raidHelper.posted[1]?.description).toContain('https://softres.it/raid/Sheet0');
     const { nightId } = (await on('2027-01-14')) ?? {};
     const { night } = (await call('GET', `nights/${nightId}`)).body as NightView;
     expect(night.raids.map((r) => [r.name, r.sheetId])).toEqual([
@@ -154,11 +124,11 @@ describe('posting the weekly raids', () => {
     await hourlyCheck();
     at('2027-01-10T00:17:00Z');
     await hourlyCheck();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
     // The next week gets its own signup and sheet.
     at('2027-01-15T23:17:00Z');
     await hourlyCheck();
-    expect(discord.map((e) => e.softresId)).toEqual(['Sheet0', 'Sheet1']);
+    expect(raidHelper.posted.map((e) => e.softresId)).toEqual(['Sheet0', 'Sheet1']);
   });
 
   it('posts once when an officer presses Create at the same moment', async () => {
@@ -172,10 +142,10 @@ describe('posting the weekly raids', () => {
         sheet: { kind: 'new', reserveLimit: 2, discordLogin: false },
       });
     await Promise.all([byHand(), automatic()]);
-    expect(discord.length).toBeLessThanOrEqual(1);
+    expect(raidHelper.posted.length).toBeLessThanOrEqual(1);
     at('2027-01-09T00:17:00Z');
     await hourlyCheck();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 
   it('starts paused, and posts nothing while paused', async () => {
@@ -192,14 +162,14 @@ describe('posting the weekly raids', () => {
     await act('tue', '2027-01-12', 'skip');
     at(FRIDAY);
     await hourlyCheck();
-    expect(discord.map((e) => [e.title, e.softresId])).toEqual([
+    expect(raidHelper.posted.map((e) => [e.title, e.softresId])).toEqual([
       ['Hyjal Summit, Thu Jan 14', 'Sheet0'],
     ]);
     expect(await on('2027-01-12')).toMatchObject({ state: 'skipped' });
     expect(await on('2027-01-19')).toMatchObject({ state: 'planned' });
     await act('tue', '2027-01-12', 'unskip');
     await hourlyCheck();
-    expect(discord).toHaveLength(2);
+    expect(raidHelper.posted).toHaveLength(2);
   });
 
   it('keeps one sheet for the week when Thursday was posted first', async () => {
@@ -208,8 +178,8 @@ describe('posting the weekly raids', () => {
     await hourlyCheck();
     await add('tue');
     await hourlyCheck();
-    expect(discord.map((e) => e.softresId)).toEqual(['Sheet0', undefined]);
-    expect(discord[1]?.description).toContain('https://softres.it/raid/Sheet0');
+    expect(raidHelper.posted.map((e) => e.softresId)).toEqual(['Sheet0', undefined]);
+    expect(raidHelper.posted[1]?.description).toContain('https://softres.it/raid/Sheet0');
   });
 
   it('posts a date early when an officer asks, then never again', async () => {
@@ -219,7 +189,7 @@ describe('posting the weekly raids', () => {
     await save('tue');
     at(FRIDAY);
     await hourlyCheck();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
     expect((await act('tue', '2027-01-13', 'post')).status).toBe(404);
   });
 
@@ -233,11 +203,11 @@ describe('posting the weekly raids', () => {
       channelLink: `https://discord.com/channels/${SERVER}/${channel}`,
     });
     await hourlyCheck();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
     at('2027-01-15T23:17:00Z');
     await hourlyCheck();
-    expect(discord[1]?.startTime).toBe(Date.parse('2027-01-20T00:30:00Z') / 1000);
-    expect(paths[1]).toContain(channel);
+    expect(raidHelper.posted[1]?.startTime).toBe(Date.parse('2027-01-20T00:30:00Z') / 1000);
+    expect(raidHelper.sent[1]?.path).toContain(channel);
   });
 
   it('counts a night an officer already planned for that day', async () => {
@@ -250,7 +220,7 @@ describe('posting the weekly raids', () => {
     await add('tue');
     at(FRIDAY);
     await hourlyCheck();
-    expect(discord.map((e) => e.title)).toEqual(['By hand']);
+    expect(raidHelper.posted.map((e) => e.title)).toEqual(['By hand']);
     expect(await on('2027-01-12')).toMatchObject({ state: 'posted' });
   });
 
@@ -260,7 +230,7 @@ describe('posting the weekly raids', () => {
     await hourlyCheck();
     await call('DELETE', `nights/${(await on('2027-01-12'))?.nightId}`);
     await hourlyCheck();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
     expect(await on('2027-01-12')).toMatchObject({ state: 'posted', nightId: null });
   });
 });
@@ -269,12 +239,12 @@ describe('when something goes wrong', () => {
   it('says why, keeps Thursday waiting, and tries again', async () => {
     await add('tue');
     await add('thu', { weekday: 4 });
-    mode = 'refuses';
+    raidHelper.mode = 'refuses';
     at(FRIDAY);
     expect(await hourlyCheck()).toEqual({ posted: 0, failed: 1 });
     expect((await on('2027-01-12'))?.reason).toContain('missing permission');
     expect(await on('2027-01-14')).toMatchObject({ state: 'waiting' });
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     at('2027-01-09T00:17:00Z');
     expect(await hourlyCheck()).toEqual({ posted: 2, failed: 0 });
     expect(await on('2027-01-12')).toMatchObject({ state: 'posted', reason: null });
@@ -285,51 +255,50 @@ describe('when something goes wrong', () => {
       channelLink: `https://discord.com/channels/${SERVER}/710000000000000003`,
     });
     await add('ony', { typeId: 'onyxias-lair', weekday: 3, raidCount: 1 });
-    const working = w.services.raidHelper;
     w.services.raidHelper = async (method, path, options) =>
       path.includes('710000000000000003')
         ? { status: 404, text: '{"reason":"unknown channel"}' }
-        : (working as RaidHelper)(method, path, options);
+        : raidHelper.call(method, path, options);
     at(FRIDAY);
     expect(await hourlyCheck()).toEqual({ posted: 1, failed: 1 });
   });
 
   it('finds a signup whose reply was lost, instead of posting another', async () => {
     await add('tue');
-    mode = 'lost reply';
+    raidHelper.mode = 'lost reply';
     at(FRIDAY);
     expect(await hourlyCheck()).toEqual({ posted: 0, failed: 1 });
     expect(await on('2027-01-12')).toMatchObject({ state: 'unsure' });
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     // Even after an officer renames the raid.
     await save('tue', { title: 'New name' });
     at('2027-01-09T00:17:00Z');
     expect(await hourlyCheck()).toEqual({ posted: 1, failed: 0 });
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
   });
 
   it('links a signup from an officer’s Create button whose reply was lost', async () => {
-    mode = 'lost reply';
+    raidHelper.mode = 'lost reply';
     await call('POST', 'nights/post', {
       title: 'By hand',
       startTime: '2027-01-13T01:00:00.000Z',
       raids: [{ typeId: 'hyjal-summit', name: 'Raid 1' }],
       sheet: { kind: 'new', reserveLimit: 2, discordLogin: false },
     });
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     await add('tue');
     at(FRIDAY);
     await hourlyCheck();
-    expect(discord).toHaveLength(1);
+    expect(raidHelper.posted).toHaveLength(1);
     expect((await on('2027-01-12'))?.nightId).toBeTruthy();
   });
 
   it('marks a raid missed once it has started', async () => {
     await add('tue');
-    mode = 'refuses';
+    raidHelper.mode = 'refuses';
     at(FRIDAY);
     await hourlyCheck();
-    mode = 'fine';
+    raidHelper.mode = 'fine';
     at('2027-01-13T01:17:00Z');
     expect(await hourlyCheck()).toEqual({ posted: 0, failed: 0 });
     expect(await on('2027-01-12')).toMatchObject({ state: 'missed' });
@@ -393,7 +362,7 @@ describe('moving on to a new raid', () => {
       await add('tue', { typeId: 'new-raid', title: 'New Raid' });
       at(FRIDAY);
       expect(await hourlyCheck()).toEqual({ posted: 1, failed: 0 });
-      expect(discord[0]).toMatchObject({ title: 'New Raid, Tue Jan 12' });
+      expect(raidHelper.posted[0]).toMatchObject({ title: 'New Raid, Tue Jan 12' });
       const { nightId } = (await on('2027-01-12')) ?? {};
       const { night } = (await call('GET', `nights/${nightId}`)).body as NightView;
       expect(night.sheetMissing).toBe(true);

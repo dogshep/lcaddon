@@ -2,11 +2,10 @@
 
 ## What is needed
 
-- Node.js 22, the Azure Functions tools and the Static Web Apps command line tool
-- The local storage emulator (Azurite)
+- Node.js 22
 - For release: an Azure account that Shep owns
 
-T001 to T004 add the exact setup commands to the README.
+The [README](../../README.md) has the commands.
 
 ## Checks before release
 

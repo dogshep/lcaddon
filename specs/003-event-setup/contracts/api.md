@@ -29,8 +29,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
   "date": "1798592400",
   "time": "1798592400",
   "title": "Hyjal Summit",
-  "description": "Raid page: https://example.com/night/abc",
-  "advancedSettings": { "duration": 180 },
+  "description": "Reserve your loot: {softres}\nSee the raids: https://example.com/night/abc",
   "softres": {
     "instance": "hyjalsummit",
     "faction": "Horde",
@@ -42,4 +41,4 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 }
 ```
 
-A night that shares a sheet leaves out `softres` and links the sheet in `description`. T002 confirms the exact types against the real service.
+A night that shares a sheet leaves out `softres` and links the sheet in `description`. Real posts on 2026-12-27 confirmed the types.
