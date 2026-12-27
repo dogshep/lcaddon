@@ -93,11 +93,6 @@ The top of the page lists who. Select **Unlock rosters**, make the change, then 
 People on the softres.it sheet the planner couldn't match to a signup. If they did sign up, pick their
 name. If they didn't, remind them to.
 
-### How do I keep friends together?
-
-Use **Officer tools > Keep people together or apart**, then split again. Balance still comes first.
-To force it, move them yourself.
-
 ### I finished a night by mistake. Can I undo it?
 
 Yes. Open the night and select **Reopen night**.
