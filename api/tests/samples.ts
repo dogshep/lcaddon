@@ -63,7 +63,7 @@ export interface World {
   reads: string[];
   clock: Date;
   /** What the pretend Google Sheet holds, by tab owner. */
-  tabs: Map<string, { title: string; rows: (string | number)[][] }>;
+  tabs: Map<string, { title: string; rows: (string | number)[][]; notes: Record<string, string> }>;
 }
 
 export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
@@ -90,9 +90,19 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
         if (w.down) throw new UserError(502, 'Google did not answer');
         return 'Test sheet';
       },
-      writeTab: async (_, owner, title, rows) => {
+      readNotes: async (_, owner) => {
         if (w.down) throw new UserError(502, 'Google did not answer');
-        w.tabs.set(owner, { title, rows });
+        return Object.entries(w.tabs.get(owner)?.notes ?? {}).map(([id, note]) => ({ id, note }));
+      },
+      writeTab: async (_, owner, title, rows, changes) => {
+        if (w.down) throw new UserError(502, 'Google did not answer');
+        const old = w.tabs.get(owner)?.notes ?? {};
+        const people = rows.slice(1).map((r) => String(r.at(-1)));
+        const notes = { ...old, ...Object.fromEntries(people.map((p) => [p, old[p] ?? ''])) };
+        for (const [id, { seen, text }] of Object.entries(changes)) {
+          if (id in notes && (!(id in old) || seen.includes(old[id] ?? ''))) notes[id] = text;
+        }
+        w.tabs.set(owner, { title, rows, notes });
       },
     },
     scheduleKey: undefined,

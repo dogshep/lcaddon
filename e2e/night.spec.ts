@@ -78,6 +78,21 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await expect(raid(visitor, to)).toContainText('14 of 20');
 });
 
+test('an officer writes a note that raiders cannot see', async ({ page, browser }) => {
+  await planNight(page);
+  const signups = page.locator('.signups');
+  await signups.getByRole('button', { name: /^Aldo/ }).click();
+  await page.getByLabel('Note about Aldo').fill('Brings the summoning stone');
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(signups).toContainText('Brings the summoning stone');
+  await page.reload();
+  await expect(signups).toContainText('Brings the summoning stone');
+  await signups.getByRole('button', { name: /^Aldo/ }).click();
+  const visitor = await asRaider(browser, page.url());
+  await expect(visitor.locator('.signups')).toContainText('Aldo');
+  await expect(visitor.getByText('Brings the summoning stone')).toHaveCount(0);
+});
+
 test('an officer drags a person out and back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones move people by tapping');
   // Tall enough that nothing has to scroll in the middle of a drag.

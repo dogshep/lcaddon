@@ -10,6 +10,7 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `PATCH /nights/{id}` | Officers | Changes details, raids, targets or status |
 | `DELETE /nights/{id}` | Officers | Deletes a night, its rosters and its weekly saves |
 | `POST /nights/{id}/refresh` | Anyone with the link | Reads Raid-Helper and softres.it again, at most once a minute |
+| `PUT /nights/{id}/notes/{person}` | Officers | Saves a note about a person |
 | `POST /nights/{id}/google-sheet` | Officers | Writes the night to the Google Sheet again |
 | `POST /nights/{id}/signups` | Officers | Adds a person by hand |
 | `PATCH /nights/{id}/signups/{person}` | Officers | Corrects a person's class and spec, marks them as a main or alt, or removes someone added by hand |
@@ -29,7 +30,7 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 
 ## Google Sheet
 
-Locking or finishing a night writes it to its own tab. A problem there is shown to officers and never undoes the lock. The Google key stays in Azure's settings, and the sheet's link is only sent to officers.
+A night is written to its own tab whenever its signups, reserves or saved rosters change, and when it is locked or finished. An unchanged night is not written again. Rows are moved instead of rewritten, so a note stays with its person. The planner's columns are locked. Notes go both ways: the side that changed wins, and if both changed, both texts are kept. Only officers receive notes. The hourly weekly raids check also does this for the next 14 days. A problem is shown to officers and never undoes the change. The Google key stays in Azure's settings, and the sheet's link is only sent to officers.
 
 ## Split reply
 

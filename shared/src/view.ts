@@ -29,6 +29,8 @@ export interface NightView {
   officer: {
     pairs: Pair[];
     settingsVersion: string;
+    /** What officers wrote about people, by person. */
+    notes: Record<string, string>;
     /** Earlier nights this week that share a raid with this one and are not finished. */
     unfinished: NightSummary[];
     /** The guild's Google Sheet, or null while it is not set up. */

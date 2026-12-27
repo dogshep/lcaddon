@@ -75,6 +75,8 @@
 - [x] T040 [US6] Add the spreadsheet export
 
 - [x] T044 [US6] Replace the download with a tab for each night in the guild's Google Sheet, as Shep chose on 2026-12-26
+- [x] T045 [US6] Keep each night's tab current before the rosters are locked, as Shep asked on 2026-12-26
+- [x] T046 [US6] Add notes about people that go both ways between the sheet and the page, and lock the sheet's other columns
 
 ## Phase 9: Release checks
 

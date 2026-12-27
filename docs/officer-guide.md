@@ -24,9 +24,19 @@ Select **Finish night** and clear anyone who did not kill a boss. This keeps eac
 the same raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
 on Thursday continues Raid 1 from Tuesday.
 
-Each night gets its own tab in the guild's Google Sheet when you lock it, and the tab shows who raided
-once you finish it. **Open Google Sheet** takes you there. The planner rewrites the whole tab each
-time, so keep your own notes on another tab.
+Each night gets its own tab in the guild's Google Sheet as soon as you create it. The tab follows the
+signups, reserves and saved rosters while a night page is open, and about once an hour otherwise if
+the weekly raids check is set up. Finishing the night adds who raided. **Open Google Sheet** takes
+you there.
+
+Move people on the page, not in the sheet. Your moves reach the sheet when you save the rosters. The
+planner's columns in the sheet are locked, but Google always lets the sheet's owner edit them. The
+next update replaces anything typed there.
+
+**Notes** work in both places. Type one in the sheet's Notes column, or select a person on the page
+and use **Save note**. Only officers see notes on the page. The newest change wins, and if both
+places changed since the last update, both notes are kept. A note stays with the person when their
+row moves. A finished night stops reading the sheet.
 
 ## Weekly raids
 

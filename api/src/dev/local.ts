@@ -14,6 +14,7 @@ const { STORAGE_CONNECTION, OFFICER_KEY = 'local', SAMPLE, GOOGLE_KEY } = proces
 const pretendGoogle: GoogleSheets = {
   email: 'planner@example.com',
   name: async () => 'Made-up sheet',
+  readNotes: async () => [],
   writeTab: async () => {},
 };
 
