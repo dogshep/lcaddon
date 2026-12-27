@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-27
 
 **Input**: User description: "Record who won what; the guild distributes loot with the Gargul addon and wants it supported." On how it should affect splits, Shep chose "Record only" on 2026-12-27.
 

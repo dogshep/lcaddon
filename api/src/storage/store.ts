@@ -16,6 +16,7 @@ export type Kind =
   | 'sheet'
   | 'matches'
   | 'characters'
+  | 'loot'
   | 'settings'
   | 'saves'
   | 'posting'

@@ -106,6 +106,10 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
         }
         w.tabs.set(owner, { title, rows, notes });
       },
+      writeList: async (_, owner, title, rows) => {
+        if (w.down) throw new UserError(502, 'Google did not answer');
+        w.tabs.set(owner, { title, rows, notes: {} });
+      },
     },
     scheduleKey: undefined,
     now: () => w.clock,

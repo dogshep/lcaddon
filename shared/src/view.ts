@@ -1,4 +1,5 @@
 import type { CharacterNames } from './characters.ts';
+import type { NightLoot } from './loot/loot.ts';
 import type { Matches } from './matching.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
 
@@ -26,6 +27,8 @@ export interface NightView {
   /** Where people already raided this week, from other nights. */
   saves: SaveEntry[];
   importantItems: string[];
+  /** Who won what, or null if nobody has entered it yet. An empty list means there was none. */
+  loot: NightLoot | null;
   /** Only sent to officers. */
   officer: {
     pairs: Pair[];

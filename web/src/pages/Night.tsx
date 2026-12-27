@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { raidTime } from '../format.ts';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
+import { Loot } from '../parts/Loot.tsx';
 import { NightHeader } from '../parts/NightHeader.tsx';
 import { NightNotices } from '../parts/NightNotices.tsx';
 import { PickedBar } from '../parts/PickedBar.tsx';
@@ -410,6 +411,8 @@ export function NightPage({ id }: { id: string }) {
           )}
         </>
       )}
+
+      <Loot view={view} now={now} send={send} />
 
       <Signups
         signups={signups}

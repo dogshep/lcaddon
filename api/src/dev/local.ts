@@ -17,6 +17,7 @@ const pretendGoogle: GoogleSheets = {
   name: async () => 'Made-up sheet',
   readNotes: async () => [],
   writeTab: async () => {},
+  writeList: async () => {},
 };
 
 const services: Services = {

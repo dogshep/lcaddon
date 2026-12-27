@@ -9,6 +9,10 @@ A new raid needs one new entry in [`shared/src/game-data/raids.ts`](../shared/sr
   it has one. The signup still posts, and the raid page asks for a sheet link.
 - `targets`: the usual tanks and healers. Officers can change these in **Settings**.
 
+Then list what drops there in [`shared/src/game-data/items.ts`](../shared/src/game-data/items.ts), under
+the same `id`: the item number from its Wowhead link, and its name. Loot history uses the list to name
+items and to tell raids apart. It may be incomplete, because softres.it sheets fill the gaps.
+
 After the change is merged and online:
 
 1. Open **Weekly raids**, select **Change** on Tuesday, choose the new raid and save. Do the same for

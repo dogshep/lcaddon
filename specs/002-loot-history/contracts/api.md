@@ -12,7 +12,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 
 ## Pasted exports
 
-The browser reads the export and shows the check. Only the chosen awards are sent, never the pasted text. The server checks every field again and works out `reserved` itself. It accepts a `raidId` only if the winner is on that raid's roster.
+The browser reads the export and shows the check. Only the chosen awards are sent, never the pasted text. The server checks every field again and works out `reserved` itself. It accepts a `raidId` only if the winner is on that raid's roster. Any of the night's raids is accepted for a pug, a stand-in on no roster or a disenchanted item.
 
 **Award history** (`/gl export`), with or without the first line, which may repeat. All names are made up:
 

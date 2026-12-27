@@ -17,6 +17,7 @@ import type { TabRecord } from './google-tab.ts';
 import {
   currentSignups,
   getNight,
+  type LootRecord,
   loadSheets,
   NO_ROSTERS,
   NO_SIGNUPS,
@@ -58,6 +59,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     tab,
     notes,
     characters,
+    loot,
+    lootTab,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
@@ -68,6 +71,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     s.store.get<TabRecord>('tab', id),
     s.store.get<NotesRecord>('notes', id),
     officer ? s.store.get<CharacterNames>('characters', 'guild') : null,
+    s.store.get<LootRecord>('loot', id),
+    officer ? s.store.get<TabRecord>('tab', 'loot') : null,
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
@@ -91,6 +96,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     ),
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
+    loot: loot ? { awards: loot.value.awards, version: loot.version } : null,
     officer: null,
   };
   if (!officer) return data;
@@ -113,7 +119,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
         ? {
             link: spreadsheetLink(settings.spreadsheetId),
             writtenAt: tab?.value.writtenAt ?? null,
-            error: tab?.value.error ?? null,
+            error: tab?.value.error ?? (loot && lootTab?.value.error) ?? null,
           }
         : null,
       discordPost: await postState(s, data),

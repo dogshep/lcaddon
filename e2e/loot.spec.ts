@@ -1,0 +1,128 @@
+import { type Browser, expect, type Page, test } from '@playwright/test';
+import { signIn } from './setup.ts';
+
+/** Names, dates and matches belong to the whole guild, so each browser uses its own. */
+const setups = {
+  computer: {
+    first: '21',
+    second: '23',
+    date: '2027-01-26',
+    next: '2027-01-28',
+    pug: 'Zed Farrow',
+  },
+  phone: { first: '35', second: '37', date: '2027-02-09', next: '2027-02-11', pug: 'Yan Marsh' },
+};
+const HEAD = 'dateTime,character,itemID,offspec,id';
+
+async function finishedNight(page: Page, event: string) {
+  await signIn(page);
+  await page.getByLabel('Paste links I already have').check();
+  await page.getByLabel('Raid-Helper event link').fill(`9000000000000000${event}`);
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
+  await page.getByRole('button', { name: 'Create raid night' }).click();
+  await page.waitForURL('**/night/*');
+  await page.getByRole('button', { name: 'Split into raids' }).click();
+  await page.getByRole('button', { name: 'Save and lock' }).click();
+  await page.getByRole('button', { name: 'Finish night' }).click();
+  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await expect(page.getByText('This night is finished.')).toBeVisible();
+}
+
+const loot = (page: Page) => page.getByRole('region', { name: 'Loot' });
+
+async function paste(page: Page, ...lines: string[]) {
+  await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
+  await page.getByLabel('Gargul export').fill([HEAD, ...lines].join('\n'));
+  await page.getByRole('button', { name: 'Check loot' }).click();
+}
+
+async function asRaider(browser: Browser, url: string) {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(url);
+  return page;
+}
+
+test('an officer records loot from Gargul, and raiders see it', async ({
+  page,
+  browser,
+  isMobile,
+}) => {
+  const { first, second, date, next, pug } = setups[isMobile ? 'phone' : 'computer'];
+  await finishedNight(page, first);
+  await expect(loot(page)).toContainText('not recorded yet');
+
+  await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
+  await page.getByLabel('Gargul export').fill('not an export');
+  await page.getByRole('button', { name: 'Check loot' }).click();
+  await expect(loot(page).getByRole('alert')).toContainText('type /gl export');
+  await expect(page.getByLabel('Gargul export')).toHaveValue('not an export');
+  await loot(page).getByRole('button', { name: 'Cancel' }).click();
+
+  const lines = [
+    `${date},Aldo,902,0,12345678901234567890123`,
+    `${date},_disenchanted,278504,0,2`,
+    `${date},${pug}-TestRealm,903,1,3`,
+    '2027-01-01,Aldo,904,0,4',
+  ];
+  await paste(page, ...lines);
+  await expect(loot(page)).toContainText('Left out, from other nights: 1');
+  await loot(page).getByLabel(`Who is ${pug}?`).selectOption('Gwen');
+  await loot(page).getByRole('button', { name: 'Save 3 items' }).click();
+  await expect(loot(page).getByRole('link', { name: 'Practice Sword' })).toBeVisible();
+  await expect(loot(page)).toContainText('Disenchanted');
+  await expect(loot(page)).toContainText(`${pug} (Gwen)`);
+
+  await paste(page, ...lines);
+  await expect(loot(page)).toContainText('There is nothing new for this night');
+  await loot(page).getByRole('button', { name: 'Close' }).click();
+
+  const url = page.url();
+  const visitor = await asRaider(browser, url);
+  await expect(loot(visitor)).toContainText('Practice Sword');
+  await expect(loot(visitor).getByRole('button')).toHaveCount(0);
+  await visitor.goto('/loot');
+  await expect(visitor.getByRole('alert')).toContainText('You need an officer link');
+
+  // The name an officer picked is known on the next night.
+  await finishedNight(page, second);
+  await paste(page, `${next},${pug},905,0,1`);
+  await expect(loot(page)).toContainText('(Gwen)');
+  await expect(loot(page).getByLabel(`Who is ${pug}?`)).toHaveCount(0);
+  await loot(page).getByRole('button', { name: 'Save 1 item' }).click();
+
+  await page.goto('/loot');
+  await page.getByLabel('Winner').selectOption('Gwen');
+  await expect(page.getByRole('link', { name: 'Placeholder Trinket' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cloak of Examples' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Practice Sword' })).toHaveCount(0);
+  await page.getByLabel('Winner').selectOption('');
+  await page.getByLabel('Item').selectOption('Practice Sword');
+  await expect(page.getByRole('main')).toContainText('Aldo');
+});
+
+test('an officer corrects loot by hand', async ({ page, isMobile }) => {
+  await finishedNight(page, isMobile ? '49' : '42');
+  await loot(page).getByRole('button', { name: 'No loot tonight' }).click();
+  await expect(loot(page)).toContainText('There was no loot this night.');
+
+  const byHand = loot(page).getByText('Add an item by hand');
+  await byHand.click();
+  await loot(page).getByLabel('Item').fill('Sample Band');
+  await loot(page).getByLabel('Winner').selectOption('Bree');
+  await loot(page).getByRole('button', { name: 'Add item' }).click();
+  const change = loot(page).getByRole('button', { name: 'Change Sample Band, Bree' });
+  await expect(change).toBeVisible();
+  await byHand.click();
+
+  await change.click();
+  await loot(page).getByLabel('Winner').first().selectOption('Someone who did not sign up');
+  await loot(page).getByLabel('Their name in the game').fill('Pugsy Stranger');
+  await loot(page).getByLabel('Raid').first().selectOption('Raid 2');
+  await loot(page).getByRole('button', { name: 'Save change' }).click();
+  await expect(loot(page).getByRole('heading', { name: 'Raid 2' })).toBeVisible();
+  await expect(loot(page)).toContainText('Pugsy Stranger');
+
+  await loot(page).getByRole('button', { name: 'Change Sample Band, Pugsy Stranger' }).click();
+  await loot(page).getByRole('button', { name: 'Remove item' }).click();
+  await expect(loot(page)).toContainText('There was no loot this night.');
+});
