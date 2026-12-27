@@ -1,4 +1,5 @@
 import type { CharacterNames } from './characters.ts';
+import type { GuildLink } from './home.ts';
 import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
 import type { NightLoot } from './loot/loot.ts';
 import type { Matches } from './matching.ts';
@@ -74,6 +75,8 @@ export interface SettingsView {
   importantItems: string[];
   pairs: Pair[];
   targets: Record<string, Targets>;
+  /** Shown on the home page, in this order. */
+  links: GuildLink[];
   /** Whether the Raid-Helper key is saved in Azure. The key itself is never sent. */
   hasRaidHelperKey: boolean;
   /** Whether the webhook for posting rosters is saved in Azure. It is never sent either. */

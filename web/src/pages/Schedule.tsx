@@ -146,7 +146,7 @@ export function SchedulePage() {
     <main className="narrow">
       <header className="top">
         <h1>Weekly raids</h1>
-        <a href="/">All raid nights</a>
+        <a href="/raids">All raid nights</a>
       </header>
       <p>
         Signups for these raids are posted for you. Tuesday and Thursday raids of the same kind

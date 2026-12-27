@@ -12,7 +12,7 @@ export function HelpPage() {
       {officerKey() && (
         <nav className="links">
           <a href="#officers">Officer guide</a>
-          <a href="/">All raid nights</a>
+          <a href="/raids">All raid nights</a>
         </nav>
       )}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: see above */}

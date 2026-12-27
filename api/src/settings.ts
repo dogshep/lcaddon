@@ -7,7 +7,7 @@ import { namesOf } from './nights/people.ts';
 import { TargetsShape } from './nights/raids.ts';
 import type { Job, Services } from './services.ts';
 import { channelLink } from './setup/raid-helper-api.ts';
-import { check } from './shapes.ts';
+import { check, listChanges, WebLink } from './shapes.ts';
 
 function settingsView(s: Services, value: Settings, version: string): SettingsView {
   const targets: Record<string, Targets> = {};
@@ -17,6 +17,7 @@ function settingsView(s: Services, value: Settings, version: string): SettingsVi
     importantItems: value.importantItems,
     pairs: value.pairs,
     targets,
+    links: value.links ?? [],
     hasRaidHelperKey: s.raidHelper !== null,
     hasDiscordWebhook: s.discord !== null,
     discord: value.discord ? { channelLink: channelLink(value.discord) } : null,
@@ -40,6 +41,10 @@ const SettingsShape = z.object({
     .max(100)
     .optional(),
   targets: z.record(z.string(), TargetsShape).optional(),
+  links: z
+    .array(z.object({ name: z.string().trim().min(1).max(30), url: WebLink }))
+    .max(12)
+    .optional(),
   googleLink: z.string().max(300).optional(),
 });
 
@@ -69,6 +74,7 @@ async function settingsChanges(s: Services, before: Settings, after: Settings) {
       parts.push(`no longer asks to ${say(p)}`);
     }
   }
+  parts.push(...listChanges(before.links ?? [], after.links ?? [], (x) => x.name, 'link', 'links'));
   return parts;
 }
 

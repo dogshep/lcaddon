@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 export async function signIn(page: Page) {
   await page.goto('/officer#key=browser-test');
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/raids');
 }
 
 export async function connectDiscord(page: Page) {

@@ -7,11 +7,13 @@ import { Home } from './pages/Home.tsx';
 import { JobListsPage } from './pages/JobLists.tsx';
 import { LootPage } from './pages/Loot.tsx';
 import { NightPage } from './pages/Night.tsx';
+import { RaidToolsPage } from './pages/RaidTools.tsx';
 import { SchedulePage } from './pages/Schedule.tsx';
 import { SettingsPage } from './pages/Settings.tsx';
 import './styles.css';
 
-function Page() {
+/** Null for the home page, which has its own large logo. */
+function innerPage() {
   const [, first, second] = location.pathname.split('/');
   if (first === 'night' && second) return <NightPage id={second} />;
   if (first === 'activity') return <ActivityPage />;
@@ -20,30 +22,36 @@ function Page() {
   if (first === 'schedule') return <SchedulePage />;
   if (first === 'settings') return <SettingsPage />;
   if (first === 'help') return <HelpPage />;
-  return <Home />;
+  if (first === 'raids' || first === 'officer') return <RaidToolsPage />;
+  return null;
 }
 
 // The officer link carries its key after the #, which browsers never send to a server.
 const key = location.pathname === '/officer' && location.hash.match(/^#key=([\w-]+)$/)?.[1];
 if (key) {
   saveOfficerKey(key);
-  history.replaceState(null, '', '/');
+  history.replaceState(null, '', '/raids');
 }
 
 const root = document.getElementById('root');
 if (root) {
+  const inner = innerPage();
   createRoot(root).render(
-    <>
-      <div className="brand">
-        <a href="/" className="home">
-          <img src="/logo.png" alt="" width="64" height="64" />
-          Last Call
-        </a>
-        <a href="/help" className="help">
-          Help
-        </a>
-      </div>
-      <Page />
-    </>,
+    inner ? (
+      <>
+        <div className="brand">
+          <a href="/" className="home">
+            <img src="/logo.png" alt="" width="64" height="64" />
+            Last Call
+          </a>
+          <a href="/help" className="help">
+            Help
+          </a>
+        </div>
+        {inner}
+      </>
+    ) : (
+      <Home />
+    ),
   );
 }

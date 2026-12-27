@@ -9,7 +9,7 @@ test('an officer adds a weekly raid, skips a date and posts one early', async ({
   await signIn(page);
   await connectDiscord(page);
 
-  await page.goto('/');
+  await page.goto('/raids');
   await page.getByRole('link', { name: 'Weekly raids' }).click();
   await page.getByRole('button', { name: 'Add a weekly raid' }).click();
   // Its own kind of raid, so it never mixes with the nights of other tests.

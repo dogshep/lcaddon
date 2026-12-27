@@ -16,6 +16,7 @@ vi.mock('@azure/functions', () => ({
 it('opens only these calls to people without an officer link', () => {
   // A new entry here is readable or usable by everyone on the internet.
   expect(OPEN.map((r) => `${r.method} ${r.path.source}`)).toEqual([
+    'GET ^home$',
     'GET ^nights\\/([A-Za-z0-9_-]{1,64})$',
     'POST ^nights\\/([A-Za-z0-9_-]{1,64})\\/refresh$',
     // Shep wants everyone to see all loot. It must not give away links to raid nights.

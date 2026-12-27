@@ -2,6 +2,8 @@
 
 You don't need an account here, and you never link your Discord to this site.
 
+The site's home page lists the upcoming raids, with links to sign up and reserve loot.
+
 1. **Sign up in Discord.** Find the raid's Raid-Helper post and pick your class and spec.
 2. **Reserve your loot.** Open the softres.it link in the same post and pick your items.
    It's usually two per character each week.
@@ -15,6 +17,11 @@ update, which the post shows the time of. The post links to the softres.it sheet
 pick. The X goes away when an officer updates the post.
 
 ## Common questions
+
+### How do I get into the Discord?
+
+Whisper any Last Call officer in the game and ask for an invite. If you're in a pug we're running, ask
+the raid leader.
 
 ### I just signed up. When will I show up here?
 

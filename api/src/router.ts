@@ -3,6 +3,7 @@ import * as activity from './activity.ts';
 import { whoIs } from './auth/officer.ts';
 import * as officers from './auth/officers.ts';
 import { UserError } from './errors.ts';
+import { homeView } from './home.ts';
 import * as jobLists from './job-lists.ts';
 import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
@@ -19,6 +20,7 @@ import { postNight } from './setup/post-night.ts';
 import { postRosters, previewRosters } from './setup/post-rosters.ts';
 import * as schedule from './setup/schedule.ts';
 import { VersionConflict } from './storage/store.ts';
+import { loadTrophies, saveTrophies } from './trophies.ts';
 
 export interface ApiRequest {
   method: string;
@@ -72,6 +74,7 @@ const officer = (method: string, path: string, run: Handler<FromOfficer>): Route
 });
 
 const ROUTES: Route[] = [
+  anyone('GET', 'home', (s) => homeView(s)),
   anyone('GET', 'nights/{id}', (s, r, [id = '']) => nights.view(s, id, r.who !== null)),
   anyone('POST', 'nights/{id}/refresh', async (s, r, [id = '']) => {
     await refresh(s, id);
@@ -129,6 +132,8 @@ const ROUTES: Route[] = [
   officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => pasteSheet(s, id, r.body)),
   officer('PUT', 'matches', (s, r) => people.saveMatch(s, r.body)),
   officer('PUT', 'characters', (s, r) => people.saveCharacter(s, r.body)),
+  officer('GET', 'trophies', (s) => loadTrophies(s)),
+  officer('PUT', 'trophies', (s, r) => saveTrophies(s, r.body)),
   officer('GET', 'settings', (s) => settings.getSettings(s)),
   officer('PATCH', 'settings', (s, r) => settings.changeSettings(s, r.body)),
   officer('POST', 'settings/discord', async (s, r) => {

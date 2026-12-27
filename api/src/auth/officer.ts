@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { easternDate, type Pair, type Range, type Who } from '@raid/shared';
+import { easternDate, type GuildLink, type Pair, type Range, type Who } from '@raid/shared';
 import { type Store, update, VersionConflict } from '../storage/store.ts';
 
 /** Where and how new signups are posted. */
@@ -25,6 +25,8 @@ export interface Settings {
   spreadsheetId?: string | null;
   /** Changed tank, healer and buff targets, by raid type. */
   targets: Record<string, { tanks: Range; healers: Range; buffs: string[] }>;
+  /** The guild's links on the home page. */
+  links?: GuildLink[];
   discord?: DiscordSetup;
 }
 

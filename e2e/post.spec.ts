@@ -5,7 +5,7 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   await signIn(page);
   await connectDiscord(page);
 
-  await page.goto('/');
+  await page.goto('/raids');
   await expect(page.getByLabel('Create the signup and sheet')).toBeChecked();
   // Each run needs its own title, because the same raid is never posted twice.
   const title = `Hyjal ${Date.now()}`;
@@ -14,7 +14,7 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   await page.getByLabel('softres.it sheet').selectOption('Make a new sheet');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.getByText('New, 2 per character')).toBeVisible();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/raids');
   await page.getByRole('button', { name: 'Post to Discord' }).click();
   await page.waitForURL('**/night/*');
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
@@ -25,7 +25,7 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   );
 
   // Thursday shares Tuesday's sheet. Any other day starts with a new one.
-  await page.goto('/');
+  await page.goto('/raids');
   const chosen = page.getByLabel('softres.it sheet').locator('option:checked');
   await page.getByLabel('Raid starts (your time)').fill('2032-01-08T20:00');
   await expect(chosen).toContainText('Same as Hyjal');

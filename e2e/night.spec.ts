@@ -49,12 +49,11 @@ test('the Last Call title goes to the home page', async ({ page, browser }) => {
   const visitor = await asRaider(browser, page.url());
   await page.getByRole('link', { name: 'Last Call' }).click();
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Raid planner' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Raid tools' })).toBeVisible();
 
   await visitor.getByRole('link', { name: 'Last Call' }).click();
-  await expect(
-    visitor.getByText('To see your raid, open the link an officer posted.'),
-  ).toBeVisible();
+  await expect(visitor.getByRole('heading', { name: 'Upcoming raids' })).toBeVisible();
+  await expect(visitor.getByRole('link', { name: 'Raid tools' })).toHaveCount(0);
 });
 
 test('an officer moves a person by tapping, then locks', async ({ page, browser }) => {
@@ -255,7 +254,7 @@ test('an officer adds an alt and deletes the night', async ({ page }) => {
   await page.getByText('Delete this raid night').first().click();
   await page.getByRole('checkbox', { name: /^Delete Hyjal/ }).check();
   await page.getByRole('button', { name: 'Delete this raid night' }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/raids');
   await page.goto(url);
   await expect(page.getByRole('alert')).toHaveText('There is no raid night at this link');
 });

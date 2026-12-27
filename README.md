@@ -1,7 +1,8 @@
 # Last Call Raid Tools
 
 A simple raid planner for one WoW Forever guild. It reads signups from Raid-Helper and soft
-reserves from softres.it, splits people into balanced raids, and shows everything on one page.
+reserves from softres.it, splits people into balanced raids, and shows everything on one page. The site opens on a home page for the
+whole guild.
 
 **Status:** the raid night planner is online and waiting for its first real raid.
 
