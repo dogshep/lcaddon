@@ -139,17 +139,13 @@ The top of the page lists who. Select **Unlock rosters**, make the change, then 
 
 ### Someone has an X in the Discord post but did reserve. Why?
 
-Either they reserved after the last update, so select **Update rosters in Discord** or wait for the
-next one, or the planner couldn't match their character. Match them under **Reserved but not signed up**, then update the post.
+Either they reserved after you posted, so select **Update rosters in Discord**, or the planner couldn't
+match their character. Match them under **Reserved but not signed up**, then update the post.
 
 ### I changed the rosters or jobs after posting them. What now?
 
 The page says when the Discord post is out of date. Select **Update rosters in Discord**. It changes
 the same posts, so raiders never see two versions.
-
-A post also updates itself 2 hours, 1 hour and 15 minutes before the raid, with the rosters, jobs and
-reserves saved by then. It needs the [timer](https://github.com/dogshep/lcaddon/blob/main/docs/azure-setup.md#update-rosters-before-a-raid).
-It never makes a first post, and a post you deleted in Discord stays deleted.
 
 ### Who is listed under "Reserved but not signed up"?
 

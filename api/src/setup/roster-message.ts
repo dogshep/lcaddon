@@ -19,10 +19,8 @@ export interface PostRecord {
     /** The message with the boss jobs, if there is one. */
     jobs?: { messageId: string; print: string } | null;
   } | null;
-  /** Someone is posting until this time. */
+  /** An officer is posting until this time. */
   busyUntil: string | null;
-  /** When the post was last found to need no change before the raid. */
-  checkedAt?: string | null;
 }
 
 export function messageOf(data: NightView, siteUrl: string) {
