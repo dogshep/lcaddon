@@ -61,7 +61,7 @@ The rosters change after posting. The page says so, and one button updates the s
 - **FR-006**: Officers' notes and what people reserved are not in the post.
 - **FR-007**: A finished night can't be posted or updated.
 
-- **FR-008**: The rosters are one picture in the guild's look. Empty groups are left out. Shep chose this on 2026-12-27 from three layouts, after finding the first post hard to read.
+- **FR-008**: The rosters are one picture in the guild's look. Shep chose this on 2026-12-27 from three layouts, after finding the first post hard to read. Every group of the raid's size is shown, also when it is empty, so everyone sees how many people are still needed.
 - **FR-009**: The preview is the same picture that is posted.
 - **FR-010**: The picture carries the rosters in words for screen readers.
 - **FR-011**: The post links to each softres.it sheet of the night and to the raid page. Shep asked for this on 2026-12-27.

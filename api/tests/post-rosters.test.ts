@@ -1,4 +1,5 @@
 import type { Job, NightView } from '@raid/shared';
+import { rosterPost } from '@raid/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handle } from '../src/router.ts';
 import { connectDiscordWebhook, type DiscordWebhook } from '../src/setup/discord-webhook.ts';
@@ -162,6 +163,16 @@ describe('posting rosters', () => {
       },
     });
     expect(JSON.stringify(await see(id, null))).not.toContain('discordPost');
+  });
+
+  it('shows every group, also when nobody is in it', async () => {
+    const id = await plan(TWO);
+    await fill(id);
+    const groups = rosterPost(await see(id)).raids.map((r) => r.groups.map((g) => g.open));
+    expect(groups).toEqual([
+      [3, 5, 5, 5],
+      [5, 5, 5, 5],
+    ]);
   });
 
   it('updates the same post after a change', async () => {
