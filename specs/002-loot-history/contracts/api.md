@@ -12,7 +12,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 
 ## Pasted exports
 
-The browser reads the export and shows the check. Only the chosen awards are sent, never the pasted text. The server checks every field again and works out `raidId` and `reserved` itself.
+The browser reads the export and shows the check. Only the chosen awards are sent, never the pasted text. The server checks every field again and works out `reserved` itself. It accepts a `raidId` only if the winner is on that raid's roster.
 
 **Award history** (`/gl export`), with or without the first line, which may repeat. All names are made up:
 
@@ -22,6 +22,7 @@ dateTime,character,itemID,offspec,id
 2027-01-05,_disenchanted,278992,0,1234567891
 ```
 
+- `id` can have 23 digits. It is not used, and is never read as a number.
 - `dateTime` is `YYYY-MM-DD`, with or without a time.
 - Lines without five columns are ignored and counted. Lines with five that don't fit are shown as unread.
 

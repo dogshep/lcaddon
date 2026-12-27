@@ -16,7 +16,7 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 | `itemId`, `item` | Number and name. The name is empty if unknown |
 | `character` | As Gargul wrote it, without the realm. Empty if disenchanted |
 | `personId` | The one-way code used for signups, or null for a pug |
-| `raidId` | The raid whose roster has the winner, or null |
+| `raidId` | The raid it dropped in, or null. See below |
 | `at` | A date, or a date and time if the export has one |
 | `reserved` | Whether the winner had reserved the item on that raid's sheet |
 | `offspec` | Yes, no, or null if the export doesn't say |
@@ -31,6 +31,16 @@ This adds to the [first feature's data model](../001-raid-night-planner/data-mod
 4. Otherwise the officer picks, or leaves it as a pug.
 
 If a step finds two people, the officer picks. Names ignore capitals and extra spaces. A picked name is saved in Characters only if that person has none, so an alt never replaces a main.
+
+## Finding the raid
+
+One evening can hold Onyxia and two Hyjal Summit groups, and one person can win something in two of them.
+
+1. Keep the raids whose roster has the winner.
+2. If more than one is left, keep those the item drops in, from the raid's item list or its softres.it sheet.
+3. If that doesn't leave exactly one, the officer picks.
+
+The same steps decide between two nights on one date.
 
 ## Rules
 

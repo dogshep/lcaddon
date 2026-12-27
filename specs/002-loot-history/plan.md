@@ -61,7 +61,7 @@ web/src/pages/Loot.tsx                 # look up people and items
 
 | Risk | Plan |
 | --- | --- |
-| The guild's Gargul exports something else | T001 checks a real export before anything is built. |
+| The softres.it result looks different in the guild's version | `/gl export` was checked on a real export and covers everything needed. The other one is an extra. |
 | Gargul changes its export | The page says it can't read it, awards can be added by hand, and tests hold one example of each format. |
 | Officers forget to paste | A reminder on finished nights. The export can be pasted later, as long as Gargul still has it. |
 | A year of records gets slow to read | Records hold numbers and short names only. If a test with 150 nights takes over 2 seconds, keep one summary per year. |

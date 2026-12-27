@@ -32,4 +32,4 @@
 ## Notes
 
 - Shep answered the first question in the spec. The other two have suggested answers to confirm or change when approving.
-- FR-001 depends on a real export from the guild (T001).
+- FR-001 was checked against a real `/gl export` from the guild.

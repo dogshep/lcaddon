@@ -1,6 +1,6 @@
 # Research: Loot History
 
-Checked on 2026-12-27. "Seen" means it was read in public documentation or code. Nothing here has been tried with the guild's own Gargul yet (T001).
+Checked on 2026-12-27. "Seen" means it was read in public documentation or code. The award history was then checked against a real export from the guild (T001). The softres.it result has not been.
 
 ## What Gargul can export
 
@@ -14,6 +14,14 @@ Gargul has [a WoW Forever build](https://www.curseforge.com/wow/addons/gargul). 
 - Disenchanted items have `_disenchanted` as the character.
 - The export window lists days to choose from, and its settings can change the format. Seen in [LootList+'s guide](https://www.getlootlist.com/docs/using-gargul).
 - There are no item names, boss, raid or softres.it sheet in it.
+
+**Checked on a real export from the guild**, 14 awards from one evening in December 2026:
+
+- It has the same first line and five columns, dates without a time, and `0` or `1` for off-spec.
+- Winners have a first and last name, and no realm.
+- `id` has up to 23 digits, too many for a normal number in code. It must stay text.
+- One day held loot from two raids. Several items drop from Onyxia, and another is named after a Hyjal Summit boss. The same person won items in both, so the winner alone doesn't tell which raid an item came from.
+- It had no disenchanted items, so that part still rests on the public example.
 
 ### 2. The softres.it result
 
@@ -45,7 +53,7 @@ The `id` can't be trusted and the date has no time. So for each person and item,
 
 ### Item names come with the raid's data
 
-- Reserves already carry names. For the rest, a list of each raid's drops ships with the tool, as the constitution asks of game content. [ForeverDB](https://foreverdb.net/dungeon/2981-hyjal-summit) lists Hyjal Summit, the Barrow Deeps and Onyxia's Lair, with the numbers Gargul uses. One number from a real export was looked up there and found.
+- Reserves already carry names. For the rest, a list of each raid's drops ships with the tool, as the constitution asks of game content. [ForeverDB](https://foreverdb.net/dungeon/2981-hyjal-summit) uses the same numbers as Gargul. Six items from the guild's export were found there by name, but its lists of what each raid drops are incomplete. So the list starts from there, and names and raids from the guild's softres.it sheets fill it in.
 - An unknown number is shown as a number with a link, so a new raid never blocks saving.
 
 ### Loot history does not change splits

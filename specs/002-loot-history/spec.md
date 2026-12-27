@@ -77,7 +77,7 @@ The guild's Google Sheet gets one **Loot** tab with every award.
 ### Edge Cases
 
 - **Raids past midnight**: Gargul's normal export has the date but no time. Awards from the day after are listed separately, and the officer selects them.
-- **Two nights on one date**, such as a 10-man and Onyxia: a winner who only raided on the other night is left out. If they raided on both, the officer chooses.
+- **Two nights on one date**, such as a 10-man and Onyxia: a winner who only raided on the other night is left out. If they raided on both, the item decides, and the officer chooses when that isn't known.
 - **The same item twice for one person in one export** is kept twice. The same award from two officers' exports is kept once.
 - **An award was moved to someone else in Gargul after the first paste**: the new winner is added, and the officer removes the old one.
 - **Loot master's date format, language or realm names**: winner names match with or without the realm. Items match by number, not by name.
