@@ -10,6 +10,7 @@ local INVITE_EVERY = 0.5
 local GIVE_UP_AFTER = 75
 local MOVE_AGAIN_AFTER = 2
 local MOVE_TRIES = 3
+local LOOTER_WAIT = 3
 
 local running
 
@@ -128,6 +129,36 @@ function Actions.heard(message)
       return
     end
   end
+end
+
+-- Makes someone in the group the Master Looter, then checks that the game did it.
+function Actions.masterLooter(name)
+  local Game, key = LC.Game, LC.Text.key
+  if running then return end
+  if not Game.inGroup() then return say("Master Looter needs a group.") end
+  if not Game.isLeader() then return say("Only the group leader can choose the Master Looter.") end
+  if Game.inCombat() then return say("Choose the Master Looter after the fight.") end
+  local chosen
+  for _, member in ipairs(Game.members() or {}) do
+    if key(member.name) == key(name) then chosen = member.name end
+  end
+  if not chosen then
+    return say(("%s is not in the group. Use the first and last name."):format(name))
+  end
+  Game.setMasterLooter(chosen)
+  local waited = 0
+  loop(function()
+    local _, now = Game.masterLooter()
+    if now and key(now) == key(chosen) then
+      return Actions.stop(("%s is the Master Looter."):format(chosen))
+    end
+    if waited >= LOOTER_WAIT then
+      return Actions.stop(("The game did not make %s the Master Looter."):format(chosen))
+    end
+    waited = waited + 0.5
+    say("Changing the Master Looter…")
+    return 0.5
+  end)
 end
 
 -- wanted(members) returns { index, group, want } for everyone in the raid.

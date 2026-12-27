@@ -85,6 +85,28 @@ function Game.swap(index, other)
   SwapRaidSubgroup(index, other)
 end
 
+local MASTER_LOOTER = 2
+
+-- True when Master Looter is on, and the full name of the person who has it.
+function Game.masterLooter()
+  local method, partyIndex = C_PartyInfo.GetLootMethod()
+  if Game.isSecret(method) or method ~= MASTER_LOOTER then return false end
+  if IsInRaid() then
+    for index = 1, GetNumGroupMembers() do
+      local name, _, _, _, _, _, _, _, _, _, hasIt = GetRaidRosterInfo(index)
+      if Game.isSecret(name) or Game.isSecret(hasIt) then return true end
+      if hasIt then return true, name end
+    end
+    return true
+  end
+  return true, partyIndex and Game.nameOf(partyIndex == 0 and "player" or "party" .. partyIndex)
+end
+
+-- The game's menus only offer Master Looter to the leader, but this call takes anyone in the group.
+function Game.setMasterLooter(name)
+  C_PartyInfo.SetLootMethod(MASTER_LOOTER, name)
+end
+
 local ANSWERS = {
   ERR_BAD_PLAYER_NAME_S = "not online, or the name is wrong",
   ERR_DECLINE_GROUP_S = "declined or did not answer",

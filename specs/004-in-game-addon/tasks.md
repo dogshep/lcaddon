@@ -41,6 +41,8 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [ ] T022 [US4] Award from the body, recording it only after the game confirms, and take an award back
 - [ ] T023 [US4] Keep the list of items to trade, and mark an item as traded when it changes hands
 - [ ] T024 [US4] Add **Disenchant**, the practice roll, the Gargul warning, and a switch to turn the loot page off
+- [x] T032 [US4] Let the leader make anyone the Master Looter, from the raid page and `/lc ml`, and add it to `/lc check groups` (officer feedback, 2026-12-27)
+- [ ] T033 [US4] Write tests, then send unreserved items of chosen qualities to a chosen person when the loot master opens a body (officer feedback, 2026-12-27)
 - [ ] T025 [US5] Write tests, then `addon/LastCall/LootText.lua` and **Copy loot**. Its sample file is shared with 002's reader
 - [ ] T026 [P] Add loot to `docs/addon.md`, with the reminder to copy before leaving
 - [ ] T027 An officer does the Release 2 checks, then uses it on a real raid with Gargul ready

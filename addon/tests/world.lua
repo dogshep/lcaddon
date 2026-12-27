@@ -124,10 +124,26 @@ function World.new(player, online)
   env.GetNumGroupMembers = function() return env.IsInGroup() and #world.people or 0 end
   env.GetRaidRosterInfo = function(i)
     local p = world.people[i]
-    if p then return p.name, 0, p.group, 60, "Mage", "MAGE", "", true end
+    if p then
+      return p.name, 0, p.group, 60, "Mage", "MAGE", "", true, false, "", p.name == world.looter
+    end
   end
   env.issecretvalue = function() return world.hidden == true end
   env.C_PartyInfo = {
+    GetLootMethod = function()
+      if not world.looter then return 3 end
+      for i, p in ipairs(world.people) do
+        if p.name == world.looter then return 2, not world.raid and i - 1 or nil end
+      end
+    end,
+    SetLootMethod = function(method, name)
+      assert(method == 2, "only Master Looter is ever set")
+      if world.stuck then return end
+      world.after(0.3, function()
+        world.looter = name
+        world.fire("PARTY_LOOT_METHOD_CHANGED")
+      end)
+    end,
     InviteUnit = function(name)
       table.insert(world.invited, name)
       world.formed = true

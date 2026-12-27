@@ -94,7 +94,7 @@ shared/tests/night-sample.txt     # made-up night that both sides must agree on
 
 | Risk | Plan |
 | --- | --- |
-| A loot mistake gives an item to the wrong person | The rules have their own tests, every award needs a press, awards can be taken back, and the first raids start with a practice roll. Gargul is ready as the backup. |
+| A loot mistake gives an item to the wrong person | The rules have their own tests, every award needs a press, automatic looting is off at first and skips reserved items, awards can be taken back, and the first raids start with a practice roll. Gargul is ready as the backup. |
 | Master loot behaves differently in WoW Forever | The test build tries it on real items before the loot page is built. If it fails, items go through the trade list. |
 | Roll lines show only a first name | The test build checks. If so, two people with the same first name are shown for the loot master to choose. |
 | Awards are lost when the game crashes | The game saves only on logout or reload. The guide says to copy loot before leaving, and 002 lets officers add awards by hand. |

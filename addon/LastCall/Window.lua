@@ -10,6 +10,7 @@ local frame, status, notice, list, paste, raidButtons, rows
 local inviteButton, sortButton, pasteButton
 -- The member on another character that the officer selected first.
 local standInFrom
+local choosingLooter = false
 
 local function button(parent, text, width, onClick)
   local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -146,6 +147,40 @@ function Window.entries(lists)
   return entries
 end
 
+-- Everyone in the group, to choose who hands out the loot.
+local function looterChoices(members)
+  local entries = {
+    { header = true, text = "Who is the Master Looter?", note = "click here to cancel",
+      onClick = function()
+        choosingLooter = false
+        Window.refresh()
+      end },
+  }
+  for _, member in ipairs(members) do
+    entries[#entries + 1] = {
+      text = member.name, class = member.class,
+      onClick = function()
+        choosingLooter = false
+        LC.Actions.masterLooter(member.name)
+      end,
+    }
+  end
+  return entries
+end
+
+local function looterRow()
+  local on, name = LC.Game.masterLooter()
+  local leads = LC.Game.isLeader()
+  return {
+    text = "Master Looter: " .. (on and (name or "on") or "off"),
+    note = leads and "click to choose" or nil,
+    onClick = leads and function()
+      standInFrom, choosingLooter = nil, true
+      Window.refresh()
+    end or nil,
+  }
+end
+
 local function drawRaids(night, chosen)
   for i, raid in ipairs(night and night.raids or {}) do
     local b = raidButtons[i]
@@ -214,7 +249,10 @@ function Window.refresh()
   end
   local lists = LC.Night.lists(members, LC.Game.inRaid())
   Window.missing = lists.missing
-  drawRows(Window.entries(lists))
+  if choosingLooter and LC.Game.isLeader() then return drawRows(looterChoices(members)) end
+  local entries = Window.entries(lists)
+  if LC.Game.inGroup() then table.insert(entries, 1, looterRow()) end
+  drawRows(entries)
 end
 
 local function readPaste()
@@ -292,6 +330,12 @@ end
 function Window.toggle()
   if not frame then build() end
   frame:SetShown(not frame:IsShown())
+end
+
+function Window.show()
+  if not frame then build() end
+  frame:Show()
+  Window.refresh()
 end
 
 -- Shows text to copy with Ctrl+C.

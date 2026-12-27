@@ -29,7 +29,8 @@ local function note(text)
 end
 
 local NEEDED = {
-  "C_PartyInfo.InviteUnit", "C_PartyInfo.ConvertToRaid", "SetRaidSubgroup", "SwapRaidSubgroup",
+  "C_PartyInfo.InviteUnit", "C_PartyInfo.ConvertToRaid", "C_PartyInfo.SetLootMethod",
+  "C_PartyInfo.GetLootMethod", "SetRaidSubgroup", "SwapRaidSubgroup",
   "GetRaidRosterInfo", "GetUnitName", "GiveMasterLoot", "GetMasterLootCandidate", "GetLootSlotInfo",
   "GetNumLootItems", "GetLootSlotLink", "RANDOM_ROLL_RESULT", "ERR_BAD_PLAYER_NAME_S",
   "ERR_DECLINE_GROUP_S", "ERR_ALREADY_IN_GROUP_S",
@@ -112,13 +113,16 @@ local function groupOf(name)
   end
 end
 
--- Moves one person to group 8 and back, then swaps two people and swaps them back.
+-- Moves one person to group 8 and back, then swaps two people and swaps them back. Then it makes someone
+-- else the Master Looter, and last the leader, which the loot checks need anyway.
 local function groups()
   local members = LC.Game.members() or {}
   if not LC.Game.inRaid() or not LC.Game.canMove() or #members < 2 or LC.Game.inCombat() then
     return note("This needs a raid that you lead, with at least two people, outside a fight.")
   end
   local a, b = members[1], members[2]
+  local me = LC.Game.nameOf("player")
+  local other = a.name == me and b.name or a.name
   local home, homeB = groupOf(a.name), groupOf(b.name)
   if home == 8 or homeB == 8 then return note("Group 8 has to be empty for this.") end
   local steps = {
@@ -134,6 +138,14 @@ local function groups()
     end,
     function()
       report(groupOf(a.name) == home and groupOf(b.name) == homeB, "two moves in a row")
+      LC.Game.setMasterLooter(other)
+    end,
+    function()
+      report(select(2, LC.Game.masterLooter()) == other, "make someone else the Master Looter")
+      LC.Game.setMasterLooter(me)
+    end,
+    function()
+      report(select(2, LC.Game.masterLooter()) == me, "take Master Looter back")
     end,
   }
   for i, step in ipairs(steps) do C_Timer.After((i - 1) * 2, step) end
