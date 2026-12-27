@@ -23,7 +23,7 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    the night's signup, and nobody is pinged. You can also post before locking, and the post then
    says the rosters may still change. The post links to the softres.it sheet and the raid page, and
    a red X marks anyone without soft reserves. Boss jobs you saved go in a second message below the rosters.
-8. Raid leaders with the Last Call addon select **Copy for addon**, add any in-game names it asks
+8. Raid leaders with the Last Call Raids addon select **Copy for addon**, add any in-game names it asks
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
 

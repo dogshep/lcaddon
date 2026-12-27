@@ -1,0 +1,21 @@
+# Changes to the addon
+
+CurseForge shows the part for each version. Every version needs one.
+
+## 0.3.0
+
+- The addon is now called Last Call Raids, because another addon is called Last Call. If you have a
+  `LastCall` folder from before, delete it and paste your raid night again.
+- `/lcr` opens the window too, in case another addon uses `/lc`.
+
+## 0.2.0
+
+- See the jobs for each boss and post them to raid chat.
+
+## 0.1.1
+
+- Make anyone in the raid the Master Looter.
+
+## 0.1.0
+
+- Paste a raid night, see who is missing, invite them and sort the groups.

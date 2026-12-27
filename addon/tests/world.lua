@@ -199,17 +199,17 @@ function World.new(player, online)
 
   -- Loads the addon the way the game does: the files in the .toc, in order.
   local LC = {}
-  for line in io.lines("LastCall/LastCall.toc") do
+  for line in io.lines("LastCallRaids/LastCallRaids.toc") do
     local file = line:match("^(%w+%.lua)%s*$")
     if file then
-      local chunk = assert(loadfile("LastCall/" .. file))
+      local chunk = assert(loadfile("LastCallRaids/" .. file))
       setfenv(chunk, env)
-      chunk("LastCall", LC)
+      chunk("LastCallRaids", LC)
     end
   end
   world.env, world.LC = env, LC
 
-  function world.command(text) env.SlashCmdList.LASTCALL(text) end
+  function world.command(text) env.SlashCmdList.LASTCALLRAIDS(text) end
   function world.button(text)
     for _, w in ipairs(world.widgets) do
       if w.kind == "Button" and w.text == text and w.shown then return w end

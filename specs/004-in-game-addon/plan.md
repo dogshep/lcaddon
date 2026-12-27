@@ -57,13 +57,13 @@ history. See [research](./research.md) for what was checked and what still needs
 5. **Inviting**: one invite every half second, pausing at five people until the game reports a raid. Someone counts as in only when they appear in the group, because the game's replies are unclear. Only the leader can invite, so the button says so for everyone else.
 6. **Sorting**: `Groups.lua` works out the moves first and uses a swap when a group is full. One move at a time, each confirmed by the game. It stops when combat starts and offers to continue after.
 7. **Loot rules**: `LootRules.lua` takes an item, the reserves, the people present and the rolls, and returns who may roll, the order, and ties.
-8. **Download**: each release builds the addon as a zip on the planner's own site, so the two always fit together and no GitHub account is needed.
+8. **Download**: officers get the addon from CurseForge, whose app also updates it (Shep, 2026-12-27). Each release also builds the zip on the planner's own site, as a way without CurseForge. A merge that raises the version uploads the new file, see [CurseForge steps](../../docs/curseforge.md). It is called Last Call Raids, because another addon is already called Last Call.
 9. **Awarding**: with the body open, the game gives the item to the winner. The award is recorded only after the game reports the item gone. With the item in the loot master's bags, it goes on the trade list instead. When a trade opens with a winner, their items go into the window by themselves. The loot master checks them and accepts, and the items are marked traded only once the game says the trade went through.
 10. **Copying loot**: `LootText.lua` writes the [loot text](./contracts/loot-text.md).
 11. **Sharing loot**: `LootShare.lua` keeps everyone's copy of the awards the same, as the [loot sharing contract](./contracts/loot-sharing.md) says. It decides what to send and what to believe, and has no game calls, so tests can run two pretend addons against each other. The saved file holds received awards too, so loot is also safe when one game crashes.
 12. **Game calls**: apart from drawing the window and `/lc check`, `Game.lua` is the only file that calls the game, so a patch that changes something means one file to fix.
 
-`/lastcall` or `/lc` opens the window, `/lc check` prints which game features work, and `/lc loot test`
+`/lc` or `/lcr` opens the window, `/lc check` prints which game features work, and `/lc loot test`
 runs a practice roll that posts nothing.
 
 ## Project Structure
@@ -74,21 +74,21 @@ shared/src/night-text.ts          # one night for the addon
 api/src/nights/people.ts          # saves in-game names
 api/src/router.ts                 # the new route
 web/src/parts/CopyRosters.tsx     # missing names and the copy button
-addon/LastCall/LastCall.toc       # name, version and the game's version number
-addon/LastCall/Text.lua           # comparing names
-addon/LastCall/NightText.lua      # reads the paste
-addon/LastCall/Night.lua          # the pasted night and chosen raid
-addon/LastCall/Actions.lua        # inviting and sorting, step by step
-addon/LastCall/Check.lua          # /lc check
-addon/LastCall/Compare.lua        # missing, extra, misplaced
-addon/LastCall/Groups.lua         # which moves put everyone in place
-addon/LastCall/Jobs.lua           # one boss's jobs as chat lines
-addon/LastCall/LootRules.lua      # who may roll and who is ahead
-addon/LastCall/LootText.lua       # writes the awards
-addon/LastCall/LootShare.lua      # keeps copies in the raid the same
-addon/LastCall/Game.lua           # every call to the game
-addon/LastCall/Window.lua         # the window, with a file per page beside it
-addon/LastCall/Main.lua           # start, events and commands
+addon/LastCallRaids/LastCallRaids.toc # name, version and the game's version number
+addon/LastCallRaids/Text.lua # comparing names
+addon/LastCallRaids/NightText.lua # reads the paste
+addon/LastCallRaids/Night.lua # the pasted night and chosen raid
+addon/LastCallRaids/Actions.lua # inviting and sorting, step by step
+addon/LastCallRaids/Check.lua # /lc check
+addon/LastCallRaids/Compare.lua # missing, extra, misplaced
+addon/LastCallRaids/Groups.lua # which moves put everyone in place
+addon/LastCallRaids/Jobs.lua # one boss's jobs as chat lines
+addon/LastCallRaids/LootRules.lua # who may roll and who is ahead
+addon/LastCallRaids/LootText.lua # writes the awards
+addon/LastCallRaids/LootShare.lua # keeps copies in the raid the same
+addon/LastCallRaids/Game.lua # every call to the game
+addon/LastCallRaids/Window.lua # the window, with a file per page beside it
+addon/LastCallRaids/Main.lua # start, events and commands
 addon/tests/                      # Lua tests
 shared/tests/night-sample.txt     # made-up night that both sides must agree on
 ```

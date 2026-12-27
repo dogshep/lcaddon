@@ -8,6 +8,7 @@ whole guild.
 
 - [Raider guide](docs/raider-guide.md) and [officer guide](docs/officer-guide.md), which are also the site's Help page
 - [Azure setup steps](docs/azure-setup.md) and [Google Sheet setup steps](docs/google-sheet-setup.md)
+- [Addon guide](docs/addon.md) and [CurseForge steps](docs/curseforge.md)
 - [Upkeep](docs/upkeep.md): costs, alerts and what to do when something breaks
 - [Roadmap](docs/roadmap.md)
 - [First feature spec](specs/001-raid-night-planner/spec.md) and [task list](specs/001-raid-night-planner/tasks.md)

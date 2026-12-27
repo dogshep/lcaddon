@@ -17,7 +17,7 @@ An alt has its own signup id, so mains and alts keep separate names.
 
 ## Addon
 
-Saved for the whole account in `LastCallDB`:
+Saved for the whole account in `LastCallRaidsDB`:
 
 | Field | Meaning |
 | --- | --- |

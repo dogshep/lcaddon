@@ -8,7 +8,9 @@ rmSync('release', { recursive: true, force: true });
 mkdirSync('release/api', { recursive: true });
 cpSync('web/dist', 'release/web', { recursive: true });
 // Officers download the addon from the planner, so both always fit together.
-execFileSync('zip', ['-rqX', resolve('release/web/LastCall.zip'), 'LastCall'], { cwd: 'addon' });
+execFileSync('zip', ['-rqX', resolve('release/web/LastCallRaids.zip'), 'LastCallRaids'], {
+  cwd: 'addon',
+});
 cpSync('api/host.json', 'release/api/host.json');
 cpSync('api/dist/index.mjs', 'release/api/index.mjs');
 // Fonts and the drawing program can't be bundled, so they go beside it.

@@ -19,6 +19,7 @@
     "web/src",
     "web/vite.config.ts",
     "e2e",
+    "scripts",
     "*.config.ts"
   ]
 }

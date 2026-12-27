@@ -1,12 +1,12 @@
--- The pasted night and the raid this officer leads, kept between sessions in LastCallDB.
+-- The pasted night and the raid this officer leads, kept between sessions in LastCallRaidsDB.
 local _, LC = ...
 
 local Night = {}
 LC.Night = Night
 
 local function db()
-  LastCallDB = LastCallDB or {}
-  local saved = LastCallDB
+  LastCallRaidsDB = LastCallRaidsDB or {}
+  local saved = LastCallRaidsDB
   saved.version = 1
   saved.standIns = saved.standIns or {}
   saved.window = saved.window or {}

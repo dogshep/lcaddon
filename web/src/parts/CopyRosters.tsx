@@ -81,7 +81,7 @@ export function CopyRosters(props: {
       <h2>Copy for addon</h2>
       <p>
         Copy this night, then type <strong>/lc</strong> in the game and paste it there. No addon
-        yet? <a href="/LastCall.zip">Download it</a> and follow the{' '}
+        yet? <a href="/LastCallRaids.zip">Download it</a> and follow the{' '}
         <a href="https://github.com/dogshep/lcaddon/blob/main/docs/addon.md">steps</a>.
       </p>
       {notComing.length > 0 && (
