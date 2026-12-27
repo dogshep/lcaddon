@@ -2,7 +2,7 @@
 ## Title: Last Call
 ## Notes: Runs a Last Call raid night from one paste.
 ## Author: Last Call
-## Version: 0.1.0
+## Version: 0.1.1
 ## SavedVariables: LastCallDB
 
 Text.lua

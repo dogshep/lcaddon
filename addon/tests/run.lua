@@ -290,6 +290,43 @@ test("keeps the good night, the chosen raid and stand-ins", function()
   has(w.rows(), "Missing (1)")
 end)
 
+test("lets the leader make someone else the Master Looter", function()
+  local w = World.new("Anna Tester")
+  w.command("ml Bo Second")
+  has(w.LC.Actions.notice, "needs a group")
+  w.join("Bo Second")
+  w.command("ml bo second")
+  w.pass(1)
+  same(w.looter, "Bo Second")
+  same(select(2, w.LC.Game.masterLooter()), "Bo Second")
+  has(w.LC.Actions.notice, "Bo Second is the Master Looter")
+  w.command("ml Nobody Here")
+  has(w.LC.Actions.notice, "is not in the group")
+
+  w.raid = true
+  w.paste(nightOf({ "Anna Tester", "Bo Second" }))
+  has(w.rows(), "Master Looter: Bo Second: click to choose")
+  local function row(text)
+    for _, x in ipairs(w.widgets) do
+      if rawget(x, "note") and x.shown and x.name.text == text then return x end
+    end
+  end
+  row("Master Looter: Bo Second"):Click()
+  has(w.rows(), "Who is the Master Looter?")
+  row("Anna Tester"):Click()
+  w.pass(1)
+  same(w.looter, "Anna Tester")
+  has(w.rows(), "Master Looter: Anna Tester")
+
+  w.stuck = true
+  w.command("ml Bo Second")
+  w.pass(5)
+  has(w.LC.Actions.notice, "The game did not make Bo Second")
+  w.leader = "Bo Second"
+  w.command("ml Bo Second")
+  has(w.LC.Actions.notice, "Only the group leader")
+end)
+
 test("runs the checks", function()
   local w = World.new("Anna Tester")
   w.command("check")
@@ -306,10 +343,12 @@ test("runs the checks", function()
   w.join("Bo Second")
   w.people[2].group = 2
   w.command("check groups")
-  w.pass(10)
+  w.pass(15)
   has(w.printed, "ok: move to a group")
   has(w.printed, "ok: swap two people")
   has(w.printed, "ok: two moves in a row")
+  has(w.printed, "ok: make someone else the Master Looter")
+  has(w.printed, "ok: take Master Looter back")
   has(table.concat(w.env.LastCallDB.check, "\n"), "ok: two moves in a row")
   w.command("check copy")
   w.command("help")

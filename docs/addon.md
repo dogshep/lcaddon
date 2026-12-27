@@ -22,7 +22,9 @@ To update, do the same and replace the old folder.
 4. Choose the raid you are leading.
 5. Select **Invite**. The addon turns the group into a raid once the first person joins. Select it
    again later, and only the people still missing are invited.
-6. Set the loot method, because the game starts a new group with Group Loot.
+6. Select the **Master Looter** line at the top of the list, then the person who hands out loot. It
+   can be anyone in the raid, not only the leader. The game starts a new group with Group Loot, so do
+   this after inviting. You can also type `/lc ml` and their full name.
 7. Select **Sort groups**. The game does not allow moves during a fight.
 
 If the rosters or reserves change, copy and paste again.
@@ -44,9 +46,9 @@ After a big game patch, type `/lc check`. It prints a line for everything the ad
 FAILED, and tells you what else to try. For a full check:
 
 1. Get into a raid you lead with two others and type `/lc check groups`. It moves two people and puts
-   them back.
+   them back, then makes someone else the Master Looter and gives it back to you.
 2. Fight something, and have everyone type `/roll`.
-3. Turn on Master Looter and open a body with an uncommon item that nobody needs. Then type
+3. Open a body with an uncommon item that nobody needs. Then type
    `/lc check give` and a person's full name.
 4. Type `/lc check copy`, press Ctrl+C, and send the text to whoever looks after the addon.
    The results are also kept in the addon's saved file after you type `/reload` or log out.
