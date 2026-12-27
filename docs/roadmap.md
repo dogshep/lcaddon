@@ -13,6 +13,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 
 ## Known unknowns
 
-- **softres.it reading:** its raid pages offer CSV and Gargul exports, but no public documentation for automatic reading or sheet creation was found. This needs a test with a real sheet.
+- **softres.it reading:** tested on 2026-12-26 with a real Hyjal Summit sheet. Its CSV and Gargul exports loaded without a login, with item, boss, character, class, spec and usually a Discord user. The exports are not publicly documented, so they could change. Pasting an export stays as the backup.
+- **softres.it creation:** no documented way to create a sheet from another tool was found. This needs checking for 003.
 - **Raid-Helper:** [its API](https://raid-helper.xyz/documentation/api) returns a single event without a key. Creating events needs the server's key. Premium is listed as required only for instant push updates, so 001 does not need it.
 - **Gargul:** [it has a WoW Forever build and imports softres.it reserves](https://www.curseforge.com/wow/addons/gargul). How to export its award history in WoW Forever still needs checking.

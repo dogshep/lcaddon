@@ -24,10 +24,11 @@ Raiders open the same page from a shared link.
 
 1. **Given** a Raid-Helper event with 28 signups, **When** an officer adds its link, **Then** all 28 appear with class, spec, role and status.
 2. **Given** a softres.it sheet for the same night, **When** an officer adds its link, **Then** each person's reserves appear beside their signup.
-3. **Given** a signup named "Bob" and a reserve for "Bobthetank", **When** an officer matches them once, **Then** later nights match them automatically.
-4. **Given** a person without a reserve, or a reserve without a signup, **When** the page loads, **Then** it is flagged.
-5. **Given** a raider or pug with the page link, **When** they open it, **Then** they see it without logging in and cannot edit it.
-6. **Given** softres.it cannot be read automatically, **When** an officer pastes its export, **Then** the same reserves appear.
+3. **Given** a signup and a reserve made with the same Discord user, **When** the page loads, **Then** they are matched even if the names differ.
+4. **Given** a reserve with no Discord user, **When** an officer matches it to a signup once, **Then** later nights match it automatically.
+5. **Given** a person without a reserve, or a reserve without a signup, **When** the page loads, **Then** it is flagged.
+6. **Given** a raider or pug with the page link, **When** they open it, **Then** they see it without logging in and cannot edit it.
+7. **Given** softres.it cannot be read automatically, **When** an officer pastes its export, **Then** the same reserves appear.
 
 ---
 
@@ -137,7 +138,7 @@ An officer opens past nights and downloads them as a spreadsheet.
 - **FR-004**: The page MUST show signups, reserves, rosters, bench, open spots and flags together.
 - **FR-005**: The page MUST show when its data was last updated and keep the last good data if a refresh fails.
 - **FR-006**: Anyone with the page link MUST be able to view it without an account.
-- **FR-007**: The tool MUST remember an officer's match between a signup name and a character.
+- **FR-007**: The tool MUST match signups to reserves by the Discord user both sites already record. For anyone it cannot match, it MUST let an officer match them once and remember it.
 
 **Splitting**
 
@@ -197,6 +198,7 @@ An officer opens past nights and downloads them as a spreadsheet.
 
 - Both 20-player raids run side by side on Tuesday and Thursday, 8 to 11 PM Eastern.
 - Each person gets 2 different reserves. The guild uses no hard reserves and no duplicate reserves.
+- softres.it includes a Discord user for people who sign in there, and leaves it out for the rest.
 - Pugs sign up in Raid-Helper and reserve on the same sheet as everyone else.
 - Role targets for 10 and 40-player raids have not been given. Officers set them before the first split.
 - The needed-buff list starts from a published WoW Forever guide and officers correct it.
