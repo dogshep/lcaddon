@@ -44,6 +44,19 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
   await expect(visitor.getByText('Officer tools')).toHaveCount(0);
 });
 
+test('the Last Call title goes to the home page', async ({ page, browser }) => {
+  await planNight(page);
+  const visitor = await asRaider(browser, page.url());
+  await page.getByRole('link', { name: 'Last Call' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { name: 'Raid planner' })).toBeVisible();
+
+  await visitor.getByRole('link', { name: 'Last Call' }).click();
+  await expect(
+    visitor.getByText('To see your raid, open the link an officer posted.'),
+  ).toBeVisible();
+});
+
 test('an officer moves a person by tapping, then locks', async ({ page, browser }) => {
   await planNight(page);
   await split(page);
