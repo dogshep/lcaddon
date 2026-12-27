@@ -10,7 +10,8 @@ Do this after the addon has worked in the game once.
 1. On [CurseForge for authors](https://authors.curseforge.com), create a World of Warcraft addon
    project called **Last Call Raids**.
 2. Use the summary and description below, and the guild's logo as a square picture of 400 by 400.
-   Choose the **MIT** license, and categories for raids and guilds.
+   Choose **All Rights Reserved** as the license, because this
+   repository has none, and categories for raids and guilds.
 3. Upload `LastCallRaids.zip` from the planner's site. Choose **Beta** and the newest WoW Forever
    version, and copy that version's part of [the changelog](../addon/CHANGELOG.md).
 4. Submit it. CurseForge checks new projects by hand before they appear.
@@ -68,5 +69,5 @@ Raiders install nothing.
 
 - This is a beta. Please leave a comment if something does not work.
 - The game does not allow moving people between groups during a fight.
-- The planner and the addon are open source:
+- The code can be read at
   [github.com/dogshep/lcaddon](https://github.com/dogshep/lcaddon).
