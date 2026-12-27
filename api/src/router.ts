@@ -7,6 +7,7 @@ import type { Job, Services } from './nights.ts';
 import * as nights from './nights.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
+import { postRosters } from './setup/post-rosters.ts';
 import * as schedule from './setup/schedule.ts';
 import { VersionConflict } from './storage/store.ts';
 
@@ -94,6 +95,10 @@ const ROUTES: Route[] = [
   officer('POST', 'nights/{id}/split', (s, r, [id = '']) => nights.split(s, id, r.body)),
   officer('PUT', 'nights/{id}/rosters', async (s, r, [id = '']) => {
     await nights.saveRosters(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('POST', 'nights/{id}/rosters/post', async (s, r, [id = '']) => {
+    await postRosters(s, id, r.body);
     return nights.view(s, id, true);
   }),
   officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => nights.pasteSheet(s, id, r.body)),

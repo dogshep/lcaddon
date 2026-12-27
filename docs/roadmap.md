@@ -10,7 +10,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 004 | In-game addon | Brings rosters into the game and helps with invites and groups | Not started |
 | 005 | Boss assignments | Fills jobs such as who sheeps which target, for raids that need them | Not started |
 | 006 | Discord login | Optional login for officers in place of their private links | Not started |
-| 007 | Roster posting | Posts final rosters to Discord | Not started |
+| 007 | [Roster posting](../specs/007-roster-posting/spec.md) | Posts saved rosters under the night's signup in Discord | Built. Needs the webhook and a first real post |
 | 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Built. Each officer still has to get their own link |
 
 ## Known unknowns

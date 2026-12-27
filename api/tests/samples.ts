@@ -28,6 +28,7 @@ export const eventJson = (signups: FakeSignup[]) =>
   JSON.stringify({
     id: EVENT,
     title: 'Test Hyjal',
+    channelId: EVENT,
     startTime: 1799197200,
     serverId: SERVER,
     leaderId: discordId(99),
@@ -79,6 +80,7 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
   w.services = {
     store: new MemoryStore(),
     raidHelper: null,
+    discord: null,
     get: async (url) => {
       w.reads.push(url);
       if (w.down) throw new UserError(502, 'the site did not answer');

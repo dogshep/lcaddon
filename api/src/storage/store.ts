@@ -12,6 +12,7 @@ export type Kind =
   | 'rosters'
   | 'tab'
   | 'notes'
+  | 'roster-post'
   | 'sheet'
   | 'matches'
   | 'settings'

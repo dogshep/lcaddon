@@ -1,5 +1,7 @@
 import { GUILD_ZONE as ZONE } from '@raid/shared';
 
+export { raidTime } from '@raid/shared';
+
 export const raidDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', {
     timeZone: ZONE,
@@ -7,9 +9,6 @@ export const raidDate = (iso: string) =>
     month: 'long',
     day: 'numeric',
   });
-
-export const raidTime = (iso: string) =>
-  `${new Date(iso).toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' })} Eastern`;
 
 /** For a day such as "2026-12-29", which has no time zone of its own. */
 export const calendarDate = (day: string) =>

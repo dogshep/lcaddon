@@ -1,0 +1,179 @@
+import { type NightView, nightLabel, placedIds } from '@raid/shared';
+import { z } from 'zod';
+import { UserError } from '../errors.ts';
+import { check, type Job, type Services, view } from '../nights.ts';
+import { VersionConflict } from '../storage/store.ts';
+import { type DiscordWebhook, QUIET } from './discord-webhook.ts';
+import { channelLink, type Reply } from './raid-helper-api.ts';
+import { messageOf, type PostRecord, printOf } from './roster-message.ts';
+
+const BUSY_MS = 60_000;
+
+const PostShape = z.object({
+  nightVersion: z.string(),
+  rostersVersion: z.string().nullable(),
+  siteUrl: z.string().regex(/^https?:\/\/[a-z0-9.:-]+$/i),
+});
+
+const DiscordId = z.string().regex(/^\d{17,20}$/);
+const WebhookInfo = z.object({ channel_id: DiscordId, guild_id: DiscordId });
+const Message = z.object({ id: DiscordId, channel_id: DiscordId });
+const Problem = z.object({ code: z.number().catch(0), message: z.string().catch('') });
+const SignupPlace = z.object({ channelId: DiscordId });
+
+/** Discord's own numbers for what went wrong. */
+const UNKNOWN_CHANNEL = 10003;
+const UNKNOWN_MESSAGE = 10008;
+const UNKNOWN_WEBHOOK = 10015;
+const BAD_WEBHOOK_TOKEN = 50027;
+const THREAD_CLOSED = 50083;
+const FORUM_NEEDS_THREAD = 220001;
+
+function parse<T>(shape: z.ZodType<T>, text: string): T | null {
+  try {
+    return shape.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
+const codeOf = (reply: Reply) =>
+  reply.status < 300 ? null : (parse(Problem, reply.text)?.code ?? 0);
+
+function refused(reply: Reply): UserError {
+  const code = codeOf(reply);
+  const say = (text: string) => new UserError(502, text);
+  if (code === UNKNOWN_WEBHOOK || code === BAD_WEBHOOK_TOKEN) {
+    return say('The Discord webhook no longer exists. Make a new one and save it in Azure');
+  }
+  if (code === UNKNOWN_CHANNEL) {
+    return say(
+      "The Discord webhook can't reach this night's signup. Its channel must be the forum or channel the signup is in",
+    );
+  }
+  if (code === THREAD_CLOSED) {
+    return say('Discord has closed the thread. Write anything in it to reopen it, then try again');
+  }
+  if (reply.status === 429) {
+    return say('Discord is getting too many requests. Try again in a minute');
+  }
+  const why = parse(Problem, reply.text)?.message;
+  return say(`Discord refused with error ${reply.status}${why ? `: ${why.slice(0, 200)}` : ''}`);
+}
+
+/** The channel or thread the signup is in. In a forum, each signup is its own thread. */
+async function signupPlace(s: Services, eventId: string): Promise<string> {
+  const text = await s.get(`https://raid-helper.xyz/api/v4/events/${eventId}`);
+  const place = parse(SignupPlace, text);
+  if (!place) throw new UserError(502, 'Raid-Helper did not say where the signup is');
+  return place.channelId;
+}
+
+async function sendNew(s: Services, discord: DiscordWebhook, data: NightView, message: object) {
+  const noAnswer = () => new UserError(502, 'Discord did not answer. Try again in a minute');
+  const info = await discord.call('GET', '').catch(() => {
+    throw noAnswer();
+  });
+  if (info.status >= 300) throw refused(info);
+  const home = parse(WebhookInfo, info.text);
+  if (!home) throw noAnswer();
+
+  const { night } = data;
+  const place = night.eventId ? await signupPlace(s, night.eventId) : home.channel_id;
+  const thread = place === home.channel_id ? '' : `&thread_id=${place}`;
+  const send = async (extra: object = {}) => {
+    const reply = await discord
+      .call('POST', `?wait=true${thread}`, { ...message, ...QUIET, ...extra })
+      .catch(() => null);
+    if (!reply || reply.status >= 500) {
+      throw new UserError(
+        502,
+        'Discord did not confirm the post, so it may be there already. Look before you try again, and delete it if it is',
+      );
+    }
+    return reply;
+  };
+  let reply = await send();
+  // Without a signup there is no thread yet, and a forum only takes posts in threads.
+  if (!thread && codeOf(reply) === FORUM_NEEDS_THREAD) {
+    reply = await send({ thread_name: nightLabel(night) });
+  }
+  if (reply.status >= 300) throw refused(reply);
+  const made = parse(Message, reply.text);
+  if (!made) throw new UserError(502, 'Discord sent data this tool does not understand');
+  return {
+    messageId: made.id,
+    threadId: made.channel_id === home.channel_id ? null : made.channel_id,
+    link: `${channelLink({ serverId: home.guild_id, channelId: made.channel_id })}/${made.id}`,
+  };
+}
+
+/** Changes the earlier message. Returns false if someone deleted it in Discord. */
+async function changeOld(
+  discord: DiscordWebhook,
+  sent: { messageId: string; threadId: string | null },
+  message: object,
+): Promise<boolean> {
+  const thread = sent.threadId ? `?thread_id=${sent.threadId}` : '';
+  const reply = await discord
+    .call('PATCH', `/messages/${sent.messageId}${thread}`, message)
+    .catch(() => {
+      throw new UserError(502, 'Discord did not answer. Try again in a minute');
+    });
+  const code = codeOf(reply);
+  if (code === UNKNOWN_MESSAGE || code === UNKNOWN_CHANNEL) return false;
+  if (code !== null) throw refused(reply);
+  return true;
+}
+
+/** Posts the saved rosters beside the night's signup, or updates the post made earlier. */
+export async function postRosters(s: Job, id: string, body: unknown) {
+  const input = check(PostShape, body);
+  const { discord } = s;
+  if (!discord) throw new UserError(400, 'The Discord webhook is not saved in Azure yet');
+  const data = await view(s, id, false);
+  if (data.night.status === 'finished') throw new UserError(400, 'This night is finished');
+  // Post only what the officer saw in the preview.
+  if (data.nightVersion !== input.nightVersion || data.rostersVersion !== input.rostersVersion) {
+    throw new VersionConflict();
+  }
+  if (placedIds(data.rosters).size === 0) throw new UserError(400, 'Save the rosters first');
+  const message = messageOf(data, input.siteUrl);
+  if (!message) {
+    throw new UserError(400, 'These rosters are too long for one Discord post. Post the link');
+  }
+
+  const record = await s.store.get<PostRecord>('roster-post', id);
+  const busy = new UserError(400, 'These rosters are being posted right now. Try again shortly');
+  const now = s.now();
+  if (record?.value.busyUntil && new Date(record.value.busyUntil) > now) throw busy;
+  let sent = record?.value.sent ?? null;
+  // Saved first, so two officers pressing the button make one post.
+  const version = await s.store
+    .put<PostRecord>(
+      'roster-post',
+      id,
+      { sent, busyUntil: new Date(now.getTime() + BUSY_MS).toISOString() },
+      record?.version ?? null,
+    )
+    .catch((error) => {
+      throw error instanceof VersionConflict ? busy : error;
+    });
+  try {
+    const updated =
+      sent?.webhookId === discord.id && (await changeOld(discord, sent, message)) ? sent : null;
+    const place = updated ?? (await sendNew(s, discord, data, message));
+    sent = {
+      webhookId: discord.id,
+      messageId: place.messageId,
+      threadId: place.threadId,
+      link: place.link,
+      at: now.toISOString(),
+      print: printOf(message),
+      siteUrl: input.siteUrl,
+    };
+    s.did(updated ? 'updated the rosters in Discord' : 'posted the rosters in Discord', data.night);
+  } finally {
+    await s.store.put<PostRecord>('roster-post', id, { sent, busyUntil: null }, version);
+  }
+}
