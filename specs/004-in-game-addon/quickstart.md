@@ -22,7 +22,7 @@ names during a fight, rolls and master loot. Invites are tested with the Invite 
 
 1. Run `/lc loot test` alone, and award the practice item.
 2. In a small group with Master Looter on, roll out one item somebody reserved and one nobody did.
-3. Award one from the body, and one from your bags by trading it.
+3. Award one from the body, and one from your bags by trading it. The item should appear in the trade window by itself. Try it with the winner opening the trade too.
 4. Take one award back and roll it again.
 5. Copy the loot and paste it on a test night, twice. Nothing is listed twice.
 6. With a second person who has the addon, award an item, have them reload, and award another. They copy the loot, and it holds both.

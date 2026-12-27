@@ -58,7 +58,7 @@ history. See [research](./research.md) for what was checked and what still needs
 6. **Sorting**: `Groups.lua` works out the moves first and uses a swap when a group is full. One move at a time, each confirmed by the game. It stops when combat starts and offers to continue after.
 7. **Loot rules**: `LootRules.lua` takes an item, the reserves, the people present and the rolls, and returns who may roll, the order, and ties.
 8. **Download**: each release builds the addon as a zip on the planner's own site, so the two always fit together and no GitHub account is needed.
-9. **Awarding**: with the body open, the game gives the item to the winner. The award is recorded only after the game reports the item gone. With the item in the loot master's bags, it goes on the trade list instead.
+9. **Awarding**: with the body open, the game gives the item to the winner. The award is recorded only after the game reports the item gone. With the item in the loot master's bags, it goes on the trade list instead. When a trade opens with a winner, their items go into the window by themselves. The loot master checks them and accepts, and the items are marked traded only once the game says the trade went through.
 10. **Copying loot**: `LootText.lua` writes the [loot text](./contracts/loot-text.md).
 11. **Sharing loot**: `LootShare.lua` keeps everyone's copy of the awards the same, as the [loot sharing contract](./contracts/loot-sharing.md) says. It decides what to send and what to believe, and has no game calls, so tests can run two pretend addons against each other. The saved file holds received awards too, so loot is also safe when one game crashes.
 12. **Game calls**: apart from drawing the window and `/lc check`, `Game.lua` is the only file that calls the game, so a patch that changes something means one file to fix.
@@ -98,6 +98,8 @@ shared/tests/night-sample.txt     # made-up night that both sides must agree on
 | Risk | Plan |
 | --- | --- |
 | A loot mistake gives an item to the wrong person | The rules have their own tests, every award needs a press, automatic looting is off at first and skips reserved items, awards can be taken back, and the first raids start with a practice roll. Gargul is ready as the backup. |
+| The game refuses to let the addon fill a trade window | Two other addons do this in WoW Forever, but ours has not tried it. If the game refuses, the trade list still shows what to give to whom, and the loot master puts it in by hand. |
+| Using an item outside a trade would equip it | The addon checks that the trade window is still open right before each item, and stops if it closed. |
 | Master loot behaves differently in WoW Forever | The test build tries it on real items before the loot page is built. If it fails, items go through the trade list. |
 | Roll lines show only a first name | The test build checks. If so, two people with the same first name are shown for the loot master to choose. |
 | Awards are lost when the game crashes | The game saves only on logout or reload. The guide says to copy loot before leaving, and 002 lets officers add awards by hand. |
