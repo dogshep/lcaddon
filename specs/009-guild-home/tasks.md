@@ -25,13 +25,19 @@
 - [ ] T009 [US2] Save links in `api/src/settings.ts` and send them with `GET /home`
 - [ ] T010 [US2] Build `web/src/parts/GuildLinks.tsx` in Settings, and show the links on the home page
 
-## Phase 4: Release
+## Phase 4: Trophy case (US4)
 
-- [ ] T011 Add browser tests for a raider and an officer on the home page, on a computer and a phone
-- [ ] T012 Update `docs/officer-guide.md`, `docs/raider-guide.md`, `README.md` and the site's title
-- [ ] T013 After release, an officer adds Warcraft Logs in Settings and deletes the test nights
+- [ ] T011 [US4] Write tests for saving trophies: order, limits, refused values, outdated versions and the activity sentence
+- [ ] T012 [US4] Build `api/src/trophies.ts` and its calls, and send trophies with `GET /home`
+- [ ] T013 [US4] Build `web/src/parts/Trophies.tsx` in Settings, and the trophy case on the home page
+
+## Phase 5: Release
+
+- [ ] T014 Add browser tests for a raider and an officer on the home page, on a computer and a phone
+- [ ] T015 Update `docs/officer-guide.md`, `docs/raider-guide.md`, `README.md` and the site's title
+- [ ] T016 After release, an officer adds Warcraft Logs and the speed runs in Settings and deletes the test nights
 
 ## Order
 
 - Phase 1 comes first and is released together with Phase 2, so the raid tools are never without a way in.
-- Phase 3 needs T005 and T006.
+- Phases 3 and 4 need T005 and T006.

@@ -6,7 +6,7 @@
 
 **Status**: Waiting for Shep's approval
 
-**Input**: User description: "14 - yes. 100%. The goal will be moving the raid tooling behind a general Last Call home page that has links to our warcraft logs, upcoming raids, discord, etc". Number 14 asked whether the home page should list upcoming raid nights, which anyone with the site's address could then see. Later the same day: "Add a note about whispering an Officer in game for a Discord invite, and if they're currently in a PUG run by us to ask the raid leader".
+**Input**: User description: "14 - yes. 100%. The goal will be moving the raid tooling behind a general Last Call home page that has links to our warcraft logs, upcoming raids, discord, etc". Number 14 asked whether the home page should list upcoming raid nights, which anyone with the site's address could then see. Later the same day: "Add a note about whispering an Officer in game for a Discord invite, and if they're currently in a PUG run by us to ask the raid leader", and "I'd love to had a trophy case of sorts where we have a list of our accomplishments for speed runs throughout classic, sod, and forever".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -62,6 +62,23 @@ The raid tools move to their own page. An officer who opens their link still lan
 4. **Given** a raid page link already posted in Discord, **When** anyone opens it, **Then** it works as before.
 5. **Given** an officer on any officer page, **When** they select **All raid nights**, **Then** the raid tools open.
 
+---
+
+### User Story 4 - Show off the guild's speed runs (Priority: P2)
+
+Anyone sees a trophy case on the home page with Last Call's speed runs in Classic, Season of Discovery and Forever. Officers fill it.
+
+**Why this priority**: Shep would love it, but the page is useful to raiders before it is filled.
+
+**Independent Test**: Add one run for each game in Settings, then find all three on the home page in a browser without an officer link.
+
+**Acceptance Scenarios**:
+
+1. **Given** runs from all three games, **When** anyone opens the home page, **Then** they are grouped under Forever, Season of Discovery and Classic, each with what was done, the time, and the month and log link if the officer gave them.
+2. **Given** an officer in Settings, **When** they add, change, reorder or remove a run and save, **Then** the home page follows.
+3. **Given** no runs from one game, **When** anyone opens the home page, **Then** that game's heading is not shown. With no runs at all, there is no trophy case.
+4. **Given** an accomplishment without a time, such as a ranking, **When** an officer adds it, **Then** its result can be short text instead.
+
 ### Edge Cases
 
 - The list of raids cannot be loaded. The page says so, and **Loot** and **How to join** still work.
@@ -91,15 +108,22 @@ The raid tools move to their own page. An officer who opens their link still lan
 - **FR-010**: Changes to links MUST be in the activity log.
 - **FR-011**: The guild's links MUST NOT be committed to this repository.
 
+**Trophy case**
+
+- **FR-012**: The page MUST show the guild's runs grouped by game, newest game first, in the order officers choose.
+- **FR-013**: Each run MUST have a game, what was done and a result. The month and a link to the log are optional.
+- **FR-014**: Any officer MUST be able to add, change, reorder and remove up to 60 runs in Settings. Changes MUST be in the activity log.
+
 **Raid tools**
 
-- **FR-012**: What is on the front page today MUST move to its own page and otherwise stay the same.
-- **FR-013**: An officer link MUST open the raid tools, and existing officer links and raid page links MUST keep working.
-- **FR-014**: The home page MUST show **Raid tools** only in a browser that has opened an officer link. This is only for tidiness. The server still checks every officer call.
+- **FR-015**: What is on the front page today MUST move to its own page and otherwise stay the same.
+- **FR-016**: An officer link MUST open the raid tools, and existing officer links and raid page links MUST keep working.
+- **FR-017**: The home page MUST show **Raid tools** only in a browser that has opened an officer link. This is only for tidiness. The server still checks every officer call.
 
 ### Key Entities
 
 - **Guild link**: a name and a web address, in the order officers choose.
+- **Trophy**: a game, what was done, a result, and sometimes a month and a log link.
 
 ## Success Criteria *(mandatory)*
 
@@ -115,4 +139,5 @@ The raid tools move to their own page. An officer who opens their link still lan
 - The note about Discord takes the place of a public invite link, so officers know who they let in. Search engines are asked to skip the site, as today.
 - Weekly raids appear once their signup is posted, not before.
 - The loot history being open to everyone is a separate change, already under way. This feature only links to it.
+- Officers type the runs in. Reading them from Warcraft Logs by itself is not included, because it needs its own key and would still need someone to choose which runs count.
 - Showing reports from Warcraft Logs on the page, guild news and recruiting text are not included. A link covers the logs for now.
