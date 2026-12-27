@@ -1,3 +1,4 @@
+export * from './export.ts';
 export * from './game-data/buffs.ts';
 export * from './game-data/classes.ts';
 export * from './game-data/raids.ts';
@@ -8,3 +9,4 @@ export * from './split/score.ts';
 export * from './split/split.ts';
 export * from './types.ts';
 export * from './view.ts';
+export * from './week.ts';

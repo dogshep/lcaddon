@@ -23,4 +23,8 @@ export class MemoryStore implements Store {
     this.records.set(key, { kind, id, json: JSON.stringify(value), v });
     return String(v);
   }
+
+  async remove(kind: Kind, id: string) {
+    this.records.delete(`${kind}/${id}`);
+  }
 }

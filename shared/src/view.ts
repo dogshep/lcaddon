@@ -1,5 +1,5 @@
 import type { Matches } from './matching.ts';
-import type { Night, Pair, Rosters, Sheet, Signup, Targets } from './types.ts';
+import type { Night, Pair, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
 
 export interface Flag {
   id: string;
@@ -22,9 +22,16 @@ export interface NightView {
   /** What changed in Raid-Helper since the rosters were locked. */
   flags: Flag[];
   matches: Matches;
+  /** Where people already raided this week, from other nights. */
+  saves: SaveEntry[];
   importantItems: string[];
   /** Only sent to officers. */
-  officer: { pairs: Pair[]; settingsVersion: string } | null;
+  officer: {
+    pairs: Pair[];
+    settingsVersion: string;
+    /** Earlier nights this week that share a raid with this one and are not finished. */
+    unfinished: NightSummary[];
+  } | null;
 }
 
 export interface NightSummary {

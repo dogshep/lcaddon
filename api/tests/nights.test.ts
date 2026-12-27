@@ -1,4 +1,4 @@
-import type { NightView, Rosters, SettingsView } from '@raid/shared';
+import { type NightView, nightCsv, type Rosters, type SettingsView } from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handle } from '../src/router.ts';
 import {
@@ -112,8 +112,8 @@ describe('privacy', () => {
       await call('GET', `nights/${id}`, undefined, null),
       await call('GET', `nights/${id}`),
       ...(await Promise.all(
-        (['night', 'signups', 'sheet', 'rosters', 'matches', 'settings'] as const).map((k) =>
-          w.services.store.list(k),
+        (['night', 'signups', 'sheet', 'rosters', 'matches', 'settings', 'saves'] as const).map(
+          (k) => w.services.store.list(k),
         ),
       )),
     ]);
@@ -140,6 +140,8 @@ describe('the officer link', () => {
       ['GET', 'nights'],
       ['POST', 'nights'],
       ['PATCH', `nights/${id}`],
+      ['DELETE', `nights/${id}`],
+      ['POST', `nights/${id}/finish`],
       ['POST', `nights/${id}/signups`],
       ['PATCH', `nights/${id}/signups/x`],
       ['POST', `nights/${id}/split`],
@@ -310,4 +312,112 @@ describe('matching and settings', () => {
     expect(data.night.raids[0]?.targets.healers).toEqual({ min: 5, max: 6 });
     expect((await call('PATCH', 'settings', { version, importantItems: [] })).status).toBe(409);
   });
+});
+
+describe('finishing a night', () => {
+  async function finished() {
+    const id = await newNight();
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    await ok('PUT', `nights/${id}/rosters`, { version: null, rosters });
+    const { nightVersion } = await see(id);
+    const path = `nights/${id}/finish`;
+    const [raid] = Object.keys(rosters.slots).filter((r) => rosters.slots[r]?.some(Boolean));
+    const here = (rosters.slots[raid ?? ''] ?? []).flatMap((s) => (s ? [s.id] : []));
+    const raided = { [raid ?? '']: here.slice(0, 2) };
+    expect((await call('POST', path, { version: nightVersion, raided })).status).toBe(409);
+    const locked = await ok<NightView>('PATCH', `nights/${id}`, {
+      version: nightVersion,
+      status: 'locked',
+    });
+    const strangers = { version: locked.nightVersion, raided: { [raid ?? '']: ['stranger'] } };
+    expect((await call('POST', path, strangers)).status).toBe(400);
+    return {
+      id,
+      raided: here.slice(0, 2),
+      view: await ok<NightView>('POST', path, { version: locked.nightVersion, raided }),
+    };
+  }
+
+  async function thursday() {
+    const event = JSON.parse(w.event);
+    w.event = JSON.stringify({ ...event, startTime: event.startTime + 2 * 24 * 3600 });
+    return newNight();
+  }
+
+  it('saves the people who raided for the rest of the week', async () => {
+    const { id, raided } = await finished();
+    expect((await see(id)).saves).toEqual([]);
+    const next = await thursday();
+    expect((await see(next)).saves.map((s) => s.id).sort()).toEqual([...raided].sort());
+    expect((await see(next)).officer?.unfinished).toEqual([]);
+
+    const { nightVersion } = await see(id);
+    await ok('PATCH', `nights/${id}`, { version: nightVersion, status: 'locked' });
+    expect((await see(next)).saves).toEqual([]);
+    expect((await see(next)).officer?.unfinished.map((n) => n.id)).toEqual([id]);
+
+    await ok('DELETE', `nights/${id}`);
+    expect((await see(next)).officer?.unfinished).toEqual([]);
+  });
+
+  it('keeps the night as it was', async () => {
+    const { id, view } = await finished();
+    w.event = eventJson([]);
+    w.sheet = csv([]);
+    later(61);
+    expect(await ok<NightView>('POST', `nights/${id}/refresh`)).toEqual(view);
+    await newNight(); // Reads the same sheet again, now empty.
+    expect((await see(id)).sheets[0]?.reserves).toHaveLength(2);
+  });
+});
+
+describe('mains and alts', () => {
+  it('stops one player from being in two places at once', async () => {
+    const id = await newNight();
+    const { signups, night } = await see(id);
+    const main = signups[0]?.id ?? '';
+    const alt = { name: 'Aldoalt', className: 'Mage', spec: 'Fire', altOf: main };
+    const added = (await ok<NightView>('POST', `nights/${id}/signups`, alt)).signups.at(-1);
+    expect(added).toMatchObject({ alt: true, altOf: main });
+    expect((await call('POST', `nights/${id}/signups`, alt)).status).toBe(400);
+    const [r1 = '', r2 = ''] = night.raids.map((r) => r.id);
+    const slots = {
+      [r1]: [{ id: main, pinned: false }],
+      [r2]: [{ id: added?.id, pinned: false }],
+    };
+    const reply = await call('PUT', `nights/${id}/rosters`, {
+      version: null,
+      rosters: { slots, benched: [] },
+    });
+    expect(reply.body.error).toContain('two places at the same time');
+  });
+
+  it('keeps a spec correction when someone is marked as an alt', async () => {
+    const id = await newNight();
+    const path = `nights/${id}/signups/${(await see(id)).signups[2]?.id}`;
+    await ok('PATCH', path, { className: 'Priest', spec: 'Holy' });
+    const view = await ok<NightView>('PATCH', path, { alt: true });
+    expect(view.signups[2]).toMatchObject({ spec: 'Holy', role: 'healer', alt: true });
+  });
+});
+
+it('exports a night for a spreadsheet', async () => {
+  w = world(
+    [
+      { n: 1, name: '=1+1' },
+      { n: 2, name: 'Bree "B"' },
+    ],
+    csv([{ n: 1, name: 'Aldo', item: 'Blade, Edge of Tests' }]),
+  );
+  const id = await newNight();
+  const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+  await ok('PUT', `nights/${id}/rosters`, { version: null, rosters });
+  const lines = nightCsv(await see(id))
+    .trim()
+    .split('\r\n');
+  expect(lines).toHaveLength(3);
+  expect(lines.find((l) => l.includes('1+1'))).toBe(
+    `"Raid 1","1","1","'=1+1","Aldo","Warrior","Fury","melee","going","","Blade, Edge of Tests"`,
+  );
+  expect(lines.some((l) => l.includes('"Bree ""B"""'))).toBe(true);
 });

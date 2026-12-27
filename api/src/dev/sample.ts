@@ -23,10 +23,11 @@ const ROLE_CLASS = { tank: 'Tank', healer: 'Healer', melee: 'Melee', ranged: 'Ra
 
 const discordId = (i: number) => String(800000000000000000n + BigInt(i));
 
-const event = () =>
+/** The last digits of the event ID add days, so `…03` is three days after `…00`. */
+const event = (url: string) =>
   JSON.stringify({
     title: 'Hyjal Summit (made-up people)',
-    startTime: Math.floor(Date.UTC(2027, 0, 6, 1) / 1000),
+    startTime: Math.floor(Date.UTC(2027, 0, 6 + Number(url.slice(-2)), 1) / 1000),
     signUps: NAMES.map((name, i) => {
       const spec = SPECS[i] ?? '';
       const role = RAID_HELPER_SPECS[spec]?.role ?? 'melee';
@@ -59,4 +60,5 @@ const sheet = () => {
   ].join('\n');
 };
 
-export const readSample: Fetcher = async (url) => (url.includes('raid-helper') ? event() : sheet());
+export const readSample: Fetcher = async (url) =>
+  url.includes('raid-helper') ? event(url) : sheet();

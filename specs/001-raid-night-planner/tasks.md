@@ -32,7 +32,7 @@
 - [x] T016 [US1] Build the raid night page in `web/src/pages/Night.tsx`
 - [x] T017 [US1] Build the officer form to create a night and fix matches in `web/src/pages/NewNight.tsx`
 - [x] T018 [US1] Show data age, failed sites, missing reserves and missing signups
-- [ ] T019 [US1] Create the Azure resources and automatic releases, with Shep's account and approval
+- [x] T019 [US1] Create the Azure resources and automatic releases, with Shep's account and approval
 - [x] T020 [US1] Add the browser test for viewing without the officer link
 - [ ] T021 [US1] Check a real night where people both signed up and reserved
 
@@ -59,26 +59,26 @@
 
 ## Phase 6: Thursday follows Tuesday (US4, P2)
 
-- [ ] T033 [P] [US4] Write tests for weekly saves and the reset time
-- [ ] T034 [US4] Add finishing a night, confirming who raided and writing weekly saves
-- [ ] T035 [US4] Keep saved characters in their raid when splitting
+- [x] T033 [P] [US4] Write tests for weekly saves and the reset time
+- [x] T034 [US4] Add finishing a night, confirming who raided and writing weekly saves
+- [x] T035 [US4] Keep saved characters in their raid when splitting
 
 ## Phase 7: Onyxia's Lair and 10-player raids (US5, P2)
 
-- [ ] T036 [P] [US5] Write tests for 10 and 40-player splits, mains before alts and overlapping times
-- [ ] T037 [US5] Support several raids and sheets in one night, and a partial set of 10-player raids
-- [ ] T038 [US5] Add mains and alts to the officer page
+- [x] T036 [P] [US5] Write tests for 10 and 40-player splits, mains before alts and overlapping times
+- [x] T037 [US5] Support several raids and sheets in one night, and a partial set of 10-player raids
+- [x] T038 [US5] Add mains and alts to the officer page
 
 ## Phase 8: History and export (US6, P3)
 
-- [ ] T039 [US6] Add the list of past nights
-- [ ] T040 [US6] Add the spreadsheet export
+- [x] T039 [US6] Add the list of past nights
+- [x] T040 [US6] Add the spreadsheet export
 
 ## Phase 9: Release checks
 
 - [ ] T041 Run every check in [quickstart.md](./quickstart.md)
-- [ ] T042 Review access, link checks and stored data
-- [ ] T043 Write a one-page officer guide in `docs/officer-guide.md`
+- [x] T042 Review access, link checks and stored data
+- [x] T043 Write a one-page officer guide in `docs/officer-guide.md`
 
 ## Order
 

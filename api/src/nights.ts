@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import {
   ALL_SPECS,
   BUFFS,
@@ -9,17 +9,29 @@ import {
   type Night,
   type NightSummary,
   type NightView,
+  playerOf,
   RAID_TYPES,
   type Raid,
   type Rosters,
+  type SaveEntry,
   type SettingsView,
   type Sheet,
   type Signup,
+  saveFor,
   splitNight,
   type Targets,
+  weekOf,
 } from '@raid/shared';
 import { z } from 'zod';
-import { hash, isOfficer, loadSettings, newKey, playerId, type Settings } from './auth/officer.ts';
+import {
+  hash,
+  isOfficer,
+  loadSettings,
+  manualId,
+  newKey,
+  playerId,
+  type Settings,
+} from './auth/officer.ts';
 import { UserError } from './errors.ts';
 import type { Fetcher } from './imports/fetch.ts';
 import { eventIdFrom, readEvent } from './imports/raid-helper.ts';
@@ -37,8 +49,8 @@ export interface Services {
 interface SignupsRecord {
   imported: Signup[];
   manual: Signup[];
-  /** Specs an officer corrected, by person. */
-  corrections: Record<string, { className: string; spec: string }>;
+  /** What an officer corrected, by person. */
+  corrections: Record<string, { className?: string; spec?: string; alt?: boolean }>;
   refreshedAt: string | null;
   triedAt: string | null;
   error: string | null;
@@ -50,6 +62,8 @@ interface RostersRecord {
   known: Signup[];
   /** Everyone's signup when the rosters were locked. */
   lockedSignups: Signup[] | null;
+  /** The reserves as they were when the night was finished. */
+  finalSheets?: Sheet[];
 }
 
 const NO_SIGNUPS: SignupsRecord = {
@@ -97,7 +111,7 @@ function currentSignups(record: SignupsRecord): Signup[] {
   return [...record.imported, ...record.manual].map((signup) => {
     const fix = record.corrections[signup.id];
     const spec = fix && ALL_SPECS.find((x) => x.className === fix.className && x.spec === fix.spec);
-    return spec ? { ...signup, ...spec } : signup;
+    return { ...signup, ...spec, ...(fix?.alt === undefined ? {} : { alt: fix.alt }) };
   });
 }
 
@@ -142,12 +156,14 @@ export async function view(s: Services, id: string, key: string | null): Promise
     rostersRecord,
     sheets,
     matches,
+    saves,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
     s.store.get<RostersRecord>('rosters', id),
     loadSheets(s, night.value),
     s.store.get<Matches>('matches', 'guild'),
+    savesFor(s, night.value),
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
@@ -159,7 +175,7 @@ export async function view(s: Services, id: string, key: string | null): Promise
     signups,
     signupsRefreshedAt: record.refreshedAt,
     signupsError: record.error,
-    sheets,
+    sheets: (night.value.status === 'finished' && rostersRecord?.value.finalSheets) || sheets,
     rosters: rostersRecord?.value.rosters ?? NO_ROSTERS,
     rostersVersion: rostersRecord?.version ?? null,
     gone: (rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id)),
@@ -171,13 +187,49 @@ export async function view(s: Services, id: string, key: string | null): Promise
       Object.entries(matches?.value ?? {}).filter(([person]) => here.has(person)),
     ),
     importantItems: settings.importantItems,
-    officer: officer ? { pairs: settings.pairs, settingsVersion } : null,
+    saves: saves.filter((x) => here.has(x.id)),
+    officer: officer
+      ? {
+          pairs: settings.pairs,
+          settingsVersion,
+          unfinished: await unfinishedBefore(s, night.value),
+        }
+      : null,
   };
+}
+
+const summary = ({ id, title, startTime, status }: Night): NightSummary => ({
+  id,
+  title,
+  startTime,
+  status,
+});
+
+/** Saves from the other nights of this raid week. */
+async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
+  const week = await s.store.get<SaveEntry[]>('saves', weekOf(night.startTime));
+  return (week?.value ?? []).filter((x) => x.nightId !== night.id);
+}
+
+async function unfinishedBefore(s: Services, night: Night): Promise<NightSummary[]> {
+  if (night.status === 'finished') return [];
+  const types = new Set(night.raids.map((r) => r.typeId));
+  return (await s.store.list<Night>('night'))
+    .map((x) => x.value)
+    .filter(
+      (other) =>
+        other.id !== night.id &&
+        other.status !== 'finished' &&
+        other.startTime < night.startTime &&
+        weekOf(other.startTime) === weekOf(night.startTime) &&
+        other.raids.some((r) => types.has(r.typeId)),
+    )
+    .map(summary);
 }
 
 export async function list(s: Services): Promise<NightSummary[]> {
   return (await s.store.list<Night>('night'))
-    .map(({ value: { id, title, startTime, status } }) => ({ id, title, startTime, status }))
+    .map((x) => summary(x.value))
     .sort((a, b) => b.startTime.localeCompare(a.startTime));
 }
 
@@ -227,6 +279,8 @@ async function refreshSheet(s: Services, id: string, salt: string) {
 /** Reads both sites again, at most once a minute. A failure keeps the last good data. */
 export async function refresh(s: Services, id: string, force = false) {
   const { value: night } = await getNight(s, id);
+  // A finished night is a record of what happened.
+  if (night.status === 'finished') return;
   const now = s.now().toISOString();
   let due = force;
   // Mark the attempt before reading, so several visitors at once cause one read.
@@ -271,6 +325,10 @@ function buildRaids(
   startTime: string,
   settings: Settings,
 ): Raid[] {
+  // Names tie Thursday's raids to Tuesday's, so two raids cannot share one.
+  if (new Set(input.map((r) => r.name.toLowerCase())).size < input.length) {
+    throw new UserError(400, 'Give each raid its own name');
+  }
   return input.map((r) => {
     const type = RAID_TYPES.find((t) => t.id === r.typeId);
     if (!type) throw new UserError(400, 'Unknown raid');
@@ -325,13 +383,18 @@ export async function change(s: Services, id: string, body: unknown) {
   const { value: night, version } = await getNight(s, id);
   if (version !== input.version) throw new VersionConflict();
   const settings = await settingsOf(s);
+  if (night.status === 'finished' && input.raids) {
+    throw new UserError(409, 'Reopen the night first');
+  }
   const next: Night = {
     ...night,
     title: input.title ?? night.title,
     status: input.status ?? night.status,
     raids: input.raids ? buildRaids(input.raids, night.startTime, settings) : night.raids,
   };
+  if (next.status !== 'finished') delete next.raided;
   await s.store.put('night', id, next, version);
+  if (night.status === 'finished' && next.status !== 'finished') await writeSaves(s, night, []);
   if (next.status === 'locked' && night.status === 'open') {
     const signups = currentSignups(
       (await s.store.get<SignupsRecord>('signups', id))?.value ?? NO_SIGNUPS,
@@ -342,6 +405,55 @@ export async function change(s: Services, id: string, body: unknown) {
   if (input.raids) await refresh(s, id, true);
 }
 
+/** Replaces what this night added to the week's saves. */
+const writeSaves = (s: Services, night: Night, entries: SaveEntry[]) =>
+  update<SaveEntry[]>(s.store, 'saves', weekOf(night.startTime), [], (week) => [
+    ...week.filter((x) => x.nightId !== night.id),
+    ...entries,
+  ]);
+
+const FinishShape = z.object({
+  version: z.string(),
+  raided: z.record(z.string(), z.array(z.string()).max(40)),
+});
+
+/** Records who raided, so the week's later nights keep them in the same raid. */
+export async function finish(s: Services, id: string, body: unknown) {
+  const { version, raided } = check(FinishShape, body);
+  const { value: night, version: current } = await getNight(s, id);
+  if (version !== current) throw new VersionConflict();
+  if (night.status === 'open') throw new UserError(409, 'Lock the rosters first');
+  const saved = await s.store.get<RostersRecord>('rosters', id);
+  const signups = (await s.store.get<SignupsRecord>('signups', id))?.value ?? NO_SIGNUPS;
+  const people = new Map(
+    [...(saved?.value.known ?? []), ...currentSignups(signups)].map((x) => [x.id, x]),
+  );
+  const entries = night.raids.flatMap((raid) => {
+    const placed = new Set(saved?.value.rosters.slots[raid.id]?.map((x) => x?.id));
+    return (raided[raid.id] ?? []).map((personId) => {
+      const person = people.get(personId);
+      if (!person || !placed.has(personId)) {
+        throw new UserError(400, 'Someone who raided is not on that roster');
+      }
+      return saveFor(person, raid, id);
+    });
+  });
+  if (saved) {
+    const finalSheets = await loadSheets(s, night);
+    await s.store.put('rosters', id, { ...saved.value, finalSheets }, saved.version);
+  }
+  await s.store.put('night', id, { ...night, status: 'finished', raided }, version);
+  await writeSaves(s, night, entries);
+}
+
+export async function remove(s: Services, id: string) {
+  const { value: night } = await getNight(s, id);
+  await writeSaves(s, night, []);
+  await s.store.remove('rosters', id);
+  await s.store.remove('signups', id);
+  await s.store.remove('night', id);
+}
+
 const SpecShape = z.object({ className: z.string(), spec: z.string() });
 const findSpec = (input: z.infer<typeof SpecShape>) => {
   const spec = ALL_SPECS.find((x) => x.className === input.className && x.spec === input.spec);
@@ -350,34 +462,52 @@ const findSpec = (input: z.infer<typeof SpecShape>) => {
 };
 
 export async function addSignup(s: Services, id: string, body: unknown) {
-  const input = check(SpecShape.extend({ name: z.string().trim().min(1).max(40) }), body);
+  const input = check(
+    SpecShape.extend({
+      name: z.string().trim().min(1).max(40),
+      altOf: z.string().optional(),
+    }),
+    body,
+  );
   const spec = findSpec(input);
   await getNight(s, id);
-  await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => ({
-    ...r,
-    manual: [
-      ...r.manual,
-      {
-        id: `m${randomUUID().replaceAll('-', '').slice(0, 15)}`,
-        name: input.name,
-        ...spec,
-        status: 'going',
-        order: 1000 + r.manual.length,
-        manual: true,
-      },
-    ],
-  }));
+  const personId = manualId((await settingsOf(s)).salt, input.name);
+  await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
+    const everyone = [...r.imported, ...r.manual];
+    if (everyone.some((x) => x.id === personId)) {
+      throw new UserError(400, `${input.name} is already on the list`);
+    }
+    if (input.altOf && !everyone.some((x) => x.id === input.altOf && !x.altOf)) {
+      throw new UserError(400, 'Pick the main character this alt belongs to');
+    }
+    const signup: Signup = {
+      id: personId,
+      name: input.name,
+      ...spec,
+      status: 'going',
+      order: 1000 + r.manual.length,
+      manual: true,
+      ...(input.altOf ? { alt: true, altOf: input.altOf } : {}),
+    };
+    return { ...r, manual: [...r.manual, signup] };
+  });
 }
 
+const CorrectionShape = z.union([
+  z.object({ remove: z.literal(true) }),
+  z.object({ alt: z.boolean() }),
+  SpecShape,
+]);
+
 export async function correctSignup(s: Services, id: string, person: string, body: unknown) {
-  const input = check(z.union([z.object({ remove: z.literal(true) }), SpecShape]), body);
+  const input = check(CorrectionShape, body);
   await getNight(s, id);
-  if (!('remove' in input)) findSpec(input);
-  await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) =>
-    'remove' in input
-      ? { ...r, manual: r.manual.filter((x) => x.id !== person) }
-      : { ...r, corrections: { ...r.corrections, [person]: input } },
-  );
+  if ('spec' in input) findSpec(input);
+  await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
+    if ('remove' in input) return { ...r, manual: r.manual.filter((x) => x.id !== person) };
+    const correction = { ...r.corrections[person], ...input };
+    return { ...r, corrections: { ...r.corrections, [person]: correction } };
+  });
 }
 
 const RosterInput = z.object({
@@ -393,18 +523,24 @@ const RostersShape = z.object({ version: z.string().nullable(), rosters: RosterI
 export async function split(s: Services, id: string, body: unknown): Promise<Rosters> {
   const sent = check(z.object({ rosters: RosterInput }).optional(), body);
   const [data, settings] = await Promise.all([view(s, id, null), settingsOf(s)]);
-  if (data.night.status === 'locked') throw new UserError(409, 'Unlock the rosters first');
+  if (data.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const peopleFor = (raid: Raid) => {
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
     return matchPeople(data.signups, reserves, data.matches).people;
   };
-  return splitNight(data.night.raids, peopleFor, sent?.rosters ?? data.rosters, settings);
+  return splitNight(
+    data.night.raids,
+    peopleFor,
+    sent?.rosters ?? data.rosters,
+    settings,
+    data.saves,
+  );
 }
 
 export async function saveRosters(s: Services, id: string, body: unknown) {
   const { version, rosters } = check(RostersShape, body);
   const { value: night } = await getNight(s, id);
-  if (night.status === 'locked') throw new UserError(409, 'Unlock the rosters first');
+  if (night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const current = await s.store.get<RostersRecord>('rosters', id);
   if ((current?.version ?? null) !== version) throw new VersionConflict();
   const signups = currentSignups(
@@ -421,9 +557,12 @@ export async function saveRosters(s: Services, id: string, body: unknown) {
     busy.set(raid.startTime, taken);
     for (const slot of slots) {
       if (!slot) continue;
-      if (!people.has(slot.id)) throw new UserError(400, 'Someone on the roster is not signed up');
-      if (taken.has(slot.id)) throw new UserError(400, 'Someone is in two raids at the same time');
-      taken.add(slot.id);
+      const person = people.get(slot.id);
+      if (!person) throw new UserError(400, 'Someone on the roster is not signed up');
+      if (taken.has(playerOf(person))) {
+        throw new UserError(400, `${person.name} would be in two places at the same time`);
+      }
+      taken.add(playerOf(person));
     }
   }
   const placed = new Set(

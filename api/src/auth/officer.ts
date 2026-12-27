@@ -41,6 +41,10 @@ export function isOfficer(settings: Settings, firstKey: string | undefined, key:
   return timingSafeEqual(Buffer.from(hash(key)), Buffer.from(wanted));
 }
 
+/** People added by hand get the same id every time, so matches and weekly saves carry over. */
+export const manualId = (salt: string, name: string) =>
+  `m${createHmac('sha256', salt).update(`by hand/${name.trim().toLowerCase()}`).digest('hex').slice(0, 15)}`;
+
 /** Turns a Discord user ID into a one-way code. The ID itself is never saved. */
 export const playerId = (salt: string, discordId: string) =>
   createHmac('sha256', salt).update(discordId).digest('hex').slice(0, 16);

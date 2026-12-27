@@ -342,6 +342,18 @@ fieldset.panel legend {
   color: var(--bad);
 }
 
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+}
+
+.items span {
+  background: var(--ground);
+  border-radius: 6px;
+  padding: 0.1rem 0.5rem;
+}
+
 .contested li,
 .unmatched li {
   display: flex;
@@ -395,6 +407,7 @@ fieldset.panel legend {
 }
 
 .choices label,
+.check,
 .checks label {
   display: flex;
   align-items: center;

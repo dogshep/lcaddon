@@ -28,12 +28,17 @@ export const specOf = (value: string) => {
 /** Runs a change and says whether it worked. */
 export type Send = (method: string, path: string, body: unknown) => Promise<boolean>;
 
-function AddPerson({ nightId, send }: { nightId: string; send: Send }) {
+function AddPerson({ view, send }: { view: NightView; send: Send }) {
   const [name, setName] = useState('');
   const [spec, setSpec] = useState('');
+  const [altOf, setAltOf] = useState('');
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (await send('POST', `nights/${nightId}/signups`, { name, ...specOf(spec) })) setName('');
+    const person = { name, ...specOf(spec), altOf: altOf || undefined };
+    if (await send('POST', `nights/${view.night.id}/signups`, person)) {
+      setName('');
+      setAltOf('');
+    }
   }
   return (
     <form className="row" onSubmit={submit}>
@@ -46,6 +51,16 @@ function AddPerson({ nightId, send }: { nightId: string; send: Send }) {
         onChange={(e) => setName(e.target.value)}
       />
       <SpecSelect label="Class and spec" value={spec} onChange={setSpec} />
+      <select aria-label="Main or alt" value={altOf} onChange={(e) => setAltOf(e.target.value)}>
+        <option value="">Main character</option>
+        {view.signups
+          .filter((p) => !p.altOf)
+          .map((p) => (
+            <option key={p.id} value={p.id}>
+              Alt of {p.name}
+            </option>
+          ))}
+      </select>
       <button type="submit">Add person</button>
     </form>
   );
@@ -180,25 +195,120 @@ function EditRaids({ view, send }: { view: NightView; send: Send }) {
   );
 }
 
+function DeleteNight({ view, send }: { view: NightView; send: Send }) {
+  const [sure, setSure] = useState(false);
+  return (
+    <form
+      className="stack"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await send('DELETE', `nights/${view.night.id}`, undefined)) location.href = '/';
+      }}
+    >
+      <p>
+        This removes the night, its rosters and its record of who raided. It cannot be undone.
+        Raid-Helper and softres.it are not changed.
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+        Delete {view.night.title}
+      </label>
+      <button type="submit" className="danger start" disabled={!sure}>
+        Delete this raid night
+      </button>
+    </form>
+  );
+}
+
+/** Asks who raided, so later nights this week keep everyone in the same raid. */
+export function FinishNight(props: { view: NightView; send: Send; onClose: () => void }) {
+  const { view, send, onClose } = props;
+  const names = new Map([...view.gone, ...view.signups].map((p) => [p.id, p.name]));
+  const [missed, setMissed] = useState(() => new Set<string>());
+  const placed = (raidId: string) =>
+    (view.rosters.slots[raidId] ?? []).flatMap((s) => (s ? [s.id] : []));
+  const toggle = (key: string) => {
+    const next = new Set(missed);
+    if (!next.delete(key)) next.add(key);
+    setMissed(next);
+  };
+  return (
+    <form
+      className="panel stack"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const raided = Object.fromEntries(
+          view.night.raids.map((r) => [
+            r.id,
+            placed(r.id).filter((id) => !missed.has(`${r.id}/${id}`)),
+          ]),
+        );
+        const path = `nights/${view.night.id}/finish`;
+        if (await send('POST', path, { version: view.nightVersion, raided })) onClose();
+      }}
+    >
+      <h2>Who raided?</h2>
+      <p className="muted">
+        Clear anyone who did not kill a boss. Everyone else stays in the same raid until the weekly
+        reset.
+      </p>
+      {view.night.raids.map((r) => (
+        <fieldset key={r.id} className="raid-form">
+          <legend>{r.name}</legend>
+          <div className="checks">
+            {placed(r.id).map((id) => (
+              <label key={id}>
+                <input
+                  type="checkbox"
+                  checked={!missed.has(`${r.id}/${id}`)}
+                  onChange={() => toggle(`${r.id}/${id}`)}
+                />
+                {names.get(id)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div className="row">
+        <button type="submit" className="main">
+          Finish night
+        </button>
+        <button type="button" className="quiet" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function Tools({ view, send }: { view: NightView; send: Send }) {
+  const finished = view.night.status === 'finished';
   return (
     <section className="panel">
       <h2>Officer tools</h2>
+      {!finished && (
+        <>
+          <details>
+            <summary>Add a person or an alt by hand</summary>
+            <AddPerson view={view} send={send} />
+          </details>
+          <details>
+            <summary>Paste a softres.it export</summary>
+            <PasteSheet sheetIds={view.sheets.map((s) => s.id)} send={send} />
+          </details>
+          <details>
+            <summary>Keep people together or apart</summary>
+            <Pairs view={view} send={send} />
+          </details>
+          <details>
+            <summary>Change raids, links and role numbers</summary>
+            <EditRaids key={view.nightVersion} view={view} send={send} />
+          </details>
+        </>
+      )}
       <details>
-        <summary>Add a person by hand</summary>
-        <AddPerson nightId={view.night.id} send={send} />
-      </details>
-      <details>
-        <summary>Paste a softres.it export</summary>
-        <PasteSheet sheetIds={view.sheets.map((s) => s.id)} send={send} />
-      </details>
-      <details>
-        <summary>Keep people together or apart</summary>
-        <Pairs view={view} send={send} />
-      </details>
-      <details>
-        <summary>Change raids, links and role numbers</summary>
-        <EditRaids key={view.nightVersion} view={view} send={send} />
+        <summary>Delete this raid night</summary>
+        <DeleteNight view={view} send={send} />
       </details>
     </section>
   );

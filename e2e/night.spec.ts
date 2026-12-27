@@ -2,10 +2,10 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
-async function planNight(page: Page) {
+async function planNight(page: Page, event = '900000000000000000') {
   await page.goto('/officer#key=browser-test');
   await expect(page).toHaveURL('/');
-  await page.getByLabel('Raid-Helper event link').fill('900000000000000001');
+  await page.getByLabel('Raid-Helper event link').fill(event);
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
   await page.getByRole('button', { name: 'Create raid night' }).click();
   await page.waitForURL('**/night/*');
@@ -68,7 +68,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await expect(page.getByText('Rosters are final.')).toBeVisible();
   await expect(raid(page, to).getByRole('button')).toHaveCount(0);
 
-  await page.getByText('Add a person by hand').click();
+  await page.getByText('Add a person or an alt by hand').click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Latecomer');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByRole('button', { name: 'Add person' }).click();
@@ -149,4 +149,69 @@ test('changes without the officer link are refused', async ({ page, browser }) =
     });
   expect((await save({})).status()).toBe(401);
   expect((await save(HEADERS)).status()).toBe(200);
+});
+
+test('Thursday keeps the people who raided on Tuesday together', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Weekly saves belong to the whole guild, so two runs at once would clash');
+  // A week that no other test uses.
+  await planNight(page, '900000000000000007');
+  await split(page);
+  const tuesday = page.url();
+  const names = async (n: number) =>
+    (await raid(page, n).locator('.groups .name').allTextContents()).sort();
+  const before = [await names(1), await names(2)];
+
+  await planNight(page, '900000000000000009');
+  const reminder = page.getByRole('link', { name: 'Hyjal Summit (made-up people), Tuesday' });
+  await expect(reminder).toBeVisible();
+
+  await page.goto(tuesday);
+  await page.getByRole('button', { name: 'Lock rosters' }).click();
+  await page.getByRole('button', { name: 'Finish night' }).click();
+  await page.getByRole('checkbox', { name: 'Aldo' }).uncheck();
+  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await expect(page.getByText('This night is finished.')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download spreadsheet' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^Hyjal Summit .*2027-01-13\.csv$/);
+
+  await planNight(page, '900000000000000009');
+  await expect(page.getByText('is not finished')).toHaveCount(0);
+  await split(page);
+  const after = [await names(1), await names(2)];
+  for (const n of [0, 1]) {
+    const saved = before[n]?.filter((name) => name !== 'Aldo') ?? [];
+    expect(after[n]).toEqual(expect.arrayContaining(saved));
+  }
+
+  const [other, home] = before[0]?.includes('Bree') ? [2, 1] : [1, 2];
+  await raid(page, home).getByRole('button', { name: /^Bree/ }).click();
+  await raid(page, other)
+    .getByRole('button', { name: /^Open spot/ })
+    .last()
+    .click();
+  await expect(raid(page, other).getByRole('button', { name: /^Bree/ })).toContainText(
+    `Saved to Raid ${home}`,
+  );
+});
+
+test('an officer adds an alt and deletes the night', async ({ page }) => {
+  await planNight(page);
+  await page.getByText('Add a person or an alt by hand').click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Hugomage');
+  await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
+  await page.getByLabel('Main or alt').selectOption({ label: 'Alt of Hugo' });
+  await page.getByRole('button', { name: 'Add person' }).click();
+  await expect(page.getByRole('button', { name: /^Hugomage/ }).first()).toContainText('Alt');
+  await split(page);
+  const out = page.getByRole('region', { name: 'Not in a raid' });
+  await expect(out.getByRole('button', { name: /^Hugomage/ })).toBeVisible();
+
+  const url = page.url();
+  await page.getByText('Delete this raid night').first().click();
+  await page.getByRole('checkbox', { name: /^Delete Hyjal/ }).check();
+  await page.getByRole('button', { name: 'Delete this raid night' }).click();
+  await expect(page).toHaveURL('/');
+  await page.goto(url);
+  await expect(page.getByRole('alert')).toHaveText('There is no raid night at this link');
 });

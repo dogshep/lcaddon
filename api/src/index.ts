@@ -20,7 +20,7 @@ function start(): Services {
 
 app.http('api', {
   route: '{*path}',
-  methods: ['GET', 'POST', 'PUT', 'PATCH'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   authLevel: 'anonymous',
   handler: async (request) => {
     services ??= start();

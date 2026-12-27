@@ -57,4 +57,8 @@ it('saves, lists and protects records in Azure Table Storage', async () => {
 
   await store.put('sheet', 'b', { text: 'other kind' }, null);
   expect(await store.list('night')).toEqual([{ id: 'a', value: { text: 'short' } }]);
+
+  await store.remove('night', 'a');
+  await store.remove('night', 'a');
+  expect(await store.get('night', 'a')).toBeNull();
 });

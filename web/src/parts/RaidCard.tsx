@@ -3,6 +3,7 @@ import {
   pugNeeds,
   type Raid,
   type RaidNotes,
+  type Reserve,
   raidNotes,
   type Slots,
 } from '@raid/shared';
@@ -44,7 +45,16 @@ const STATUS_WORDS = {
   absent: 'Not coming',
 };
 
-export function PersonLine({ person, gone }: { person: Person; gone?: boolean }) {
+export const Items = ({ reserves }: { reserves: Reserve[] }) => (
+  <span className="items">
+    {reserves.map((r) => (
+      <span key={r.itemId}>{r.item}</span>
+    ))}
+  </span>
+);
+
+export function PersonLine(props: { person: Person; gone?: boolean; saved?: string | null }) {
+  const { person, gone, saved } = props;
   const other =
     person.character && person.character.toLowerCase() !== person.name.toLowerCase()
       ? person.character
@@ -57,6 +67,8 @@ export function PersonLine({ person, gone }: { person: Person; gone?: boolean })
         {person.className ? `${person.spec} ${person.className}` : (person.spec ?? 'Class unknown')}
         {other && `, reserved as ${other}`}
       </span>
+      {person.alt && <span className="tag">Alt</span>}
+      {saved && <span className="tag bad">Saved to {saved}</span>}
       {status && <span className={status === 'Not coming' ? 'tag bad' : 'tag'}>{status}</span>}
     </>
   );
@@ -100,6 +112,8 @@ interface Props {
   people: Map<string, Person>;
   gone: Set<string>;
   importantItems: string[];
+  /** The other raid a person is saved to this week, if there is one. */
+  savedElsewhere: (person: Person) => string | null;
   editable: boolean;
   picked: Picked | null;
   found: string | null;
@@ -141,7 +155,11 @@ export function RaidCard(props: Props) {
                   const person = slot ? people.get(slot.id) : undefined;
                   const line = person ? (
                     <>
-                      <PersonLine person={person} gone={gone.has(person.id)} />
+                      <PersonLine
+                        person={person}
+                        gone={gone.has(person.id)}
+                        saved={props.savedElsewhere(person)}
+                      />
                       {editable && slot?.pinned && <span className="tag">Pinned</span>}
                     </>
                   ) : (

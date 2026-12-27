@@ -44,6 +44,11 @@ const ROUTES: Route[] = [
     await nights.change(s, id, r.body);
     return nights.view(s, id, r.key);
   }),
+  route('DELETE', 'nights/{id}', true, (s, _r, [id = '']) => nights.remove(s, id)),
+  route('POST', 'nights/{id}/finish', true, async (s, r, [id = '']) => {
+    await nights.finish(s, id, r.body);
+    return nights.view(s, id, r.key);
+  }),
   route('POST', 'nights/{id}/signups', true, async (s, r, [id = '']) => {
     await nights.addSignup(s, id, r.body);
     return nights.view(s, id, r.key);

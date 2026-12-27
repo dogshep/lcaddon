@@ -4,11 +4,14 @@ import {
   fitRosters,
   matchPeople,
   type NightView,
+  nightCsv,
   type Person,
   placedIds,
   placePerson,
   type Raid,
   type Rosters,
+  savedRaid,
+  saveState,
   sitOut,
   togglePin,
 } from '@raid/shared';
@@ -17,7 +20,7 @@ import { ApiError, api, messageOf, officerKey } from '../api.ts';
 import { ago, raidDate, raidTime } from '../format.ts';
 import { drag, drop, PersonLine, type Picked, RaidCard } from '../parts/RaidCard.tsx';
 import { Signups } from '../parts/Signups.tsx';
-import { type Send, SpecSelect, specOf, Tools } from '../parts/Tools.tsx';
+import { FinishNight, type Send, SpecSelect, specOf, Tools } from '../parts/Tools.tsx';
 
 const REFRESH_MS = 2 * 60_000;
 
@@ -35,6 +38,7 @@ export function NightPage({ id }: { id: string }) {
   const [find, setFind] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [finishing, setFinishing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now);
 
@@ -113,7 +117,8 @@ export function NightPage({ id }: { id: string }) {
   const { night } = view;
   const officer = view.officer !== null;
   const locked = night.status === 'locked';
-  const editable = officer && !locked;
+  const finished = night.status === 'finished';
+  const editable = officer && night.status === 'open';
   const rosters = fitRosters(draft?.rosters ?? view.rosters, night.raids);
   const placed = placedIds(rosters);
   const goneIds = new Set([
@@ -122,6 +127,12 @@ export function NightPage({ id }: { id: string }) {
   ]);
   const people = new Map(everyone.list.map((p) => [p.id, p]));
   const signups = everyone.list.filter((p) => view.signups.some((s) => s.id === p.id));
+  const savedElsewhere = (person: Person, raid: Raid) =>
+    saveState(view.saves, person, raid) === 'elsewhere'
+      ? savedRaid(view.saves, person, raid)
+      : null;
+  const savedAnywhere = (person: Person) =>
+    night.raids.map((r) => savedRaid(view.saves, person, r)).find((name) => name) ?? null;
   const out = signups.filter((p) => canRaid(p) && !placed.has(p.id));
 
   const wanted = find.trim().toLowerCase();
@@ -199,12 +210,23 @@ export function NightPage({ id }: { id: string }) {
   }
 
   const send: Send = async (method, path, body) => {
-    const done = await run('send', async () => {
+    let worked = false;
+    await run('send', async () => {
       await api(method, path, body);
-      return load(false);
+      worked = true;
+      if (method !== 'DELETE') await load(false);
     });
-    return done !== null;
+    return worked;
   };
+
+  function download() {
+    if (!view) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([nightCsv(view)], { type: 'text/csv' }));
+    link.download = `${night.title.replace(/[^\w -]/g, '')} ${night.startTime.slice(0, 10)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  }
 
   const place = (person: Picked, raid: Raid, index: number) =>
     edit(placePerson(rosters, night.raids, person.id, raid.id, index));
@@ -233,11 +255,13 @@ export function NightPage({ id }: { id: string }) {
           <h1>{night.title}</h1>
           <p>
             {raidDate(night.startTime)}, {raidTime(night.startTime)}.{' '}
-            {locked
-              ? 'Rosters are final.'
-              : hasRosters
-                ? 'Rosters are a draft and may change.'
-                : 'Rosters are not out yet.'}
+            {finished
+              ? 'This night is finished.'
+              : locked
+                ? 'Rosters are final.'
+                : hasRosters
+                  ? 'Rosters are a draft and may change.'
+                  : 'Rosters are not out yet.'}
           </p>
           <p className="muted">
             {view.signupsRefreshedAt
@@ -265,21 +289,30 @@ export function NightPage({ id }: { id: string }) {
                 {busy === 'split' ? 'Splitting…' : hasRosters ? 'Split again' : 'Split into raids'}
               </button>
             )}
-            {locked ? (
-              <button type="button" disabled={busy !== ''} onClick={() => setStatus('open')}>
-                Unlock rosters
-              </button>
-            ) : (
-              hasRosters && (
-                <button
-                  type="button"
-                  className={draft ? undefined : 'main'}
-                  disabled={busy !== ''}
-                  onClick={() => setStatus('locked')}
-                >
-                  {draft ? 'Save and lock' : 'Lock rosters'}
+            {locked && (
+              <>
+                <button type="button" disabled={busy !== ''} onClick={() => setStatus('open')}>
+                  Unlock rosters
                 </button>
-              )
+                <button type="button" onClick={() => setFinishing(true)}>
+                  Finish night
+                </button>
+              </>
+            )}
+            {finished && (
+              <button type="button" disabled={busy !== ''} onClick={() => setStatus('locked')}>
+                Reopen night
+              </button>
+            )}
+            {editable && hasRosters && (
+              <button
+                type="button"
+                className={draft ? undefined : 'main'}
+                disabled={busy !== ''}
+                onClick={() => setStatus('locked')}
+              >
+                {draft ? 'Save and lock' : 'Lock rosters'}
+              </button>
             )}
             <button
               type="button"
@@ -289,6 +322,9 @@ export function NightPage({ id }: { id: string }) {
               }}
             >
               {copied ? 'Link copied' : 'Copy link for raiders'}
+            </button>
+            <button type="button" onClick={download}>
+              Download spreadsheet
             </button>
             <a href="/">All raid nights</a>
           </div>
@@ -319,6 +355,17 @@ export function NightPage({ id }: { id: string }) {
             {flagNames('changed') && <li>Changed class or spec: {flagNames('changed')}</li>}
           </ul>
         </div>
+      )}
+      {view.officer?.unfinished.map((n) => (
+        <p key={n.id} className="problem" role="status">
+          <a href={`/night/${n.id}`}>
+            {n.title}, {raidDate(n.startTime)}
+          </a>{' '}
+          is not finished. Finish it first, so everyone stays in the raid they started this week.
+        </p>
+      ))}
+      {finishing && locked && (
+        <FinishNight view={view} send={send} onClose={() => setFinishing(false)} />
       )}
       {draft && (
         <div className="unsaved" role="status">
@@ -396,6 +443,7 @@ export function NightPage({ id }: { id: string }) {
                 people={everyone.forRaid(raid)}
                 gone={goneIds}
                 importantItems={view.importantItems}
+                savedElsewhere={(p) => savedElsewhere(p, raid)}
                 editable={editable}
                 picked={picked}
                 found={found?.id ?? null}
@@ -420,7 +468,7 @@ export function NightPage({ id }: { id: string }) {
                 {out.map((p) => {
                   const line = (
                     <>
-                      <PersonLine person={p} />
+                      <PersonLine person={p} saved={savedAnywhere(p)} />
                       {editable && rosters.benched.includes(p.id) && (
                         <span className="tag">Sitting out</span>
                       )}
@@ -459,7 +507,7 @@ export function NightPage({ id }: { id: string }) {
         sheets={everyone.sheets}
         found={found?.id ?? null}
         onPick={
-          officer
+          officer && !finished
             ? (person) => {
                 const raid = night.raids.find((r) =>
                   rosters.slots[r.id]?.some((s) => s?.id === person),
@@ -478,7 +526,7 @@ export function NightPage({ id }: { id: string }) {
 
       {officer && <Tools view={view} send={send} />}
 
-      {officer && picked && pickedPerson && (
+      {officer && !finished && picked && pickedPerson && (
         <div className="bar" role="toolbar" aria-label={`Change ${pickedPerson.name}`}>
           <p>
             <strong>{pickedPerson.name}</strong>
@@ -511,6 +559,16 @@ export function NightPage({ id }: { id: string }) {
               value={pickedPerson.className ? `${pickedPerson.className}/${pickedPerson.spec}` : ''}
               onChange={(v) => send('PATCH', `nights/${id}/signups/${picked.id}`, specOf(v))}
             />
+            {!pickedPerson.altOf && (
+              <button
+                type="button"
+                onClick={() =>
+                  send('PATCH', `nights/${id}/signups/${picked.id}`, { alt: !pickedPerson.alt })
+                }
+              >
+                {pickedPerson.alt ? 'Mark as main' : 'Mark as alt'}
+              </button>
+            )}
             {view.matches[picked.id] && (
               <button
                 type="button"
