@@ -44,3 +44,38 @@ posted again. Opening the front page also posts anything that is due.
 - If softres.it can't be read, export the sheet as CSV there and paste it under **Officer tools**.
 - **Settings** holds the tank and healer numbers, needed buffs and the loot to spread first. New
   numbers apply to nights you create afterward.
+
+## Common questions
+
+### How do I give another officer access?
+
+Send them the officer link privately, or pin it in a Discord channel only officers can see. They open
+it once on each device. The site can't show you the current link again, so keep it somewhere safe.
+If it's lost, **Settings > Replace officer link** makes a new one and stops the old one for everyone.
+
+### Can two officers work at the same time?
+
+Yes. Changes are only yours until you select **Save rosters**. If someone else saved first, you choose
+between their rosters and yours.
+
+### Someone changed their signup after I locked. What do I do?
+
+The top of the page lists who. Select **Unlock rosters**, make the change, then **Save and lock**.
+
+### Who is listed under "Reserved but not signed up"?
+
+People on the softres.it sheet the planner couldn't match to a signup. If they did sign up, pick their
+name. If they didn't, remind them to.
+
+### How do I keep friends together?
+
+Use **Officer tools > Keep people together or apart**, then split again. Balance still comes first.
+To force it, move them yourself.
+
+### I finished a night by mistake. Can I undo it?
+
+Yes. Open the night and select **Reopen night**.
+
+### Does deleting a raid night delete the Discord post?
+
+No. Delete the Raid-Helper signup, the softres.it sheet and the Google Sheet tab yourself.

@@ -1,0 +1,47 @@
+# How to join a raid
+
+You don't need an account here, and you never link your Discord to this site.
+
+1. **Sign up in Discord.** Find the raid's Raid-Helper post and pick your class and spec.
+2. **Reserve your loot.** Open the softres.it link in the same post and pick your items.
+   It's usually two per character each week.
+3. **Find your raid.** Open the raid page, also linked in the post, and type your name under
+   **Find your raid**. Once the raids are split, it shows your raid, your group and your start time.
+
+Rosters can change until the page says **Rosters are final**.
+
+## Common questions
+
+### I just signed up. When will I show up here?
+
+Usually within two minutes. The raid page reads Raid-Helper and softres.it every two minutes while
+it's open. **Refresh** checks sooner, at most once a minute.
+
+### What if I'm late or can't make it?
+
+Change your signup on the Raid-Helper post. If the rosters are already final, tell an officer too,
+because nobody is moved automatically after that.
+
+### Do I sign up for both Tuesday and Thursday?
+
+Yes, each night has its own signup. Both nights normally share one softres.it sheet, so you only
+reserve once. If you raid on Tuesday, you stay in the same raid on Thursday.
+
+### Why does it say I have no reserves?
+
+If you just reserved, give it two minutes. Otherwise the site couldn't tell which character is
+yours. Signing in with Discord on softres.it lets it match you. If you'd rather not, ask an officer
+to match you. They only have to do it once per character.
+
+### Why am I under "Not in a raid"?
+
+The raids may not be split yet, your signup may say Bench, or there may be more people than spots.
+Ask an officer if you're not sure.
+
+### Can I raid with my friends?
+
+Ask an officer. They can ask the planner to keep people together, but a balanced raid comes first.
+
+### Can other people see my reserves?
+
+Yes. Anyone with the raid page or the softres.it link can see them.

@@ -1,6 +1,7 @@
 import '@fontsource/tilt-neon/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { saveOfficerKey } from './api.ts';
+import { HelpPage } from './pages/Help.tsx';
 import { Home } from './pages/Home.tsx';
 import { NightPage } from './pages/Night.tsx';
 import { SchedulePage } from './pages/Schedule.tsx';
@@ -12,6 +13,7 @@ function Page() {
   if (first === 'night' && second) return <NightPage id={second} />;
   if (first === 'schedule') return <SchedulePage />;
   if (first === 'settings') return <SettingsPage />;
+  if (first === 'help') return <HelpPage />;
   return <Home />;
 }
 
@@ -29,6 +31,7 @@ if (root) {
       <div className="brand">
         <img src="/logo.png" alt="" width="64" height="64" />
         Last Call
+        <a href="/help">Help</a>
       </div>
       <Page />
     </>,

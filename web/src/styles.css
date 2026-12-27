@@ -40,6 +40,7 @@ body {
   font-size: 1.75rem;
   line-height: 1;
   text-shadow: 0 0 12px var(--neon-glow);
+  position: relative;
 }
 
 main {
@@ -99,6 +100,16 @@ ul {
 
 a {
   color: var(--accent);
+}
+
+.brand a {
+  position: absolute;
+  right: 1rem;
+  padding: 0.75rem 0;
+  font:
+    1rem / 1.25 system-ui,
+    sans-serif;
+  text-shadow: none;
 }
 
 .muted {
@@ -505,6 +516,42 @@ fieldset.panel legend {
 
 .as-typed {
   white-space: pre-wrap;
+}
+
+/* Help */
+
+.guide > * + * {
+  margin-top: 0.75rem;
+}
+
+.guide h2 {
+  margin-top: 2rem;
+}
+
+.guide h3 {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  color: inherit;
+}
+
+.guide h3 + p {
+  margin-top: 0.25rem;
+}
+
+.guide ol,
+.guide ul {
+  list-style: revert;
+  margin-bottom: 0;
+  padding-left: 1.5rem;
+}
+
+.guide li + li {
+  margin-top: 0.5rem;
+}
+
+.guide + .guide {
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
 }
 
 /* The person being changed */
