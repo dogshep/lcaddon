@@ -95,6 +95,19 @@ reserved but is not on the list, and saves them as people added by hand. The but
 - [x] T048 Add the call, its activity log line and the button
 - [x] T049 Update `docs/officer-guide.md`, and add a browser test
 
+## Phase 11: See what splitting again changed (FR-027)
+
+Shep asked for this on 2026-12-27. The plan: the page keeps the rosters it had when **Split again** was
+pressed and compares them with the ones on screen. The comparison is a rule in `shared/src`, and
+`rosterChanges`, which words the activity log, uses the same one. The list is a new piece in
+`web/src/parts`, and `RaidCard` marks the people. Nothing is stored, and there is no new call,
+page or setting. How people are split does not change.
+
+- [ ] T050 Write tests for people who moved, were added or came out, a raid where only groups changed, someone in raids at two times, and a split that changes nothing
+- [ ] T051 Add the comparison, and use it in the activity log's wording
+- [ ] T052 Add the list and the marks, and clear them on save and discard
+- [ ] T053 Update `docs/officer-guide.md`, and add a browser test
+
 ## Order
 
 - Phases 1 and 2 come first. Phase 3 needs both.
