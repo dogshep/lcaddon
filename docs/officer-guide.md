@@ -23,7 +23,9 @@ Select **Finish night** and clear anyone who did not kill a boss. This keeps eac
 the same raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
 on Thursday continues Raid 1 from Tuesday.
 
-**Download spreadsheet** gives you the signups, reserves and rosters as a file that opens in Excel.
+Each night gets its own tab in the guild's Google Sheet when you lock it, and the tab shows who raided
+once you finish it. **Open Google Sheet** takes you there. The planner rewrites the whole tab each
+time, so keep your own notes on another tab.
 
 ## Good to know
 

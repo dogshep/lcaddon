@@ -31,6 +31,8 @@ export interface NightView {
     settingsVersion: string;
     /** Earlier nights this week that share a raid with this one and are not finished. */
     unfinished: NightSummary[];
+    /** The guild's Google Sheet, or null while it is not set up. */
+    google: { link: string; writtenAt: string | null; error: string | null } | null;
   } | null;
 }
 
@@ -46,4 +48,6 @@ export interface SettingsView {
   importantItems: string[];
   pairs: Pair[];
   targets: Record<string, Targets>;
+  /** `email` is null until the Google key is saved in Azure. */
+  google: { email: string | null; link: string | null };
 }

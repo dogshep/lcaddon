@@ -6,7 +6,7 @@ reserves from softres.it, splits people into balanced raids, and shows everythin
 **Status:** the raid night planner is online and waiting for its first real raid.
 
 - [Officer guide](docs/officer-guide.md)
-- [Azure setup steps](docs/azure-setup.md)
+- [Azure setup steps](docs/azure-setup.md) and [Google Sheet setup steps](docs/google-sheet-setup.md)
 - [Roadmap](docs/roadmap.md)
 - [First feature spec](specs/001-raid-night-planner/spec.md) and [task list](specs/001-raid-night-planner/tasks.md)
 - [Project rules](.specify/memory/constitution.md)

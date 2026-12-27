@@ -4,7 +4,6 @@ import {
   fitRosters,
   matchPeople,
   type NightView,
-  nightCsv,
   type Person,
   placedIds,
   placePerson,
@@ -219,15 +218,6 @@ export function NightPage({ id }: { id: string }) {
     return worked;
   };
 
-  function download() {
-    if (!view) return;
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([nightCsv(view)], { type: 'text/csv' }));
-    link.download = `${night.title.replace(/[^\w -]/g, '')} ${night.startTime.slice(0, 10)}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  }
-
   const place = (person: Picked, raid: Raid, index: number) =>
     edit(placePerson(rosters, night.raids, person.id, raid.id, index));
 
@@ -323,9 +313,11 @@ export function NightPage({ id }: { id: string }) {
             >
               {copied ? 'Link copied' : 'Copy link for raiders'}
             </button>
-            <button type="button" onClick={download}>
-              Download spreadsheet
-            </button>
+            {view.officer?.google && (
+              <a href={view.officer.google.link} target="_blank" rel="noreferrer">
+                Open Google Sheet
+              </a>
+            )}
             <a href="/">All raid nights</a>
           </div>
         )}
@@ -355,6 +347,19 @@ export function NightPage({ id }: { id: string }) {
             {flagNames('changed') && <li>Changed class or spec: {flagNames('changed')}</li>}
           </ul>
         </div>
+      )}
+      {view.officer?.google?.error && (
+        <p className="problem" role="status">
+          This night is not up to date in the Google Sheet. {view.officer.google.error}.{' '}
+          <button
+            type="button"
+            className="link"
+            disabled={busy !== ''}
+            onClick={() => send('POST', `nights/${id}/google-sheet`, {})}
+          >
+            Try again
+          </button>
+        </p>
       )}
       {view.officer?.unfinished.map((n) => (
         <p key={n.id} className="problem" role="status">

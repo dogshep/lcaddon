@@ -49,6 +49,10 @@ const ROUTES: Route[] = [
     await nights.finish(s, id, r.body);
     return nights.view(s, id, r.key);
   }),
+  route('POST', 'nights/{id}/google-sheet', true, async (s, r, [id = '']) => {
+    await nights.writeToGoogle(s, id);
+    return nights.view(s, id, r.key);
+  }),
   route('POST', 'nights/{id}/signups', true, async (s, r, [id = '']) => {
     await nights.addSignup(s, id, r.body);
     return nights.view(s, id, r.key);

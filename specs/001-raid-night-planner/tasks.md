@@ -74,6 +74,8 @@
 - [x] T039 [US6] Add the list of past nights
 - [x] T040 [US6] Add the spreadsheet export
 
+- [x] T044 [US6] Replace the download with a tab for each night in the guild's Google Sheet, as Shep chose on 2026-12-26
+
 ## Phase 9: Release checks
 
 - [ ] T041 Run every check in [quickstart.md](./quickstart.md)
@@ -84,5 +86,5 @@
 
 - Phases 1 and 2 come first. Phase 3 needs both.
 - Phases 4 and 5 follow Phase 3 in order. Phases 6 and 7 need Phase 5.
-- Phase 8 only needs Phase 3.
+- Phase 8 only needs Phase 3. T044 replaces T040's download.
 - The first full release is T001 to T032. Later phases can follow after the first raid.

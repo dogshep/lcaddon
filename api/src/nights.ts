@@ -9,6 +9,7 @@ import {
   type Night,
   type NightSummary,
   type NightView,
+  nightRows,
   playerOf,
   RAID_TYPES,
   type Raid,
@@ -33,6 +34,7 @@ import {
   type Settings,
 } from './auth/officer.ts';
 import { UserError } from './errors.ts';
+import { type GoogleSheets, spreadsheetIdFrom, spreadsheetLink } from './google-sheet.ts';
 import type { Fetcher } from './imports/fetch.ts';
 import { eventIdFrom, readEvent } from './imports/raid-helper.ts';
 import { parseReserves, readSheet, sheetIdFrom } from './imports/softres.ts';
@@ -41,6 +43,7 @@ import { type Store, update, VersionConflict } from './storage/store.ts';
 export interface Services {
   store: Store;
   get: Fetcher;
+  google: GoogleSheets | null;
   now: () => Date;
   firstOfficerKey: string | undefined;
   log: (error: unknown) => void;
@@ -64,6 +67,8 @@ interface RostersRecord {
   lockedSignups: Signup[] | null;
   /** The reserves as they were when the night was finished. */
   finalSheets?: Sheet[];
+  /** How the last write to the Google Sheet went. */
+  google?: { writtenAt: string | null; error: string | null };
 }
 
 const NO_SIGNUPS: SignupsRecord = {
@@ -193,6 +198,13 @@ export async function view(s: Services, id: string, key: string | null): Promise
           pairs: settings.pairs,
           settingsVersion,
           unfinished: await unfinishedBefore(s, night.value),
+          google: settings.spreadsheetId
+            ? {
+                link: spreadsheetLink(settings.spreadsheetId),
+                writtenAt: rostersRecord?.value.google?.writtenAt ?? null,
+                error: rostersRecord?.value.google?.error ?? null,
+              }
+            : null,
         }
       : null,
   };
@@ -401,6 +413,7 @@ export async function change(s: Services, id: string, body: unknown) {
     );
     const empty: RostersRecord = { rosters: NO_ROSTERS, known: [], lockedSignups: null };
     await update(s.store, 'rosters', id, empty, (r) => ({ ...r, lockedSignups: signups }));
+    await writeToGoogle(s, id);
   }
   if (input.raids) await refresh(s, id, true);
 }
@@ -444,6 +457,30 @@ export async function finish(s: Services, id: string, body: unknown) {
   }
   await s.store.put('night', id, { ...night, status: 'finished', raided }, version);
   await writeSaves(s, night, entries);
+  await writeToGoogle(s, id);
+}
+
+const TAB_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
+
+/** Writes the night to its tab. A problem is saved for the page to show, and stops nothing else. */
+export async function writeToGoogle(s: Services, id: string) {
+  const { spreadsheetId } = await settingsOf(s);
+  if (!spreadsheetId) return;
+  const data = await view(s, id, null);
+  let error: string | null = null;
+  try {
+    if (!s.google) throw new UserError(400, 'The Google key is missing in Azure');
+    const title = `${TAB_DATE.format(new Date(data.night.startTime))} ${data.night.title}`;
+    await s.google.writeTab(spreadsheetId, id, title, nightRows(data));
+  } catch (reason) {
+    if (!(reason instanceof UserError)) s.log(reason);
+    error = reason instanceof UserError ? reason.message : 'Writing to Google failed';
+  }
+  const empty: RostersRecord = { rosters: NO_ROSTERS, known: [], lockedSignups: null };
+  await update(s.store, 'rosters', id, empty, (r) => ({
+    ...r,
+    google: { writtenAt: error ? (r.google?.writtenAt ?? null) : s.now().toISOString(), error },
+  }));
 }
 
 export async function remove(s: Services, id: string) {
@@ -572,6 +609,7 @@ export async function saveRosters(s: Services, id: string, body: unknown) {
     rosters,
     known: [...people.values()].filter((x) => placed.has(x.id)),
     lockedSignups: null,
+    ...(current?.value.google ? { google: current.value.google } : {}),
   };
   await s.store.put('rosters', id, next, version);
 }
@@ -600,15 +638,24 @@ export async function saveMatch(s: Services, body: unknown) {
   });
 }
 
-function settingsView(value: Settings, version: string): SettingsView {
+function settingsView(s: Services, value: Settings, version: string): SettingsView {
   const targets: Record<string, Targets> = {};
   for (const type of RAID_TYPES) targets[type.id] = value.targets[type.id] ?? type.targets;
-  return { version, importantItems: value.importantItems, pairs: value.pairs, targets };
+  return {
+    version,
+    importantItems: value.importantItems,
+    pairs: value.pairs,
+    targets,
+    google: {
+      email: s.google?.email ?? null,
+      link: value.spreadsheetId ? spreadsheetLink(value.spreadsheetId) : null,
+    },
+  };
 }
 
 export async function getSettings(s: Services): Promise<SettingsView> {
   const { value, version } = await loadSettings(s.store);
-  return settingsView(value, version);
+  return settingsView(s, value, version);
 }
 
 const SettingsShape = z.object({
@@ -619,13 +666,22 @@ const SettingsShape = z.object({
     .max(100)
     .optional(),
   targets: z.record(z.string(), TargetsShape).optional(),
+  googleLink: z.string().max(300).optional(),
 });
 
 export async function changeSettings(s: Services, body: unknown): Promise<SettingsView> {
-  const { version, ...changes } = check(SettingsShape, body);
+  const { version, googleLink, ...changes } = check(SettingsShape, body);
   const { value } = await loadSettings(s.store);
   const next: Settings = { ...value, ...changes };
-  return settingsView(next, await s.store.put('settings', 'guild', next, version));
+  if (googleLink !== undefined) {
+    next.spreadsheetId = googleLink.trim() ? spreadsheetIdFrom(googleLink) : null;
+    if (next.spreadsheetId && !s.google) {
+      throw new UserError(400, 'Save the Google key in Azure first');
+    }
+    // Opening it now shows a sharing problem here, not on raid night.
+    if (next.spreadsheetId) await s.google?.name(next.spreadsheetId);
+  }
+  return settingsView(s, next, await s.store.put('settings', 'guild', next, version));
 }
 
 export async function replaceOfficerKey(s: Services): Promise<{ key: string }> {
