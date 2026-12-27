@@ -1,12 +1,12 @@
 -- /lc check: tries out what the addon needs from this version of the game and prints ok or FAILED.
 -- Loot is not in the addon yet. These checks show whether it can be built the planned way.
+-- What it learns by itself during a raid is in RaidCheck.lua.
 local _, LC = ...
 
 local Check = {}
 LC.Check = Check
 
-local MOST_LINES = 200
-local listening = false
+local MOST_LINES = 600
 
 -- Kept in the saved file, which the game writes on /reload and logout, so results can be read later
 -- without copying them by hand.
@@ -16,17 +16,20 @@ function Check.lines()
   return saved.check
 end
 
-local function report(ok, text)
+-- quiet: only save it, so the chat stays readable during a raid.
+function Check.report(ok, text, quiet)
   local line = (ok and "ok: " or "FAILED: ") .. text
   local lines = Check.lines()
-  lines[#lines + 1] = line
+  lines[#lines + 1] = date("%H:%M ") .. line
   if #lines > MOST_LINES then table.remove(lines, 1) end
-  print("|cffe8b04aLast Call Raids|r " .. line)
+  if not quiet then print("|cffe8b04aLast Call Raids|r " .. line) end
 end
+local report = Check.report
 
-local function note(text)
+function Check.note(text)
   print("|cffe8b04aLast Call Raids|r " .. text)
 end
+local note = Check.note
 
 local NEEDED = {
   "C_PartyInfo.InviteUnit", "C_PartyInfo.ConvertToRaid", "C_PartyInfo.SetLootMethod",
@@ -34,7 +37,10 @@ local NEEDED = {
   "C_PartyInfo.GetLootMethod", "SetRaidSubgroup", "SwapRaidSubgroup",
   "GetRaidRosterInfo", "GetUnitName", "GiveMasterLoot", "GetMasterLootCandidate", "GetLootSlotInfo",
   "GetNumLootItems", "GetLootSlotLink", "RANDOM_ROLL_RESULT", "ERR_BAD_PLAYER_NAME_S",
-  "ERR_DECLINE_GROUP_S", "ERR_ALREADY_IN_GROUP_S",
+  "ERR_DECLINE_GROUP_S",
+  "ERR_ALREADY_IN_GROUP_S", "C_ChatInfo.SendAddonMessage", "C_ChatInfo.RegisterAddonMessagePrefix",
+  "C_Container.UseContainerItem", "C_Container.GetContainerItemInfo", "C_Container.GetContainerNumSlots",
+  "C_TooltipInfo.GetBagItem", "BIND_TRADE_TIME_REMAINING", "GetTradePlayerItemLink", "InitiateTrade",
 }
 
 local function find(path)
@@ -43,18 +49,19 @@ local function find(path)
   return value
 end
 
-local function checkNames(when)
+-- Whether everyone's full name can be read, and a line that says so.
+function Check.names(when)
   local members = LC.Game.members()
-  if not members then return report(false, "names are hidden " .. when) end
+  if not members then return false, "names are hidden " .. when end
   local full = 0
   for _, member in ipairs(members) do
     if member.name:find(" ") then full = full + 1 end
   end
-  report(full == #members, ("%d of %d names have a last name %s"):format(full, #members, when))
+  return full == #members, ("%d of %d names have a last name %s"):format(full, #members, when)
 end
 
-local function checkChat(when)
-  report(not LC.Game.chatBlocked(), "addons may use chat " .. when)
+function Check.chat(when)
+  return not LC.Game.chatBlocked(), "addons may use chat " .. when
 end
 
 -- "%s rolls %d (%d-%d)" as a pattern, in whatever language the game runs.
@@ -64,55 +71,16 @@ function Check.rollPattern(format)
   return "^" .. pattern:gsub("\1", "(.+)"):gsub("\2", "(%%d+)") .. "$"
 end
 
-local HEARD = {}
-
-function HEARD.PLAYER_REGEN_DISABLED()
-  C_Timer.After(2, function()
-    if not InCombatLockdown() then return end
-    checkNames("during a fight")
-    checkChat("during a fight")
-  end)
-end
-
-function HEARD.CHAT_MSG_SYSTEM(message)
-  if LC.Game.isSecret(message) then return report(false, "system messages are hidden") end
-  if not RANDOM_ROLL_RESULT then return end
-  local name, roll, low, high = message:match(Check.rollPattern(RANDOM_ROLL_RESULT))
-  if name then
-    report(name:find(" ") ~= nil, ("read a roll by %s: %s (%s to %s)"):format(name, roll, low, high))
-  end
-end
-
-function HEARD.LOOT_OPENED()
-  if not GetNumLootItems or not GetMasterLootCandidate then return end
-  for slot = 1, GetNumLootItems() do
-    local names = {}
-    for i = 1, 40 do
-      local name = GetMasterLootCandidate(slot, i)
-      if name and not LC.Game.isSecret(name) then names[#names + 1] = name end
-    end
-    if #names > 0 then
-      return report(true, ("slot %d can go to: %s"):format(slot, table.concat(names, ", ")))
-    end
-  end
-  report(false, "no item here can be given out. Is Master Looter on, and is there an uncommon item?")
-end
-
 local function start()
   report(true, ("game version %s, %s"):format(tostring(select(4, GetBuildInfo())), date("%Y-%m-%d %H:%M")))
   for _, path in ipairs(NEEDED) do
     if find(path) == nil then report(false, path .. " is missing") end
   end
-  checkNames("now")
-  checkChat("now")
-  if not listening then
-    listening = true
-    local events = CreateFrame("Frame")
-    for event in pairs(HEARD) do events:RegisterEvent(event) end
-    events:SetScript("OnEvent", function(_, event, ...) HEARD[event](...) end)
-  end
-  note("Now fight something, have everyone type /roll, and open a body with Master Looter on.")
-  note("With three people in a raid, also type /lc check groups. /lc check copy shows all results.")
+  report(Check.names("now"))
+  report(Check.chat("now"))
+  LC.RaidCheck.start()
+  note("Now play as usual. The addon tests the rest by itself for the next 8 hours, also after a /reload.")
+  note("With three people in a raid, type /lc check groups. /lc check copy shows all results.")
 end
 
 local function groupOf(name)
@@ -180,6 +148,9 @@ function Check.run(rest)
   local what, who = rest:match("^(%S*)%s*(.-)$")
   if what == "groups" then return groups() end
   if what == "give" and who ~= "" then return give(who) end
+  if what == "share" then return LC.RaidCheck.share("now") end
+  if what == "trade" then return LC.RaidCheck.trade(who) end
+  if what == "stop" then return LC.RaidCheck.stop() end
   if what == "copy" then return LC.Window.showText(table.concat(Check.lines(), "\n")) end
   start()
 end

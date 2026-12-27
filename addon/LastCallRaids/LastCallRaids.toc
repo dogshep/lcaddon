@@ -18,4 +18,5 @@ RaidPage.lua
 JobsPage.lua
 Window.lua
 Check.lua
+RaidCheck.lua
 Main.lua

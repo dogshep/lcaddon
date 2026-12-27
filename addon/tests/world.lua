@@ -145,7 +145,26 @@ function World.new(player, online)
   end
   env.issecretvalue = function() return world.hidden == true end
   world.said = {}
+  world.sent, world.bags, world.trade = {}, {}, {}
+  env.C_Container = {
+    GetContainerNumSlots = function(bag) return bag == 0 and #world.bags or 0 end,
+    GetContainerItemInfo = function(_, slot) return { hyperlink = world.bags[slot] } end,
+    UseContainerItem = function(_, slot)
+      assert(world.trading, "used an item outside a trade")
+      table.insert(world.trade, world.bags[slot])
+    end,
+  }
+  env.C_TooltipInfo = {
+    GetBagItem = function() return { lines = { { leftText = world.tip } } } end,
+  }
+  env.BIND_TRADE_TIME_REMAINING = "You may trade this item for the next %s."
+  env.GetTradePlayerItemLink = function(i) return world.trade[i] end
   env.C_ChatInfo = {
+    RegisterAddonMessagePrefix = function() end,
+    SendAddonMessage = function(_, text, where)
+      table.insert(world.sent, where .. ": " .. text)
+      return world.locked and 11 or 0
+    end,
     InChatMessagingLockdown = function() return world.locked == true end,
     SendChatMessage = function(text, where)
       assert(not world.locked, "posted while the game blocks it")
