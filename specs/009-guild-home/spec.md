@@ -66,15 +66,15 @@ The raid tools move to their own page. An officer who opens their link still lan
 
 ### User Story 4 - Show off the guild's speed runs (Priority: P2)
 
-Anyone sees a trophy case on the home page with Last Call's speed runs in Classic, Season of Discovery and Forever. Officers fill it.
+Anyone sees a trophy case on the home page with Last Call's speed runs in every version of the game it has raided: Forever, Season of Discovery, and Classic through Mists of Pandaria. Officers fill it.
 
 **Why this priority**: Shep would love it, but the page is useful to raiders before it is filled.
 
-**Independent Test**: Add one run for each game in Settings, then find all three on the home page in a browser without an officer link.
+**Independent Test**: Add runs from three games in Settings, then find them on the home page in a browser without an officer link.
 
 **Acceptance Scenarios**:
 
-1. **Given** runs from all three games, **When** anyone opens the home page, **Then** they are grouped under Forever, Season of Discovery and Classic, each with what was done, the time, and the month and log link if the officer gave them.
+1. **Given** runs from several games, **When** anyone opens the home page, **Then** they are grouped by game, with each Classic expansion as its own group, and each run is shown with what was done, the time, and the month and log link if the officer gave them.
 2. **Given** an officer in Settings, **When** they add, change, reorder or remove a run and save, **Then** the home page follows.
 3. **Given** no runs from one game, **When** anyone opens the home page, **Then** that game's heading is not shown. With no runs at all, there is no trophy case.
 4. **Given** an accomplishment without a time, such as a ranking, **When** an officer adds it, **Then** its result can be short text instead.
@@ -110,7 +110,7 @@ Anyone sees a trophy case on the home page with Last Call's speed runs in Classi
 
 **Trophy case**
 
-- **FR-012**: The page MUST show the guild's runs grouped by game, newest game first, in the order officers choose.
+- **FR-012**: The page MUST show the guild's runs grouped by game, with Forever first, then Season of Discovery, then the Classic expansions from newest to oldest, and in the order officers choose.
 - **FR-013**: Each run MUST have a game, what was done and a result. The month and a link to the log are optional.
 - **FR-014**: Any officer MUST be able to add, change, reorder and remove up to 60 runs in Settings. Changes MUST be in the activity log.
 

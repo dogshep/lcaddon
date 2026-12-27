@@ -44,7 +44,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 
 - A link's name is 1 to 30 characters. Its address starts with `https://` and is at most 300 characters.
 - There are at most 12 links. More are refused with 400.
-- A trophy's game is `forever`, `sod` or `classic`. Its title is 1 to 80 characters and its result 1 to 20. `month` and `url` can be null, and `url` follows the same rule as a link.
+- A trophy's game is `forever`, `sod`, `mop`, `cata`, `wrath`, `tbc` or `classic`. Its title is 1 to 80 characters and its result 1 to 20. `month` and `url` can be null, and `url` follows the same rule as a link.
 - There are at most 60 trophies.
 - `links` is optional in `PATCH /settings`. Leaving it out keeps the saved links.
 - The activity sentence names the links or trophies added, changed or removed, without their addresses.
