@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { signIn } from './setup.ts';
 
 test('an officer previews the rosters, posts them and sees when they change', async ({ page }) => {
-  await page.goto('/officer#key=browser-test');
-  await expect(page).toHaveURL('/');
+  await signIn(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByRole('button', { name: 'Create raid night' }).click();

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { ActivityEntry, ActivityView, Who } from '@raid/shared';
-import type { Services } from './nights.ts';
+import type { Services } from './services.ts';
 
 export type NewEntry = Pick<ActivityEntry, 'text' | 'night'>;
 

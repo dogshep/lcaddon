@@ -1,7 +1,10 @@
 import { type NightView, nightLabel, placedIds } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
-import { check, type Job, type Services, view } from '../nights.ts';
+import { eventAddress } from '../imports/raid-helper.ts';
+import { view } from '../nights/view.ts';
+import type { Job, Services } from '../services.ts';
+import { check, DiscordId, parse } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
 import { type DiscordWebhook, QUIET } from './discord-webhook.ts';
 import { channelLink, type Reply } from './raid-helper-api.ts';
@@ -15,7 +18,6 @@ const PostShape = z.object({
   siteUrl: z.string().regex(/^https?:\/\/[a-z0-9.:-]+$/i),
 });
 
-const DiscordId = z.string().regex(/^\d{17,20}$/);
 const WebhookInfo = z.object({ channel_id: DiscordId, guild_id: DiscordId });
 const Message = z.object({ id: DiscordId, channel_id: DiscordId });
 const Problem = z.object({ code: z.number().catch(0), message: z.string().catch('') });
@@ -28,14 +30,6 @@ const UNKNOWN_WEBHOOK = 10015;
 const BAD_WEBHOOK_TOKEN = 50027;
 const THREAD_CLOSED = 50083;
 const FORUM_NEEDS_THREAD = 220001;
-
-function parse<T>(shape: z.ZodType<T>, text: string): T | null {
-  try {
-    return shape.parse(JSON.parse(text));
-  } catch {
-    return null;
-  }
-}
 
 const codeOf = (reply: Reply) =>
   reply.status < 300 ? null : (parse(Problem, reply.text)?.code ?? 0);
@@ -63,7 +57,7 @@ function refused(reply: Reply): UserError {
 
 /** The channel or thread the signup is in. In a forum, each signup is its own thread. */
 async function signupPlace(s: Services, eventId: string): Promise<string> {
-  const text = await s.get(`https://raid-helper.xyz/api/v4/events/${eventId}`);
+  const text = await s.get(eventAddress(eventId));
   const place = parse(SignupPlace, text);
   if (!place) throw new UserError(502, 'Raid-Helper did not say where the signup is');
   return place.channelId;
