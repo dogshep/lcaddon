@@ -278,6 +278,8 @@ test("keeps the good night, the chosen raid and stand-ins", function()
   w.button("Raid 1"):Click()
   assert(w.shows("0 of 3 here, 3 missing"))
   has(w.rows(), "Group 1\nMoro: missing")
+  same(#w.row("Moro").tip, 3)
+  same(w.row("Moro").tip[3], "Click to invite.")
   has(w.rows(), "Kev: no game name")
   -- Only people with an in-game name count.
   same(w.button("Invite").text, "Invite 2")

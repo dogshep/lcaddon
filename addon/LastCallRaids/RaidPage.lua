@@ -32,7 +32,9 @@ local function inviteOne(person)
 end
 
 local function describe(person)
-  return (person.spec .. " " .. person.class):gsub("^ ", "")
+  -- gsub also returns a count, which would become a line of its own.
+  local text = (person.spec .. " " .. person.class):gsub("^ ", "")
+  return text
 end
 
 local function missingTile(p)

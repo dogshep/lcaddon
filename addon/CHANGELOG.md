@@ -2,6 +2,10 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.2
+
+- Pointing at someone who is missing no longer shows a stray 0.
+
 ## 0.4.1
 
 - The number on Invite leaves out people without an in-game name, because the addon cannot invite them.
