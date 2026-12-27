@@ -81,6 +81,7 @@ addon/LastCall/Actions.lua        # inviting and sorting, step by step
 addon/LastCall/Check.lua          # /lc check
 addon/LastCall/Compare.lua        # missing, extra, misplaced
 addon/LastCall/Groups.lua         # which moves put everyone in place
+addon/LastCall/Jobs.lua           # one boss's jobs as chat lines
 addon/LastCall/LootRules.lua      # who may roll and who is ahead
 addon/LastCall/LootText.lua       # writes the awards
 addon/LastCall/Game.lua           # every call to the game

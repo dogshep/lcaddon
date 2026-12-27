@@ -30,7 +30,7 @@ function READ.raid(night, f)
   local number, size = tonumber(f[2]), tonumber(f[4])
   if not number or not f[3] or not size then return false end
   night.raids[#night.raids + 1] =
-    { number = number, name = f[3], size = size, sheet = f[5] or "", people = {} }
+    { number = number, name = f[3], size = size, sheet = f[5] or "", people = {}, jobs = {} }
   return true
 end
 
@@ -41,6 +41,28 @@ READ["in"] = function(night, f)
   local someone = person(f[4], f[5], f[6], f[7])
   someone.group = group
   raid.people[#raid.people + 1] = someone
+  return true
+end
+
+-- One line is one place in a job. The planner writes a job's places, and a boss's jobs, together.
+function READ.job(night, f)
+  local raid = NightText.raid(night, tonumber(f[2]))
+  if not raid or not f[3] or not f[4] or f[4] == "" then return false end
+  local boss = raid.jobs[#raid.jobs]
+  if not boss or boss.name ~= f[3] then
+    boss = { name = f[3], jobs = {} }
+    raid.jobs[#raid.jobs + 1] = boss
+  end
+  local mark, tip = f[6] or "", f[8] or ""
+  local job = boss.jobs[#boss.jobs]
+  if not job or job.name ~= f[4] or job.mark ~= mark or job.tip ~= tip then
+    job = { name = f[4], mark = mark, tip = tip, places = {} }
+    boss.jobs[#boss.jobs + 1] = job
+  end
+  job.places[#job.places + 1] = {
+    turn = tonumber(f[5]),
+    person = f[7] and f[7] ~= "" and person(f[7]) or nil,
+  }
   return true
 end
 

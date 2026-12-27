@@ -59,6 +59,37 @@ const view = {
     },
   ],
   matches: {},
+  jobs: {
+    a: {
+      version: 1,
+      jobs: [
+        {
+          id: 'kick',
+          boss: 'Kathris',
+          name: 'Interrupt; Shriek',
+          need: 'interrupt',
+          prefer: null,
+          count: 3,
+          inOrder: true,
+          mark: 'Skull' as const,
+          tip: 'Call your turn',
+        },
+        {
+          id: 'pull',
+          boss: '',
+          name: 'Pull trash',
+          need: null,
+          prefer: null,
+          count: 1,
+          inOrder: false,
+          mark: null,
+          tip: '',
+        },
+      ],
+      // Tarn moved to the other raid after the jobs were saved.
+      people: { kick: ['Kev', 'tarn', 'sela'], pull: ['moro'] },
+    },
+  },
 };
 const names = { sela: 'Sela Ashwind', wisp: 'Wisp Emberfall' };
 

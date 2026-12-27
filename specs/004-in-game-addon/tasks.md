@@ -49,9 +49,9 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 
 ## Phase 5: Boss assignments (US6, after 005) Release 3
 
-- [ ] T028 [US6] Write and read the `job` line, using 005's saved jobs
-- [ ] T029 [US6] Show jobs for each boss, and mark people who are not in the raid
-- [ ] T030 [US6] Post one boss to raid chat from a button, spaced out so the game accepts every line
+- [x] T028 [US6] Write and read the `job` line, using 005's saved jobs
+- [x] T029 [US6] Show jobs for each boss, and mark people who are not in the raid
+- [x] T030 [US6] Post one boss to raid chat from a button, spaced out so the game accepts every line
 - [ ] T031 [US6] Try it on a real raid night
 
 ## Order

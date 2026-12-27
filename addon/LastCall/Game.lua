@@ -85,6 +85,15 @@ function Game.swap(index, other)
   SwapRaidSubgroup(index, other)
 end
 
+-- The game stops addons from using chat at times, reportedly in some fights and instances.
+function Game.chatBlocked()
+  return C_ChatInfo.InChatMessagingLockdown ~= nil and C_ChatInfo.InChatMessagingLockdown() or false
+end
+
+function Game.say(text)
+  C_ChatInfo.SendChatMessage(text, IsInRaid() and "RAID" or "PARTY")
+end
+
 local MASTER_LOOTER = 2
 
 -- True when Master Looter is on, and the full name of the person who has it.

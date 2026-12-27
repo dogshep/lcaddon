@@ -11,6 +11,7 @@ local inviteButton, sortButton, pasteButton
 -- The member on another character that the officer selected first.
 local standInFrom
 local choosingLooter = false
+local showingJobs = false
 
 local function button(parent, text, width, onClick)
   local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -54,6 +55,8 @@ local function makeRow(i)
   row.invite = button(row, "Invite", 60, function() row.onInvite() end)
   row.invite:SetHeight(18)
   row.invite:SetPoint("RIGHT", -2, 0)
+  row.note:SetPoint("RIGHT", row.invite, "LEFT", -4, 0)
+  row.note:SetWordWrap(false)
   rows[i] = row
   return row
 end
@@ -69,6 +72,7 @@ local function drawRows(entries)
     row:SetScript("OnClick", entry.onClick)
     row:EnableMouse(entry.onClick ~= nil)
     row.onInvite = entry.onInvite
+    row.invite:SetText(entry.button or "Invite")
     row.invite:SetShown(entry.onInvite ~= nil)
     row:Show()
   end
@@ -168,6 +172,45 @@ local function looterChoices(members)
   return entries
 end
 
+-- Every boss with its jobs, one row per person.
+function Window.jobEntries(bosses, whoIs)
+  local entries = {
+    { header = true, text = "Boss jobs", note = "click here to go back",
+      onClick = function()
+        showingJobs = false
+        Window.refresh()
+      end },
+  }
+  for _, boss in ipairs(bosses) do
+    entries[#entries + 1] = {
+      header = true, text = LC.Jobs.bossName(boss), button = "Post",
+      onInvite = function() LC.Actions.post(LC.Jobs.lines(boss, whoIs)) end,
+    }
+    for _, job in ipairs(boss.jobs) do
+      entries[#entries + 1] = {
+        text = job.name .. (job.mark ~= "" and (" (" .. job.mark .. ")") or ""), note = job.tip,
+      }
+      for _, place in ipairs(job.places) do
+        local name, here = LC.Jobs.place(place, whoIs)
+        entries[#entries + 1] = {
+          text = "    " .. name, note = place.person and not here and "not in the group" or nil,
+        }
+      end
+    end
+  end
+  return entries
+end
+
+local function jobsRow()
+  return {
+    text = "Boss jobs", note = "click to see and post them",
+    onClick = function()
+      standInFrom, choosingLooter, showingJobs = nil, false, true
+      Window.refresh()
+    end,
+  }
+end
+
 local function looterRow()
   local on, name = LC.Game.masterLooter()
   local leads = LC.Game.isLeader()
@@ -249,8 +292,12 @@ function Window.refresh()
   end
   local lists = LC.Night.lists(members, LC.Game.inRaid())
   Window.missing = lists.missing
+  if showingJobs and #LC.Night.jobs() > 0 then
+    return drawRows(Window.jobEntries(LC.Night.jobs(), LC.Night.whoIs(members)))
+  end
   if choosingLooter and LC.Game.isLeader() then return drawRows(looterChoices(members)) end
   local entries = Window.entries(lists)
+  if #LC.Night.jobs() > 0 then table.insert(entries, 1, jobsRow()) end
   if LC.Game.inGroup() then table.insert(entries, 1, looterRow()) end
   drawRows(entries)
 end

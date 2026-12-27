@@ -57,6 +57,12 @@ test("reads the planner's sample", function()
   same(raid.people[3].group, 2)
   same(names(night.bench), "Wisp Emberfall")
   same(#night.sheets.abc123.reserves, 3)
+  same(#raid.jobs, 2)
+  same(raid.jobs[1].name, "Kathris")
+  same(#raid.jobs[1].jobs, 1)
+  same(#raid.jobs[1].jobs[1].places, 3)
+  same(raid.jobs[1].jobs[1].places[2].person, nil)
+  same(#night.raids[2].jobs, 0)
   same(night.sheets.abc123.reserves[3].name, "Élan Brightmane")
 end)
 
@@ -72,10 +78,10 @@ test("refuses a paste that is cut off, changed, newer or something else", functi
     same(night, nil)
     has(problem, why)
   end
-  refuses(SAMPLE:gsub("end;13\n", ""), "Part of the text is missing")
+  refuses(SAMPLE:gsub("end;17\n", ""), "Part of the text is missing")
   refuses(SAMPLE:gsub("bench[^\n]*\n", ""), "Part of the text is missing")
   refuses(SAMPLE:gsub("LASTCALL;1", "LASTCALL;2"), "Update the addon")
-  refuses(SAMPLE:gsub("in;2;1", "in;9;1"), "Line 8 could not be read")
+  refuses(SAMPLE:gsub("in;2;1", "in;9;1"), "Line 12 could not be read")
   refuses("LASTCALL-LOOT;1\nend;1", "not a night from the planner")
   refuses("", "not a night from the planner")
   refuses(nil, "not a night from the planner")
@@ -327,6 +333,51 @@ test("lets the leader make someone else the Master Looter", function()
   has(w.LC.Actions.notice, "Only the group leader")
 end)
 
+test("shows boss jobs and posts one boss to raid chat", function()
+  local w = World.new("Moro Dawnhoof")
+  w.command("")
+  w.paste(SAMPLE)
+  w.button("Raid 1"):Click()
+  w.raid = true
+  w.join("Kev Stoneward")
+  local function row(text)
+    for _, x in ipairs(w.widgets) do
+      if rawget(x, "note") and x.shown and x.name.text == text then return x end
+    end
+    error("there is no row called " .. text)
+  end
+  w.pass(1)
+  row("Boss jobs"):Click()
+  has(w.rows(), "Interrupt Shriek (Skull): Call your turn")
+  has(w.rows(), "    1. Kev Stoneward\n")
+  has(w.rows(), "    2. open\n")
+  has(w.rows(), "    3. Sela Ashwind: not in the group")
+  has(w.rows(), "Whole raid\nPull trash\n    Moro Dawnhoof")
+
+  row("Kathris").invite:Click()
+  w.pass(5)
+  same(table.concat(w.said, "\n"), "RAID: Jobs for Kathris:\nRAID: {skull} Interrupt Shriek: "
+    .. "1. Kev Stoneward, 2. open, 3. Sela Ashwind (not here). Call your turn")
+
+  w.locked, w.said = true, {}
+  row("Whole raid").invite:Click()
+  has(w.LC.Actions.notice, "does not let addons post here")
+  same(w.LC.Window.copy.box:GetText(), "Jobs for the whole raid:\nPull trash: Moro Dawnhoof")
+  row("Boss jobs"):Click()
+  has(w.rows(), "Missing (1)")
+end)
+
+test("cuts long jobs into messages the game accepts", function()
+  local words = LC.Jobs.wrap(("abcdefghi "):rep(60) .. "end")
+  same(#words, 3)
+  same(table.concat(words, " "), ("abcdefghi "):rep(60) .. "end")
+  local accents = LC.Jobs.wrap("a" .. ("é"):rep(300))
+  same(table.concat(accents), "a" .. ("é"):rep(300))
+  for _, line in ipairs(accents) do
+    assert(#line <= 255 and not line:match("^[\128-\191]"), "cut inside a letter")
+  end
+end)
+
 test("runs the checks", function()
   local w = World.new("Anna Tester")
   w.command("check")
@@ -334,6 +385,7 @@ test("runs the checks", function()
   has(w.printed, "FAILED: GiveMasterLoot is missing")
   has(w.printed, "1 of 1 names have a last name now")
   w.fire("CHAT_MSG_SYSTEM", "Moro Dawnhoof rolls 57 (1-99)")
+  has(w.printed, "ok: addons may use chat now")
   has(w.printed, "ok: read a roll by Moro Dawnhoof: 57 (1 to 99)")
   w.combat = true
   w.fire("PLAYER_REGEN_DISABLED")
