@@ -6,11 +6,27 @@ on:
     branches: [main]
 permissions:
   contents: read
-concurrency: release
 jobs:
-  release:
+  # Checks of two merges can finish in the wrong order, and the older one must not replace the newer.
+  # This is a job of its own, so an older release can't push a newer one out of the queue below.
+  newest:
     # Only a merged change whose checks passed goes online.
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.main.outputs.sha }}
+    steps:
+      - id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  release:
+    needs: newest
+    if: needs.newest.outputs.sha == github.event.workflow_run.head_sha
+    concurrency: release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
