@@ -14,7 +14,8 @@ The site's home page lists the upcoming raids, with links to sign up and reserve
 Officers may also post the rosters and boss jobs in Discord, under the signup. Rosters can change until the page
 says **Rosters are final**. A red X by your name means you had no soft reserves at the last
 update, which the post shows the time of. The post links to the softres.it sheet, so you can still
-pick. The X goes away when an officer updates the post.
+pick. The X goes away at the next update. Officers can update the post any time, and it updates
+itself 2 hours, 1 hour and 15 minutes before an evening raid.
 
 ## Common questions
 

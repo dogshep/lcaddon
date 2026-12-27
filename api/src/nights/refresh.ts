@@ -82,11 +82,19 @@ export async function refresh(s: Services, id: string, force = false) {
 
 const UPCOMING_MS = 14 * 24 * 60 * 60_000;
 const RAIDING_MS = 6 * 60 * 60_000;
+/** The automatic check can run every few minutes, which would be too often for the other sites. */
+const UPCOMING_EVERY_MS = 50 * 60_000;
 
 /** Keeps the Google Sheet current for the coming nights while nobody has their pages open. */
 export async function refreshUpcoming(s: Services) {
   if (!(await settingsOf(s)).spreadsheetId) return;
   const now = s.now().getTime();
+  let due = false;
+  await update<{ at: string }>(s.store, 'schedule', 'refresh', { at: '' }, (last) => {
+    due = !last.at || now - new Date(last.at).getTime() >= UPCOMING_EVERY_MS;
+    return due ? { at: s.now().toISOString() } : last;
+  });
+  if (!due) return;
   const nights = (await s.store.list<Night>('night')).filter(({ value }) => {
     const wait = new Date(value.startTime).getTime() - now;
     return value.status !== 'finished' && wait > -RAIDING_MS && wait < UPCOMING_MS;
