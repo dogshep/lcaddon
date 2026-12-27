@@ -16,7 +16,7 @@ import type { Job, Services } from './services.ts';
 import * as settings from './settings.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
-import { postRosters, previewRosters } from './setup/post-rosters.ts';
+import { postRosters, previewRosters, updatePosts } from './setup/post-rosters.ts';
 import * as schedule from './setup/schedule.ts';
 import { VersionConflict } from './storage/store.ts';
 
@@ -146,7 +146,10 @@ const ROUTES: Route[] = [
     if (!automatic && !r.who) throw new UserError(401, 'You need an officer link to do that');
     const result = await schedule.run(s, automatic);
     // Posting a raid takes a while, so the last call of the check does this.
-    if (automatic && !result.more) await refreshUpcoming(s);
+    if (automatic && !result.more) {
+      await updatePosts(s);
+      await refreshUpcoming(s);
+    }
     return result;
   }),
   officer('GET', 'officers', (s, r) => officers.view(s, r.who)),

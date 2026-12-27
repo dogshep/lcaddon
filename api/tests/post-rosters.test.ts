@@ -230,6 +230,76 @@ describe('posting rosters', () => {
     expect(sent[0]?.body.attachments[0].description).not.toContain('No soft reserves');
   });
 
+  describe('before the raid', () => {
+    const START = Date.parse('2027-01-06T01:00:00.000Z');
+    const minutesBefore = (m: number) => {
+      w.clock = new Date(START - m * 60_000);
+    };
+    const check = () =>
+      handle(w.services, {
+        method: 'POST',
+        path: 'schedule/run',
+        key: null,
+        scheduleKey: w.services.scheduleKey ?? '',
+        body: {},
+      });
+    const rename = (name: string) => {
+      w.event = eventJson([{ n: 1, name, spec: 'Protection' }, ...TWO.slice(1)]);
+    };
+
+    beforeEach(() => {
+      w.services.scheduleKey = 'made-up-schedule-key';
+    });
+
+    it('updates the post 2 hours, 1 hour and 15 minutes before', async () => {
+      const id = await plan(TWO);
+      expect((await see(id)).night.startTime).toBe(new Date(START).toISOString());
+      await fill(id);
+      await post(id);
+      const updates = async (m: number) => {
+        const before = sent.length;
+        minutesBefore(m);
+        expect((await check()).status).toBe(200);
+        return sent.slice(before).map((x) => x.method);
+      };
+      rename('One');
+      expect(await updates(121)).toEqual([]);
+      expect(await updates(118)).toEqual(['PATCH']);
+      rename('Two');
+      expect(await updates(113)).toEqual([]);
+      expect(await updates(60)).toEqual(['PATCH']);
+      // Nothing changed, and that is looked at only once.
+      expect(await updates(15)).toEqual([]);
+      rename('Three');
+      expect(await updates(10)).toEqual([]);
+      expect(await updates(-1)).toEqual([]);
+      expect(sent.at(-1)?.body.attachments[0].description).toContain('Two');
+      expect(sent.at(-1)?.body.flags).toBeUndefined();
+      const { entries } = (await call('GET', 'activity')).body;
+      expect(entries[0]).toMatchObject({ text: 'updated the rosters in Discord' });
+    });
+
+    it('tries again after a failure, but never posts anew', async () => {
+      const id = await plan(TWO);
+      await fill(id);
+      minutesBefore(100);
+      await check();
+      expect(sent).toHaveLength(0);
+      await post(id);
+      rename('One');
+      minutesBefore(59);
+      fail = { status: 500, text: '' };
+      await check();
+      fail = null;
+      messages.set('730000000000000000', 'deleted');
+      minutesBefore(54);
+      await check();
+      minutesBefore(49);
+      await check();
+      expect(sent.map((x) => x.method)).toEqual(['POST', 'PATCH', 'PATCH']);
+    });
+  });
+
   it('posts again if someone deleted the post', async () => {
     const id = await plan(TWO);
     await fill(id);

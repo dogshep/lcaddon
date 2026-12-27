@@ -38,6 +38,8 @@ The rosters change after posting. The page says so, and one button updates the s
 2. **Given** a posted roster, **When** an officer posts again, **Then** the same post changes.
 3. **Given** someone deleted the post in Discord, **When** an officer posts again, **Then** a new one is made.
 
+4. **Given** a posted roster, **When** it is 2 hours, 1 hour or 15 minutes before the raid, **Then** the post is brought up to date by itself, with the reserves read again.
+
 ### Edge Cases
 
 - The signup is in a normal channel: the rosters are posted in that channel.
@@ -51,7 +53,7 @@ The rosters change after posting. The page says so, and one button updates the s
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: Only officers can post, and only by pressing the button after a preview.
+- **FR-001**: Only officers can post, and only by pressing the button after a preview. An earlier post also updates itself (FR-013).
 - **FR-002**: A post never pings anyone and arrives without a sound or pop-up.
 - **FR-003**: If the night changed since the preview, nothing is posted until the officer has seen the change.
 - **FR-004**: Each post and update is in the activity log.
@@ -64,6 +66,8 @@ The rosters change after posting. The page says so, and one button updates the s
 - **FR-010**: The picture carries the rosters in words for screen readers.
 - **FR-011**: The post links to each softres.it sheet of the night and to the raid page. Shep asked for this on 2026-12-27.
 - **FR-012**: A red X marks each person who had no soft reserves on their raid's sheet when the rosters were posted. Nobody is marked if the raid has no sheet or it was never read. Shep asked for this on 2026-12-27.
+
+- **FR-013**: A post updates itself 2 hours, 1 hour and 15 minutes before the raid, if anything it shows has changed. This never makes a first post or brings back a deleted one. Shep asked for this on 2026-12-27.
 
 ## Success Criteria *(mandatory)*
 
