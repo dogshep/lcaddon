@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Shep answered the open questions on 2026-12-27. Merging the plan approves building it
+**Status**: Approved by Shep on 2026-12-27
 
 **Input**: User description: "Auto assignment should do nothing currently, but we want to be able to, if future raids require assignments for different things, like this person needs to sheep this person, that setup is available to easily automatically do."
 

@@ -4,6 +4,7 @@ import { saveOfficerKey } from './api.ts';
 import { ActivityPage } from './pages/Activity.tsx';
 import { HelpPage } from './pages/Help.tsx';
 import { Home } from './pages/Home.tsx';
+import { JobListsPage } from './pages/JobLists.tsx';
 import { LootPage } from './pages/Loot.tsx';
 import { NightPage } from './pages/Night.tsx';
 import { SchedulePage } from './pages/Schedule.tsx';
@@ -15,6 +16,7 @@ function Page() {
   if (first === 'night' && second) return <NightPage id={second} />;
   if (first === 'activity') return <ActivityPage />;
   if (first === 'loot') return <LootPage />;
+  if (first === 'jobs') return <JobListsPage />;
   if (first === 'schedule') return <SchedulePage />;
   if (first === 'settings') return <SettingsPage />;
   if (first === 'help') return <HelpPage />;

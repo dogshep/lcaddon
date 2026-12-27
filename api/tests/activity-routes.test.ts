@@ -76,6 +76,24 @@ it('has an entry for every call that changes something', async () => {
       benched: [],
     },
   });
+  const job = {
+    id: 'sheep',
+    boss: '',
+    name: 'Sheep',
+    need: 'sheep',
+    prefer: null,
+    count: 1,
+    inOrder: false,
+    mark: 'Moon',
+    tip: '',
+  };
+  await change('PUT', 'jobs/hyjal-summit', { version: null, on: true, jobs: [job] });
+  await change('PUT', `nights/${id}/jobs`, {
+    raidId: view.night.raids[0]?.id,
+    version: 0,
+    jobs: [job],
+    people: { sheep: [person] },
+  });
   const { nightVersion, rostersVersion }: NightView = await call('GET', `nights/${id}`);
   const siteUrl = 'https://example.com';
   await change('POST', `nights/${id}/rosters/post`, { nightVersion, rostersVersion, siteUrl });

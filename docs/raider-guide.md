@@ -7,6 +7,7 @@ You don't need an account here, and you never link your Discord to this site.
    It's usually two per character each week.
 3. **Find your raid.** Open the raid page, also linked in the post, and type your name under
    **Find your raid**. Once the raids are split, it shows your raid, your group and your start time.
+   If officers gave you a job on a boss, it's listed there too.
 
 Officers may also post the rosters in Discord, under the signup. Rosters can change until the page
 says **Rosters are final**.

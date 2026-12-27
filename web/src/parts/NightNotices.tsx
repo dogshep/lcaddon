@@ -76,6 +76,9 @@ export function NightNotices(props: {
           </ul>
         </div>
       )}
+      {view.jobsFailed && (
+        <p className="problem">The boss jobs could not be read. The rosters are not affected.</p>
+      )}
       {view.officer?.google?.error && (
         <p className="problem" role="status">
           This night is not up to date in the Google Sheet. {view.officer.google.error}.{' '}

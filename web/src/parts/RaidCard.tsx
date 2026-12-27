@@ -7,7 +7,7 @@ import {
   raidNotes,
   type Slots,
 } from '@raid/shared';
-import type { DragEvent } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 import { raidTime } from '../format.ts';
 
 export interface Picked {
@@ -138,6 +138,8 @@ interface Props {
   found: string | null;
   onSpot: (index: number, id: string | null) => void;
   onDropPerson: (picked: Picked, index: number) => void;
+  /** Shown at the end of the card. */
+  children?: ReactNode;
 }
 
 export function RaidCard(props: Props) {
@@ -242,6 +244,7 @@ export function RaidCard(props: Props) {
           </ul>
         </details>
       )}
+      {props.children}
     </section>
   );
 }
