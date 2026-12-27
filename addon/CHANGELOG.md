@@ -2,6 +2,10 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.1
+
+- The number on Invite leaves out people without an in-game name, because the addon cannot invite them.
+
 ## 0.4.0
 
 - A new neon look, with a tab for the raid and one for the boss jobs.

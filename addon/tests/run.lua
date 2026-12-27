@@ -279,6 +279,8 @@ test("keeps the good night, the chosen raid and stand-ins", function()
   assert(w.shows("0 of 3 here, 3 missing"))
   has(w.rows(), "Group 1\nMoro: missing")
   has(w.rows(), "Kev: no game name")
+  -- Only people with an in-game name count.
+  same(w.button("Invite").text, "Invite 2")
   has(w.rows(), "Bench (1)")
   w.row("Alt Name"):Click()
   has(w.rows(), "Who is Alt Name?: click the missing person")
