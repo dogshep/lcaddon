@@ -58,7 +58,8 @@ Last Call addon reads a pasted night, shows who is missing, and later shows boss
 shared/src/characters.ts          # which name to use for each person
 shared/src/gargul-groups.ts       # one raid for Gargul
 shared/src/night-text.ts          # one night for our addon
-api/src/nights.ts, router.ts      # saves in-game names
+api/src/nights/people.ts          # saves in-game names
+api/src/router.ts                 # the new route
 web/src/parts/CopyRosters.tsx     # missing names and the copy buttons
 addon/LastCall/LastCall.toc       # name, version and the game's version number
 addon/LastCall/NightText.lua      # reads the paste
