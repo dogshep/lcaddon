@@ -29,6 +29,38 @@ interface Draft {
   base: string | null;
 }
 
+function NoteForm(props: {
+  name: string;
+  note: string;
+  busy: boolean;
+  onSave: (text: string) => void;
+}) {
+  // Until an officer types here, a note that changes in the Google Sheet shows up.
+  const [typed, setTyped] = useState<string | null>(null);
+  const text = typed ?? props.note;
+  return (
+    <form
+      className="row note-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        props.onSave(text);
+        setTyped(null);
+      }}
+    >
+      <input
+        aria-label={`Note about ${props.name}`}
+        placeholder="Note for officers"
+        maxLength={500}
+        value={text}
+        onChange={(e) => setTyped(e.target.value)}
+      />
+      <button type="submit" disabled={props.busy || text === props.note}>
+        Save note
+      </button>
+    </form>
+  );
+}
+
 export function NightPage({ id }: { id: string }) {
   const [view, setView] = useState<NightView | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -115,6 +147,7 @@ export function NightPage({ id }: { id: string }) {
 
   const { night } = view;
   const officer = view.officer !== null;
+  const notes = view.officer?.notes ?? {};
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const editable = officer && night.status === 'open';
@@ -472,6 +505,7 @@ export function NightPage({ id }: { id: string }) {
                 gone={goneIds}
                 importantItems={view.importantItems}
                 savedElsewhere={(p) => savedElsewhere(p, raid)}
+                notes={notes}
                 editable={editable}
                 picked={picked}
                 found={found?.id ?? null}
@@ -496,7 +530,7 @@ export function NightPage({ id }: { id: string }) {
                 {out.map((p) => {
                   const line = (
                     <>
-                      <PersonLine person={p} saved={savedAnywhere(p)} />
+                      <PersonLine person={p} saved={savedAnywhere(p)} note={notes[p.id]} />
                       {editable && rosters.benched.includes(p.id) && (
                         <span className="tag">Sitting out</span>
                       )}
@@ -534,6 +568,7 @@ export function NightPage({ id }: { id: string }) {
         signups={signups}
         sheets={everyone.sheets}
         found={found?.id ?? null}
+        notes={notes}
         onPick={
           officer && !finished
             ? (person) => {
@@ -560,6 +595,13 @@ export function NightPage({ id }: { id: string }) {
             <strong>{pickedPerson.name}</strong>
             {editable && <span className="muted"> Choose a spot to move them to.</span>}
           </p>
+          <NoteForm
+            key={picked.id}
+            name={pickedPerson.name}
+            note={notes[picked.id] ?? ''}
+            busy={busy !== ''}
+            onSave={(text) => send('PUT', `nights/${id}/notes/${picked.id}`, { text })}
+          />
           <div className="row">
             {editable && picked.raidId !== null && (
               <>

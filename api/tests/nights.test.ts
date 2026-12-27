@@ -143,6 +143,7 @@ describe('the officer link', () => {
       ['DELETE', `nights/${id}`],
       ['POST', `nights/${id}/finish`],
       ['POST', `nights/${id}/google-sheet`],
+      ['PUT', `nights/${id}/notes/someone`],
       ['POST', `nights/${id}/signups`],
       ['PATCH', `nights/${id}/signups/x`],
       ['POST', `nights/${id}/split`],
@@ -422,10 +423,9 @@ describe('the Google Sheet', () => {
     return ok<NightView>('PATCH', `nights/${id}`, { version: nightVersion, status: 'locked' });
   }
 
-  it('gets a tab when a night is locked, and who raided when it is finished', async () => {
+  it('shows the rosters when a night is locked, and who raided when it is finished', async () => {
     expect((await connect()).status).toBe(200);
     const id = await saved();
-    expect(w.tabs.size).toBe(0);
     const locked = await lock(id);
     expect(locked.officer?.google).toMatchObject({ error: null });
     expect(w.tabs.get(id)?.title).toBe('2027-01-05 Test Hyjal');
@@ -444,6 +444,7 @@ describe('the Google Sheet', () => {
       'going',
       '',
       'Test Blade',
+      locked.signups.find((x) => x.name === 'Aldo')?.id,
     ]);
 
     const raid = locked.night.raids[0]?.id ?? '';
@@ -453,6 +454,80 @@ describe('the Google Sheet', () => {
     expect(Object.fromEntries(came)).toEqual({ Aldo: 'yes', Bree: 'no', Cato: 'no' });
   });
 
+  const names = (id: string) => (w.tabs.get(id)?.rows ?? []).slice(1).map((r) => r[3]);
+
+  it('follows an open night, and is only written when something changed', async () => {
+    await connect();
+    const id = await newNight();
+    expect(names(id)).toEqual(['Aldo', 'Bree', 'Cato']);
+    expect(w.tabs.get(id)?.rows[1]?.[0]).toBe('Not in a raid');
+
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    const { rostersVersion } = await ok<NightView>('PUT', `nights/${id}/rosters`, {
+      version: null,
+      rosters,
+    });
+    expect(w.tabs.get(id)?.rows[1]?.[0]).toBe('Raid 1');
+
+    w.tabs.clear();
+    w.clock = new Date(w.clock.getTime() + 61_000);
+    await ok('POST', `nights/${id}/refresh`);
+    expect(w.tabs.size).toBe(0);
+
+    const added = { name: 'Dora', className: 'Mage', spec: 'Fire' };
+    const next = await ok<NightView>('POST', `nights/${id}/signups`, added);
+    expect(names(id)).toContain('Dora');
+    // Writing the tab must not make an officer's unsaved rosters look out of date.
+    expect(next.rostersVersion).toBe(rostersVersion);
+  });
+
+  it('never ends on an older version when two changes meet', async () => {
+    await connect();
+    const id = await newNight();
+    const google = w.services.google;
+    if (!google) throw new Error('Google is missing');
+    const write = google.writeTab;
+    let release = () => {};
+    const held = new Promise<void>((done) => {
+      release = done;
+    });
+    let started = () => {};
+    const writing = new Promise<void>((done) => {
+      started = done;
+    });
+    google.writeTab = async (...args) => {
+      google.writeTab = write;
+      started();
+      await held;
+      return write(...args);
+    };
+    const mage = { className: 'Mage', spec: 'Fire' };
+    const first = ok('POST', `nights/${id}/signups`, { name: 'Dora', ...mage });
+    await writing;
+    await ok('POST', `nights/${id}/signups`, { name: 'Egon', ...mage });
+    expect(names(id)).not.toContain('Egon');
+    release();
+    await first;
+    expect(names(id)).toEqual(expect.arrayContaining(['Dora', 'Egon']));
+  });
+
+  it('follows the coming nights without an open page', async () => {
+    await connect();
+    w.clock = new Date('2027-01-05T12:00:00Z');
+    const id = await newNight();
+    w.tabs.clear();
+    w.event = eventJson([{ n: 9, name: 'Zara' }]);
+    w.clock = new Date(w.clock.getTime() + 61_000);
+    w.services.scheduleKey = 'check';
+    const run = { method: 'POST', path: 'schedule/run', key: null, body: {} };
+    expect((await handle(w.services, { ...run, scheduleKey: 'check' })).status).toBe(200);
+    expect(names(id)).toEqual(['Zara']);
+    w.clock = new Date('2027-01-07T12:00:00Z');
+    w.event = eventJson([]);
+    await handle(w.services, { ...run, scheduleKey: 'check' });
+    expect(names(id)).toEqual(['Zara']);
+  });
+
   it('never stops a night from being locked', async () => {
     await connect();
     const id = await saved();
@@ -460,13 +535,68 @@ describe('the Google Sheet', () => {
     const locked = await lock(id);
     expect(locked.night.status).toBe('locked');
     expect(locked.officer?.google).toMatchObject({
-      writtenAt: null,
       error: 'Google did not answer',
     });
     w.down = false;
     const again = await ok<NightView>('POST', `nights/${id}/google-sheet`, {});
     expect(again.officer?.google?.error).toBeNull();
     expect(w.tabs.has(id)).toBe(true);
+  });
+
+  describe('notes', () => {
+    let id = '';
+    let aldo = '';
+    const inSheet = () => w.tabs.get(id)?.notes ?? {};
+    const onSite = async () => (await see(id)).officer?.notes[aldo];
+    const write = (text: string) => ok('PUT', `nights/${id}/notes/${aldo}`, { text });
+    const refresh = async () => {
+      w.clock = new Date(w.clock.getTime() + 61_000);
+      await ok('POST', `nights/${id}/refresh`);
+    };
+    beforeEach(async () => {
+      await connect();
+      id = await newNight();
+      aldo = (await see(id)).signups.find((x) => x.name === 'Aldo')?.id ?? '';
+    });
+
+    it('go both ways, and the last change wins', async () => {
+      inSheet()[aldo] = 'typed in the sheet';
+      await refresh();
+      expect(await onSite()).toBe('typed in the sheet');
+      await write('changed on the page');
+      expect(inSheet()[aldo]).toBe('changed on the page');
+      inSheet()[aldo] = '';
+      await refresh();
+      expect(await onSite()).toBeUndefined();
+    });
+
+    it('are both kept when each side changed', async () => {
+      await write('first');
+      w.down = true;
+      await write('from the page');
+      w.down = false;
+      inSheet()[aldo] = 'from the sheet';
+      await refresh();
+      expect(await onSite()).toBe('from the sheet | from the page');
+      expect(inSheet()[aldo]).toBe('from the sheet | from the page');
+      await refresh();
+      expect(await onSite()).toBe('from the sheet | from the page');
+    });
+
+    it('stay when their tab is deleted', async () => {
+      await write('keep me');
+      w.tabs.clear();
+      await ok('POST', `nights/${id}/google-sheet`, {});
+      expect(inSheet()[aldo]).toBe('keep me');
+    });
+
+    it('are never sent to raiders', async () => {
+      await write('private words');
+      const { body } = await call('GET', `nights/${id}`, undefined, null);
+      expect(JSON.stringify(body)).not.toContain('private words');
+      const refreshed = await call('POST', `nights/${id}/refresh`, {}, null);
+      expect(JSON.stringify(refreshed.body)).not.toContain('private words');
+    });
   });
 
   it('is only shown to officers', async () => {

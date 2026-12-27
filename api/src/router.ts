@@ -56,7 +56,7 @@ const ROUTES: Route[] = [
     return nights.view(s, id, r.key);
   }),
   route('POST', 'nights/{id}/google-sheet', true, async (s, r, [id = '']) => {
-    await nights.writeToGoogle(s, id);
+    await nights.writeTab(s, id, true);
     return nights.view(s, id, r.key);
   }),
   route('POST', 'nights/{id}/signups', true, async (s, r, [id = '']) => {
@@ -65,6 +65,10 @@ const ROUTES: Route[] = [
   }),
   route('PATCH', 'nights/{id}/signups/{id}', true, async (s, r, [id = '', person = '']) => {
     await nights.correctSignup(s, id, person, r.body);
+    return nights.view(s, id, r.key);
+  }),
+  route('PUT', 'nights/{id}/notes/{id}', true, async (s, r, [id = '', person = '']) => {
+    await nights.saveNote(s, id, person, r.body);
     return nights.view(s, id, r.key);
   }),
   route('POST', 'nights/{id}/split', true, (s, r, [id = '']) => nights.split(s, id, r.body)),
@@ -91,7 +95,10 @@ const ROUTES: Route[] = [
     if (!automatic && !(await nights.checkOfficer(s, r.key))) {
       throw new UserError(401, 'You need the officer link to do that');
     }
-    return schedule.run(s, automatic);
+    const result = await schedule.run(s, automatic);
+    // Posting a raid takes a while, so the last call of the check does this.
+    if (automatic && !result.more) await nights.refreshUpcoming(s);
+    return result;
   }),
   route('POST', 'settings/officer-link', true, (s) => nights.replaceOfficerKey(s)),
 ];

@@ -22,6 +22,7 @@ own Google account, called a service account, which can only open the sheets you
 7. **Connect:** paste the sheet's link on the same page and select **Save Google Sheet**. The page
    says **Connected** when the planner can open it.
 
-Each raid night then gets its own tab when you lock it, and the tab is updated when you finish the
-night. The planner replaces everything in that tab each time, so put your own notes on another tab.
-Deleting a night in the planner leaves its tab in the sheet.
+Each raid night then gets its own tab, which follows its signups, reserves and saved rosters. The
+planner locks its own columns and leaves **Notes** open. Notes also show on the night's page, for
+officers only. As the owner of the sheet you can still edit the locked columns, but the next update
+replaces what you type there. Deleting a night in the planner leaves its tab in the sheet.

@@ -53,8 +53,13 @@ export const Items = ({ reserves }: { reserves: Reserve[] }) => (
   </span>
 );
 
-export function PersonLine(props: { person: Person; gone?: boolean; saved?: string | null }) {
-  const { person, gone, saved } = props;
+export function PersonLine(props: {
+  person: Person;
+  gone?: boolean;
+  saved?: string | null;
+  note?: string;
+}) {
+  const { person, gone, saved, note } = props;
   const other =
     person.character && person.character.toLowerCase() !== person.name.toLowerCase()
       ? person.character
@@ -70,6 +75,7 @@ export function PersonLine(props: { person: Person; gone?: boolean; saved?: stri
       {person.alt && <span className="tag">Alt</span>}
       {saved && <span className="tag bad">Saved to {saved}</span>}
       {status && <span className={status === 'Not coming' ? 'tag bad' : 'tag'}>{status}</span>}
+      {note && <span className="note">{note}</span>}
     </>
   );
 }
@@ -114,6 +120,8 @@ interface Props {
   importantItems: string[];
   /** The other raid a person is saved to this week, if there is one. */
   savedElsewhere: (person: Person) => string | null;
+  /** Officers' notes, by person. */
+  notes: Record<string, string>;
   editable: boolean;
   picked: Picked | null;
   found: string | null;
@@ -159,6 +167,7 @@ export function RaidCard(props: Props) {
                         person={person}
                         gone={gone.has(person.id)}
                         saved={props.savedElsewhere(person)}
+                        note={props.notes[person.id]}
                       />
                       {editable && slot?.pinned && <span className="tag">Pinned</span>}
                     </>

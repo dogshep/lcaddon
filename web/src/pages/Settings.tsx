@@ -28,7 +28,7 @@ function GoogleSheet(props: { settings: SettingsView; onSaved: (s: SettingsView)
       {google.email ? (
         <>
           <p>
-            Each raid night gets its own tab when you lock it, and is updated when you finish it.
+            Each raid night gets its own tab, which follows its signups, reserves and saved rosters.
             Share the sheet with <strong className="name">{google.email}</strong> as an Editor, then
             paste its link here.
           </p>

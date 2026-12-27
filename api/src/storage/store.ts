@@ -10,6 +10,8 @@ export type Kind =
   | 'night'
   | 'signups'
   | 'rosters'
+  | 'tab'
+  | 'notes'
   | 'sheet'
   | 'matches'
   | 'settings'

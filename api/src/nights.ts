@@ -34,7 +34,12 @@ import {
   type Settings,
 } from './auth/officer.ts';
 import { UserError } from './errors.ts';
-import { type GoogleSheets, spreadsheetIdFrom, spreadsheetLink } from './google-sheet.ts';
+import {
+  type GoogleSheets,
+  type NoteChanges,
+  spreadsheetIdFrom,
+  spreadsheetLink,
+} from './google-sheet.ts';
 import type { Fetcher } from './imports/fetch.ts';
 import { eventIdFrom, readEvent } from './imports/raid-helper.ts';
 import { parseReserves, readSheet, sheetIdFrom } from './imports/softres.ts';
@@ -72,9 +77,32 @@ interface RostersRecord {
   lockedSignups: Signup[] | null;
   /** The reserves as they were when the night was finished. */
   finalSheets?: Sheet[];
-  /** How the last write to the Google Sheet went. */
-  google?: { writtenAt: string | null; error: string | null };
 }
+
+/** How the night's tab in the Google Sheet is doing. */
+interface TabRecord {
+  /** Stands for what the tab holds, so an unchanged night is not written again. */
+  written: string | null;
+  writtenAt: string | null;
+  error: string | null;
+  /** Someone is writing until this time. */
+  busyUntil: string | null;
+  /** The night changed while it was being written. */
+  again: boolean;
+}
+
+const NO_TAB: TabRecord = {
+  written: null,
+  writtenAt: null,
+  error: null,
+  busyUntil: null,
+  again: false,
+};
+
+/** By person. `sheet` is what the Google Sheet showed last, which tells which side changed. */
+type NotesRecord = Record<string, { text: string; sheet: string }>;
+
+const TAB_BUSY_MS = 60_000;
 
 const NO_SIGNUPS: SignupsRecord = {
   imported: [],
@@ -167,6 +195,8 @@ export async function view(s: Services, id: string, key: string | null): Promise
     sheets,
     matches,
     saves,
+    tab,
+    notes,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
@@ -174,6 +204,8 @@ export async function view(s: Services, id: string, key: string | null): Promise
     loadSheets(s, night.value),
     s.store.get<Matches>('matches', 'guild'),
     savesFor(s, night.value),
+    s.store.get<TabRecord>('tab', id),
+    s.store.get<NotesRecord>('notes', id),
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
@@ -202,12 +234,17 @@ export async function view(s: Services, id: string, key: string | null): Promise
       ? {
           pairs: settings.pairs,
           settingsVersion,
+          notes: Object.fromEntries(
+            Object.entries(notes?.value ?? {}).flatMap(([person, { text }]) =>
+              text ? [[person, text]] : [],
+            ),
+          ),
           unfinished: await unfinishedBefore(s, night.value),
           google: settings.spreadsheetId
             ? {
                 link: spreadsheetLink(settings.spreadsheetId),
-                writtenAt: rostersRecord?.value.google?.writtenAt ?? null,
-                error: rostersRecord?.value.google?.error ?? null,
+                writtenAt: tab?.value.writtenAt ?? null,
+                error: tab?.value.error ?? null,
               }
             : null,
         }
@@ -313,6 +350,21 @@ export async function refresh(s: Services, id: string, force = false) {
     refreshSignups(s, night, salt),
     ...sheetIds(night).map((sheet) => refreshSheet(s, sheet, salt)),
   ]);
+  await writeTab(s, id);
+}
+
+const UPCOMING_MS = 14 * 24 * 60 * 60_000;
+const RAIDING_MS = 6 * 60 * 60_000;
+
+/** Keeps the Google Sheet current for the coming nights while nobody has their pages open. */
+export async function refreshUpcoming(s: Services) {
+  if (!(await settingsOf(s)).spreadsheetId) return;
+  const now = s.now().getTime();
+  const nights = (await s.store.list<Night>('night')).filter(({ value }) => {
+    const wait = new Date(value.startTime).getTime() - now;
+    return value.status !== 'finished' && wait > -RAIDING_MS && wait < UPCOMING_MS;
+  });
+  await Promise.all(nights.map(({ id }) => refresh(s, id).catch(s.log)));
 }
 
 const Range = z
@@ -422,9 +474,9 @@ export async function change(s: Services, id: string, body: unknown) {
     );
     const empty: RostersRecord = { rosters: NO_ROSTERS, known: [], lockedSignups: null };
     await update(s.store, 'rosters', id, empty, (r) => ({ ...r, lockedSignups: signups }));
-    await writeToGoogle(s, id);
   }
   if (input.raids) await refresh(s, id, true);
+  await writeTab(s, id, next.status === 'locked');
 }
 
 /** Replaces what this night added to the week's saves. */
@@ -466,30 +518,119 @@ export async function finish(s: Services, id: string, body: unknown) {
   }
   await s.store.put('night', id, { ...night, status: 'finished', raided }, version);
   await writeSaves(s, night, entries);
-  await writeToGoogle(s, id);
+  await writeTab(s, id, true);
 }
 
 const TAB_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 
-/** Writes the night to its tab. A problem is saved for the page to show, and stops nothing else. */
-export async function writeToGoogle(s: Services, id: string) {
+/** What the night's tab should hold now. */
+async function tabOf(s: Services, spreadsheetId: string, id: string) {
+  const data = await view(s, id, null);
+  const title = `${TAB_DATE.format(new Date(data.night.startTime))} ${data.night.title}`;
+  const rows = nightRows(data);
+  return { title, rows, print: hash(JSON.stringify([spreadsheetId, title, rows])) };
+}
+
+/** The newer of the two notes, or both when each side changed, so nothing typed is lost. */
+function mergeNote(site: string, last: string, seen: string[]): string {
+  const typed = [...new Set(seen)].filter((x) => x !== last);
+  if (typed.length === 0) return site;
+  const sheet = typed.filter(Boolean).join(' | ');
+  if (site === last || sheet.includes(site)) return sheet;
+  return sheet ? `${sheet} | ${site}` : site;
+}
+
+/** Brings the tab and the notes up to date. Returns what the tab now holds. */
+async function syncTab(s: Services, spreadsheetId: string, id: string, written: string | null) {
+  if (!s.google) throw new UserError(400, 'The Google key is missing in Azure');
+  const seen = new Map<string, string[]>();
+  for (const { id: person, note } of await s.google.readNotes(spreadsheetId, id)) {
+    seen.set(person, [...(seen.get(person) ?? []), note]);
+  }
+  const before = (await s.store.get<NotesRecord>('notes', id))?.value ?? {};
+  const changes: NoteChanges = {};
+  for (const person of new Set([...seen.keys(), ...Object.keys(before)])) {
+    const { text, sheet } = before[person] ?? { text: '', sheet: '' };
+    const inSheet = seen.get(person) ?? [];
+    changes[person] = { seen: inSheet, text: mergeNote(text, sheet, inSheet) };
+  }
+  const tab = await tabOf(s, spreadsheetId, id);
+  const stale = Object.values(changes).some((n) => n.seen.some((x) => x !== n.text));
+  if (written !== tab.print || stale) {
+    await s.google.writeTab(spreadsheetId, id, tab.title, tab.rows, changes);
+  }
+  const isNew = Object.entries(changes).some(([person, { text }]) => {
+    const old = before[person] ?? { text: '', sheet: '' };
+    return old.text !== text || old.sheet !== text;
+  });
+  if (isNew) {
+    await update<NotesRecord>(s.store, 'notes', id, {}, (now) => {
+      const next = { ...now };
+      for (const [person, { text }] of Object.entries(changes)) {
+        const old = now[person]?.text ?? '';
+        // Keep what an officer saved on the page in the meantime. The next round writes it.
+        const kept = old === (before[person]?.text ?? '') ? text : old;
+        next[person] = { text: kept, sheet: text };
+      }
+      return next;
+    });
+  }
+  return tab.print;
+}
+
+/**
+ * Syncs the night's tab with the planner. It writes only if something changed, or always with
+ * `force`. A problem is saved for the page to show, and stops nothing else.
+ */
+export async function writeTab(s: Services, id: string, force = false) {
   const { spreadsheetId } = await settingsOf(s);
   if (!spreadsheetId) return;
-  const data = await view(s, id, null);
-  let error: string | null = null;
+  const until = () => new Date(s.now().getTime() + TAB_BUSY_MS).toISOString();
   try {
-    if (!s.google) throw new UserError(400, 'The Google key is missing in Azure');
-    const title = `${TAB_DATE.format(new Date(data.night.startTime))} ${data.night.title}`;
-    await s.google.writeTab(spreadsheetId, id, title, nightRows(data));
-  } catch (reason) {
-    if (!(reason instanceof UserError)) s.log(reason);
-    error = reason instanceof UserError ? reason.message : 'Writing to Google failed';
+    // One writer at a time, so an older write can never land on top of a newer one.
+    let mine = false;
+    let written: string | null = null;
+    await update<TabRecord>(s.store, 'tab', id, NO_TAB, (r) => {
+      mine = r.busyUntil === null || new Date(r.busyUntil) <= s.now();
+      written = force ? null : r.written;
+      return mine ? { ...r, busyUntil: until(), again: false } : { ...r, again: true };
+    });
+    while (mine) {
+      let error: string | null = null;
+      try {
+        written = await syncTab(s, spreadsheetId, id, written);
+      } catch (reason) {
+        if (!(reason instanceof UserError)) s.log(reason);
+        error = reason instanceof UserError ? reason.message : 'Writing to Google failed';
+        written = null;
+      }
+      await update<TabRecord>(s.store, 'tab', id, NO_TAB, (r) => {
+        mine = r.again && !error;
+        return {
+          written,
+          writtenAt: error ? r.writtenAt : s.now().toISOString(),
+          error,
+          busyUntil: mine ? until() : null,
+          again: false,
+        };
+      });
+    }
+  } catch (error) {
+    s.log(error);
   }
-  const empty: RostersRecord = { rosters: NO_ROSTERS, known: [], lockedSignups: null };
-  await update(s.store, 'rosters', id, empty, (r) => ({
-    ...r,
-    google: { writtenAt: error ? (r.google?.writtenAt ?? null) : s.now().toISOString(), error },
+}
+
+export async function saveNote(s: Services, id: string, person: string, body: unknown) {
+  const { text } = check(z.object({ text: z.string().trim().max(500) }), body);
+  const data = await view(s, id, null);
+  if (![...data.signups, ...data.gone].some((x) => x.id === person)) {
+    throw new UserError(404, 'That person is not on this night');
+  }
+  await update<NotesRecord>(s.store, 'notes', id, {}, (notes) => ({
+    ...notes,
+    [person]: { text, sheet: notes[person]?.sheet ?? '' },
   }));
+  await writeTab(s, id);
 }
 
 export async function remove(s: Services, id: string) {
@@ -497,6 +638,8 @@ export async function remove(s: Services, id: string) {
   await writeSaves(s, night, []);
   await s.store.remove('rosters', id);
   await s.store.remove('signups', id);
+  await s.store.remove('tab', id);
+  await s.store.remove('notes', id);
   await s.store.remove('night', id);
 }
 
@@ -537,6 +680,7 @@ export async function addSignup(s: Services, id: string, body: unknown) {
     };
     return { ...r, manual: [...r.manual, signup] };
   });
+  await writeTab(s, id);
 }
 
 const CorrectionShape = z.union([
@@ -554,6 +698,7 @@ export async function correctSignup(s: Services, id: string, person: string, bod
     const correction = { ...r.corrections[person], ...input };
     return { ...r, corrections: { ...r.corrections, [person]: correction } };
   });
+  await writeTab(s, id);
 }
 
 const RosterInput = z.object({
@@ -618,9 +763,9 @@ export async function saveRosters(s: Services, id: string, body: unknown) {
     rosters,
     known: [...people.values()].filter((x) => placed.has(x.id)),
     lockedSignups: null,
-    ...(current?.value.google ? { google: current.value.google } : {}),
   };
   await s.store.put('rosters', id, next, version);
+  await writeTab(s, id);
 }
 
 export async function pasteSheet(s: Services, id: string, body: unknown) {

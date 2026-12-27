@@ -113,8 +113,9 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 
 **Acceptance Scenarios**:
 
-1. **Given** a connected Google Sheet, **When** an officer locks or finishes a night, **Then** the night's tab lists signups, reserves, final rosters and who raided.
-2. **Given** Google cannot be reached, **When** an officer locks a night, **Then** the lock still works and the page offers to try the sheet again.
+1. **Given** a connected Google Sheet, **When** a night's signups, reserves or saved rosters change, **Then** its tab shows them before the rosters are locked, and who raided once the night is finished.
+2. **Given** a person in a night's tab, **When** an officer writes a note about them in the sheet or on the page, **Then** officers see it in both places, and it stays with that person when rows move.
+3. **Given** Google cannot be reached, **When** an officer locks a night, **Then** the lock still works and the page offers to try the sheet again.
 
 ### Edge Cases
 

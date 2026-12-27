@@ -339,6 +339,13 @@ fieldset.panel legend {
   line-height: 1.35;
 }
 
+.note {
+  width: 100%;
+  font-size: 0.875rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
 .slot .muted {
   font-size: 0.875rem;
 }
@@ -521,6 +528,19 @@ fieldset.panel legend {
   padding: 0.75rem 1rem;
   background: var(--raised);
   border-top: 1px solid var(--accent);
+}
+
+/* One line even on a phone, so the bar hides less of the page. */
+.note-form {
+  flex-wrap: nowrap;
+}
+
+.note-form input {
+  min-width: 0;
+}
+
+.note-form button {
+  white-space: nowrap;
 }
 
 @media (max-width: 40rem) {

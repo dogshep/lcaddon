@@ -7,11 +7,13 @@ interface Props {
   /** One result for each softres.it sheet used tonight. */
   sheets: { id: string; result: MatchResult }[];
   found: string | null;
+  /** Officers' notes, by person. */
+  notes: Record<string, string>;
   onPick?: (id: string) => void;
   onMatch?: (person: string, character: string) => void;
 }
 
-export function Signups({ signups, sheets, found, onPick, onMatch }: Props) {
+export function Signups({ signups, sheets, found, notes, onPick, onMatch }: Props) {
   const reservesOf = (id: string) =>
     sheets.flatMap(({ result }) => result.people.find((p) => p.id === id)?.reserves ?? []);
   const coming = signups.filter((p) => p.status !== 'absent');
@@ -60,11 +62,11 @@ export function Signups({ signups, sheets, found, onPick, onMatch }: Props) {
             <li key={p.id} className={p.id === found ? 'found' : undefined}>
               {onPick ? (
                 <button type="button" className="slot" onClick={() => onPick(p.id)}>
-                  <PersonLine person={p} />
+                  <PersonLine person={p} note={notes[p.id]} />
                 </button>
               ) : (
                 <div className="slot">
-                  <PersonLine person={p} />
+                  <PersonLine person={p} note={notes[p.id]} />
                 </div>
               )}
               {reserves.length > 0 ? (

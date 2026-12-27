@@ -13,9 +13,14 @@ const HEAD = [
   'Signup',
   'Raided',
   'Reserves',
+  'Planner ID',
 ];
+export const PLANNER_COLUMNS = HEAD.length;
 
-/** A heading, one row for each filled roster spot, then one for each person without a spot. */
+/**
+ * A heading, one row for each filled roster spot, then one for each person
+ * without a spot. The last cell says whose row it is.
+ */
 export function nightRows(view: NightView): (string | number)[][] {
   const everyone = [...view.signups, ...view.gone];
   const bySheet = new Map(
@@ -34,6 +39,7 @@ export function nightRows(view: NightView): (string | number)[][] {
       signup?.status ?? '',
       raided,
       entries.flatMap((p) => p.reserves.map((r) => r.item)).join(' | '),
+      id,
     ];
   };
   const placed = new Set<string>();
