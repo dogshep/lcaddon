@@ -49,3 +49,4 @@ FAILED, and tells you what else to try. For a full check:
 3. Turn on Master Looter and open a body with an uncommon item that nobody needs. Then type
    `/lc check give` and a person's full name.
 4. Type `/lc check copy`, press Ctrl+C, and send the text to whoever looks after the addon.
+   The results are also kept in the addon's saved file after you type `/reload` or log out.

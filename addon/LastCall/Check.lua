@@ -2,14 +2,25 @@
 -- Loot is not in the addon yet. These checks show whether it can be built the planned way.
 local _, LC = ...
 
-local Check = { lines = {} }
+local Check = {}
 LC.Check = Check
 
+local MOST_LINES = 200
 local listening = false
+
+-- Kept in the saved file, which the game writes on /reload and logout, so results can be read later
+-- without copying them by hand.
+function Check.lines()
+  local saved = LC.Night.db()
+  saved.check = saved.check or {}
+  return saved.check
+end
 
 local function report(ok, text)
   local line = (ok and "ok: " or "FAILED: ") .. text
-  Check.lines[#Check.lines + 1] = line
+  local lines = Check.lines()
+  lines[#lines + 1] = line
+  if #lines > MOST_LINES then table.remove(lines, 1) end
   print("|cffe8b04aLast Call|r " .. line)
 end
 
@@ -80,7 +91,7 @@ function HEARD.LOOT_OPENED()
 end
 
 local function start()
-  report(true, "game version " .. tostring(select(4, GetBuildInfo())))
+  report(true, ("game version %s, %s"):format(tostring(select(4, GetBuildInfo())), date("%Y-%m-%d %H:%M")))
   for _, path in ipairs(NEEDED) do
     if find(path) == nil then report(false, path .. " is missing") end
   end
@@ -149,6 +160,6 @@ function Check.run(rest)
   local what, who = rest:match("^(%S*)%s*(.-)$")
   if what == "groups" then return groups() end
   if what == "give" and who ~= "" then return give(who) end
-  if what == "copy" then return LC.Window.showText(table.concat(Check.lines, "\n")) end
+  if what == "copy" then return LC.Window.showText(table.concat(Check.lines(), "\n")) end
   start()
 end
