@@ -592,14 +592,11 @@ fieldset.panel legend {
 /* One line even on a phone, so the bar hides less of the page. */
 .note-form {
   flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .note-form input {
   min-width: 0;
-}
-
-.note-form button {
-  white-space: nowrap;
 }
 
 @media (max-width: 40rem) {
