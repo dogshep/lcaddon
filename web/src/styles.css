@@ -462,8 +462,9 @@ fieldset.panel legend {
   display: block;
 }
 
-.loot-check select,
-.loot .raid-form select {
+/* Otherwise a box can be wider than its column and cover the next one. */
+.raid-form select,
+.loot-check select {
   width: 100%;
 }
 
@@ -623,6 +624,16 @@ fieldset.panel legend {
   padding: 0.75rem;
 }
 
+/* Lines up with the boxes beside it, which have a label above them. */
+.raid-form > .check {
+  align-self: end;
+  min-height: 2.75rem;
+}
+
+.raid-form > .problem {
+  grid-column: 1 / -1;
+}
+
 .raid-form .ranges {
   grid-column: 1 / -1;
 }
@@ -736,6 +747,11 @@ fieldset.panel legend {
 
 .note-form input {
   min-width: 0;
+}
+
+/* A text box is otherwise wider than a narrow column. */
+.raid-form > label:not(.check) > input {
+  width: 100%;
 }
 
 @media (max-width: 40rem) {

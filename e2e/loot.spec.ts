@@ -107,8 +107,23 @@ test('an officer corrects loot by hand', async ({ page, isMobile }) => {
 
   const byHand = loot(page).getByText('Add an item by hand');
   await byHand.click();
-  await loot(page).getByLabel('Item').fill('Sample Band');
+  await loot(page).getByLabel('Item').fill('Made-up Thing');
   await loot(page).getByLabel('Winner').selectOption('Bree');
+  // No box may cover the next one.
+  const boxes = await Promise.all(
+    ['Item', 'Winner', 'Off-spec'].map((x) => loot(page).getByLabel(x).boundingBox()),
+  );
+  for (const [i, box] of boxes.slice(0, -1).entries()) {
+    const next = boxes[i + 1];
+    if (!box || !next) throw new Error('The form is not shown');
+    expect(next.x >= box.x + box.width || next.y >= box.y + box.height).toBe(true);
+  }
+  await loot(page).getByRole('button', { name: 'Add item' }).click();
+  await expect(loot(page).getByRole('alert')).toContainText(
+    'does not know the item “Made-up Thing”',
+  );
+  await loot(page).getByLabel('Item').fill('Sample Band');
+  await expect(loot(page).getByRole('alert')).toHaveCount(0);
   await loot(page).getByRole('button', { name: 'Add item' }).click();
   const change = loot(page).getByRole('button', { name: 'Change Sample Band, Bree' });
   await expect(change).toBeVisible();

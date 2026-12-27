@@ -82,7 +82,10 @@ function AwardForm(props: {
         e.preventDefault();
         const itemId = award?.itemId ?? findItem(view, item);
         if (!itemId) {
-          setProblem('Pick an item from the list, or enter its number or Wowhead link.');
+          setProblem(
+            `Nothing was added, because the planner does not know the item “${item.trim()}”. Pick one ` +
+              'from the list that opens as you type, or enter its number or Wowhead link.',
+          );
           return;
         }
         setProblem('');
@@ -120,7 +123,11 @@ function AwardForm(props: {
             list="loot-items"
             placeholder="Name, number or Wowhead link"
             value={item}
-            onChange={(e) => setItem(e.target.value)}
+            aria-invalid={problem !== ''}
+            onChange={(e) => {
+              setItem(e.target.value);
+              setProblem('');
+            }}
           />
           <datalist id="loot-items">
             {[...itemsOf(view).keys()].map((x) => (
@@ -170,8 +177,12 @@ function AwardForm(props: {
           Off-spec
         </label>
       )}
+      {problem && (
+        <p className="problem" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="row ranges">
-        {problem && <p role="alert">{problem}</p>}
         <button type="submit" className="main">
           {award ? 'Save change' : 'Add item'}
         </button>
