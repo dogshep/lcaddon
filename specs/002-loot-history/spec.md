@@ -157,7 +157,7 @@ The guild's Google Sheet gets one **Loot** tab with every award.
 
 ## Assumptions
 
-- Loot is handed out through Gargul, so its history is complete enough to copy after each raid.
+- Loot is handed out through Gargul, so its history is complete enough to copy after each raid. The guild's own addon (004) may later do the same job, and its awards are recorded the same way.
 - History starts with the first night saved in the planner. Older Gargul history is not brought in.
 - Awards only affect which raid people are placed in. Rolls in game stay as they are, and the tool never tells a loot master who should win.
 - Reading loot straight from the game without copying belongs to the in-game addon (004). This feature leaves room for it.
