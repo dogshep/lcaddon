@@ -18,7 +18,7 @@ An officer has saved the rosters. They press **Post rosters to Discord**, check 
 
 **Acceptance Scenarios**:
 
-1. **Given** saved rosters, **When** an officer posts them, **Then** each raid is shown with its time, groups, classes, specs and open pug spots, plus the link to the raid page.
+1. **Given** saved rosters, **When** an officer posts them, **Then** a picture shows each raid with its time, groups, names in class colors, spec icons and open pug spots, and the post links to the raid page.
 2. **Given** rosters that are only saved, **When** nobody presses the button, **Then** nothing is posted.
 3. **Given** unsaved changes, **When** an officer looks at the button, **Then** it is off until they save or discard.
 4. **Given** rosters that are not locked, **When** they are posted, **Then** the post says they may still change.
@@ -45,7 +45,8 @@ The rosters change after posting. The page says so, and one button updates the s
 - The signup is somewhere the webhook can't reach: nothing is posted, and the page says why.
 - Two officers press the button together: one post is made.
 - Discord does not confirm a new post: the page says to look before trying again.
-- The rosters are too long for one post: specs are left out. If that is not enough, nothing is posted and the page says to share the link.
+- A name is too long for its spot: it is cut with three dots.
+- A spec icon can't be loaded: the first letter of the spec stands in for it.
 
 ## Requirements *(mandatory)*
 
@@ -56,6 +57,10 @@ The rosters change after posting. The page says so, and one button updates the s
 - **FR-005**: The webhook's address is only stored in Azure and never sent to a browser, a log or the repository.
 - **FR-006**: Officers' notes and loot reserves are not in the post.
 - **FR-007**: A finished night can't be posted or updated.
+
+- **FR-008**: The rosters are one picture in the guild's look. Empty groups are left out. Shep chose this on 2026-12-27 from three layouts, after finding the first post hard to read.
+- **FR-009**: The preview is the same picture that is posted.
+- **FR-010**: The picture carries the rosters in words for screen readers.
 
 ## Success Criteria *(mandatory)*
 

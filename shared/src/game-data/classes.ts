@@ -52,4 +52,17 @@ export const ALL_SPECS: SpecInfo[] = Object.values(RAID_HELPER_SPECS).sort(
   (a, b) => a.className.localeCompare(b.className) || a.spec.localeCompare(b.spec),
 );
 
+/** The game's own class colors. Priests are slightly gray, so they differ from plain text. */
+export const CLASS_COLORS: Record<ClassName, string> = {
+  Druid: '#ff7c0a',
+  Hunter: '#aad372',
+  Mage: '#3fc7eb',
+  Paladin: '#f48cba',
+  Priest: '#e8e8e8',
+  Rogue: '#fff468',
+  Shaman: '#3d8df5',
+  Warlock: '#9d9ef5',
+  Warrior: '#c69b6d',
+};
+
 export const CLASS_NAMES = [...new Set(ALL_SPECS.map((s) => s.className))];

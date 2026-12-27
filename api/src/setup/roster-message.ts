@@ -13,7 +13,7 @@ export interface PostRecord {
     threadId: string | null;
     link: string;
     at: string;
-    /** Stands for what the message says. */
+    /** Stands for what the message says and shows. */
     print: string;
     siteUrl: string;
   } | null;
@@ -21,10 +21,11 @@ export interface PostRecord {
   busyUntil: string | null;
 }
 
-export const messageOf = (data: NightView, siteUrl: string) =>
-  messageFor(rosterPost(data), `${siteUrl}/night/${data.night.id}`);
-
-export const printOf = (message: unknown) => hash(JSON.stringify(message));
+export function messageOf(data: NightView, siteUrl: string) {
+  const post = rosterPost(data);
+  const message = messageFor(post, `${siteUrl}/night/${data.night.id}`);
+  return { post, message, print: hash(JSON.stringify([message, post])) };
+}
 
 /** What officers see about the post. */
 export async function postState(s: Services, data: NightView): Promise<RosterPostState> {
@@ -36,7 +37,7 @@ export async function postState(s: Services, data: NightView): Promise<RosterPos
         ? {
             at: sent.at,
             link: sent.link,
-            changed: printOf(messageOf(data, sent.siteUrl)) !== sent.print,
+            changed: messageOf(data, sent.siteUrl).print !== sent.print,
           }
         : null,
   };

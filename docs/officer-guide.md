@@ -18,7 +18,7 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    link that is safe to share.
 6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown at
    the top, and nobody moves.
-7. Select **Post rosters to Discord**, check the preview, then **Post rosters**. They appear under
+7. Select **Post rosters to Discord**, check the picture, then **Post rosters**. It appears under
    the night's signup, and nobody is pinged. You can also post before locking, and the post then
    says the rosters may still change.
 8. Raid leaders with the Last Call addon select **Copy for addon**, add any in-game names it asks

@@ -1,12 +1,15 @@
-import { type NightView, placedIds, rosterPost } from '@raid/shared';
-import { useState } from 'react';
+import { type NightView, placedIds, rosterPost, rosterWords } from '@raid/shared';
+import { useEffect, useState } from 'react';
+import { api, messageOf } from '../api.ts';
 import type { Send } from './Tools.tsx';
 
 /** Shows what the rosters will look like in Discord, then posts them or updates the earlier post. */
 export function PostRosters(props: { view: NightView; send: Send; onClose: () => void }) {
   const { view, send, onClose } = props;
   const [busy, setBusy] = useState(false);
-  const { night } = view;
+  const [picture, setPicture] = useState('');
+  const [error, setError] = useState('');
+  const { night, nightVersion, rostersVersion } = view;
   const { ready, sent } = view.officer?.discordPost ?? { ready: false, sent: null };
   const post = rosterPost(view);
   const placed = placedIds(view.rosters);
@@ -14,11 +17,28 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
     (p) => placed.has(p.id),
   );
 
+  // Signups can change too, and with them someone's name or spec.
+  const shown = JSON.stringify([nightVersion, rostersVersion, post]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: draws again when what it shows changes
+  useEffect(() => {
+    if (!ready) return;
+    let current = true;
+    setPicture('');
+    setError('');
+    api<{ png: string }>('GET', `nights/${night.id}/rosters/picture`).then(
+      ({ png }) => current && setPicture(png),
+      (problem) => current && setError(messageOf(problem)),
+    );
+    return () => {
+      current = false;
+    };
+  }, [night.id, ready, shown]);
+
   async function submit() {
     setBusy(true);
     const worked = await send('POST', `nights/${night.id}/rosters/post`, {
-      nightVersion: view.nightVersion,
-      rostersVersion: view.rostersVersion,
+      nightVersion,
+      rostersVersion,
       siteUrl: location.origin,
     });
     setBusy(false);
@@ -66,36 +86,18 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
       )}
       <div className="discord-post">
         <p>
-          <strong>Rosters for {post.title}</strong>
+          <strong>{post.title}</strong>
           <br />
-          {post.status} Find your raid: {location.origin}/night/{night.id}
+          {post.status} <a href={`/night/${night.id}`}>Open the raid page</a>
         </p>
-        {post.raids.map((raid) => (
-          <section key={raid.name} aria-label={`${raid.name} in Discord`}>
-            <h3>{raid.name}</h3>
-            <p>{raid.about}</p>
-            {raid.pugs && <p>Open for pugs: {raid.pugs}</p>}
-            <div className="discord-groups">
-              {raid.groups.map((group) => (
-                <div key={group.name}>
-                  <h4>{group.name}</h4>
-                  <ul>
-                    {group.people.map((p, i) => (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: two people can share a name
-                      <li key={i}>
-                        <strong>{p.name}</strong> {p.spec}
-                      </li>
-                    ))}
-                    {group.open > 0 && <li>{group.open} open</li>}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
+        {picture ? (
+          <img src={`data:image/png;base64,${picture}`} alt={rosterWords(post)} />
+        ) : (
+          <p role={error ? 'alert' : 'status'}>{error || 'Drawing the picture…'}</p>
+        )}
       </div>
       <div className="row">
-        <button type="button" className="main" disabled={busy} onClick={submit}>
+        <button type="button" className="main" disabled={busy || !picture} onClick={submit}>
           {busy ? 'Posting…' : sent ? 'Update post' : 'Post rosters'}
         </button>
         {close}

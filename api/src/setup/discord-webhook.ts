@@ -1,4 +1,4 @@
-import type { RosterPost } from '@raid/shared';
+import { type RosterPost, rosterWords } from '@raid/shared';
 import type { Reply } from './raid-helper-api.ts';
 
 const TIMEOUT_MS = 15_000;
@@ -7,7 +7,19 @@ const TIMEOUT_MS = 15_000;
 export interface DiscordWebhook {
   id: string;
   /** `path` continues the webhook's address. Throws if no reply came back. */
-  call: (method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown) => Promise<Reply>;
+  call: (
+    method: 'GET' | 'POST' | 'PATCH',
+    path: string,
+    body?: unknown,
+    picture?: Uint8Array,
+  ) => Promise<Reply>;
+}
+
+function withPicture(body: unknown, picture: Uint8Array) {
+  const form = new FormData();
+  form.set('payload_json', JSON.stringify(body));
+  form.set('files[0]', new Blob([new Uint8Array(picture)], { type: 'image/png' }), PICTURE);
+  return form;
 }
 
 /** Null while no usable address is saved. */
@@ -24,13 +36,20 @@ export function connectDiscordWebhook(
   if (!id || !token) return null;
   return {
     id,
-    call: async (method, path, body) => {
+    call: async (method, path, body, picture) => {
       const response = await send(`https://discord.com/api/v10/webhooks/${id}/${token}${path}`, {
         method,
         redirect: 'error',
         signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: { 'content-type': 'application/json', 'user-agent': 'guild-raid-planner' },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers: {
+          ...(picture ? {} : { 'content-type': 'application/json' }),
+          'user-agent': 'guild-raid-planner',
+        },
+        body: picture
+          ? withPicture(body, picture)
+          : body === undefined
+            ? undefined
+            : JSON.stringify(body),
       });
       // Officers see parts of the reply, so make sure it can never repeat the secret.
       return {
@@ -42,52 +61,23 @@ export function connectDiscordWebhook(
 }
 
 const SUPPRESS_NOTIFICATIONS = 1 << 12;
-/** Discord counts every title, name and text in the message together. */
-const MAX_EMBED_TEXT = 6000;
-/** The yellow of the guild's sign, as on the site. */
-const COLOR = 0xffd75e;
+/** The longest description Discord takes for a picture. */
+const MAX_WORDS = 1024;
+const PICTURE = 'rosters.png';
 
-/** Shows a name exactly as typed, so it cannot mention anyone, add a link or change the layout. */
+/** Shows a title exactly as typed, so it cannot mention anyone, add a link or change the layout. */
 const plain = (text: string) => text.replace(/\s+/g, ' ').replace(/[\\*_~|`[\]<>@:]/g, '\\$&');
 
-function embedsFor(post: RosterPost, withSpecs: boolean) {
-  return post.raids.map((raid) => ({
-    title: plain(raid.name),
-    description: [raid.about, raid.pugs && `Open for pugs: ${raid.pugs}`]
-      .filter(Boolean)
-      .join('\n'),
-    color: COLOR,
-    fields: raid.groups.map((group) => ({
-      name: group.name,
-      value: [
-        ...group.people.map(
-          ({ name, spec }) => `**${plain(name)}**${withSpecs && spec ? ` ${plain(spec)}` : ''}`,
-        ),
-        ...(group.open > 0 ? [`${group.open} open`] : []),
-      ].join('\n'),
-      inline: true,
-    })),
-  }));
-}
-
-const lengthOf = (embeds: ReturnType<typeof embedsFor>) =>
-  embeds
-    .flatMap((e) => [e.title, e.description, ...e.fields.flatMap((f) => [f.name, f.value])])
-    .reduce((sum, text) => sum + text.length, 0);
-
-/** The message as Discord wants it, or null if it is too long even without specs. */
+/** Everything in the message but the picture itself. */
 export function messageFor(post: RosterPost, link: string) {
-  const embeds = [true, false]
-    .map((withSpecs) => embedsFor(post, withSpecs))
-    .find((e) => lengthOf(e) <= MAX_EMBED_TEXT);
-  return embeds
-    ? {
-        content: `**Rosters for ${plain(post.title)}**\n${post.status} Find your raid: <${link}>`,
-        embeds,
-        // Nobody is pinged, whatever a name or title contains.
-        allowed_mentions: { parse: [] },
-      }
-    : null;
+  return {
+    content: `**${plain(post.title)}**\n${post.status} [Open the raid page](<${link}>)`,
+    // An update must take out what an earlier version of the post had.
+    embeds: [],
+    attachments: [{ id: 0, filename: PICTURE, description: rosterWords(post).slice(0, MAX_WORDS) }],
+    // Nobody is pinged, whatever a title contains.
+    allowed_mentions: { parse: [] },
+  };
 }
 
 /** For a new message only: it arrives without a sound or a pop-up. */

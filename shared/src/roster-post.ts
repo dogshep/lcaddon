@@ -1,16 +1,18 @@
+import { type SpecIcon, specIcon } from './game-data/spec-icons.ts';
 import { matchPeople } from './matching.ts';
 import { raidTime, shortDate } from './schedule.ts';
 import { pugNeeds, raidNotes } from './split/notes.ts';
-import type { Night } from './types.ts';
+import type { ClassName, Night } from './types.ts';
 import type { NightView } from './view.ts';
 
 export interface PostedPerson {
   name: string;
-  /** Such as "Holy Paladin", or null when the signup does not say. */
+  className: ClassName | null;
   spec: string | null;
+  icon: SpecIcon | null;
 }
 
-/** What the rosters look like in Discord, before Discord's own formatting. */
+/** What the rosters look like in Discord, before it is drawn. */
 export interface RosterPost {
   title: string;
   status: string;
@@ -18,6 +20,7 @@ export interface RosterPost {
     name: string;
     about: string;
     pugs: string | null;
+    /** Only groups with someone in them. */
     groups: { name: string; people: PostedPerson[]; open: number }[];
   }[];
 }
@@ -35,7 +38,7 @@ export function rosterPost(
   );
   return {
     title: nightLabel(night),
-    status: night.status === 'open' ? 'These may still change.' : 'These are final.',
+    status: night.status === 'open' ? 'Rosters may still change.' : 'Rosters are final.',
     raids: night.raids.map((raid) => {
       const spots = Array.from({ length: raid.size }, (_, i) =>
         people.get(rosters.slots[raid.id]?.[i]?.id ?? ''),
@@ -53,12 +56,25 @@ export function rosterPost(
             name: `Group ${g + 1}`,
             people: here.map(({ name, spec, className }) => ({
               name,
-              spec: [spec, className].filter(Boolean).join(' ') || null,
+              spec,
+              className,
+              icon: specIcon(className, spec),
             })),
             open: group.length - here.length,
           };
-        }),
+        }).filter((group) => group.people.length > 0),
       };
     }),
   };
 }
+
+/** The same rosters in words, for people who can't see the picture. */
+export const rosterWords = (post: RosterPost) =>
+  post.raids
+    .map((raid) =>
+      [
+        `${raid.name}, ${raid.about}`,
+        ...raid.groups.map((g) => `${g.name}: ${g.people.map((p) => p.name).join(', ')}`),
+      ].join('. '),
+    )
+    .join('. ');

@@ -5,12 +5,16 @@
   "type": "module",
   "main": "dist/index.mjs",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.mjs --external:@azure/functions-core --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\""
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.mjs --external:@azure/functions-core --banner:js=\"import{createRequire as bundleRequire}from'node:module';const require=bundleRequire(import.meta.url);\""
   },
   "dependencies": {
     "@azure/data-tables": "^13.3.2",
     "@azure/functions": "^4.17.1",
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/tilt-neon": "^5.3.1",
     "@raid/shared": "^0.1.0",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "satori": "^0.67.1",
     "zod": "^4.6.7"
   }
 }
