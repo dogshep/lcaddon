@@ -1,4 +1,4 @@
-# lcaddon
+# Last Call Raid Tools
 
 A simple raid planner for one WoW Forever guild. It reads signups from Raid-Helper and soft
 reserves from softres.it, splits people into balanced raids, and shows everything on one page.
