@@ -28,7 +28,7 @@ export interface RosterPost {
     name: string;
     about: string;
     pugs: string | null;
-    /** Only groups with someone in them. */
+    /** Every group of the raid's size, so people see how many are still needed. */
     groups: { name: string; people: RosterPerson[]; open: number }[];
   }[];
 }
@@ -106,7 +106,7 @@ export function rosterPost(view: RosterView): RosterPost {
             people: here.map((p) => ({ ...posted(p), reserved: !missing.has(p.id) })),
             open: group.length - here.length,
           };
-        }).filter((group) => group.people.length > 0),
+        }),
       };
     }),
   };
@@ -123,7 +123,9 @@ export const rosterWords = (post: RosterPost) =>
       const missing = withoutReservesIn(raid);
       return [
         `${raid.name}, ${raid.about}`,
-        ...raid.groups.map((g) => `${g.name}: ${g.people.map((p) => p.name).join(', ')}`),
+        ...raid.groups
+          .filter((g) => g.people.length > 0)
+          .map((g) => `${g.name}: ${g.people.map((p) => p.name).join(', ')}`),
         ...(missing.length > 0 ? [`No soft reserves: ${missing.join(', ')}`] : []),
       ].join('. ');
     })
