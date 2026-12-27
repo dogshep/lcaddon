@@ -31,7 +31,7 @@ After a raid, the officer who handed out loot copies Gargul's export, opens the 
 
 ### User Story 2 - See who won what (Priority: P1)
 
-Raiders see the night's loot on the raid page they already use. Officers open **Loot** and look up a person or an item across all nights.
+Raiders see the night's loot on the raid page they already use. Anyone can open **Loot** and look up a person or an item across all nights.
 
 **Why this priority**: It answers the question the guild asks most, and shows officers whether the records are right.
 
@@ -40,8 +40,8 @@ Raiders see the night's loot on the raid page they already use. Officers open **
 **Acceptance Scenarios**:
 
 1. **Given** saved loot, **When** anyone opens the raid page, **Then** each raid lists its items and winners.
-2. **Given** saved loot, **When** an officer picks a person, **Then** they see everything that person won, on all their characters, newest first.
-3. **Given** saved loot, **When** an officer picks an item, **Then** they see who won it and when.
+2. **Given** saved loot, **When** anyone picks a person, **Then** they see everything that person won, on all their characters, newest first.
+3. **Given** saved loot, **When** anyone picks an item, **Then** they see who won it and when.
 
 ---
 
@@ -102,7 +102,7 @@ The guild's Google Sheet gets one **Loot** tab with every award.
 **Viewing**
 
 - **FR-008**: The raid page MUST list the night's loot for everyone with its link.
-- **FR-009**: Only officers MUST be able to see the history across nights.
+- **FR-009**: Everyone MUST be able to see the history across nights. It MUST NOT give away links to raid nights.
 
 **Splits**
 
@@ -144,5 +144,5 @@ Shep answered the first on 2026-12-27. The others have a suggested answer that t
 | # | Question | Answer |
 | --- | --- | --- |
 | 1 | How should past loot affect splits? | **Decided:** not at all. The planner only records who won what. |
-| 2 | Who sees loot? | Suggested: everyone sees each night's loot on its page. Only officers see the full history. |
+| 2 | Who sees loot? | **Decided** on 2026-12-27: everyone sees all loot, on each night's page and across nights. |
 | 3 | Should loot from before the planner be brought in? | Suggested: no. Start with the first raid in the new year. |

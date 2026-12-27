@@ -63,6 +63,9 @@ export function Home() {
           {error ||
             'To see your raid, open the link an officer posted. Officers use their own link.'}
         </p>
+        <p>
+          <a href="/loot">See who won what</a>
+        </p>
       </main>
     );
   }

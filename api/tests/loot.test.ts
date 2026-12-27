@@ -90,7 +90,6 @@ describe('saving loot', () => {
     const path = `nights/${view.night.id}/loot`;
     const body = { version: null, awards: [] };
     expect((await call('PUT', path, body, null)).status).toBe(401);
-    expect((await call('GET', 'loot', undefined, null)).status).toBe(401);
     const first = await saved(view, [award()]);
     expect((await save(view, [])).status).toBe(409);
     expect((await see(view.night.id)).loot).toEqual(first.loot);
@@ -176,6 +175,18 @@ describe('afterwards', () => {
     const before = await split();
     await saved(view, [award({ personId: aldo, raidId: raids[0] })]);
     expect(await split()).toEqual(before);
+  });
+
+  it('is open to everyone, without the links to raid nights', async () => {
+    await saved(view, [award({ personId: aldo, raidId: raids[0] })]);
+    const { status, body } = await call('GET', 'loot', undefined, null);
+    expect(status).toBe(200);
+    expect(body.awards).toMatchObject([
+      { item: 'Test Blade', raid: 'Raid 1', night: { id: null } },
+    ]);
+    expect(JSON.stringify(body)).not.toContain(view.night.id);
+    const forOfficers = await ok<LootView>('GET', 'loot');
+    expect(forOfficers.awards[0]?.night.id).toBe(view.night.id);
   });
 
   it('lists every night, newest first, with alts under their main', async () => {

@@ -80,8 +80,10 @@ test('an officer records loot from Gargul, and raiders see it', async ({
   const visitor = await asRaider(browser, url);
   await expect(loot(visitor)).toContainText('Practice Sword');
   await expect(loot(visitor).getByRole('button')).toHaveCount(0);
-  await visitor.goto('/loot');
-  await expect(visitor.getByRole('alert')).toContainText('You need an officer link');
+  await loot(visitor).getByRole('link', { name: 'All loot' }).click();
+  await visitor.getByLabel('Item').selectOption('Practice Sword');
+  await expect(visitor.getByRole('main')).toContainText('Aldo');
+  await expect(visitor.getByRole('main').locator('a[href*="/night/"]')).toHaveCount(0);
 
   // The name an officer picked is known on the next night.
   await finishedNight(page, second);

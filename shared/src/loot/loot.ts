@@ -38,7 +38,8 @@ export interface NightLoot {
 
 /** An award with where it is from, for looking across nights. */
 export interface PastAward extends Award {
-  night: { id: string; title: string; startTime: string };
+  /** The id is only sent to officers. */
+  night: { id: string | null; title: string; startTime: string };
   raid: string | null;
 }
 
