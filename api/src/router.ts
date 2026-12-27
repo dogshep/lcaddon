@@ -38,6 +38,8 @@ interface Route {
   method: string;
   path: RegExp;
   run: Handler<Known>;
+  /** Works without an officer link. */
+  open: boolean;
 }
 
 const pattern = (path: string) =>
@@ -47,6 +49,7 @@ const anyone = (method: string, path: string, run: Handler<Known>): Route => ({
   method,
   path: pattern(path),
   run,
+  open: true,
 });
 
 const officer = (method: string, path: string, run: Handler<FromOfficer>): Route => ({
@@ -56,6 +59,7 @@ const officer = (method: string, path: string, run: Handler<FromOfficer>): Route
     if (!r.who) throw new UserError(401, 'You need an officer link to do that');
     return run(s, { ...r, who: r.who }, args);
   },
+  open: false,
 });
 
 const ROUTES: Route[] = [
@@ -130,6 +134,9 @@ const ROUTES: Route[] = [
   officer('DELETE', 'officers/{id}', (s, _r, [id = '']) => officers.remove(s, id)),
   officer('GET', 'activity', (s, r) => activity.list(s, r.query ?? {})),
 ];
+
+/** Every call open to anyone, for the test that keeps this list short. */
+export const OPEN = ROUTES.filter((r) => r.open);
 
 /** Every call that is more than a look, for the test that each one is in the activity log. */
 export const CHANGES = ROUTES.filter((r) => r.method !== 'GET');
