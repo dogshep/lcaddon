@@ -1,0 +1,36 @@
+name: Release
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  release:
+    # Only a merged change whose checks passed goes online.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run release:prepare
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: release/web
+          api_location: release/api
+          skip_app_build: true
+          skip_api_build: true
+        env:
+          # Until the Azure site exists, this step does nothing.
+          SKIP_DEPLOY_ON_MISSING_SECRETS: true
