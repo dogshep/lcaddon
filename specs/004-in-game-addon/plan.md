@@ -87,7 +87,11 @@ addon/LastCallRaids/LootRules.lua # who may roll and who is ahead
 addon/LastCallRaids/LootText.lua # writes the awards
 addon/LastCallRaids/LootShare.lua # keeps copies in the raid the same
 addon/LastCallRaids/Game.lua # every call to the game
-addon/LastCallRaids/Window.lua # the window, with a file per page beside it
+addon/LastCallRaids/Look.lua # colors, buttons and lists in the neon look
+addon/LastCallRaids/RaidPage.lua # the groups, and who is missing
+addon/LastCallRaids/JobsPage.lua # who does what on each boss
+addon/LastCallRaids/Window.lua # the header, tabs and buttons around the pages
+addon/LastCallRaids/Art/ # pictures and the title font (SIL Open Font License)
 addon/LastCallRaids/Main.lua # start, events and commands
 addon/tests/                      # Lua tests
 shared/tests/night-sample.txt     # made-up night that both sides must agree on

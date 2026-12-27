@@ -84,6 +84,13 @@ function Night.whoIs(members)
   end
 end
 
+-- Jobs only carry names, so the class comes from the roster.
+function Night.classOf(person)
+  for _, p in ipairs(Night.raid().people) do
+    if LC.Text.key(p.name) == LC.Text.key(person.name) then return p.class end
+  end
+end
+
 -- Where everyone in the raid should go, for Groups.next.
 function Night.wanted(members)
   local want = {}

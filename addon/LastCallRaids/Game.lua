@@ -117,9 +117,9 @@ function Game.setMasterLooter(name)
 end
 
 local ANSWERS = {
-  ERR_BAD_PLAYER_NAME_S = "not online, or the name is wrong",
-  ERR_DECLINE_GROUP_S = "declined or did not answer",
-  ERR_ALREADY_IN_GROUP_S = "already in a group, or already invited",
+  ERR_BAD_PLAYER_NAME_S = "not online",
+  ERR_DECLINE_GROUP_S = "declined",
+  ERR_ALREADY_IN_GROUP_S = "in a group",
 }
 
 -- What a system message says about an invited person, or nil when it is about something else.

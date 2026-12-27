@@ -23,29 +23,32 @@ Delete that one if you have it.
 4. Choose the raid you are leading.
 5. Select **Invite**. The addon turns the group into a raid once the first person joins. Select it
    again later, and only the people still missing are invited.
-6. Select the **Master Looter** line at the top of the list, then the person who hands out loot. It
+6. Select **Looter** above the groups, then the person who hands out loot. It
    can be anyone in the raid, not only the leader. The game starts a new group with Group Loot, so do
    this after inviting. You can also type `/lc ml` and their full name.
 7. Select **Sort groups**. The game does not allow moves during a fight.
 
 If the rosters or reserves change, copy and paste again.
 
-| The list shows | What it means |
+The window shows the groups the way the planner made them. Point at a person to see their spec and more
+about the note. Select a missing person to invite only them.
+
+| The window shows | What it means |
 | --- | --- |
-| Missing | On the roster, not in the group. The line says if the invite was declined or the person was not online |
-| In the wrong group | Sort groups fixes these |
+| Red | Missing: on the roster, not in the group. The note says if the invite was declined or the person was not online |
+| Yellow, "move to 3" | In the wrong group. **Sort groups** fixes these |
 | Not on the roster | Pugs, or someone on another character. Select them, then the missing person they are |
 | From the bench | Signed up without a spot, and in the group |
-| In place | Nothing to do |
+| No note | In place, nothing to do |
 | Bench | Signed up without a spot. **Invite** asks one of them |
 
-The addon never removes anyone from the raid, and posts in chat only when you select **Post**.
+The addon never removes anyone from the raid, and posts in chat only when you select **Post these jobs to raid chat**.
 
 ## Boss jobs
 
-If the raid has saved boss jobs in the planner, they come along with **Copy night**. Select **Boss jobs**
-at the top of the list to see each boss, who does what, and who is not in the group. **Post** sends that
-boss's jobs to raid chat. When the game does not let addons use chat, a box opens with the text to copy.
+If the raid has saved boss jobs in the planner, they come along with **Copy night**. Open the
+**Boss jobs** tab and select a boss to see who does what, and who is not in the group. **Post these jobs to
+raid chat** sends that boss's jobs. When the game does not let addons use chat, a box opens with the text to copy.
 
 If you change jobs in the planner, save them, then copy and paste the night again.
 
