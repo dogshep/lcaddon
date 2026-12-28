@@ -738,14 +738,11 @@ export function NightPage({ id }: { id: string }) {
                   signedUpAs={signedUpAs}
                   characters={view.characters}
                   backups={(shortages[raid.id] ?? []).map(({ role }) => (
-                    <button
-                      key={role}
-                      type="button"
-                      className="link"
-                      onClick={() => open('backups')}
-                    >
-                      Who could {role === 'tank' ? 'tank' : 'heal'}?
-                    </button>
+                    <Fragment key={role}>
+                      <button type="button" className="link" onClick={() => open('backups')}>
+                        Who could {role === 'tank' ? 'tank' : 'heal'}?
+                      </button>{' '}
+                    </Fragment>
                   ))}
                   editable={editable}
                   onLocked={officer && locked ? setPicked : undefined}
