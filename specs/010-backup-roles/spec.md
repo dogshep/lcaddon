@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-27
 
 **Input**: User description: "We sometimes have people who can do alt roles (e.g. dog shep can tank even though he signs up as DPS). What's the best way to handle that?" Shep then said yes to a "can also play" setting that officers fill in once per person, with the planner suggesting who could switch when a raid is short and an officer deciding.
 
@@ -39,7 +39,8 @@ A raid is short a tank or healer. Its card lists the people who could fill in, a
 4. **Given** a suggestion, **When** nobody presses the button, **Then** nobody's role changes, also when the raids are split again.
 5. **Given** a backup whose switch would cost the raid a needed buff, **When** they are suggested, **Then** the suggestion names the buff.
 6. **Given** a backup in the other raid at that time, or not in a raid, **When** they are suggested, **Then** the suggestion says where they are and that they need to be moved after switching.
-7. **Given** a short raid and no backup who fits, **When** an officer looks at it, **Then** it says that nobody marked as a backup can fill in.
+7. **Given** a short raid and someone elsewhere who already plays the role and can be spared, **When** an officer looks at the raid, **Then** it names them too, so a backup who was just switched is not forgotten.
+8. **Given** a short raid and no backup who fits, **When** an officer looks at it, **Then** it says that nobody marked as a backup can fill in.
 
 ---
 

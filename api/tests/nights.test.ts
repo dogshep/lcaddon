@@ -359,6 +359,33 @@ describe('matching and settings', () => {
     expect((await see(id)).officer?.characters).toEqual({});
   });
 
+  it('remembers who can also tank or heal, for officers only', async () => {
+    const id = await newNight();
+    const bree = (await see(id)).signups[1]?.id ?? '';
+    const put = (className: string, specs: string[]) =>
+      call('PUT', 'backups', { person: bree, className, specs });
+    expect((await put('Paladin', ['Protection'])).status).toBe(200);
+    expect((await put('Druid', ['Guardian', 'Restoration'])).status).toBe(200);
+    const again = await see(await newNight());
+    expect(again.officer?.backups[bree]).toEqual([
+      { className: 'Paladin', spec: 'Protection' },
+      { className: 'Druid', spec: 'Guardian' },
+      { className: 'Druid', spec: 'Restoration' },
+    ]);
+    const open = await call('GET', `nights/${id}`, undefined, null);
+    expect(open.body.officer).toBeNull();
+    expect(JSON.stringify(open.body)).not.toContain('Guardian');
+
+    // Damage specs and specs of another class are not backups.
+    for (const specs of [['Retribution'], ['Guardian'], ['Protection', 'Nonsense']]) {
+      expect((await put('Paladin', specs)).status).toBe(400);
+    }
+    await put('Druid', []);
+    expect((await see(id)).officer?.backups[bree]).toHaveLength(1);
+    await put('Paladin', []);
+    expect((await see(id)).officer?.backups).toEqual({});
+  });
+
   it('uses changed targets for new raids', async () => {
     const { version, targets } = await ok<SettingsView>('GET', 'settings');
     const hyjal = targets['hyjal-summit'];
@@ -456,6 +483,37 @@ describe('mains and alts', () => {
     await ok('PATCH', path, { className: 'Priest', spec: 'Holy' });
     const view = await ok<NightView>('PATCH', path, { alt: true });
     expect(view.signups[2]).toMatchObject({ spec: 'Holy', role: 'healer', alt: true });
+  });
+
+  it('goes back to the signup, also when it changed since', async () => {
+    const id = await newNight();
+    const path = `nights/${id}/signups/${(await see(id)).signups[0]?.id}`;
+    await ok('PATCH', path, { alt: true });
+    const switched = await ok<NightView>('PATCH', path, { className: 'Warrior', spec: 'Arms' });
+    const aldo = switched.signups[0]?.id ?? '';
+    expect(switched.officer?.signedUpAs).toEqual({
+      [aldo]: { className: 'Warrior', spec: 'Protection', role: 'tank' },
+    });
+    w.event = eventJson([{ n: 1, name: 'Aldo', spec: 'Fury' }]);
+    later(61);
+    expect((await ok<NightView>('POST', `nights/${id}/refresh`)).signups[0]?.spec).toBe('Arms');
+    const back = await ok<NightView>('PATCH', path, { original: true });
+    expect(back.signups[0]).toMatchObject({ spec: 'Fury', role: 'melee', alt: true });
+    expect(back.officer?.signedUpAs).toEqual({});
+  });
+
+  it('is not flagged as a change when an officer makes it after locking', async () => {
+    const id = await newNight();
+    const { nightVersion, signups } = await see(id);
+    await ok('PATCH', `nights/${id}`, { version: nightVersion, status: 'locked' });
+    const path = `nights/${id}/signups/${signups[1]?.id}`;
+    const switched = await ok<NightView>('PATCH', path, {
+      className: 'Paladin',
+      spec: 'Protection',
+    });
+    expect(switched.signups[1]?.role).toBe('tank');
+    expect(switched.flags).toEqual([]);
+    expect((await ok<NightView>('PATCH', path, { original: true })).flags).toEqual([]);
   });
 });
 

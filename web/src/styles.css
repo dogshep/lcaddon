@@ -258,6 +258,18 @@ fieldset {
   padding: 1rem;
 }
 
+fieldset.can-play {
+  border: 0;
+  padding: 0;
+}
+
+fieldset.can-play legend {
+  float: left;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
 fieldset.panel legend {
   float: left;
   padding: 0;
@@ -406,6 +418,23 @@ fieldset.panel legend {
 .name {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* Who could fill a role a raid is short of */
+
+.backups {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.backups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.25rem 0;
 }
 
 .tag {

@@ -13,7 +13,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 007 | [Roster posting](../specs/007-roster-posting/spec.md) | Posts saved rosters under the night's signup in Discord | Built. Needs the webhook and a first real post |
 | 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Built. Each officer still has to get their own link |
 | 009 | [Guild home page](../specs/009-guild-home/spec.md) | Opens the site on a page for the whole guild, with upcoming raids, links and a trophy case. The raid tools move to their own page | Built. An officer still has to add the links and trophies |
-| 010 | [Backup tanks and healers](../specs/010-backup-roles/spec.md) | Remembers who can also tank or heal, and suggests who could switch when a raid is short | Planned, waiting for approval |
+| 010 | [Backup tanks and healers](../specs/010-backup-roles/spec.md) | Remembers who can also tank or heal, and suggests who could switch when a raid is short | Built. Officers still have to mark who can tank or heal |
 
 ## Known unknowns
 

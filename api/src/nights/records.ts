@@ -4,6 +4,7 @@ import {
   type Night,
   type Rosters,
   type Sheet,
+  type SignedUpAs,
   type Signup,
 } from '@raid/shared';
 import { UserError } from '../errors.ts';
@@ -69,6 +70,16 @@ export function currentSignups(record: SignupsRecord): Signup[] {
     const spec = fix && ALL_SPECS.find((x) => x.className === fix.className && x.spec === fix.spec);
     return { ...signup, ...spec, ...(fix?.alt === undefined ? {} : { alt: fix.alt }) };
   });
+}
+
+/** What people signed up as, for those whose class or spec an officer changed. */
+export function signedUpAs(record: SignupsRecord): Record<string, SignedUpAs> {
+  const now = new Map(currentSignups(record).map((x) => [x.id, x]));
+  return Object.fromEntries(
+    [...record.imported, ...record.manual]
+      .filter((x) => x.className !== now.get(x.id)?.className || x.spec !== now.get(x.id)?.spec)
+      .map(({ id, className, spec, role }) => [id, { className, spec, role }]),
+  );
 }
 
 export const sheetIds = (night: Night) => [

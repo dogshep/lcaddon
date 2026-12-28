@@ -75,6 +75,7 @@ it('has an entry for every call that changes something', async () => {
   await change('PUT', `nights/${id}/notes/${person}`, { text: 'Brings flasks' });
   await change('PUT', 'matches', { person, character: 'Aldotank' });
   await change('PUT', 'characters', { person, name: 'Aldo Tankard' });
+  await change('PUT', 'backups', { person, className: 'Warrior', specs: ['Protection'] });
   await change('POST', 'sheets/Ab12Cd34/paste', { csv: w.sheet });
   const elsewhere = await change('POST', 'nights', {
     startTime: '2027-01-08T01:00:00.000Z',

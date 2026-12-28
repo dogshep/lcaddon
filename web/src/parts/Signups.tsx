@@ -1,4 +1,4 @@
-import type { MatchResult, Person, Reserve } from '@raid/shared';
+import type { MatchResult, Person, Reserve, SignedUpAs } from '@raid/shared';
 import { useState } from 'react';
 import { plural } from '../format.ts';
 import { PersonLine } from './RaidCard.tsx';
@@ -10,6 +10,8 @@ interface Props {
   found: string | null;
   /** Officers' notes, by person. */
   notes: Record<string, string>;
+  /** What people signed up as whom an officer switched. Empty for raiders. */
+  signedUpAs: Record<string, SignedUpAs>;
   onPick?: (id: string) => void;
   onMatch?: (person: string, character: string) => void;
   /** Only on an open night without a Raid-Helper signup. */
@@ -48,7 +50,8 @@ function Items(props: {
   );
 }
 
-export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddReservers }: Props) {
+export function Signups(props: Props) {
+  const { signups, sheets, found, notes, signedUpAs, onPick, onMatch, onAddReservers } = props;
   const [adding, setAdding] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
   const reservesOf = (id: string) =>
@@ -141,11 +144,11 @@ export function Signups({ signups, sheets, found, notes, onPick, onMatch, onAddR
             <li key={p.id} className={p.id === found ? 'found' : undefined}>
               {onPick ? (
                 <button type="button" className="slot" onClick={() => onPick(p.id)}>
-                  <PersonLine person={p} note={notes[p.id]} />
+                  <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} />
                 </button>
               ) : (
                 <div className="slot">
-                  <PersonLine person={p} note={notes[p.id]} />
+                  <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} />
                 </div>
               )}
               {reserves.length > 0 ? (

@@ -14,10 +14,12 @@ import {
   savedRaid,
   saveState,
   sitOut,
+  whoCouldSwitch,
 } from '@raid/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { raidTime } from '../format.ts';
+import { BackupList } from '../parts/BackupList.tsx';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
 import { JobsCard } from '../parts/JobsCard.tsx';
 import { Loot } from '../parts/Loot.tsx';
@@ -128,6 +130,7 @@ export function NightPage({ id }: { id: string }) {
   const { night } = view;
   const officer = view.officer !== null;
   const notes = view.officer?.notes ?? {};
+  const signedUpAs = view.officer?.signedUpAs ?? {};
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const editable = officer && night.status === 'open';
@@ -146,6 +149,18 @@ export function NightPage({ id }: { id: string }) {
   const savedAnywhere = (person: Person) =>
     night.raids.map((r) => savedRaid(view.saves, person, r)).find((name) => name) ?? null;
   const out = signups.filter((p) => canRaid(p) && !placed.has(p.id));
+
+  const shortages =
+    view.officer && !finished
+      ? whoCouldSwitch({
+          raids: night.raids,
+          people: everyone.list,
+          away: goneIds,
+          rosters,
+          saves: view.saves,
+          backups: view.officer.backups,
+        })
+      : {};
 
   const wanted = find.trim().toLowerCase();
   const found = wanted
@@ -382,6 +397,16 @@ export function NightPage({ id }: { id: string }) {
                 importantItems={view.importantItems}
                 savedElsewhere={(p) => savedElsewhere(p, raid)}
                 notes={notes}
+                signedUpAs={signedUpAs}
+                backups={
+                  <BackupList
+                    nightId={night.id}
+                    raid={raid}
+                    shortages={shortages[raid.id] ?? []}
+                    busy={busy !== ''}
+                    send={send}
+                  />
+                }
                 editable={editable}
                 onLocked={officer && locked ? setPicked : undefined}
                 changes={splitChanges?.moves}
@@ -418,7 +443,12 @@ export function NightPage({ id }: { id: string }) {
                 {out.map((p) => {
                   const line = (
                     <>
-                      <PersonLine person={p} saved={savedAnywhere(p)} note={notes[p.id]} />
+                      <PersonLine
+                        person={p}
+                        saved={savedAnywhere(p)}
+                        note={notes[p.id]}
+                        was={signedUpAs[p.id]}
+                      />
                       {editable && rosters.benched.includes(p.id) && (
                         <span className="tag">Sitting out</span>
                       )}
@@ -468,6 +498,7 @@ export function NightPage({ id }: { id: string }) {
         sheets={everyone.sheets}
         found={found?.id ?? null}
         notes={notes}
+        signedUpAs={signedUpAs}
         onPick={
           officer && !finished
             ? (person) => {

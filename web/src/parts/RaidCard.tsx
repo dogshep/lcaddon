@@ -5,6 +5,7 @@ import {
   type RaidMove,
   type RaidNotes,
   raidNotes,
+  type SignedUpAs,
   type Slots,
 } from '@raid/shared';
 import type { DragEvent, ReactNode } from 'react';
@@ -59,8 +60,10 @@ export function PersonLine(props: {
   gone?: boolean;
   saved?: string | null;
   note?: string;
+  /** Set when an officer changed what they play tonight. */
+  was?: SignedUpAs;
 }) {
-  const { person, gone, saved, note } = props;
+  const { person, gone, saved, note, was } = props;
   const other =
     person.character && person.character.toLowerCase() !== person.name.toLowerCase()
       ? person.character
@@ -73,6 +76,12 @@ export function PersonLine(props: {
         {person.className ? `${person.spec} ${person.className}` : (person.spec ?? 'Class unknown')}
         {other && `, reserved as ${other}`}
       </span>
+      {was && (
+        <span className="tag">
+          Signed up as {was.spec ?? 'an unknown spec'}
+          {was.className !== person.className && ` ${was.className ?? ''}`}
+        </span>
+      )}
       {person.alt && <span className="tag">Alt</span>}
       {saved && <span className="tag bad">Saved to {saved}</span>}
       {status && <span className={status === 'Not coming' ? 'tag bad' : 'tag'}>{status}</span>}
@@ -123,6 +132,8 @@ interface Props {
   savedElsewhere: (person: Person) => string | null;
   /** Officers' notes, by person. */
   notes: Record<string, string>;
+  /** What people signed up as whom an officer switched. Empty for raiders. */
+  signedUpAs: Record<string, SignedUpAs>;
   editable: boolean;
   /** Selects a person while the rosters are locked. Only officers have this. */
   onLocked?: (picked: Picked) => void;
@@ -132,6 +143,8 @@ interface Props {
   found: string | null;
   onSpot: (index: number, id: string | null) => void;
   onDropPerson: (picked: Picked, index: number) => void;
+  /** Who could fill missing roles, shown under the raid's numbers. */
+  backups?: ReactNode;
   /** Shown at the end of the card. */
   children?: ReactNode;
 }
@@ -159,6 +172,7 @@ export function RaidCard(props: Props) {
       ) : (
         <Needs raid={raid} notes={notes} />
       )}
+      {props.backups}
       {(!empty || editable) && (
         <div className="groups">
           {groups.map((g) => (
@@ -177,6 +191,7 @@ export function RaidCard(props: Props) {
                         gone={gone.has(person.id)}
                         saved={props.savedElsewhere(person)}
                         note={props.notes[person.id]}
+                        was={props.signedUpAs[person.id]}
                       />
                       {arrived && (
                         <span className="tag moved">

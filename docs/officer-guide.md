@@ -22,6 +22,7 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
    pinned, so splitting again leaves them there. After **Split again**, a list shows who changed raid,
    who was added and who came out, and those people are marked in the raids until you save or discard.
+   If a raid is short a tank or healer, its card lists [who could switch](#backup-tanks-and-healers).
 5. Select **Save rosters**. Saving posts nothing in Discord. **Copy link for raiders** gives you a
    link that is safe to share.
 6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown at
@@ -33,6 +34,22 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 8. Raid leaders with the Last Call Raids addon select **Copy for addon**, add any in-game names it asks
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
+
+## Backup tanks and healers
+
+Some people sign up as damage but can also tank or heal. Tell the planner once, and it remembers.
+
+1. **Mark them:** select the person on any raid night that isn't finished, and tick what they can play
+   under **Can also play**. Only officers see this. It covers the same character. For another
+   character, add an alt.
+2. **Use them:** when a raid is short, its card lists who could tank or heal. Ask the person, then
+   select **Switch**. It works on locked rosters too. If they are in another raid or in none, move
+   them afterward.
+3. **Undo it:** select the person, then **Back to** the spec they signed up as.
+
+A switch counts for that night only and shows on the page at once, even before you save the rosters.
+The person keeps their spot and their soft reserves. The planner never switches anyone by itself. If
+the rosters are already in Discord, update the post.
 
 ## After the raid
 

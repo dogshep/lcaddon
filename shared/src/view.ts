@@ -1,3 +1,4 @@
+import type { Backups, SignedUpAs } from './backups.ts';
 import type { CharacterNames } from './characters.ts';
 import type { GuildLink } from './home.ts';
 import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
@@ -43,6 +44,10 @@ export interface NightView {
     notes: Record<string, string>;
     /** In-game names officers entered for people on this night. */
     characters: CharacterNames;
+    /** Tank and healer specs people on this night can also play. */
+    backups: Backups;
+    /** What people signed up as whose class or spec an officer changed for tonight. */
+    signedUpAs: Record<string, SignedUpAs>;
     /** Earlier nights this week that share a raid with this one and are not finished. */
     unfinished: NightSummary[];
     /** The guild's Google Sheet, or null while it is not set up. */

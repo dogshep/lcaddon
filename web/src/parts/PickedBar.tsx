@@ -1,9 +1,12 @@
 import {
+  type Backups,
+  backupChoices,
   canRaid,
   type NightView,
   type Person,
   placedIds,
   type Rosters,
+  type SignedUpAs,
   sitOut,
   togglePin,
 } from '@raid/shared';
@@ -43,6 +46,44 @@ function NoteForm(props: {
   );
 }
 
+/** The tank and healer specs a person can fill in with, remembered for every night. */
+function CanPlay(props: {
+  signedUp: SignedUpAs;
+  saved: Backups[string];
+  busy: boolean;
+  onSave: (className: string, specs: string[]) => Promise<boolean>;
+}) {
+  const { signedUp, saved, busy, onSave } = props;
+  // Shows a tick at once, while it is being saved.
+  const [saving, setSaving] = useState<string[] | null>(null);
+  const { className } = signedUp;
+  const choices = backupChoices(signedUp);
+  if (!className || choices.length === 0) return null;
+  const can = saving ?? saved.filter((b) => b.className === className).map((b) => b.spec);
+  async function save(specs: string[]) {
+    setSaving(specs);
+    await onSave(className ?? '', specs);
+    setSaving(null);
+  }
+  return (
+    <fieldset className="row can-play" disabled={busy}>
+      <legend>Can also play</legend>
+      {choices.map(({ spec, role }) => (
+        <label key={spec} className="check">
+          <input
+            type="checkbox"
+            checked={can.includes(spec)}
+            onChange={(e) =>
+              save(e.target.checked ? [...can, spec] : can.filter((x) => x !== spec))
+            }
+          />
+          {spec} ({role})
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 /** What an officer can do with the person they selected. */
 export function PickedBar(props: {
   view: NightView;
@@ -61,6 +102,7 @@ export function PickedBar(props: {
   const editable = night.status === 'open';
   const locked = night.status === 'locked';
   const notes = view.officer?.notes ?? {};
+  const was = view.officer?.signedUpAs[picked.id];
   const placed = placedIds(rosters);
   const pinned =
     picked.raidId === null
@@ -84,6 +126,15 @@ export function PickedBar(props: {
         note={notes[picked.id] ?? ''}
         busy={busy}
         onSave={(text) => send('PUT', `nights/${night.id}/notes/${picked.id}`, { text })}
+      />
+      <CanPlay
+        key={`can ${picked.id}`}
+        signedUp={was ?? person}
+        saved={view.officer?.backups[picked.id] ?? []}
+        busy={busy}
+        onSave={(className, specs) =>
+          send('PUT', 'backups', { person: picked.id, className, specs })
+        }
       />
       <div className="row">
         {editable && picked.raidId !== null && (
@@ -109,6 +160,17 @@ export function PickedBar(props: {
           value={person.className ? `${person.className}/${person.spec}` : ''}
           onChange={(v) => send('PATCH', `nights/${night.id}/signups/${picked.id}`, specOf(v))}
         />
+        {was && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              send('PATCH', `nights/${night.id}/signups/${picked.id}`, { original: true })
+            }
+          >
+            Back to {was.spec ?? 'their signup'}
+          </button>
+        )}
         {!person.altOf && (
           <button
             type="button"
