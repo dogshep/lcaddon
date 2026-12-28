@@ -46,6 +46,8 @@ export interface NightView {
     notes: Record<string, string>;
     /** Tank and healer specs people on this night can also play. */
     backups: Backups;
+    /** People on this night whom splits spread evenly. */
+    anchors: string[];
     /** What people signed up as whose class or spec an officer changed for tonight. */
     signedUpAs: Record<string, SignedUpAs>;
     /** Earlier nights this week that share a raid with this one and are not finished. */

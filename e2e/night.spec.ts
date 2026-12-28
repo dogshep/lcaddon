@@ -231,6 +231,33 @@ test('an officer marks a backup tank and switches them', async ({ page, browser,
   await expect(bar.getByLabel('Protection (tank)')).not.toBeChecked();
 });
 
+test('an officer lists an anchor, and nobody else sees it', async ({ page, browser, isMobile }) => {
+  // Anchors belong to the whole guild, so each run marks someone else.
+  const name = isMobile ? 'Uma' : 'Vito';
+  await planNight(page);
+  const add = page.getByLabel('Person to add as an anchor');
+  const remove = page.getByRole('button', { name: `Remove ${name}` });
+  await expect(add).toBeHidden();
+  await page.getByText('Spread anchors across raids').click();
+  await add.selectOption(name);
+  await page.getByRole('button', { name: 'Add anchor' }).click();
+  await expect(remove).toBeVisible();
+  await expect(add.locator('option', { hasText: name })).toHaveCount(0);
+  await split(page);
+
+  const visitor = await asRaider(browser, page.url());
+  await expect(visitor.locator('.signups')).toContainText(name);
+  await expect(visitor.getByText(/anchor/i)).toHaveCount(0);
+
+  // Another night still knows, and starts with the list closed.
+  await planNight(page);
+  await expect(page.getByText('Officer tools')).toBeVisible();
+  await expect(remove).toBeHidden();
+  await page.getByText('Spread anchors across raids').click();
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+});
+
 test('an officer drags a person out and back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones move people by tapping');
   // Tall enough that nothing has to scroll in the middle of a drag.

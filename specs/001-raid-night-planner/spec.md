@@ -148,7 +148,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 **Splitting**
 
 - **FR-008**: The tool MUST suggest rosters for 10, 20 and 40-player raids, using that raid's fixed size.
-- **FR-009**: The tool MUST weigh goals in this order: weekly raid saves, tank and healer numbers, needed buffs, equal pug spots, spreading loot, keeping friends together, nobody sitting out.
+- **FR-009**: The tool MUST weigh goals in this order: weekly raid saves, tank and healer numbers, needed buffs, equal pug spots, an even mix of roles, spreading anchors ([015](../015-anchors/spec.md)), spreading loot, keeping friends together, nobody sitting out.
 - **FR-010**: When signups fall short, the tool MUST keep the number of open pug spots per raid within one of each other.
 - **FR-011**: The tool MUST spread people who reserved the same item when higher goals allow. Officers MUST be able to mark items, such as tier pieces and weapons, as more important.
 - **FR-012**: The tool MUST list missing roles, missing buffs and contested items for each raid.

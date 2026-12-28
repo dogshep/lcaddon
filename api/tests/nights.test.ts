@@ -1,4 +1,10 @@
-import type { NightView, Rosters, SettingsView } from '@raid/shared';
+import {
+  type ActivityView,
+  type NightView,
+  nightText,
+  type Rosters,
+  type SettingsView,
+} from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handle } from '../src/router.ts';
 import {
@@ -387,6 +393,68 @@ describe('matching and settings', () => {
     expect((await see(id)).officer?.backups[bree]).toHaveLength(1);
     await put('Paladin', []);
     expect((await see(id)).officer?.backups).toEqual({});
+  });
+
+  it('remembers anchors, for officers only', async () => {
+    const id = await newNight();
+    const [aldo = '', bree = ''] = (await see(id)).signups.map((p) => p.id);
+    const put = (person: string, anchor: boolean, key?: string | null) =>
+      call('PUT', 'anchors', { person, anchor }, key);
+    expect((await put(aldo, true, null)).status).toBe(401);
+    // Two officers at once.
+    const replies = await Promise.all([put(aldo, true), put(bree, true)]);
+    expect(replies.map((r) => r.status)).toEqual([200, 200]);
+    const again = await see(await newNight());
+    expect(again.officer?.anchors.sort()).toEqual([aldo, bree].sort());
+    await put(aldo, false);
+    expect((await see(id)).officer?.anchors).toEqual([bree]);
+
+    const { entries } = await ok<ActivityView>('GET', 'activity');
+    const texts = entries.map((x) => x.text).filter((x) => x.includes('anchor'));
+    expect(texts).toEqual(Array(3).fill('changed the anchors'));
+  });
+
+  it('spreads the anchors when splitting', async () => {
+    const mages = Array.from({ length: 24 }, (_, i) => ({ n: i + 1, name: `M${i}`, spec: 'Fire' }));
+    w = world(mages, csv([]));
+    const id = await newNight();
+    const first = async () => {
+      const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+      return Object.values(rosters.slots).map((x) => x.flatMap((slot) => (slot ? [slot.id] : [])));
+    };
+    const pair = (await first())[0]?.slice(0, 2) ?? [];
+    for (const person of pair) await ok('PUT', 'anchors', { person, anchor: true });
+    const now = await first();
+    expect(now.map((raid) => pair.filter((x) => raid.includes(x)).length)).toEqual([1, 1]);
+  });
+
+  it('changes nothing that anyone but an officer gets when there are anchors', async () => {
+    const { version } = await ok<SettingsView>('GET', 'settings');
+    const googleLink = `https://docs.google.com/spreadsheets/d/${'made-up-id'.repeat(4)}/edit`;
+    await ok('PATCH', 'settings', { version, googleLink });
+    const id = await newNight();
+    const rosters = await ok<Rosters>('POST', `nights/${id}/split`);
+    await ok('PUT', `nights/${id}/rosters`, { version: null, rosters });
+    const everything = async () => {
+      await ok('POST', `nights/${id}/google-sheet`);
+      return {
+        raider: await call('GET', `nights/${id}`, undefined, null),
+        refreshed: await call('POST', `nights/${id}/refresh`, {}, null),
+        home: await call('GET', 'home', undefined, null),
+        loot: await call('GET', 'loot', undefined, null),
+        picture: await ok('GET', `nights/${id}/rosters/picture`),
+        addon: nightText(await see(id), {}, w.clock),
+        sheet: [...w.tabs.values()],
+      };
+    };
+    const before = structuredClone(await everything());
+    const people = (await see(id)).signups;
+    for (const { id: person } of people) await ok('PUT', 'anchors', { person, anchor: true });
+    expect((await see(id)).officer?.anchors).toHaveLength(people.length);
+    const after = await everything();
+    expect(after).toEqual(before);
+    expect(after.sheet).not.toHaveLength(0);
+    expect(JSON.stringify(after)).not.toMatch(/anchor/i);
   });
 
   it('uses changed targets for new raids', async () => {

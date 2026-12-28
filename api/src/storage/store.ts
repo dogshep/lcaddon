@@ -19,6 +19,7 @@ export type Kind =
   | 'matches'
   | 'characters'
   | 'backups'
+  | 'anchors'
   | 'loot'
   | 'settings'
   | 'saves'

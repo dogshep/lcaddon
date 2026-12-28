@@ -46,6 +46,22 @@ see who was on those rosters but isn't coming now, and who is new.
 - The button appears once an earlier night has saved rosters. A deleted night no longer shows.
 - Only officers see this, and it changes nothing. Select a date to open that night.
 
+## Anchors
+
+Anchors are people who help carry a raid, such as shot callers and steady healers. **Split into raids**
+gives each raid about the same number, overall and among tanks, healers and damage.
+
+1. On a raid night's page, open **Spread anchors across raids** under **Officer tools**.
+2. Pick a person and select **Add anchor**. The planner remembers them for every night.
+3. Four to eight anchors for two raids is about right. If everyone is one, it does almost nothing.
+
+Tank and healer numbers, buffs and an even mix of roles come first, and spreading loot comes after.
+Being an anchor never decides who gets a spot. Someone who comes on an alt doesn't count that night.
+On Thursday, people still stay in their Tuesday raid.
+
+Only officers see the list. Nothing on the raids, in the Google Sheet or in Discord shows who is on it.
+The activity log says that the anchors changed, but not who. Close the list before you share your screen.
+
 ## Backup tanks and healers
 
 Some people sign up as damage but can also tank or heal. Tell the planner once, and it remembers.

@@ -19,6 +19,7 @@ import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import { writeTab } from './google-tab.ts';
 import {
+  type AnchorsRecord,
   currentSignups,
   getNight,
   loadSheets,
@@ -242,4 +243,18 @@ export async function saveBackups(s: Job, body: unknown) {
       ? `noted that ${who} can also play ${specs.map((x) => x.spec).join(' and ')} ${input.className}`
       : `noted that ${who} has no backup role as a ${input.className}`,
   );
+}
+
+/** Adds or removes someone whom splits spread evenly. */
+export async function saveAnchor(s: Job, body: unknown) {
+  const { person, anchor } = check(
+    z.object({ person: z.string().min(1).max(64), anchor: z.boolean() }),
+    body,
+  );
+  await update<AnchorsRecord>(s.store, 'anchors', 'guild', {}, (saved) => {
+    const { [person]: _was, ...others } = saved;
+    return anchor ? { ...others, [person]: true } : others;
+  });
+  // Without a name, so the log never shows that someone was taken off.
+  s.did('changed the anchors');
 }

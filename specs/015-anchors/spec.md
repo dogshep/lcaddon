@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft, waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-28
 
 **Input**: Shep: "a way to have autosplit give weights to better players without making it obvious that a single player is worse than another". Shep liked the idea of anchors: officers mark only the people who help carry a raid, and splits spread them evenly.
 

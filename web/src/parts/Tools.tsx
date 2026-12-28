@@ -158,6 +158,59 @@ function Pairs({ view, send }: { view: NightView; send: Send }) {
   );
 }
 
+/** Lists only who is marked. Nothing else on the page shows it, as officers may share their screen. */
+function Anchors({ view, send }: { view: NightView; send: Send }) {
+  const [person, setPerson] = useState('');
+  const marked = view.officer?.anchors ?? [];
+  const names = new Map([...view.gone, ...view.signups].map((p) => [p.id, p.name]));
+  const save = (id: string, anchor: boolean) => send('PUT', 'anchors', { person: id, anchor });
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (await save(person, true)) setPerson('');
+  }
+  return (
+    <div className="stack">
+      <p className="muted">
+        Anchors help carry a raid, such as shot callers and steady healers. Splits share them out
+        evenly. Only officers see this list.
+      </p>
+      <ul>
+        {marked.map((id) => (
+          <li key={id} className="row">
+            {names.get(id)}
+            <button
+              type="button"
+              className="quiet"
+              aria-label={`Remove ${names.get(id)}`}
+              onClick={() => save(id, false)}
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form className="row" onSubmit={submit}>
+        <select
+          required
+          aria-label="Person to add as an anchor"
+          value={person}
+          onChange={(e) => setPerson(e.target.value)}
+        >
+          <option value="">Person</option>
+          {view.signups
+            .filter((p) => !p.altOf && !marked.includes(p.id))
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+        </select>
+        <button type="submit">Add anchor</button>
+      </form>
+    </div>
+  );
+}
+
 function EditRaids({ view, send }: { view: NightView; send: Send }) {
   const [title, setTitle] = useState(view.night.title);
   const [raids, setRaids] = useState<RaidDraft[]>(() =>
@@ -300,6 +353,10 @@ export function Tools({ view, send }: { view: NightView; send: Send }) {
           <details>
             <summary>Keep people together or apart</summary>
             <Pairs view={view} send={send} />
+          </details>
+          <details>
+            <summary>Spread anchors across raids</summary>
+            <Anchors view={view} send={send} />
           </details>
           <details>
             <summary>Change raids, links and role numbers</summary>

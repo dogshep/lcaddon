@@ -4,6 +4,9 @@ import { bringsBuff, isImportant } from './notes.ts';
 
 const ROLES: Role[] = ['tank', 'healer', 'melee', 'ranged'];
 
+/** How much further apart the raids are than an uneven number makes them. */
+const gap = (counts: number[]) => Math.max(0, Math.max(...counts) - Math.min(...counts) - 1);
+
 /** Lower is better, and an earlier number always outweighs every later one. */
 export type Score = number[];
 
@@ -28,6 +31,16 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       weights.set(r.itemId, isImportant(r.item, rules.importantItems) ? 3 : 1);
     }
   }
+  // An alt may be weaker than the main, so it doesn't count.
+  const anchors = people.flatMap((p, i) =>
+    rules.anchors.includes(p.id) && !p.alt ? [{ i, role: p.role }] : [],
+  );
+  const kinds: ((role: Role | null) => boolean)[] = [
+    () => true,
+    (role) => role === 'tank',
+    (role) => role === 'healer',
+    (role) => role === 'melee' || role === 'ranged',
+  ];
   const index = new Map(people.map((p, i) => [p.id, i]));
   const pairs = rules.pairs.flatMap((pair) => {
     const a = index.get(pair.a);
@@ -63,14 +76,17 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       });
       for (const [id, n] of wanted) loot += ((n * (n - 1)) / 2) * (weights.get(id) ?? 1);
     });
-    const uneven = perRole.reduce(
-      (sum, row) => sum + Math.max(0, Math.max(...row) - Math.min(...row) - 1),
-      0,
-    );
+    const uneven = perRole.reduce((sum, row) => sum + gap(row), 0);
+    const anchored = kinds.reduce((sum, is) => {
+      const counts = raids.map(
+        (_, r) => anchors.filter((a) => home[a.i] === r && is(a.role)).length,
+      );
+      return sum + gap(counts);
+    }, 0);
     const broken = pairs.filter(
       ({ a, b, together }) =>
         home[a] !== -1 && home[b] !== -1 && (home[a] === home[b]) !== together,
     ).length;
-    return [roles, missing, uneven, loot, broken];
+    return [roles, missing, uneven, anchored, loot, broken];
   };
 }
