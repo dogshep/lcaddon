@@ -90,6 +90,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
   const here = new Set(signups.map((x) => x.id));
   const gone = (rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id));
   const known = new Set([...here, ...gone.map((x) => x.id)]);
+  const cameToo = new Set(Object.values(night.value.raided ?? {}).flat());
   const data: NightView = {
     night: night.value,
     nightVersion: night.version,
@@ -100,6 +101,9 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     rosters: rostersRecord?.value.rosters ?? NO_ROSTERS,
     rostersVersion: rostersRecord?.version ?? null,
     gone,
+    filledIn: (rostersRecord?.value.filledIn ?? []).filter(
+      (x) => cameToo.has(x.id) && !known.has(x.id),
+    ),
     flags:
       night.value.status === 'locked'
         ? flagsSince(rostersRecord?.value.lockedSignups ?? null, signups)
@@ -165,6 +169,13 @@ const summary = ({ id, title, startTime, status, raids }: Night): NightSummary =
 async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
   const week = await s.store.get<SaveEntry[]>('saves', weekOf(night.startTime));
   return (week?.value ?? []).filter((x) => x.nightId !== night.id);
+}
+
+/** What people without an officer link get. Who raided and who didn't is for officers. */
+export async function publicView(s: Services, id: string): Promise<NightView> {
+  const { filledIn: _, night, ...data } = await view(s, id, false);
+  const { raided: __, ...shown } = night;
+  return { ...data, night: shown };
 }
 
 function unfinishedBefore(night: Night, nights: Night[]): NightSummary[] {

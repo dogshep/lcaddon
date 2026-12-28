@@ -76,6 +76,7 @@ export function RaidToolsPage() {
         <nav className="links">
           <a href="/schedule">Weekly raids</a>
           <a href="/loot">Loot</a>
+          <a href="/attendance">Attendance</a>
           <a href="/jobs">Job lists</a>
           <a href="/activity">Activity</a>
           <a href="/settings">Settings</a>

@@ -2,6 +2,7 @@ import '@fontsource/tilt-neon/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { saveOfficerKey } from './api.ts';
 import { ActivityPage } from './pages/Activity.tsx';
+import { AttendancePage } from './pages/Attendance.tsx';
 import { HelpPage } from './pages/Help.tsx';
 import { Home } from './pages/Home.tsx';
 import { JobListsPage } from './pages/JobLists.tsx';
@@ -18,6 +19,7 @@ const nightId = location.pathname.match(/^\/night\/([^/]+)/)?.[1];
 function innerPage() {
   const [, first] = location.pathname.split('/');
   if (first === 'activity') return <ActivityPage />;
+  if (first === 'attendance') return <AttendancePage />;
   if (first === 'loot') return <LootPage />;
   if (first === 'jobs') return <JobListsPage />;
   if (first === 'schedule') return <SchedulePage />;

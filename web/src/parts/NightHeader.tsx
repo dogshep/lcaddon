@@ -146,6 +146,7 @@ export function NightHeader(props: {
           disabled: busy !== '',
           onSelect: () => props.onStatus('open'),
         },
+        finished && { label: 'Correct who raided', onSelect: () => props.onForm('finish') },
         finished && {
           label: 'Reopen night',
           disabled: busy !== '',

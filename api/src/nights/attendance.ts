@@ -1,0 +1,77 @@
+import {
+  type AttendanceView,
+  attendance,
+  type CharacterNames,
+  type KnownPerson,
+  type Night,
+  type NightRecord,
+  RAID_TYPES,
+  type Signup,
+} from '@raid/shared';
+import type { Services } from '../services.ts';
+import {
+  currentSignups,
+  NO_ROSTERS,
+  NO_SIGNUPS,
+  type RostersRecord,
+  type SignupsRecord,
+} from './records.ts';
+
+/** Everyone the planner has seen on any night, as they last signed up. */
+export async function everyoneSeen(s: Services): Promise<Map<string, Signup>> {
+  const [nights, signups] = await Promise.all([
+    s.store.list<Night>('night'),
+    s.store.list<SignupsRecord>('signups'),
+  ]);
+  const startOf = new Map(nights.map((n) => [n.id, n.value.startTime]));
+  const oldestFirst = signups.sort((a, b) =>
+    (startOf.get(a.id) ?? '').localeCompare(startOf.get(b.id) ?? ''),
+  );
+  return new Map(oldestFirst.flatMap((x) => currentSignups(x.value).map((p) => [p.id, p])));
+}
+
+/** For picking someone who filled in without signing up. */
+export async function knownPeople(s: Services): Promise<KnownPerson[]> {
+  return [...(await everyoneSeen(s)).values()]
+    .map(({ id, name, className, spec }) => ({ id, name, className, spec }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Only for officers. `raid` is the kind of raid to count, or missing for all of them. */
+export async function attendanceView(
+  s: Services,
+  query: Record<string, string>,
+): Promise<AttendanceView> {
+  const [nights, signups, rosters, characters] = await Promise.all([
+    s.store.list<Night>('night'),
+    s.store.list<SignupsRecord>('signups'),
+    s.store.list<RostersRecord>('rosters'),
+    s.store.get<CharacterNames>('characters', 'guild'),
+  ]);
+  const signupsOf = new Map(signups.map((x) => [x.id, x.value]));
+  const rostersOf = new Map(rosters.map((x) => [x.id, x.value]));
+  const finished = nights.map((n) => n.value).filter((n) => n.status === 'finished');
+  const records = finished.map((night): NightRecord => {
+    const saved = rostersOf.get(night.id);
+    return {
+      night,
+      signups: currentSignups(signupsOf.get(night.id) ?? NO_SIGNUPS),
+      rosters: saved?.rosters ?? NO_ROSTERS,
+      known: saved?.known ?? [],
+      filledIn: saved?.filledIn ?? [],
+      lockedSignups: saved?.lockedSignups ?? [],
+      sheets: saved?.finalSheets ?? [],
+    };
+  });
+  const types = new Set(finished.flatMap((n) => n.raids.map((r) => r.typeId)));
+  const now = s.now().toISOString();
+  return {
+    ...attendance(records, characters?.value ?? {}, query.raid || null),
+    unfinished: nights
+      .map((n) => n.value)
+      .filter((n) => n.status !== 'finished' && n.startTime < now)
+      .sort((a, b) => b.startTime.localeCompare(a.startTime))
+      .map(({ id, title, startTime }) => ({ id, title, startTime })),
+    raidTypes: RAID_TYPES.map((t) => t.id).filter((id) => types.has(id)),
+  };
+}

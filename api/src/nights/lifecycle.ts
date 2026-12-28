@@ -1,4 +1,4 @@
-import { type Night, type SaveEntry, saveFor, weekOf } from '@raid/shared';
+import { type Night, playerOf, type SaveEntry, type Signup, saveFor, weekOf } from '@raid/shared';
 import { z } from 'zod';
 import { playerId } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
@@ -6,6 +6,7 @@ import { eventIdFrom, readEvent } from '../imports/raid-helper.ts';
 import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update, VersionConflict } from '../storage/store.ts';
+import { everyoneSeen } from './attendance.ts';
 import { writeTab } from './google-tab.ts';
 import { writeLootTab } from './loot.ts';
 import { buildRaids, newNightId, RaidInput } from './raids.ts';
@@ -139,42 +140,97 @@ const FinishShape = z.object({
   raided: z.record(z.string(), z.array(z.string()).max(40)),
 });
 
-/** Records who raided, so the week's later nights keep them in the same raid. */
+/** What an officer changed about who raided on a night that was already finished. */
+function corrections(night: Night, raided: Record<string, string[]>, name: (id: string) => string) {
+  const parts = night.raids.flatMap((raid) => {
+    const before = night.raided?.[raid.id] ?? [];
+    const after = raided[raid.id] ?? [];
+    const list = (ids: string[]) => ids.map(name).join(', ');
+    const added = after.filter((id) => !before.includes(id));
+    const removed = before.filter((id) => !after.includes(id));
+    return [
+      added.length > 0 && `added ${list(added)} to ${raid.name}`,
+      removed.length > 0 && `removed ${list(removed)} from ${raid.name}`,
+    ].filter(Boolean);
+  });
+  return parts.length > 0 ? `corrected who raided: ${parts.join('; ')}` : null;
+}
+
+/**
+ * Records who raided, so the week's later nights keep them in the same raid. Sending it again for a
+ * finished night corrects that and nothing else.
+ */
 export async function finish(s: Job, id: string, body: unknown) {
-  const { version, raided } = check(FinishShape, body);
+  const { version, raided: sent } = check(FinishShape, body);
   const { value: night, version: current } = await getNight(s, id);
   if (version !== current) throw new VersionConflict();
   if (night.status === 'open') throw new UserError(409, 'Lock the rosters first');
+  const raided = Object.fromEntries(night.raids.map((r) => [r.id, [...new Set(sent[r.id])]]));
   const saved = await s.store.get<RostersRecord>('rosters', id);
   const signups = (await s.store.get<SignupsRecord>('signups', id))?.value ?? NO_SIGNUPS;
   const people = new Map(
-    [...(saved?.value.known ?? []), ...currentSignups(signups)].map((x) => [x.id, x]),
+    [
+      ...(saved?.value.filledIn ?? []),
+      ...(saved?.value.known ?? []),
+      ...currentSignups(signups),
+    ].map((x) => [x.id, x]),
   );
-  const missed: string[] = [];
-  const entries = night.raids.flatMap((raid) => {
-    const placed = new Set(saved?.value.rosters.slots[raid.id]?.map((x) => x?.id));
-    for (const personId of placed) {
-      if (personId && !raided[raid.id]?.includes(personId)) {
-        missed.push(people.get(personId)?.name ?? 'someone');
-      }
+  const strangers = Object.values(raided)
+    .flat()
+    .filter((x) => !people.has(x));
+  if (strangers.length > 0) {
+    const earlier = await everyoneSeen(s);
+    for (const x of strangers) {
+      const person = earlier.get(x);
+      if (!person)
+        throw new UserError(400, 'Someone who raided is not known here. Pick them again');
+      people.set(x, { ...person, status: 'going' });
     }
-    return (raided[raid.id] ?? []).map((personId) => {
-      const person = people.get(personId);
-      if (!person || !placed.has(personId)) {
-        throw new UserError(400, 'Someone who raided is not on that roster');
+  }
+  const nameOf = (x: string) => people.get(x)?.name ?? 'someone';
+  const missed: string[] = [];
+  const filledIn = new Map<string, Signup>();
+  const filledNames: string[] = [];
+  const busy = new Set<string>();
+  const entries = night.raids.flatMap((raid) => {
+    const placed = new Set(saved?.value.rosters.slots[raid.id]?.flatMap((x) => (x ? [x.id] : [])));
+    const came = raided[raid.id] ?? [];
+    for (const x of placed) if (!came.includes(x)) missed.push(nameOf(x));
+    return came.flatMap((x) => {
+      const person = people.get(x);
+      if (!person) return [];
+      const place = `${raid.startTime}/${playerOf(person)}`;
+      if (busy.has(place)) {
+        throw new UserError(400, `${person.name} can only be in one raid at a time. Clear one`);
       }
-      return saveFor(person, raid, id);
+      busy.add(place);
+      if (!placed.has(x)) {
+        filledIn.set(x, person);
+        filledNames.push(`${person.name} (${raid.name})`);
+      }
+      return [saveFor(person, raid, id)];
     });
   });
-  if (saved) {
-    const finalSheets = await loadSheets(s, night);
-    await s.store.put('rosters', id, { ...saved.value, finalSheets }, saved.version);
-  }
+  const correcting = night.status === 'finished';
+  const record: RostersRecord = {
+    ...(saved?.value ?? { rosters: NO_ROSTERS, known: [], lockedSignups: null }),
+    filledIn: [...filledIn.values()],
+  };
+  // The sheet may have moved on to a later night since this one was finished.
+  if (!correcting || !record.finalSheets) record.finalSheets = await loadSheets(s, night);
+  await s.store.put('rosters', id, record, saved?.version ?? null);
   await s.store.put('night', id, { ...night, status: 'finished', raided }, version);
-  s.did(
-    `finished the night${missed.length > 0 ? `; marked as not raiding: ${missed.join(', ')}` : ''}`,
-    night,
-  );
+  if (correcting) {
+    const changes = corrections(night, raided, nameOf);
+    if (changes) s.did(changes, night);
+  } else {
+    const parts = [
+      'finished the night',
+      missed.length > 0 && `marked as not raiding: ${missed.join(', ')}`,
+      filledNames.length > 0 && `filled in: ${filledNames.join(', ')}`,
+    ];
+    s.did(parts.filter(Boolean).join('; '), night);
+  }
   await writeSaves(s, night, entries);
   await writeTab(s, id, true);
 }

@@ -24,6 +24,8 @@ export interface NightView {
   rostersVersion: string | null;
   /** People on a roster who are no longer signed up. */
   gone: Signup[];
+  /** People who only filled in, once the night is finished. Like `night.raided`, only for officers. */
+  filledIn?: Signup[];
   /** What changed in Raid-Helper since the rosters were locked. */
   flags: Flag[];
   matches: Matches;

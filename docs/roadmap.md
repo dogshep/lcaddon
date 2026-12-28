@@ -20,7 +20,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 014 | [Shorter raid page](../specs/014-raid-page-layout/spec.md) | Keeps rosters in view, with one box below that switches between reserves, signups, boss jobs and loot | Parts 1 and 2 of 3 built. The last part moved to 016 |
 | 015 | [Anchors](../specs/015-anchors/spec.md) | Spreads the people who help carry a raid evenly when a night is split. Only officers see who they are | Built. Officers still have to choose the anchors |
 | 016 | [A raid page that stays still](../specs/016-still-raid-page/spec.md) | Rosters on the left and one list on the right, with nothing that moves. Tabs on a phone | Built |
-| 017 | [Attendance](../specs/017-attendance/spec.md) | Shows officers who raided, was benched or was absent on each night | Planned. Waiting for Shep's approval |
+| 017 | [Attendance](../specs/017-attendance/spec.md) | Shows officers who raided, was benched or was absent on each night | Built. Needs its first finished real night. Reading the addon comes later |
 
 ## Known unknowns
 

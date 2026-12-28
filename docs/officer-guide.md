@@ -121,9 +121,14 @@ minutes. People who aren't coming are not counted.
 
 ## After the raid
 
-Select **Finish night** and clear anyone who did not kill a boss. This keeps each Tuesday group in
-the same raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
+Select **Finish night** and clear anyone who did not kill a boss. If someone filled in, pick them under
+**Someone filled in** in the raid they joined and select **Add**. For a new person who isn't in the
+list, first use **More > Add a person or an alt by hand**. This keeps each Tuesday group in the same
+raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
 on Thursday continues Raid 1 from Tuesday.
+
+To fix a mistake later, select **More > Correct who raided** on the finished night. Its rosters,
+reserves and loot stay as they were.
 
 Each night gets its own tab in the guild's Google Sheet as soon as you create it. The tab follows the
 signups, reserves and saved rosters while a night page is open, and about once an hour otherwise if
@@ -138,6 +143,31 @@ next update replaces anything typed there.
 open **Details** and use **Save note**. Only officers see notes on the page. The newest change wins, and if both
 places changed since the last update, both notes are kept. A note stays with the person when their
 row moves. A finished night stops reading the sheet.
+
+## Attendance
+
+**Raid tools > Attendance** shows how often each person raided, was benched and was absent. Only
+officers can see it, and it never changes a split.
+
+- **Raided:** you left them ticked in **Finish night**, or added them as a fill-in.
+- **Absent:** they had a spot but didn't raid, signed up as absent, or cancelled after the rosters were
+  locked.
+- **Benched:** they signed up and got no spot, or an officer benched them.
+- **A dash:** they didn't sign up, only said maybe, or removed their signup early. It isn't counted.
+
+Select a name to see the reason for each night, or a column title to sort. An alt counts for the main,
+and two raids on one night count once. People seen on only one night, such as pugs, are hidden until
+you tick **Show people seen once**.
+
+- **Finish every night.** The page lists nights that started and aren't finished, because they don't count
+  yet. Deleting a night removes it here too.
+- **Signups made elsewhere:** for a night without a Raid-Helper signup, the planner can't know who
+  declined. Only people who were on the roster, raided or were benched by an officer are counted.
+- **Someone has two rows:** this can happen when you add a person by hand. Use their full in-game name,
+  and the planner joins them if it knows that name.
+
+Raid-Helper keeps its own attendance too. It goes by signups, so it doesn't know who you benched here
+or who didn't show up.
 
 ## Loot
 

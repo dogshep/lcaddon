@@ -1624,3 +1624,192 @@ main.night {
 .warrior {
   color: #c69b6d;
 }
+
+/* Attendance */
+
+.who-raided {
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.who-raided .checks {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+}
+
+.fill-in {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.fill-in label {
+  flex: 0 1 18rem;
+  min-width: 0;
+}
+
+main.attendance {
+  max-width: 70rem;
+}
+
+.attendance table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.attendance th,
+.attendance td {
+  padding: 0.35rem 0.25rem;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: center;
+}
+
+.attendance thead th {
+  border: 0;
+  vertical-align: bottom;
+}
+
+.attendance tr > :first-child {
+  text-align: left;
+}
+
+.attendance thead .night a {
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.attendance thead .night span {
+  display: block;
+  white-space: nowrap;
+}
+
+.attendance .name {
+  padding: 0.25rem 0;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.attended {
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 0.1rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.attended.raided {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.attended.benched {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.attended.absent {
+  border: 1px dashed var(--muted);
+}
+
+.attended .mark,
+.attendance .unit {
+  display: none;
+}
+
+.attendance .reasons td {
+  border: 0;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  padding: 0.2rem 0;
+}
+
+/* The same table as a list: the name, the counts, then a small mark for each night. */
+@container (max-width: 52rem) {
+  .attendance table,
+  .attendance thead,
+  .attendance tbody {
+    display: block;
+  }
+
+  .attendance thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .attendance .night {
+    order: 1;
+  }
+
+  .attendance thead .night {
+    display: none;
+  }
+
+  .attendance thead .sort {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--line);
+  }
+
+  .attendance thead .sort.on {
+    border-color: var(--accent);
+  }
+
+  .attendance tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.3rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .attendance th,
+  .attendance td {
+    padding: 0;
+    border: 0;
+  }
+
+  .attendance tbody th {
+    flex: 1 1 100%;
+  }
+
+  .attendance .count {
+    margin-right: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Starts a new line for the nights. */
+  .attendance tbody tr:not(.reasons)::after {
+    content: "";
+    flex: 1 1 100%;
+  }
+
+  .attendance .unit,
+  .attended .mark {
+    display: inline;
+  }
+
+  .attended {
+    width: 1.9rem;
+    padding: 0.1rem 0;
+    text-align: center;
+  }
+
+  .attended .word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .attendance tbody .reasons {
+    border: 0;
+    padding-top: 0;
+  }
+}

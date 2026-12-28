@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-28
 
 **Input**: An officer asked whether Raid-Helper's attendance would still work, and said that "tracking who's in raid vs benched vs absent might be useful at some point". Shep: "Yes lets plan that out".
 
@@ -73,6 +73,7 @@ Each player gets one result per finished night. The first line that fits wins.
 
 ### Edge Cases
 
+- With one or two finished nights, everyone is shown, because seeing someone once means little then.
 - Someone signs up in Discord one night and is added by hand on another: they share a row if the name added by hand is exactly the in-game name the planner knows for one other person. Otherwise they have two rows. The page never guesses.
 - A test night was finished: deleting the night removes it here too.
 - An unfinished night in the future isn't mentioned.

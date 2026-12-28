@@ -68,12 +68,14 @@ const isTime = (at: string) => at.length > 10;
 export const awardDay = (at: string) => (isTime(at) ? easternDate(at) : at);
 
 /**
- * Where the winner may have won it: the raids whose roster has them, or every raid for a pug,
+ * Where the winner may have won it: the raids whose roster has them or where they raided, or every raid for a pug,
  * a late stand-in or an item nobody won.
  */
 export function raidsOf(view: Pick<LootNight, 'night' | 'rosters'>, personId: string | null) {
-  const own = view.night.raids.filter((r) =>
-    view.rosters.slots[r.id]?.some((slot) => slot && slot.id === personId),
+  const own = view.night.raids.filter(
+    (r) =>
+      view.rosters.slots[r.id]?.some((slot) => slot && slot.id === personId) ||
+      view.night.raided?.[r.id]?.some((id) => id === personId),
   );
   return own.length > 0 ? own : view.night.raids;
 }

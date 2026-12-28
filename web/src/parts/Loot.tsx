@@ -21,7 +21,9 @@ const PUG = 'pug';
 const NOBODY = 'nobody';
 
 const peopleOf = (view: NightView) =>
-  [...view.signups, ...view.gone].sort((a, b) => a.name.localeCompare(b.name));
+  [...view.signups, ...view.gone, ...(view.filledIn ?? [])].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
 
 /** The in-game name if anyone told us, or else the signup name. */
 function characterOf(view: NightView, id: string): string {
