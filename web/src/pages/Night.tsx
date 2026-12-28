@@ -65,13 +65,15 @@ const REFRESH_MS = 60_000;
 
 /** Wide enough for the rosters and a list next to each other. styles.css has the same width. */
 const wideScreen = matchMedia('(min-width: 62.5rem)');
-const useWide = () =>
+/** People are dragged with a mouse, so there a click must never move anyone. A finger can't drag. */
+const mouse = matchMedia('(pointer: fine)');
+const useMedia = (media: MediaQueryList) =>
   useSyncExternalStore(
     (changed) => {
-      wideScreen.addEventListener('change', changed);
-      return () => wideScreen.removeEventListener('change', changed);
+      media.addEventListener('change', changed);
+      return () => media.removeEventListener('change', changed);
     },
-    () => wideScreen.matches,
+    () => media.matches,
   );
 
 /** What can take the lists' place until it is closed. */
@@ -100,7 +102,8 @@ export function NightPage({ id }: { id: string }) {
   const [you, setYou] = useState(readYou);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const wide = useWide();
+  const wide = useMedia(wideScreen);
+  const hasMouse = useMedia(mouse);
   const [side, setSide] = useState<SideName | null>(null);
   /** False while an officer looks at a list, with what they opened kept as it was. */
   const [sideShown, setSideShown] = useState(false);
@@ -612,7 +615,11 @@ export function NightPage({ id }: { id: string }) {
         return [
           <>
             <strong>{pickedPerson?.name}</strong>:{' '}
-            {locked ? 'Rosters are locked.' : 'Choose a spot to move them to.'}
+            {locked
+              ? 'Rosters are locked.'
+              : hasMouse
+                ? 'Drag them to move them.'
+                : 'Choose a spot to move them to.'}
           </>,
           <Fragment key="person">
             {locked && (
@@ -800,9 +807,9 @@ export function NightPage({ id }: { id: string }) {
                   changes={splitChanges?.moves}
                   picked={picked}
                   found={found?.id ?? null}
-                  onSpot={(index, person) => {
-                    if (picked && picked.id !== person) place(picked, raid, index);
-                    else if (picked) setPicked(null);
+                  onSpot={(index, person, clicked) => {
+                    if (picked?.id === person) setPicked(null);
+                    else if (picked && !(hasMouse && clicked)) place(picked, raid, index);
                     else if (person) setPicked({ id: person, raidId: raid.id });
                   }}
                   onDropPerson={(p, index) => place(p, raid, index)}

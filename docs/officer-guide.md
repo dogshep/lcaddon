@@ -44,7 +44,8 @@ above them stays where it is.
    everyone who wants it. To look up one item, use the [Soft reserves table](#soft-reserves-table).
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs and the pugs to
    look for. **Reserves** shows who wants the same item in each raid.
-4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
+4. To move someone, drag them. Clicking only selects a person and never moves anyone. On a phone, tap
+   them and then tap a spot. People you move to another raid are
    pinned, so splitting again leaves them there. After **Split again**, a list on the right shows who
    changed raid, who was added and who came out. On a phone, open it with the notices button. Those
    people are also marked in the raids until you save or discard.

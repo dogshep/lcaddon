@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { fromMore, openDetails, showList, showRaid, showRaidOf, signIn } from './setup.ts';
+import { fromMore, moveTo, openDetails, showList, showRaid, showRaidOf, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
@@ -96,18 +96,32 @@ test('the Last Call title goes to the home page', async ({ page, browser }) => {
   await expect(visitor.getByRole('link', { name: 'Raid tools' })).toHaveCount(0);
 });
 
-test('an officer moves a person by tapping, then locks', async ({ page, browser }) => {
+test('an officer moves a person without dragging, then locks', async ({
+  page,
+  browser,
+  isMobile,
+}) => {
   await planNight(page);
   await split(page);
   const from = await showRaidOf(page, 'Aldo');
   const to = 3 - from;
   await raid(page, from).getByRole('button', { name: /^Aldo/ }).click();
+  if (!isMobile) {
+    // With a mouse, clicking an open spot or another name moves nobody.
+    await raid(page, to)
+      .getByRole('button', { name: /^Open spot/ })
+      .last()
+      .click();
+    await expect(page.getByRole('toolbar', { name: 'Change Aldo' })).toBeVisible();
+    await raid(page, to).locator('.groups .slot').first().click();
+    await expect(page.getByRole('toolbar', { name: 'Change Aldo' })).toHaveCount(0);
+    await expect(page.getByRole('toolbar')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
+    await raid(page, from).getByRole('button', { name: /^Aldo/ }).click();
+  }
   // On a phone the other raid isn't on screen yet, and he stays selected.
   await showRaid(page, to);
-  await raid(page, to)
-    .getByRole('button', { name: /^Open spot/ })
-    .last()
-    .click();
+  await moveTo(raid(page, to));
   await expect(raid(page, to).getByRole('button', { name: /^Aldo/ })).toContainText('Pinned');
   await expect(raid(page, to)).toContainText('15 of 20');
   await showRaid(page, from);
@@ -127,7 +141,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await raid(page, to).getByRole('button', { name: /^Aldo/ }).click();
   await expect(bar).toContainText('Rosters are locked.');
   await bar.getByRole('button', { name: 'Unlock' }).click();
-  await expect(bar).toContainText('Choose a spot to move them to.');
+  await expect(bar).toContainText(/Choose a spot|Drag them/);
   await bar.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Lock rosters', exact: true }).click();
   await expect(page.getByText('Rosters are final.')).toBeVisible();
@@ -419,10 +433,7 @@ test('Thursday keeps the people who raided on Tuesday together', async ({ page, 
 
   const [other, home] = before[0]?.includes('Bree') ? [2, 1] : [1, 2];
   await raid(page, home).getByRole('button', { name: /^Bree/ }).click();
-  await raid(page, other)
-    .getByRole('button', { name: /^Open spot/ })
-    .last()
-    .click();
+  await moveTo(raid(page, other));
   await expect(raid(page, other).getByRole('button', { name: /^Bree/ })).toContainText(
     `Saved to Raid ${home}`,
   );

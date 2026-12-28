@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export async function signIn(page: Page) {
   await page.goto('/officer#key=browser-test');
@@ -57,4 +57,11 @@ export async function showRaidOf(page: Page, name: string): Promise<number> {
   const n = Number((await spot.getAttribute('aria-label'))?.replace('Raid ', ''));
   await showRaid(page, n);
   return n;
+}
+
+/** Moves the selected person to a raid's last open spot: a tap, or the keyboard beside a mouse. */
+export async function moveTo(raid: Locator) {
+  const spot = raid.getByRole('button', { name: /^Open spot/ }).last();
+  const mouse = await raid.page().evaluate(() => matchMedia('(pointer: fine)').matches);
+  await (mouse ? spot.press('Enter') : spot.click());
 }
