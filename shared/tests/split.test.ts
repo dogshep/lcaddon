@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type Person, pugNeeds, raidNotes, splitNight } from '../src/index.ts';
+import {
+  type Person,
+  pugNeeds,
+  type Rosters,
+  raidNotes,
+  type SaveEntry,
+  saveFor,
+  splitNight,
+} from '../src/index.ts';
 import { crowd, EMPTY, ids, NO_RULES, raid, reserve, twoHyjals } from './people.ts';
 
 const members = (people: Person[], list: string[]) => people.filter((p) => list.includes(p.id));
@@ -57,7 +65,7 @@ describe('splitting two 20-player raids', () => {
     a?.reserves.push(reserve(1, 'Boots of the Sentinel'), reserve(2, 'Plain Ring'));
     b?.reserves.push(reserve(1, 'Boots of the Sentinel'), reserve(3, 'Plain Cloak'));
     c?.reserves.push(reserve(2, 'Plain Ring'), reserve(3, 'Plain Cloak'));
-    const rules = { importantItems: ['of the sentinel'], pairs: [] };
+    const rules = { importantItems: ['of the sentinel'], pairs: [], anchors: [] };
     const result = splitNight(twoHyjals(), () => people, EMPTY, rules);
     expect(ids(result, 'r1').includes(a?.id ?? '')).not.toBe(
       ids(result, 'r1').includes(b?.id ?? ''),
@@ -127,7 +135,7 @@ describe('splitting two 20-player raids', () => {
   it('follows keep-together and keep-apart pairs', () => {
     const people = crowd({ tank: 4, healer: 8, melee: 10, ranged: 10 });
     const rules = {
-      importantItems: [],
+      ...NO_RULES,
       pairs: [
         { a: 'melee-0', b: 'melee-1', kind: 'together' as const },
         { a: 'ranged-0', b: 'ranged-1', kind: 'apart' as const },
@@ -161,6 +169,98 @@ describe('splitting two 20-player raids', () => {
     const started = performance.now();
     splitNight(twoHyjals(), () => people, EMPTY, NO_RULES);
     expect(performance.now() - started).toBeLessThan(10_000);
+  });
+});
+
+describe('spreading anchors', () => {
+  const split = (people: Person[], anchors: string[], current = EMPTY, saves: SaveEntry[] = []) =>
+    splitNight(twoHyjals(), () => people, current, { ...NO_RULES, anchors }, saves);
+  /** How many of these people are in each raid. */
+  const inRaids = (result: Rosters, who: string[]) =>
+    ['r1', 'r2'].map((r) => ids(result, r).filter((id) => who.includes(id)).length);
+  const night = () => crowd({ tank: 4, healer: 8, melee: 8, ranged: 8 });
+  /** Pairs who end up together unless something spreads them. */
+  const together = (role: string, n: number) => {
+    const first = ids(split(night(), []), 'r1').filter((id) => id.startsWith(role));
+    return first.slice(0, n);
+  };
+
+  it('shares them evenly, in total and by role', () => {
+    const tanks = together('tank', 2);
+    const healers = together('healer', 2);
+    const damage = together('melee', 4);
+    const everyone = [...tanks, ...healers, ...damage];
+    expect(everyone).toHaveLength(8);
+    const result = split(night(), everyone);
+    expect(inRaids(result, everyone)).toEqual([4, 4]);
+    expect(inRaids(result, tanks)).toEqual([1, 1]);
+    expect(inRaids(result, healers)).toEqual([1, 1]);
+    expect(inRaids(result, damage)).toEqual([2, 2]);
+  });
+
+  it('evens out the total when every role has an odd number', () => {
+    const odd = [...together('tank', 1), ...together('healer', 1)];
+    expect(inRaids(split(night(), odd), odd)).toEqual([1, 1]);
+  });
+
+  /** Two people whom loot alone puts in one raid, as each competes with the same two others. */
+  const PAIR = ['ranged-0', 'ranged-1'];
+  const lootNight = () => {
+    const people = night();
+    const wants = {
+      'ranged-0': [1, 2],
+      'ranged-1': [3, 4],
+      'ranged-2': [1, 3],
+      'ranged-3': [2, 4],
+    };
+    for (const [id, items] of Object.entries(wants)) {
+      people.find((p) => p.id === id)?.reserves.push(...items.map((i) => reserve(i)));
+    }
+    return people;
+  };
+
+  it('comes before loot', () => {
+    expect(inRaids(split(lootNight(), []), PAIR)).toContain(2);
+    expect(inRaids(split(lootNight(), PAIR), PAIR)).toEqual([1, 1]);
+  });
+
+  it('comes after tank numbers', () => {
+    const people = night();
+    const damage = ['melee-0', 'melee-1', 'melee-2', 'melee-3'];
+    const tanks = people.filter((p) => p.role === 'tank').map((p) => p.id);
+    // One tank fewer beside the pinned anchors would even out the anchors.
+    const current = { slots: { r1: damage.map((id) => ({ id, pinned: true })) }, benched: [] };
+    expect(inRaids(split(people, [...damage, ...tanks], current), tanks)).toEqual([2, 2]);
+  });
+
+  it('works around people who are pinned or saved', () => {
+    const [a = '', b = ''] = together('melee', 2);
+    const others = together('ranged', 2);
+    const current = { slots: { r1: [{ id: a, pinned: true }] }, benched: [] };
+    const people = night();
+    const saved = people.find((p) => p.id === b) as Person;
+    const [first] = twoHyjals();
+    if (!first) throw new Error('No raid');
+    const result = split(people, [a, b, ...others], current, [saveFor(saved, first, 'tue')]);
+    expect(ids(result, 'r1')).toEqual(expect.arrayContaining([a, b]));
+    expect(inRaids(result, others)).toEqual([0, 2]);
+  });
+
+  it('leaves out alts', () => {
+    const people = lootNight().map((p) => (PAIR.includes(p.id) ? { ...p, alt: true } : p));
+    expect(inRaids(split(people, PAIR), PAIR)).toContain(2);
+  });
+
+  it('gives nobody a spot they would not have had', () => {
+    const people = crowd({ tank: 5, healer: 10, melee: 15, ranged: 15 });
+    const placed = (anchors: string[]) => {
+      const result = split(people, anchors);
+      return [...ids(result, 'r1'), ...ids(result, 'r2')].sort();
+    };
+    const without = placed([]);
+    const out = people.filter((p) => !without.includes(p.id)).map((p) => p.id);
+    expect(out).toHaveLength(5);
+    expect(placed(out)).toEqual(without);
   });
 });
 

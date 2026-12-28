@@ -18,6 +18,7 @@ import { earlierNights } from './earlier.ts';
 import type { TabRecord } from './google-tab.ts';
 import { jobsFor } from './jobs.ts';
 import {
+  type AnchorsRecord,
   currentSignups,
   getNight,
   type LootRecord,
@@ -64,6 +65,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     notes,
     characters,
     backups,
+    anchors,
     loot,
     lootTab,
     jobs,
@@ -78,6 +80,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     s.store.get<NotesRecord>('notes', id),
     s.store.get<CharacterNames>('characters', 'guild'),
     officer ? s.store.get<Backups>('backups', 'guild') : null,
+    officer ? s.store.get<AnchorsRecord>('anchors', 'guild') : null,
     s.store.get<LootRecord>('loot', id),
     officer ? s.store.get<TabRecord>('tab', 'loot') : null,
     jobsFor(s, night.value, officer),
@@ -132,6 +135,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
       backups: Object.fromEntries(
         Object.entries(backups?.value ?? {}).filter(([person]) => known.has(person)),
       ),
+      anchors: Object.keys(anchors?.value ?? {}).filter((person) => known.has(person)),
       signedUpAs: signedUpAs(record),
       unfinished: unfinishedBefore(night.value, nights),
       hasEarlier: (await earlierNights(s, night.value, nights, 1)).length > 0,

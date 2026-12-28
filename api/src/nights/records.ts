@@ -49,6 +49,9 @@ export interface LootRecord {
 /** By person. `sheet` is what the Google Sheet showed last, which tells which side changed. */
 export type NotesRecord = Record<string, { text: string; sheet: string }>;
 
+/** Everyone in the guild who helps carry a raid, by person. Only officers may ever receive it. */
+export type AnchorsRecord = Record<string, true>;
+
 export const emptySheet = (id: string): Sheet => ({
   id,
   reserves: [],

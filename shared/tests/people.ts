@@ -8,7 +8,7 @@ import {
   type Rosters,
 } from '../src/index.ts';
 
-export const NO_RULES = { importantItems: [], pairs: [] };
+export const NO_RULES = { importantItems: [], pairs: [], anchors: [] };
 export const EMPTY: Rosters = { slots: {}, benched: [] };
 export const START = '2027-01-06T01:00:00.000Z';
 

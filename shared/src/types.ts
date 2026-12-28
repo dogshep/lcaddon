@@ -110,6 +110,8 @@ export interface SplitRules {
   /** Text to look for in item names, such as "of the Sentinel". */
   importantItems: string[];
   pairs: Pair[];
+  /** People who help carry a raid, to spread evenly. */
+  anchors: string[];
 }
 
 /** Signups that belong to one player, who can only be in one place at a time. */

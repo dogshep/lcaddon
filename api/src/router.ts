@@ -138,6 +138,7 @@ const ROUTES: Route[] = [
   officer('PUT', 'matches', (s, r) => people.saveMatch(s, r.body)),
   officer('PUT', 'characters', (s, r) => people.saveCharacter(s, r.body)),
   officer('PUT', 'backups', (s, r) => people.saveBackups(s, r.body)),
+  officer('PUT', 'anchors', (s, r) => people.saveAnchor(s, r.body)),
   officer('GET', 'trophies', (s) => loadTrophies(s)),
   officer('PUT', 'trophies', (s, r) => saveTrophies(s, r.body)),
   officer('GET', 'settings', (s) => settings.getSettings(s)),

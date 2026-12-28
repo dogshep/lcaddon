@@ -17,6 +17,7 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `POST /sheets/{id}/paste` | Officers | Loads reserves from a pasted CSV |
 | `PUT /matches` | Officers | Saves a signup and character match |
 | `PUT /backups` | Officers | Saves the tank and healer specs a person can also play ([010](../../010-backup-roles/plan.md)) |
+| `PUT /anchors` | Officers | Adds or removes someone whom splits spread evenly ([015](../../015-anchors/plan.md)) |
 | `POST /nights/{id}/split` | Officers | Returns a suggestion without saving it |
 | `PUT /nights/{id}/rosters` | Officers | Saves rosters, bench and pins |
 | `POST /nights/{id}/finish` | Officers | Confirms who raided and writes weekly saves |

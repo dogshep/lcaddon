@@ -13,6 +13,7 @@ import { check } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
 import { writeTab } from './google-tab.ts';
 import {
+  type AnchorsRecord,
   currentSignups,
   getNight,
   NO_ROSTERS,
@@ -34,7 +35,11 @@ const RostersShape = z.object({ version: z.string().nullable(), rosters: RosterI
 /** Suggests rosters without saving. Pins come from the officer's page, saved or not. */
 export async function split(s: Services, id: string, body: unknown): Promise<Rosters> {
   const sent = check(z.object({ rosters: RosterInput }).optional(), body);
-  const [data, settings] = await Promise.all([view(s, id, false), settingsOf(s)]);
+  const [data, settings, anchors] = await Promise.all([
+    view(s, id, false),
+    settingsOf(s),
+    s.store.get<AnchorsRecord>('anchors', 'guild'),
+  ]);
   if (data.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const peopleFor = (raid: Raid) => {
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
@@ -44,7 +49,7 @@ export async function split(s: Services, id: string, body: unknown): Promise<Ros
     data.night.raids,
     peopleFor,
     sent?.rosters ?? data.rosters,
-    settings,
+    { ...settings, anchors: Object.keys(anchors?.value ?? {}) },
     data.saves,
   );
 }
