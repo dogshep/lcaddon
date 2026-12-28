@@ -2,6 +2,10 @@ import { GUILD_ZONE as ZONE } from '@raid/shared';
 
 export { raidTime } from '@raid/shared';
 
+/** People in alphabetical order, for lists to pick from. */
+export const byName = <T extends { name: string }>(people: T[]): T[] =>
+  [...people].sort((a, b) => a.name.localeCompare(b.name));
+
 export const raidDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', {
     timeZone: ZONE,

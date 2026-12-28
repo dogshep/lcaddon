@@ -8,7 +8,7 @@ import {
   type SignedUpAs,
 } from '@raid/shared';
 import { useState } from 'react';
-import { plural } from '../format.ts';
+import { byName, plural } from '../format.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 import { PersonLine } from './RaidCard.tsx';
 
@@ -142,7 +142,7 @@ export function Signups(props: Props) {
                     onChange={(e) => onMatch(e.target.value, u.character)}
                   >
                     <option value="">Who is this?</option>
-                    {without.map((p) => (
+                    {byName(without).map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
                       </option>
