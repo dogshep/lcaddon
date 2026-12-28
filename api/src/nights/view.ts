@@ -1,4 +1,5 @@
 import {
+  type Backups,
   type CharacterNames,
   type Flag,
   type Matches,
@@ -25,6 +26,7 @@ import {
   type NotesRecord,
   type RostersRecord,
   type SignupsRecord,
+  signedUpAs,
 } from './records.ts';
 
 function flagsSince(before: Signup[] | null, now: Signup[]): Flag[] {
@@ -60,6 +62,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     tab,
     notes,
     characters,
+    backups,
     loot,
     lootTab,
     jobs,
@@ -73,6 +76,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     s.store.get<TabRecord>('tab', id),
     s.store.get<NotesRecord>('notes', id),
     officer ? s.store.get<CharacterNames>('characters', 'guild') : null,
+    officer ? s.store.get<Backups>('backups', 'guild') : null,
     s.store.get<LootRecord>('loot', id),
     officer ? s.store.get<TabRecord>('tab', 'loot') : null,
     jobsFor(s, night.value, officer),
@@ -119,6 +123,10 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
       characters: Object.fromEntries(
         Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
       ),
+      backups: Object.fromEntries(
+        Object.entries(backups?.value ?? {}).filter(([person]) => known.has(person)),
+      ),
+      signedUpAs: signedUpAs(record),
       unfinished: await unfinishedBefore(s, night.value),
       google: settings.spreadsheetId
         ? {

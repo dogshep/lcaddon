@@ -1,5 +1,7 @@
 import {
   ALL_SPECS,
+  type Backups,
+  backupSpecs,
   type CharacterNames,
   CLASS_NAMES,
   characterKey,
@@ -16,7 +18,15 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import { writeTab } from './google-tab.ts';
-import { currentSignups, getNight, loadSheets, NO_SIGNUPS, type SignupsRecord } from './records.ts';
+import {
+  currentSignups,
+  getNight,
+  loadSheets,
+  NO_ROSTERS,
+  NO_SIGNUPS,
+  type RostersRecord,
+  type SignupsRecord,
+} from './records.ts';
 
 const SpecShape = z.object({ className: z.string(), spec: z.string() });
 const findSpec = (input: z.infer<typeof SpecShape>) => {
@@ -115,6 +125,7 @@ export async function addReservers(s: Job, id: string) {
 const CorrectionShape = z.union([
   z.object({ remove: z.literal(true) }),
   z.object({ alt: z.boolean() }),
+  z.object({ original: z.literal(true) }),
   SpecShape,
 ]);
 
@@ -123,16 +134,36 @@ export async function correctSignup(s: Job, id: string, person: string, body: un
   const { value: night } = await getNight(s, id);
   if ('spec' in input) findSpec(input);
   let name = 'someone';
-  await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
+  const record = await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
     name = [...r.imported, ...r.manual].find((x) => x.id === person)?.name ?? name;
     if ('remove' in input) return { ...r, manual: r.manual.filter((x) => x.id !== person) };
+    if ('original' in input) {
+      const { className: _class, spec: _spec, ...rest } = r.corrections[person] ?? {};
+      return { ...r, corrections: { ...r.corrections, [person]: rest } };
+    }
     const correction = { ...r.corrections[person], ...input };
     return { ...r, corrections: { ...r.corrections, [person]: correction } };
   });
+  const now = currentSignups(record).find((x) => x.id === person);
+  if (now && night.status === 'locked' && ('spec' in input || 'original' in input)) {
+    await acceptSpec(s, id, now);
+  }
   if ('remove' in input) s.did(`removed the signup of ${name}`, night);
   else if ('alt' in input) s.did(`marked ${name} as ${input.alt ? 'an alt' : 'a main'}`, night);
+  else if ('original' in input) s.did(`changed ${name} back to what they signed up as`, night);
   else s.did(`changed ${name} to ${input.spec} ${input.className}`, night);
   await writeTab(s, id);
+}
+
+/** Changes since locking are flagged for officers, who don't need to hear about their own. */
+async function acceptSpec(s: Job, night: string, { id, className, spec, role }: Signup) {
+  if (!(await s.store.get('rosters', night))) return;
+  const none: RostersRecord = { rosters: NO_ROSTERS, known: [], lockedSignups: null };
+  await update<RostersRecord>(s.store, 'rosters', night, none, (r) => ({
+    ...r,
+    lockedSignups:
+      r.lockedSignups?.map((x) => (x.id === id ? { ...x, className, spec, role } : x)) ?? null,
+  }));
 }
 
 /** Matches and pairs belong to the whole guild, so any night may know the person. */
@@ -180,5 +211,35 @@ export async function saveCharacter(s: Job, body: unknown) {
     input.name
       ? `set the in-game name of ${who} to ${input.name}`
       : `removed the in-game name of ${who}`,
+  );
+}
+
+/** Replaces the tank and healer specs a person can also play as one class. */
+export async function saveBackups(s: Job, body: unknown) {
+  const input = check(
+    z.object({
+      person: z.string().min(1),
+      className: z.string(),
+      specs: z.array(z.string()).max(5),
+    }),
+    body,
+  );
+  const specs = backupSpecs(input.className).filter((x) => input.specs.includes(x.spec));
+  if (specs.length !== new Set(input.specs).size) {
+    throw new UserError(400, 'Pick tank or healer specs of their class');
+  }
+  const who = (await namesOf(s))(input.person);
+  await update<Backups>(s.store, 'backups', 'guild', {}, (saved) => {
+    const { [input.person]: own = [], ...others } = saved;
+    const next = [
+      ...own.filter((x) => x.className !== input.className),
+      ...specs.map(({ className, spec }) => ({ className, spec })),
+    ];
+    return next.length > 0 ? { ...others, [input.person]: next } : others;
+  });
+  s.did(
+    specs.length > 0
+      ? `noted that ${who} can also play ${specs.map((x) => x.spec).join(' and ')} ${input.className}`
+      : `noted that ${who} has no backup role as a ${input.className}`,
   );
 }

@@ -185,6 +185,52 @@ test('an officer writes a note that raiders cannot see', async ({ page, browser 
   await expect(visitor.getByText('Brings the summoning stone')).toHaveCount(0);
 });
 
+test('an officer marks a backup tank and switches them', async ({ page, browser, isMobile }) => {
+  // Backups belong to the whole guild, so each run marks someone else.
+  const [name, was] = isMobile ? ['Nico', 'Arms'] : ['Mona', 'Fury'];
+  const someone = new RegExp(`^${name}`);
+  await planNight(page);
+  const signups = page.locator('.signups');
+  const bar = page.getByRole('toolbar');
+  // Two of the four tanks play something else, so a raid is short.
+  for (const [i, tank] of ['Aldo', 'Dune'].entries()) {
+    await signups.getByRole('button', { name: new RegExp(`^${tank}`) }).click();
+    await bar.getByLabel(`Class and spec for ${tank}`).selectOption('Warrior/Arms');
+    await expect(signups.getByText('Signed up as Protection')).toHaveCount(i + 1);
+    await bar.getByRole('button', { name: 'Cancel' }).click();
+  }
+  await split(page);
+  const help = page.getByRole('region', { name: /^Who could tank/ });
+  await expect(help.first()).toBeVisible();
+
+  await signups.getByRole('button', { name: someone }).click();
+  await bar.getByLabel('Protection (tank)').check();
+  await expect(bar.getByLabel('Protection (tank)')).toBeChecked();
+  await bar.getByRole('button', { name: 'Cancel' }).click();
+  await help
+    .getByRole('button', { name: `Switch ${name} to Protection` })
+    .first()
+    .click();
+  await expect(signups.getByRole('button', { name: someone })).toContainText(
+    `Protection WarriorSigned up as ${was}`,
+  );
+  await expect(help.getByRole('button', { name: new RegExp(`Switch ${name}`) })).toHaveCount(0);
+
+  const visitor = await asRaider(browser, page.url());
+  await expect(visitor.locator('.signups')).toContainText(name);
+  await expect(visitor.getByText(/Signed up as|Who could tank/)).toHaveCount(0);
+
+  await signups.getByRole('button', { name: someone }).click();
+  await bar.getByRole('button', { name: `Back to ${was}` }).click();
+  await expect(bar.getByRole('button', { name: `Back to ${was}` })).toHaveCount(0);
+  // Another night still knows.
+  await planNight(page);
+  await signups.getByRole('button', { name: someone }).click();
+  await expect(bar.getByLabel('Protection (tank)')).toBeChecked();
+  await bar.getByLabel('Protection (tank)').uncheck();
+  await expect(bar.getByLabel('Protection (tank)')).not.toBeChecked();
+});
+
 test('an officer drags a person out and back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones move people by tapping');
   // Tall enough that nothing has to scroll in the middle of a drag.

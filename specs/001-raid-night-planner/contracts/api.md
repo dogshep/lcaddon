@@ -13,9 +13,10 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `PUT /nights/{id}/notes/{person}` | Officers | Saves a note about a person |
 | `POST /nights/{id}/google-sheet` | Officers | Writes the night to the Google Sheet again |
 | `POST /nights/{id}/signups` | Officers | Adds a person by hand |
-| `PATCH /nights/{id}/signups/{person}` | Officers | Corrects a person's class and spec, marks them as a main or alt, or removes someone added by hand |
+| `PATCH /nights/{id}/signups/{person}` | Officers | Corrects a person's class and spec, undoes that, marks them as a main or alt, or removes someone added by hand |
 | `POST /sheets/{id}/paste` | Officers | Loads reserves from a pasted CSV |
 | `PUT /matches` | Officers | Saves a signup and character match |
+| `PUT /backups` | Officers | Saves the tank and healer specs a person can also play ([010](../../010-backup-roles/plan.md)) |
 | `POST /nights/{id}/split` | Officers | Returns a suggestion without saving it |
 | `PUT /nights/{id}/rosters` | Officers | Saves rosters, bench and pins |
 | `POST /nights/{id}/finish` | Officers | Confirms who raided and writes weekly saves |
