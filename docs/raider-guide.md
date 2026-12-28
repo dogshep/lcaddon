@@ -10,7 +10,8 @@ The site's home page lists the upcoming raids, with links to sign up and reserve
 3. **Find your raid.** Open the raid page, also linked in the post, and type your name under
    **Find your raid**. Once the raids are split, it shows your raid, your group and your start time.
    If officers gave you a job on a boss, it's listed there too. A phone shows one raid at a time and
-   switches to yours.
+   switches to yours. The lists beside the raids, or in the row of tabs on a phone, show reserves,
+   signups and loot.
 
 Officers may also post the rosters and boss jobs in Discord, under the signup. Rosters can change until the page
 says **Rosters are final**. A red X by your name means you had no soft reserves at the last

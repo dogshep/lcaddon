@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { showList, showRaid, showRaidOf, signIn } from './setup.ts';
+import { showList, showRaid, showRaidOf, showRosters, signIn } from './setup.ts';
 
 const START = new Date('2027-01-05T18:00:00-05:00');
 
@@ -65,13 +65,16 @@ test('the reserves follow a move before it is saved', async ({ page }) => {
   // Aldo reserved the helm. The first two cells of a row are the item and the total.
   const row = table(page).locator('tr', { hasText: 'Helm of the Test Tier' });
   const cell = (n: number) => row.locator('td').nth(n + 1);
+  await showList(page, 'Reserves');
   await expect(cell(from)).toContainText('Aldo');
+  await showRosters(page);
   await aldo(from).click();
   await showRaid(page, 3 - from);
   await raid(3 - from)
     .getByRole('button', { name: /^Open spot/ })
     .last()
     .click();
+  await showList(page, 'Reserves');
   await expect(cell(3 - from)).toContainText('Aldo');
   await expect(cell(from)).not.toContainText('Aldo');
 });
@@ -107,6 +110,7 @@ test('someone who is no longer coming does not compete for loot', async ({ page 
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await page.getByRole('button', { name: 'Save rosters' }).click();
   await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
+  await showList(page, 'Reserves');
   await expect(table(page)).toContainText('Aldo');
 
   // The page has no button for this while someone holds a spot. Raid-Helper cancellations do it.
@@ -121,5 +125,6 @@ test('someone who is no longer coming does not compete for loot', async ({ page 
   await page.reload();
   const spot = page.locator('.raid .slot', { hasText: 'Aldo' });
   await expect(spot).toContainText('Not coming');
+  await showList(page, 'Reserves');
   await expect(table(page)).not.toContainText('Aldo');
 });

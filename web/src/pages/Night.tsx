@@ -20,28 +20,59 @@ import {
   sitOut,
   whoCouldSwitch,
 } from '@raid/shared';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, api, messageOf } from '../api.ts';
-import { raidTime } from '../format.ts';
+import {
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { ApiError, api, messageOf, officerKey } from '../api.ts';
+import { ago, raidTime } from '../format.ts';
+import { nightLine, nightNotices } from '../night-line.ts';
 import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
 import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
-import { type FormName, NightHeader } from '../parts/NightHeader.tsx';
-import { ListButtons, type ListId, type NightList, NightLists } from '../parts/NightLists.tsx';
-import { NightNotices } from '../parts/NightNotices.tsx';
-import { PickedBar } from '../parts/PickedBar.tsx';
+import { type FormName, HomeLink, NightHeader } from '../parts/NightHeader.tsx';
+import {
+  ListButtons,
+  type ListId,
+  type NightList,
+  NightLists,
+  type TabId,
+} from '../parts/NightLists.tsx';
+import { Notices, NoticeText } from '../parts/Notices.tsx';
+import { PersonDetails } from '../parts/PersonDetails.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
 import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
 import { RaidPicker } from '../parts/RaidPicker.tsx';
 import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
+import { StatusLine } from '../parts/StatusLine.tsx';
 import { FinishNight, type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 
 const REFRESH_MS = 60_000;
+
+/** Wide enough for the rosters and a list next to each other. styles.css has the same width. */
+const wideScreen = matchMedia('(min-width: 62.5rem)');
+const useWide = () =>
+  useSyncExternalStore(
+    (changed) => {
+      wideScreen.addEventListener('change', changed);
+      return () => wideScreen.removeEventListener('change', changed);
+    },
+    () => wideScreen.matches,
+  );
+
+/** What can take the lists' place until it is closed. */
+type SideName = FormName | 'details' | 'backups' | 'notices';
 
 /** Rosters being changed, and the saved version they started from. */
 interface Draft {
@@ -62,15 +93,19 @@ export function NightPage({ id }: { id: string }) {
   const [find, setFind] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [form, setForm] = useState<FormName | null>(null);
+  const wide = useWide();
+  const [side, setSide] = useState<SideName | null>(null);
+  /** False while an officer looks at a list, with what they opened kept as it was. */
+  const [sideShown, setSideShown] = useState(false);
+  /** On a phone: the rosters show and not a list. Null until someone picks a tab. */
+  const [onRosters, setOnRosters] = useState<boolean | null>(null);
   /** The list an officer or raider picked, or null for the one that fits the night. */
   const [list, setList] = useState<ListId | null>(null);
   /** The raid picked on a phone, or null for the found person's raid or the first one. */
   const [raidShown, setRaidShown] = useState<string | null>(null);
   const [pastingLoot, setPastingLoot] = useState(false);
   const [unsavedJobs, setUnsavedJobs] = useState(() => new Set<string>());
-  const page = useRef<HTMLElement>(null);
-  const [comparing, setComparing] = useState(false);
+  const opened = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(Date.now);
 
   const load = useCallback(
@@ -129,18 +164,15 @@ export function NightPage({ id }: { id: string }) {
     });
   }, []);
 
-  // On a phone the raid buttons stick below this bar, and its height depends on the screen.
-  const measureBar = useCallback((bar: HTMLDivElement | null) => {
-    if (!bar) return;
-    const watch = new ResizeObserver(() =>
-      page.current?.style.setProperty('--save-bar', `${bar.offsetHeight + 8}px`),
-    );
-    watch.observe(bar);
-    return () => {
-      watch.disconnect();
-      page.current?.style.removeProperty('--save-bar');
-    };
-  }, []);
+  // Selecting the next person must not open details, which on a phone would hide the rosters.
+  useEffect(() => {
+    if (!picked) setSide((open) => (open === 'details' ? null : open));
+  }, [picked]);
+
+  // Whoever uses a keyboard or a screen reader goes on in what they just opened.
+  useEffect(() => {
+    if (side && sideShown) opened.current?.focus({ preventScroll: true });
+  }, [side, sideShown]);
 
   const everyone = useMemo(() => {
     if (!view) return null;
@@ -168,6 +200,7 @@ export function NightPage({ id }: { id: string }) {
   if (!view || !everyone) {
     return (
       <main className="narrow">
+        <HomeLink />
         {error ? <p role="alert">{error}</p> : <p className="muted">Loading the raid night…</p>}
       </main>
     );
@@ -297,9 +330,19 @@ export function NightPage({ id }: { id: string }) {
     if (status === 'locked') setPicked(null);
   }
 
+  function open(name: SideName) {
+    setSide(name);
+    setSideShown(true);
+  }
+
   async function split() {
     const next = await run('split', () => api<Rosters>('POST', `nights/${id}/split`, { rosters }));
-    if (next) edit(next, placed.size > 0 ? rosters : null);
+    if (!next) return;
+    edit(next, placed.size > 0 ? rosters : null);
+    // Officers split with the last rosters open to compare them, and a phone shows the new rosters.
+    if (placed.size > 0 && wide && side !== 'compare') open('notices');
+    else if (!wide) setSideShown(false);
+    setOnRosters(true);
   }
 
   const send: Send = async (method, path, body) => {
@@ -321,17 +364,23 @@ export function NightPage({ id }: { id: string }) {
     ? diffRosters(draft.beforeSplit, rosters, night.raids)
     : null;
 
-  const openForm =
-    form === null ||
-    !officer ||
+  const editor = officer && !finished;
+  const possible: Record<SideName, boolean> = {
     // Unsaved changes would not be in the post or the copy.
-    ((form === 'post' || form === 'copy') && (draft !== null || finished)) ||
-    (form === 'finish' && !locked) ||
-    (form in TOOLS && form !== 'delete' && finished)
-      ? null
-      : form;
-  const closeForm = () => setForm(null);
-
+    post: editor && draft === null,
+    copy: editor && draft === null,
+    finish: officer && locked,
+    compare: editor,
+    details: editor && pickedPerson !== undefined,
+    person: editor,
+    backups: editor,
+    notices: true,
+    paste: editor,
+    pairs: editor,
+    anchors: editor,
+    raids: editor,
+    delete: officer,
+  };
   const coming = signups.filter((p) => p.status !== 'absent');
   const rows = reserveRows({
     raids: night.raids,
@@ -343,7 +392,6 @@ export function NightPage({ id }: { id: string }) {
   const toMatch = everyone.sheets.reduce((n, s) => n + s.result.unmatched.length, 0);
   const jobRaids = night.raids.filter((raid) => hasJobs(view, raid));
   const jobsOpen = jobRaids.reduce((n, raid) => n + openJobs(view, raid, people, goneIds), 0);
-  const attention = officer && !finished;
 
   const lists: NightList[] = [
     {
@@ -370,7 +418,7 @@ export function NightPage({ id }: { id: string }) {
       id: 'signups',
       label: 'Signups',
       count: coming.length,
-      alert: attention && toMatch > 0 ? `${toMatch} to match` : null,
+      alert: editor && toMatch > 0 ? `${toMatch} to match` : null,
       content: (
         <Signups
           signups={signups}
@@ -386,6 +434,9 @@ export function NightPage({ id }: { id: string }) {
                     rosters.slots[r.id]?.some((s) => s?.id === person),
                   );
                   setPicked({ id: person, raidId: raid?.id ?? null });
+                  // Where to move them is on the rosters.
+                  setOnRosters(true);
+                  if (raid) setRaidShown(raid.id);
                 }
               : undefined
           }
@@ -411,7 +462,7 @@ export function NightPage({ id }: { id: string }) {
             alert:
               unsavedJobs.size > 0
                 ? 'not saved'
-                : attention && jobsOpen > 0
+                : editor && jobsOpen > 0
                   ? `${jobsOpen} open`
                   : null,
             content: (
@@ -447,290 +498,431 @@ export function NightPage({ id }: { id: string }) {
       ),
     },
   ];
+  const openSide = side && possible[side] ? side : null;
   const usual = finished ? 'loot' : 'reserves';
   const shown = lists.some((l) => l.id === list) && list ? list : usual;
 
-  /** Moves to something that was just opened, when its start is not in sight. */
-  const moveTo = (selector: string) =>
-    requestAnimationFrame(() => {
-      const box = page.current?.querySelector(selector);
-      const top = box?.getBoundingClientRect().top ?? 0;
-      if (top < 0 || top > innerHeight * 0.6) box?.scrollIntoView();
-    });
+  const showSide = openSide !== null && sideShown;
+  const showRosters = !showSide && (onRosters ?? (hasRosters && !finished));
+  const tab: TabId | null = showSide ? null : !wide && showRosters ? 'rosters' : shown;
 
-  function showList(id: ListId) {
-    setList(id);
-    moveTo('.list-box');
+  function showTab(next: TabId) {
+    setSideShown(false);
+    setOnRosters(next === 'rosters');
+    if (next !== 'rosters') setList(next);
   }
 
-  return (
-    <main ref={page} className={picked ? 'night with-bar' : 'night'}>
-      <NightHeader
-        view={view}
-        now={now}
-        busy={busy}
-        unsaved={draft !== null}
-        hasRosters={hasRosters}
-        comparing={comparing}
-        onCompare={() => setComparing(!comparing)}
-        onRefresh={() => run('refresh', () => load(true))}
-        onSplit={split}
-        onStatus={setStatus}
-        onPasteLoot={() => {
-          setPastingLoot(true);
-          showList('loot');
-        }}
-        formOpen={openForm !== null || pastingLoot}
-        onForm={(name) => {
-          setForm(name);
-          moveTo('.open-form');
-          // The copy should hold the newest reserves.
-          if (name === 'copy') run('refresh', () => load(true));
-        }}
-      />
-      <ListButtons lists={lists} shown={shown} onShow={showList} />
-      <NightNotices view={view} now={now} busy={busy !== ''} error={error} send={send} />
-      {openForm && (
-        <div className="open-form">
-          {openForm === 'post' && <PostRosters view={view} send={send} onClose={closeForm} />}
-          {openForm === 'copy' && (
-            <CopyRosters view={view} reading={busy === 'refresh'} send={send} onClose={closeForm} />
-          )}
-          {openForm === 'finish' && (
-            <FinishNight
-              view={view}
-              send={send}
-              onClose={() => {
-                closeForm();
-                setList(null);
+  const notices = nightNotices(view, officerKey() !== null);
+  const retrySheet = () => send('POST', `nights/${night.id}/google-sheet`, {});
+  const closeSide = () => setSide(null);
+  const sent = view.officer?.discordPost.sent;
+  const age = (
+    <>
+      {view.signupsRefreshedAt
+        ? `Signups read ${ago(view.signupsRefreshedAt, now)}.`
+        : 'Signups have not been read yet.'}{' '}
+      <button
+        type="button"
+        className="link"
+        disabled={busy !== ''}
+        onClick={() => run('refresh', () => load(true))}
+      >
+        {busy === 'refresh' ? 'Reading…' : 'Refresh'}
+      </button>{' '}
+      {sent && !sent.changed && !finished && `Rosters posted in Discord ${ago(sent.at, now)}.`}
+    </>
+  );
+  const line = nightLine({
+    error,
+    conflict: conflict && draft !== null,
+    picked: editor && pickedPerson !== undefined,
+    unsaved: draft !== null,
+    notices: notices.length,
+  });
+  const [text, buttons]: [ReactNode, ReactNode] = (() => {
+    switch (line) {
+      case 'failed':
+        return [
+          error,
+          <button key="close" type="button" onClick={() => setError('')}>
+            Close
+          </button>,
+        ];
+      case 'conflict':
+        return [
+          'Another officer saved different rosters. You are looking at yours.',
+          <Fragment key="choose">
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(null);
+                setConflict(false);
               }}
-            />
-          )}
-          {openForm in TOOLS && (
-            <Tool
-              key={openForm}
-              name={openForm as ToolName}
-              view={view}
-              send={send}
-              onClose={closeForm}
-            />
-          )}
-        </div>
-      )}
-      {draft && (
-        <div className="unsaved" role="status" ref={measureBar}>
-          {conflict ? (
-            <>
-              <p>
-                Another officer saved different rosters while you were editing. You are looking at
-                yours.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft(null);
-                  setConflict(false);
-                }}
-              >
-                Use theirs
-              </button>
-              <button
-                type="button"
-                className="danger"
-                disabled={busy !== ''}
-                onClick={() => save(view.rostersVersion)}
-              >
-                Replace theirs with mine
-              </button>
-            </>
-          ) : (
-            <>
-              <p>Only you can see these changes until you save them.</p>
+            >
+              Use theirs
+            </button>
+            <button
+              type="button"
+              className="danger"
+              disabled={busy !== ''}
+              onClick={() => save(view.rostersVersion)}
+            >
+              Replace theirs
+            </button>
+          </Fragment>,
+        ];
+      case 'picked':
+        return [
+          <>
+            <strong>{pickedPerson?.name}</strong>:{' '}
+            {locked ? 'Rosters are locked.' : 'Choose a spot to move them to.'}
+          </>,
+          <Fragment key="person">
+            {locked && (
               <button
                 type="button"
                 className="main"
                 disabled={busy !== ''}
-                onClick={() => save(draft.base)}
+                onClick={() => setStatus('open')}
               >
-                {busy === 'save' ? 'Saving…' : 'Save rosters'}
+                Unlock
               </button>
-              <button type="button" className="quiet" onClick={() => setDraft(null)}>
-                Discard
+            )}
+            {editable && picked?.raidId && (
+              <button type="button" onClick={() => edit(sitOut(rosters, picked.id, picked.raidId))}>
+                Take out
               </button>
-            </>
-          )}
-        </div>
-      )}
+            )}
+            <button
+              type="button"
+              aria-expanded={showSide && openSide === 'details'}
+              onClick={() => open('details')}
+            >
+              Details
+            </button>
+            <button type="button" className="quiet" onClick={() => setPicked(null)}>
+              Cancel
+            </button>
+          </Fragment>,
+        ];
+      case 'unsaved':
+        return [
+          'Only you can see these changes.',
+          <Fragment key="save">
+            <button type="button" className="quiet" onClick={() => setDraft(null)}>
+              Discard
+            </button>
+            <button
+              type="button"
+              className="main"
+              disabled={busy !== ''}
+              onClick={() => save(draft?.base ?? null)}
+            >
+              {busy === 'save' ? 'Saving…' : 'Save rosters'}
+            </button>
+          </Fragment>,
+        ];
+      case 'notice':
+        return [
+          notices[0] && <NoticeText notice={notices[0]} busy={busy !== ''} onRetry={retrySheet} />,
+          null,
+        ];
+      case 'quiet':
+        return [age, null];
+    }
+  })();
 
-      {splitChanges && <SplitChanges changes={splitChanges} people={people} />}
+  return (
+    <main className={`night ${showRosters ? 'on-rosters' : 'on-lists'}`}>
+      <NightHeader
+        view={view}
+        busy={busy}
+        unsaved={draft !== null}
+        hasRosters={hasRosters}
+        comparing={showSide && openSide === 'compare'}
+        onSplit={split}
+        onStatus={setStatus}
+        onPasteLoot={() => {
+          setPastingLoot(true);
+          showTab('loot');
+        }}
+        formOpen={(showSide && openSide !== 'notices') || (pastingLoot && tab === 'loot')}
+        onForm={(name) => {
+          if (name === 'compare' && showSide && openSide === 'compare') return closeSide();
+          open(name);
+          // The copy should hold the newest reserves.
+          if (name === 'copy') run('refresh', () => load(true));
+        }}
+      />
+      <StatusLine
+        line={line}
+        picked={line === 'picked' ? (pickedPerson?.name ?? null) : null}
+        text={text}
+        buttons={buttons}
+        notices={notices.length + (splitChanges ? 1 : 0)}
+        noticesOpen={showSide && openSide === 'notices'}
+        onNotices={() => (showSide && openSide === 'notices' ? closeSide() : open('notices'))}
+      />
+      <ListButtons
+        tabs={
+          wide || !(hasRosters || editable)
+            ? lists
+            : [{ id: 'rosters', label: 'Rosters' }, ...lists]
+        }
+        shown={tab}
+        onShow={showTab}
+      />
+      <div id="rosters-list" className="pane rosters">
+        {!hasRosters && editable && (
+          // As high as the search that takes its place.
+          <p className="find muted">Split into raids, or select a person and then a spot.</p>
+        )}
+        {hasRosters && (
+          <div className="find">
+            <label>
+              Find your raid
+              <input
+                type="search"
+                value={find}
+                placeholder="Type your name"
+                onChange={(e) => {
+                  setFind(e.target.value);
+                  setRaidShown(null);
+                }}
+              />
+            </label>
+            <p role="status">
+              {wanted &&
+                (found
+                  ? `${found.name}: ${spots.join('; ') || 'not in a raid'}`
+                  : `Nobody called “${find.trim()}” has signed up.`)}
+            </p>
+            {foundJobs.length > 0 && (
+              <section className="my-jobs" aria-label={`Jobs for ${found?.name}`}>
+                <ul>
+                  {foundJobs.map(({ raid, text }) => (
+                    <li key={`${raid} ${text}`}>
+                      {spots.length > 1 && `${raid}, `}
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
 
-      {hasRosters && (
-        <div className="find">
-          <label>
-            Find your raid
-            <input
-              type="search"
-              value={find}
-              placeholder="Type your name"
-              onChange={(e) => {
-                setFind(e.target.value);
-                setRaidShown(null);
-              }}
-            />
-          </label>
-          <p role="status">
-            {wanted &&
-              (found
-                ? `${found.name}: ${spots.join('; ') || 'not in a raid'}`
-                : `Nobody called “${find.trim()}” has signed up.`)}
-          </p>
-          {foundJobs.length > 0 && (
-            <section className="my-jobs" aria-label={`Jobs for ${found?.name}`}>
-              <ul>
-                {foundJobs.map(({ raid, text }) => (
-                  <li key={`${raid} ${text}`}>
-                    {spots.length > 1 && `${raid}, `}
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-      )}
+        {(hasRosters || editable) && (
+          <>
+            {night.raids.length > 1 && (
+              <RaidPicker
+                raids={night.raids}
+                rosters={rosters}
+                people={people}
+                shown={raidOnPhone?.id}
+                warn={editor}
+                onShow={setRaidShown}
+              />
+            )}
+            <div className="raids">
+              {night.raids.map((raid) => (
+                <RaidCard
+                  key={raid.id}
+                  raid={raid}
+                  slots={rosters.slots[raid.id] ?? []}
+                  people={everyone.forRaid(raid)}
+                  gone={goneIds}
+                  other={raid.id !== raidOnPhone?.id}
+                  savedElsewhere={(p) => savedElsewhere(p, raid)}
+                  notes={notes}
+                  signedUpAs={signedUpAs}
+                  characters={view.characters}
+                  backups={(shortages[raid.id] ?? []).map(({ role }) => (
+                    <button
+                      key={role}
+                      type="button"
+                      className="link"
+                      onClick={() => open('backups')}
+                    >
+                      Who could {role === 'tank' ? 'tank' : 'heal'}?
+                    </button>
+                  ))}
+                  editable={editable}
+                  onLocked={officer && locked ? setPicked : undefined}
+                  changes={splitChanges?.moves}
+                  picked={picked}
+                  found={found?.id ?? null}
+                  onSpot={(index, person) => {
+                    if (picked && picked.id !== person) place(picked, raid, index);
+                    else if (picked) setPicked(null);
+                    else if (person) setPicked({ id: person, raidId: raid.id });
+                  }}
+                  onDropPerson={(p, index) => place(p, raid, index)}
+                />
+              ))}
+            </div>
+            {(out.length > 0 || editable) && (
+              <section
+                className={out.length === 0 ? 'panel out-none' : 'panel'}
+                aria-label="Not in a raid"
+                {...(editable ? drop((p) => edit(sitOut(rosters, p.id, p.raidId))) : {})}
+              >
+                <h2>Not in a raid</h2>
+                {out.length === 0 && <p className="muted">Everyone who signed up has a spot.</p>}
+                <ul className="out" hidden={out.length === 0}>
+                  {out.map((p) => {
+                    const armory = personArmory(p, view.characters);
+                    const selectable = editable || (officer && locked);
+                    const line = (
+                      <>
+                        <PersonLine
+                          person={p}
+                          short
+                          saved={savedAnywhere(p)}
+                          note={notes[p.id]}
+                          was={signedUpAs[p.id]}
+                          armory={selectable ? undefined : armory}
+                        />
+                        {editable && rosters.benched.includes(p.id) && (
+                          <span className="tag">Sitting out</span>
+                        )}
+                      </>
+                    );
+                    const mark = `${p.id === found?.id ? ' found' : ''}${
+                      picked?.id === p.id ? ' picked' : ''
+                    }`;
+                    return (
+                      <li key={p.id} className="person-row">
+                        {editable ? (
+                          <button
+                            type="button"
+                            className={`slot${mark}`}
+                            onClick={() =>
+                              setPicked(picked?.id === p.id ? null : { id: p.id, raidId: null })
+                            }
+                            {...drag({ id: p.id, raidId: null })}
+                          >
+                            {line}
+                          </button>
+                        ) : officer && locked ? (
+                          <button
+                            type="button"
+                            className={`slot${mark}`}
+                            onClick={() => setPicked({ id: p.id, raidId: null })}
+                            {...refuseDrag(() => setPicked({ id: p.id, raidId: null }))}
+                          >
+                            {line}
+                          </button>
+                        ) : (
+                          <div className={`slot${mark}`}>{line}</div>
+                        )}
+                        {selectable && <ArmoryIcon href={armory} name={p.name} />}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
 
-      {comparing && officer && !finished && (
-        <LastRosters nightId={night.id} signups={view.signups} />
-      )}
-
-      {(hasRosters || editable) && (
-        <div className="rosters">
-          {night.raids.length > 1 && (
-            <RaidPicker
-              raids={night.raids}
-              rosters={rosters}
-              people={people}
-              shown={raidOnPhone?.id}
-              warn={attention}
-              onShow={setRaidShown}
-            />
-          )}
-          <div className="raids">
-            {night.raids.map((raid) => (
-              <RaidCard
-                key={raid.id}
-                raid={raid}
-                slots={rosters.slots[raid.id] ?? []}
-                people={everyone.forRaid(raid)}
-                gone={goneIds}
-                other={raid.id !== raidOnPhone?.id}
-                savedElsewhere={(p) => savedElsewhere(p, raid)}
-                notes={notes}
-                signedUpAs={signedUpAs}
-                characters={view.characters}
-                backups={
+      <div className="side">
+        <NightLists lists={lists} shown={showSide ? null : shown} />
+        {openSide && (
+          <div ref={opened} className={showSide ? 'pane opened' : 'pane opened off'} tabIndex={-1}>
+            {openSide === 'post' && (
+              <PostRosters
+                view={view}
+                send={send}
+                // It says when they were posted, which the line has no room for beside a notice.
+                onPosted={() => open('notices')}
+                onClose={closeSide}
+              />
+            )}
+            {openSide === 'copy' && (
+              <CopyRosters
+                view={view}
+                reading={busy === 'refresh'}
+                send={send}
+                onClose={closeSide}
+              />
+            )}
+            {openSide === 'finish' && (
+              <FinishNight
+                view={view}
+                send={send}
+                onClose={() => {
+                  closeSide();
+                  setList(null);
+                  setOnRosters(null);
+                }}
+              />
+            )}
+            {openSide === 'compare' && (
+              <LastRosters nightId={night.id} signups={view.signups} onClose={closeSide} />
+            )}
+            {openSide === 'details' && picked && pickedPerson && (
+              <PersonDetails
+                key={picked.id}
+                view={view}
+                picked={picked}
+                person={pickedPerson}
+                rosters={rosters}
+                busy={busy !== ''}
+                send={send}
+                onEdit={edit}
+                onClose={closeSide}
+                onRemoved={() => setPicked(null)}
+              />
+            )}
+            {openSide === 'backups' && (
+              <section className="panel stack" aria-label="Who could switch">
+                <div className="top">
+                  <h2>Who could switch</h2>
+                  <button type="button" className="quiet" onClick={closeSide}>
+                    Close
+                  </button>
+                </div>
+                {night.raids.every((raid) => !shortages[raid.id]?.length) && (
+                  <p>No raid is short of a tank or healer.</p>
+                )}
+                {night.raids.map((raid) => (
                   <BackupList
+                    key={raid.id}
                     nightId={night.id}
                     raid={raid}
                     shortages={shortages[raid.id] ?? []}
                     busy={busy !== ''}
                     send={send}
                   />
-                }
-                editable={editable}
-                onLocked={officer && locked ? setPicked : undefined}
-                changes={splitChanges?.moves}
-                picked={picked}
-                found={found?.id ?? null}
-                onSpot={(index, person) => {
-                  if (picked && picked.id !== person) place(picked, raid, index);
-                  else if (picked) setPicked(null);
-                  else if (person) setPicked({ id: person, raidId: raid.id });
-                }}
-                onDropPerson={(p, index) => place(p, raid, index)}
+                ))}
+              </section>
+            )}
+            {openSide === 'notices' && (
+              <>
+                {splitChanges && <SplitChanges changes={splitChanges} people={people} />}
+                <Notices
+                  notices={notices}
+                  busy={busy !== ''}
+                  onRetry={retrySheet}
+                  onClose={closeSide}
+                  age={age}
+                />
+              </>
+            )}
+            {openSide in TOOLS && (
+              <Tool
+                key={openSide}
+                name={openSide as ToolName}
+                view={view}
+                send={send}
+                onClose={closeSide}
               />
-            ))}
+            )}
           </div>
-          {(out.length > 0 || editable) && (
-            <section
-              className={out.length === 0 ? 'panel out-none' : 'panel'}
-              aria-label="Not in a raid"
-              {...(editable ? drop((p) => edit(sitOut(rosters, p.id, p.raidId))) : {})}
-            >
-              <h2>Not in a raid</h2>
-              {out.length === 0 && <p className="muted">Everyone who signed up has a spot.</p>}
-              <ul className="out" hidden={out.length === 0}>
-                {out.map((p) => {
-                  const armory = personArmory(p, view.characters);
-                  const selectable = editable || (officer && locked);
-                  const line = (
-                    <>
-                      <PersonLine
-                        person={p}
-                        short
-                        saved={savedAnywhere(p)}
-                        note={notes[p.id]}
-                        was={signedUpAs[p.id]}
-                        armory={selectable ? undefined : armory}
-                      />
-                      {editable && rosters.benched.includes(p.id) && (
-                        <span className="tag">Sitting out</span>
-                      )}
-                    </>
-                  );
-                  const mark = `${p.id === found?.id ? ' found' : ''}${
-                    picked?.id === p.id ? ' picked' : ''
-                  }`;
-                  return (
-                    <li key={p.id} className="person-row">
-                      {editable ? (
-                        <button
-                          type="button"
-                          className={`slot${mark}`}
-                          onClick={() =>
-                            setPicked(picked?.id === p.id ? null : { id: p.id, raidId: null })
-                          }
-                          {...drag({ id: p.id, raidId: null })}
-                        >
-                          {line}
-                        </button>
-                      ) : officer && locked ? (
-                        <button
-                          type="button"
-                          className={`slot${mark}`}
-                          onClick={() => setPicked({ id: p.id, raidId: null })}
-                          {...refuseDrag(() => setPicked({ id: p.id, raidId: null }))}
-                        >
-                          {line}
-                        </button>
-                      ) : (
-                        <div className={`slot${mark}`}>{line}</div>
-                      )}
-                      {selectable && <ArmoryIcon href={armory} name={p.name} />}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-        </div>
-      )}
-
-      <NightLists lists={lists} shown={shown} />
-
-      {officer && !finished && picked && pickedPerson && (
-        <PickedBar
-          view={view}
-          picked={picked}
-          person={pickedPerson}
-          rosters={rosters}
-          busy={busy !== ''}
-          send={send}
-          onEdit={edit}
-          onUnlock={() => setStatus('open')}
-          onClose={() => setPicked(null)}
-        />
-      )}
+        )}
+      </div>
     </main>
   );
 }

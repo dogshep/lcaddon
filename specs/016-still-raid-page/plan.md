@@ -47,7 +47,7 @@ The version becomes 2.2.0.
 
 | Risk | Plan |
 | --- | --- |
-| A raid is on Tuesday, December 29 | Part 1's pull request says to merge it after the raid. |
+| A raid is on Tuesday, December 29 | Shep, 2026-12-28: don't hold big changes back, but be wary of ones that affect raiders. Each pull request says what raiders will notice, and Shep picks when to merge. |
 | A frame as tall as the screen can cut things off on phones | Tests at 360 by 640, sideways and with large text. The page scrolls normally when there is little room. |
 | Dragging someone to a raid that is out of sight | The left side scrolls while dragging near its edge, and tapping works as before. A test covers four raids. |
 | Phones and laptops officers use are different from the tests | Shep tries part 1 on their own devices before part 2 starts. |

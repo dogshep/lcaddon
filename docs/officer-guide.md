@@ -5,18 +5,24 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 
 ## Find your way around the raid page
 
-- **The yellow button** at the top is the night's next step. When you have unsaved changes, it moves to
-  the bar with **Save rosters**.
+The rosters are on the left and one list is on the right. Each side scrolls by itself, and everything
+above them stays where it is.
+
+- **The yellow button** at the top is the night's next step. When you have unsaved changes, it is
+  **Save rosters**, on the line below.
 - **More**, beside it, has everything you need less often, such as adding a person, changing the raids
-  and deleting the night. What you pick opens above the rosters, one at a time.
-- **The row of buttons** above the rosters stays at the top as you scroll. Each one takes you to a
-  list below the rosters:
-  **Reserves**, **Signups**, **Boss jobs** and **Loot**. Boss jobs is there once a raid has jobs.
-  Orange words on a button mean a list needs you, such as "1 to match". Changing lists loses nothing
-  you typed.
-- **On a phone**, one raid shows at a time, with a button for each raid above it. Orange words there
-  mean a raid needs a look. To move someone to another raid, tap them, tap the other raid's button,
-  then tap a spot.
+  and deleting the night. What you pick opens on the right, one thing at a time.
+- **The line under the title** says what matters most right now: a problem, the person you selected,
+  changes you haven't saved, or something that needs attention. A button such as "2 notices" opens all
+  of them. When there is nothing, it shows when the signups were last read.
+- **Reserves**, **Signups**, **Boss jobs** and **Loot** are the lists on the right. Boss jobs is there
+  once a raid has jobs. Orange words on a button mean a list needs you, such as "1 to match".
+  Changing lists loses nothing you typed. To go back to a list from a tool, select the list.
+- **Select a person** and the line offers **Take out** and **Details**. Details has their note, class
+  and spec, what else they can play, and pinning.
+- **On a phone or in a narrow window**, the rosters are a tab beside the lists. A phone shows one raid
+  at a time, with a button for each raid above it. Orange words there mean a raid needs a look. To
+  move someone to another raid, tap them, tap the other raid's button, then tap a spot.
 - In the rosters, the color of a name is the person's class.
 
 ## Before the raid
@@ -37,13 +43,14 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs and the pugs to
    look for. **Reserves** shows who wants the same item in each raid.
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
-   pinned, so splitting again leaves them there. After **Split again**, a list shows who changed raid,
-   who was added and who came out, and those people are marked in the raids until you save or discard.
-   If a raid is short a tank or healer, its card lists [who could switch](#backup-tanks-and-healers).
+   pinned, so splitting again leaves them there. After **Split again**, a list on the right shows who
+   changed raid, who was added and who came out. On a phone, open it with the notices button. Those
+   people are also marked in the raids until you save or discard.
+   If a raid is short a tank or healer, its card links to [who could switch](#backup-tanks-and-healers).
 5. Select **Save rosters**. Saving posts nothing in Discord. **More > Copy link for raiders** gives
    you a link that is safe to share.
-6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown at
-   the top, and nobody moves.
+6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown on
+   the line under the title, and nobody moves.
 7. Select **Post rosters to Discord**, check the picture, then **Post rosters**. It appears under
    the night's signup, and nobody is pinged. You can also post before locking, under **More**, and the post then
    says the rosters may still change. The post links to the softres.it sheet and the raid page, and
@@ -54,7 +61,7 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
 
 ## Compare with the last rosters
 
-On a raid night, select **Last rosters** to see the rosters of the last two nights above the raids you
+On a raid night, select **Last rosters** to see the rosters of the last two nights beside the raids you
 are making. They look like the picture in Discord, without the X marks and pug needs. Below them you
 see who was on those rosters but isn't coming now, and who is new.
 
@@ -83,13 +90,13 @@ The activity log says that the anchors changed, but not who. Close the list befo
 
 Some people sign up as damage but can also tank or heal. Tell the planner once, and it remembers.
 
-1. **Mark them:** select the person on any raid night that isn't finished, and tick what they can play
+1. **Mark them:** select the person on any raid night that isn't finished, open **Details**, and tick what they can play
    under **Can also play**. Only officers see this. It covers the same character. For another
    character, add an alt.
-2. **Use them:** when a raid is short, its card lists who could tank or heal. Ask the person, then
-   select **Switch**. It works on locked rosters too. If they are in another raid or in none, move
+2. **Use them:** when a raid is short, select **Who could tank?** or **Who could heal?** on its card. Ask the
+   person, then select **Switch**. It works on locked rosters too. If they are in another raid or in none, move
    them afterward.
-3. **Undo it:** select the person, then **Back to** the spec they signed up as.
+3. **Undo it:** select the person, open **Details**, then select **Back to** the spec they signed up as.
 
 A switch counts for that night only and shows on the page at once, even before you save the rosters.
 The person keeps their spot and their soft reserves. The planner never switches anyone by itself. If
@@ -123,8 +130,8 @@ Move people on the page, not in the sheet. Your moves reach the sheet when you s
 planner's columns in the sheet are locked, but Google always lets the sheet's owner edit them. The
 next update replaces anything typed there.
 
-**Notes** work in both places. Type one in the sheet's Notes column, or select a person on the page
-and use **Save note**. Only officers see notes on the page. The newest change wins, and if both
+**Notes** work in both places. Type one in the sheet's Notes column, or select a person on the page,
+open **Details** and use **Save note**. Only officers see notes on the page. The newest change wins, and if both
 places changed since the last update, both notes are kept. A note stays with the person when their
 row moves. A finished night stops reading the sheet.
 
@@ -233,7 +240,7 @@ between their rosters and yours.
 
 ### Someone changed their signup after I locked. What do I do?
 
-The top of the page lists who. Select **More > Unlock rosters**, make the change, then **Save and lock**.
+The line under the title says who. Select **More > Unlock rosters**, make the change, then **Save and lock**.
 
 ### Someone has an X in the Discord post but did reserve. Why?
 
@@ -258,7 +265,7 @@ name. If they didn't, remind them to.
 ### Someone shows "reserved as" the wrong character. How do I fix it?
 
 The planner remembers every name you pick under **Reserved but not signed up**, so one wrong pick comes
-back on later nights. Select the person, then **Undo name match**.
+back on later nights. Select the person, open **Details**, then select **Undo name match**.
 
 ### How do I open someone's armory?
 

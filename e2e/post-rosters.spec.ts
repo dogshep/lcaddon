@@ -23,16 +23,18 @@ test('an officer previews the rosters, posts them and sees when they change', as
     panel.getByRole('link', { name: 'Pick or change your soft reserves' }).first(),
   ).toHaveAttribute('href', 'https://softres.it/raid/Ab12Cd34');
   await expect(panel).toContainText('not matched to a signup: Finnabar.');
+  const notices = page.getByRole('region', { name: 'Notices' });
   await panel.getByRole('button', { name: 'Post rosters' }).click();
-  await expect(page.getByText('Rosters posted in Discord just now.')).toBeVisible();
   await expect(panel).toHaveCount(0);
+  await expect(notices).toContainText('Rosters posted in Discord just now.');
 
   await page.getByRole('button', { name: 'Lock rosters' }).click();
   await expect(
-    page.getByText('The rosters, boss jobs or missing reserves changed since they were posted'),
+    notices.getByText('The rosters, boss jobs or missing reserves changed since they were posted'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Update rosters in Discord' }).click();
   await expect(panel).toContainText('Rosters are final.');
   await panel.getByRole('button', { name: 'Update post' }).click();
-  await expect(page.getByText('Rosters posted in Discord just now.')).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await expect(notices).toContainText('Rosters posted in Discord just now.');
 });

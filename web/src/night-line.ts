@@ -1,0 +1,92 @@
+import type { NightView } from '@raid/shared';
+import { raidDate } from './format.ts';
+
+/** What the line under a night's title is about. */
+export type NightLine = 'failed' | 'conflict' | 'picked' | 'unsaved' | 'notice' | 'quiet';
+
+/** There is one line, so only the first thing that applies gets it. */
+export function nightLine(now: {
+  /** What went wrong last, or empty. */
+  error: string;
+  /** Another officer saved other rosters first. */
+  conflict: boolean;
+  picked: boolean;
+  unsaved: boolean;
+  notices: number;
+}): NightLine {
+  if (now.error) return 'failed';
+  if (now.conflict) return 'conflict';
+  if (now.picked) return 'picked';
+  if (now.unsaved) return 'unsaved';
+  return now.notices > 0 ? 'notice' : 'quiet';
+}
+
+export interface Notice {
+  id: string;
+  /** A link the sentence starts with. */
+  lead?: { href: string; label: string };
+  text: string;
+  /** Opens another site. */
+  link?: { href: string; label: string };
+  /** The Google Sheet can be written again. */
+  retry?: boolean;
+}
+
+/** Everything about a night that needs attention, most important first. */
+export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
+  const { night, officer } = view;
+  const notices: Notice[] = [];
+  const say = (id: string, text: string, more: Partial<Notice> = {}) =>
+    notices.push({ id, text, ...more });
+
+  if (!officer && expiredLink) {
+    say('link', 'Your officer link no longer works. Ask another officer for your own link.');
+  }
+  for (const [kind, label] of [
+    ['cancelled', 'No longer coming'],
+    ['new', 'New signups'],
+    ['changed', 'Changed class or spec'],
+  ] as const) {
+    const names = view.flags.filter((f) => f.kind === kind).map((f) => f.name);
+    if (names.length > 0) {
+      say(kind, `${label}: ${names.join(', ')}. The rosters were locked before that.`);
+    }
+  }
+  if (officer && night.sheetMissing) {
+    say(
+      'sheet',
+      'The signup was posted, but its softres.it sheet was not made. Make one on softres.it, then add its link to each raid under More, Change raids, links and role numbers.',
+    );
+  }
+  for (const n of officer?.unfinished ?? []) {
+    say(
+      n.id,
+      'is not finished. Finish it first, so everyone stays in the raid they started this week.',
+      { lead: { href: `/night/${n.id}`, label: `${n.title}, ${raidDate(n.startTime)}` } },
+    );
+  }
+  const problems = [
+    view.signupsError && `Raid-Helper: ${view.signupsError}.`,
+    ...view.sheets.map((s) => s.error && `softres.it: ${s.error}.`),
+  ].filter(Boolean);
+  if (problems.length > 0) {
+    say('sites', `${problems.join(' ')} The page shows the last data it could read.`);
+  }
+  if (view.jobsFailed) {
+    say('jobs', 'The boss jobs could not be read. The rosters are not affected.');
+  }
+  const sent = officer?.discordPost.sent;
+  if (sent?.changed && night.status !== 'finished') {
+    say(
+      'discord',
+      'The rosters, boss jobs or missing reserves changed since they were posted in Discord.',
+      { link: { href: sent.link, label: 'Open the post' } },
+    );
+  }
+  if (officer?.google?.error) {
+    say('google', `This night is not up to date in the Google Sheet. ${officer.google.error}.`, {
+      retry: true,
+    });
+  }
+  return notices;
+}

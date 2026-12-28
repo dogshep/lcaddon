@@ -15,7 +15,13 @@ export async function connectDiscord(page: Page) {
   await expect(page.getByText('New signups will be posted in this channel.')).toBeVisible();
 }
 
-/** Shows one of the lists below a night's rosters. */
+/** Goes back to the rosters on a phone. Wider screens always show them. */
+export async function showRosters(page: Page) {
+  const tab = page.getByRole('tab', { name: 'Rosters' });
+  if (await tab.isVisible()) await tab.click();
+}
+
+/** Shows one of a night's lists. */
 export async function showList(page: Page, name: 'Reserves' | 'Signups' | 'Boss jobs' | 'Loot') {
   await page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
 }
@@ -26,8 +32,18 @@ export async function fromMore(page: Page, name: string) {
   await page.locator('.more-list').getByText(name, { exact: true }).click();
 }
 
+/** Opens everything an officer can change about someone, and leaves them selected. */
+export async function openDetails(page: Page, name: string) {
+  await page
+    .getByRole('toolbar', { name: `Change ${name}` })
+    .getByText('Details')
+    .click();
+  return page.getByRole('region', { name: `Details of ${name}` });
+}
+
 /** A phone shows one raid at a time. Wider screens have no such button. */
 export async function showRaid(page: Page, n: number) {
+  await showRosters(page);
   await expect(page.getByRole('region', { name: /^Raid \d$/ }).first()).toBeVisible();
   const choice = page.locator('.raid-picker button', { hasText: `Raid ${n}` });
   if (await choice.isVisible()) await choice.click();
@@ -35,6 +51,7 @@ export async function showRaid(page: Page, n: number) {
 
 /** Shows the raid a person is in, and says which one it is. */
 export async function showRaidOf(page: Page, name: string): Promise<number> {
+  await showRosters(page);
   const spot = page.locator('.raid', { has: page.getByText(name, { exact: true }) });
   await expect(spot).toHaveCount(1);
   const n = Number((await spot.getAttribute('aria-label'))?.replace('Raid ', ''));

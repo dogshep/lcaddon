@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Waiting for Shep's approval. Merging this plan approves it.
+**Status**: Approved by Shep on 2026-12-28. Part 1 built.
 
 **Input**: Shep, after using the first part of [014](../014-raid-page-layout/spec.md): "Feels weird having the buttons move around all the time" and "The overall goal will be a single page that doesn't move around a lot". On 2026-12-28 Shep chose "Side by side" after seeing [a mockup](https://claude.ai/artifact/KJLMm2CkcvZy3JHcHJ82LQ).
 
@@ -97,7 +97,7 @@ This replaces stories 4 and 5 of [014](../014-raid-page-layout/spec.md), which a
 
 - Four 10-player raids or a 40-player raid: the left side scrolls, and the right side stays.
 - A tablet or a narrow window: tabs, as on a phone, but with raids next to each other when they fit.
-- A long title: it is cut to one line, and the whole title shows when selected or pointed at.
+- A long title: it gets two lines at most. The rest shows when pointed at, and in the browser's tab.
 - The logo and **Help** join the title line on this page, which leaves more room. Other pages keep the big logo.
 - Printing: rosters and the open list print in full.
 

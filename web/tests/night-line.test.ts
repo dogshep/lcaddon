@@ -1,0 +1,53 @@
+import type { NightView } from '@raid/shared';
+import { expect, test } from 'vitest';
+import { nightLine, nightNotices } from '../src/night-line.ts';
+
+const quiet = { error: '', conflict: false, picked: false, unsaved: false, notices: 0 };
+const busy = { error: 'No', conflict: true, picked: true, unsaved: true, notices: 2 };
+
+test.each([
+  ['failed', busy],
+  ['conflict', { ...busy, error: '' }],
+  ['picked', { ...busy, error: '', conflict: false }],
+  ['unsaved', { ...quiet, unsaved: true, notices: 2 }],
+  ['notice', { ...quiet, notices: 2 }],
+  ['quiet', quiet],
+] as const)('the line can be %s', (line, now) => {
+  expect(nightLine(now)).toBe(line);
+});
+
+const night = (over: object, officer: object | null = null) =>
+  ({
+    night: { status: 'locked', sheetMissing: false },
+    flags: [],
+    sheets: [],
+    signupsError: null,
+    jobsFailed: false,
+    officer: officer && { unfinished: [], discordPost: { sent: null }, google: null, ...officer },
+    ...over,
+  }) as unknown as NightView;
+
+test('people who cancelled come before everything else that changed', () => {
+  const flags = [
+    { kind: 'new', name: 'Bree' },
+    { kind: 'cancelled', name: 'Aldo' },
+    { kind: 'cancelled', name: 'Cato' },
+  ];
+  const sites = night({ flags, signupsError: 'It did not answer', jobsFailed: true });
+  const found = nightNotices(sites, false);
+  expect(found.map((n) => n.id)).toEqual(['cancelled', 'new', 'sites', 'jobs']);
+  expect(found[0]?.text).toContain('No longer coming: Aldo, Cato');
+});
+
+test('only officers read about their own work', () => {
+  const work = {
+    unfinished: [{ id: 'n1', title: 'Hyjal', startTime: '2027-01-05T20:00:00-05:00' }],
+    discordPost: { sent: { at: '', link: 'https://example.com', changed: true } },
+    google: { link: '', writtenAt: null, error: 'It said no' },
+  };
+  const open = { night: { status: 'open', sheetMissing: true } };
+  const ids = nightNotices(night(open, work), true).map((n) => n.id);
+  expect(ids).toEqual(['sheet', 'n1', 'discord', 'google']);
+  expect(nightNotices(night(open), true).map((n) => n.id)).toEqual(['link']);
+  expect(nightNotices(night(open), false)).toEqual([]);
+});
