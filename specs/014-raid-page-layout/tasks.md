@@ -22,9 +22,11 @@
 - [x] T009 [US3] Turn the raid's numbers into a sentence and make the rows lower in `web/src/parts/RaidCard.tsx`. Make an empty "Not in a raid" one line
 - [x] T010 [US3] Mark tier pieces in `web/src/parts/ReservesTable.tsx` and remove "Wanted by more than one person" from the raid cards
 - [x] T011 [US3] Show one raid at a time on a phone, with a browser test that moves a person between raids
-- [ ] T012 Measure the page against SC-001, update the guides and release part 2
+- [x] T012 Measure the page against SC-001, update the guides and release part 2
 
 ## Part 3: Raiders and search (US4, US5)
+
+Moved to [016](../016-still-raid-page/tasks.md), which changes where they go.
 
 - [ ] T013 [US4] Build `web/src/parts/YourRaid.tsx`, with tests for no signup, two people who fit and a browser that can't remember
 - [ ] T014 [US5] Replace both searches with one, with tests for people, items and no match
