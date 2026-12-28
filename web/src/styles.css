@@ -338,6 +338,21 @@ fieldset.panel legend {
   border-radius: 8px;
 }
 
+/* Earlier rosters, to compare with */
+
+.last-rosters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.25rem;
+}
+
+.last-rosters img {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  border-radius: 8px;
+}
+
 /* Raids */
 
 .raids {

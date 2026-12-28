@@ -35,6 +35,17 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
 
+## Compare with the last rosters
+
+On a raid night, select **Last rosters** to see the rosters of the last two nights above the raids you
+are making. They look like the picture in Discord, without the X marks and pug needs. Below them you
+see who was on those rosters but isn't coming now, and who is new.
+
+- On a Tuesday these are last Tuesday and Thursday. On a Thursday they are last Thursday and this
+  week's Tuesday. 10-player nights are only compared with other 10-player nights.
+- The button appears once an earlier night has saved rosters. A deleted night no longer shows.
+- Only officers see this, and it changes nothing. Select a date to open that night.
+
 ## Backup tanks and healers
 
 Some people sign up as damage but can also tank or heal. Tell the planner once, and it remembers.

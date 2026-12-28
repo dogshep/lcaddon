@@ -1,14 +1,19 @@
 import {
+  type EarlierRosters,
   jobsPost,
   type Night,
   type NightView,
   nightLabel,
+  pastRosters,
   placedIds,
   rosterPost,
+  rosterWords,
 } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
 import { eventAddress } from '../imports/raid-helper.ts';
+import { earlierNights } from '../nights/earlier.ts';
+import { getNight } from '../nights/records.ts';
 import { refresh } from '../nights/refresh.ts';
 import { view } from '../nights/view.ts';
 import type { Job, Services } from '../services.ts';
@@ -192,6 +197,35 @@ export async function previewRosters(
     png: base64(await drawRosters(rosterPost(data), s.icons)),
     jobsPng: jobs && base64(await drawJobs(jobs, s.icons)),
   };
+}
+
+const EARLIER_SHOWN = 2;
+
+/** The last rosters before this night, oldest first. */
+export async function earlierRosters(s: Services, id: string): Promise<EarlierRosters[]> {
+  const { value: night } = await getNight(s, id);
+  const nights = (await s.store.list<Night>('night')).map((x) => x.value);
+  const found = (await earlierNights(s, night, nights, EARLIER_SHOWN)).reverse();
+  return Promise.all(
+    found.map(async (earlier) => {
+      const data = await view(s, earlier.id, false);
+      const post = pastRosters(data);
+      const placed = placedIds(data.rosters);
+      const png = await drawRosters(post, s.icons).then(base64, (error) => {
+        // The names and the other picture are still useful.
+        s.log(error);
+        return null;
+      });
+      return {
+        id: earlier.id,
+        title: earlier.title,
+        startTime: earlier.startTime,
+        png,
+        words: rosterWords(post),
+        people: [...data.signups, ...data.gone].filter((p) => placed.has(p.id)),
+      };
+    }),
+  );
 }
 
 /** Posts the saved rosters beside the night's signup, or updates the post made earlier. */

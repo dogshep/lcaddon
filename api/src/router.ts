@@ -17,7 +17,7 @@ import type { Job, Services } from './services.ts';
 import * as settings from './settings.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
-import { postRosters, previewRosters, updatePosts } from './setup/post-rosters.ts';
+import { earlierRosters, postRosters, previewRosters, updatePosts } from './setup/post-rosters.ts';
 import * as schedule from './setup/schedule.ts';
 import { VersionConflict } from './storage/store.ts';
 import { loadTrophies, saveTrophies } from './trophies.ts';
@@ -118,6 +118,7 @@ const ROUTES: Route[] = [
     return nights.view(s, id, true);
   }),
   officer('GET', 'nights/{id}/rosters/picture', (s, _r, [id = '']) => previewRosters(s, id)),
+  officer('GET', 'nights/{id}/earlier', (s, _r, [id = '']) => earlierRosters(s, id)),
   officer('POST', 'nights/{id}/rosters/post', async (s, r, [id = '']) => {
     await postRosters(s, id, r.body);
     return nights.view(s, id, true);

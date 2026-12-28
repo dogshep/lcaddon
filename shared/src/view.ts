@@ -50,6 +50,8 @@ export interface NightView {
     signedUpAs: Record<string, SignedUpAs>;
     /** Earlier nights this week that share a raid with this one and are not finished. */
     unfinished: NightSummary[];
+    /** Whether an earlier night has rosters to compare with. */
+    hasEarlier: boolean;
     /** The guild's Google Sheet, or null while it is not set up. */
     google: { link: string; writtenAt: string | null; error: string | null } | null;
     discordPost: RosterPostState;

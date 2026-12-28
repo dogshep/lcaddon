@@ -12,6 +12,9 @@ export function NightHeader(props: {
   unsaved: boolean;
   /** Someone is on the rosters on screen, saved or not. */
   hasRosters: boolean;
+  /** The last rosters are on show. */
+  comparing: boolean;
+  onCompare: () => void;
   onRefresh: () => void;
   onSplit: () => void;
   onStatus: (status: 'open' | 'locked') => void;
@@ -86,6 +89,11 @@ export function NightHeader(props: {
               onClick={() => props.onStatus('locked')}
             >
               {unsaved ? 'Save and lock' : 'Lock rosters'}
+            </button>
+          )}
+          {!finished && view.officer?.hasEarlier && (
+            <button type="button" aria-expanded={props.comparing} onClick={props.onCompare}>
+              {props.comparing ? 'Hide last rosters' : 'Last rosters'}
             </button>
           )}
           {!finished && placedIds(view.rosters).size > 0 && (

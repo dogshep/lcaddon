@@ -112,6 +112,12 @@ export function rosterPost(view: RosterView): RosterPost {
   };
 }
 
+/** The rosters of an earlier night, without what was only for getting ready for it. */
+export function pastRosters(view: RosterView): RosterPost {
+  const post = rosterPost({ ...view, sheets: [] });
+  return { ...post, raids: post.raids.map((raid) => ({ ...raid, pugs: null })) };
+}
+
 /** The names with an X in the picture. */
 export const withoutReservesIn = (raid: RosterPost['raids'][number]) =>
   raid.groups.flatMap((g) => g.people.filter((p) => !p.reserved).map((p) => p.name));
