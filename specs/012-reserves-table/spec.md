@@ -1,6 +1,6 @@
 # Feature Specification: Soft Reserves Table
 
-**Feature Branch**: `011-reserves-table`
+**Feature Branch**: `012-reserves-table`
 
 **Created**: 2026-12-28
 

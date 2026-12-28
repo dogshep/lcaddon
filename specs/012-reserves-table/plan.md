@@ -1,6 +1,6 @@
 # Implementation Plan: Soft Reserves Table
 
-**Branch**: `011-reserves-table` | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
+**Branch**: `012-reserves-table` | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
