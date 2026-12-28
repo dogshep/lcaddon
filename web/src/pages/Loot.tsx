@@ -1,7 +1,8 @@
-import type { LootView, PastAward } from '@raid/shared';
+import { armoryLink, type LootView, type PastAward } from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { api, messageOf, officerKey } from '../api.ts';
 import { raidDate } from '../format.ts';
+import { ArmoryLink } from '../parts/ArmoryLink.tsx';
 import { AwardMarks } from '../parts/Loot.tsx';
 import { ItemName } from '../parts/PasteLoot.tsx';
 
@@ -118,7 +119,11 @@ export function LootPage() {
                 <li key={a.id}>
                   <ItemName award={a} />
                   <span>
-                    {a.character || 'Disenchanted'}
+                    {a.character ? (
+                      <ArmoryLink href={armoryLink(a.character)}>{a.character}</ArmoryLink>
+                    ) : (
+                      'Disenchanted'
+                    )}
                     {name && name !== a.character && <span className="muted"> ({name})</span>}
                     <AwardMarks award={a} />
                   </span>

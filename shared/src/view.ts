@@ -27,6 +27,8 @@ export interface NightView {
   /** What changed in Raid-Helper since the rosters were locked. */
   flags: Flag[];
   matches: Matches;
+  /** In-game names officers entered for people on this night. */
+  characters: CharacterNames;
   /** Where people already raided this week, from other nights. */
   saves: SaveEntry[];
   importantItems: string[];
@@ -42,8 +44,6 @@ export interface NightView {
     settingsVersion: string;
     /** What officers wrote about people, by person. */
     notes: Record<string, string>;
-    /** In-game names officers entered for people on this night. */
-    characters: CharacterNames;
     /** Tank and healer specs people on this night can also play. */
     backups: Backups;
     /** What people signed up as whose class or spec an officer changed for tonight. */

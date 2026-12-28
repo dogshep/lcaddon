@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-28
 
 **Input**: User description: "Looking to add the following: ability to click someone's name and it automatically open their armory via forever's wow armory"
 

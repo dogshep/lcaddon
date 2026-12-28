@@ -56,6 +56,16 @@ Yes. Anyone with the raid page or the softres.it link can see them. Under **Sign
 yellow outline and a number such as ×3 mean that many people reserved the item. Select it to light up
 everyone who did.
 
+### How do I see someone's gear?
+
+Select their name on the raid page. Their page on Blizzard's WoW Forever armory opens in a new tab.
+If the site knows only one of their names, the armory's search opens instead, so pick them there.
+
+### The armory says "500: Internal Server Error". What now?
+
+Blizzard shows that when it can't find the character. The name here may have a typo, so tell an
+officer. Characters below level 10 aren't on the armory either.
+
 ### Where can I see who won what?
 
 On the raid page, under **Loot**, once an officer has added it after the raid. **All loot** there

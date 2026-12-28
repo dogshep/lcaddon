@@ -1,6 +1,15 @@
-import type { MatchResult, Person, Reserve, SignedUpAs } from '@raid/shared';
+import {
+  armoryLink,
+  type CharacterNames,
+  type MatchResult,
+  type Person,
+  personArmory,
+  type Reserve,
+  type SignedUpAs,
+} from '@raid/shared';
 import { useState } from 'react';
 import { plural } from '../format.ts';
+import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 import { PersonLine } from './RaidCard.tsx';
 
 interface Props {
@@ -12,6 +21,8 @@ interface Props {
   notes: Record<string, string>;
   /** What people signed up as whom an officer switched. Empty for raiders. */
   signedUpAs: Record<string, SignedUpAs>;
+  /** In-game names officers entered, by person. */
+  characters: CharacterNames;
   onPick?: (id: string) => void;
   onMatch?: (person: string, character: string) => void;
   /** Only on an open night without a Raid-Helper signup. */
@@ -51,7 +62,8 @@ function Items(props: {
 }
 
 export function Signups(props: Props) {
-  const { signups, sheets, found, notes, signedUpAs, onPick, onMatch, onAddReservers } = props;
+  const { signups, sheets, found, notes, signedUpAs, characters, onPick, onMatch, onAddReservers } =
+    props;
   const [adding, setAdding] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
   const reservesOf = (id: string) =>
@@ -116,7 +128,12 @@ export function Signups(props: Props) {
           <ul>
             {unmatched.map((u) => (
               <li key={u.key}>
-                <span className={`name ${u.className.toLowerCase()}`}>{u.character}</span>
+                <ArmoryLink
+                  className={`name ${u.className.toLowerCase()}`}
+                  href={armoryLink(u.character)}
+                >
+                  {u.character}
+                </ArmoryLink>
                 <Items reserves={u.reserves} {...shared} />
                 {onMatch && (
                   <select
@@ -140,15 +157,24 @@ export function Signups(props: Props) {
       <ul className="signups">
         {signups.map((p) => {
           const reserves = reservesOf(p.id);
+          const armory = personArmory(p, characters);
           return (
             <li key={p.id} className={p.id === found ? 'found' : undefined}>
               {onPick ? (
-                <button type="button" className="slot" onClick={() => onPick(p.id)}>
-                  <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} />
-                </button>
+                <div className="person-row">
+                  <button type="button" className="slot" onClick={() => onPick(p.id)}>
+                    <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} />
+                  </button>
+                  <ArmoryIcon href={armory} name={p.name} />
+                </div>
               ) : (
                 <div className="slot">
-                  <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} />
+                  <PersonLine
+                    person={p}
+                    note={notes[p.id]}
+                    was={signedUpAs[p.id]}
+                    armory={armory}
+                  />
                 </div>
               )}
               {reserves.length > 0 ? (

@@ -339,24 +339,24 @@ describe('matching and settings', () => {
     expect((await see(id)).matches).toEqual({});
   });
 
-  it('remembers an in-game name, for officers only', async () => {
+  it('remembers an in-game name, which everyone on the page may see', async () => {
     const id = await newNight();
     const cato = (await see(id)).signups[2]?.id ?? '';
     await ok('PUT', 'characters', { person: cato, name: '  Cato   Ironfoot ' });
     await ok('PUT', 'characters', { person: 'someone-else', name: 'Not Here' });
-    expect((await see(id)).officer?.characters).toEqual({ [cato]: 'Cato Ironfoot' });
+    expect((await see(id)).characters).toEqual({ [cato]: 'Cato Ironfoot' });
     const open = await handle(w.services, {
       method: 'GET',
       path: `nights/${id}`,
       key: null,
       body: {},
     });
-    expect(JSON.stringify(open.body)).not.toContain('Ironfoot');
+    expect(open.body).toMatchObject({ characters: { [cato]: 'Cato Ironfoot' }, officer: null });
     for (const name of ['a;b', 'a|b', 'a\nb', 'x', 'x'.repeat(49)]) {
       expect((await call('PUT', 'characters', { person: cato, name })).status).toBe(400);
     }
     await ok('PUT', 'characters', { person: cato, name: null });
-    expect((await see(id)).officer?.characters).toEqual({});
+    expect((await see(id)).characters).toEqual({});
   });
 
   it('remembers who can also tank or heal, for officers only', async () => {

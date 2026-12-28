@@ -44,7 +44,7 @@ export function CopyRosters(props: {
   const { view, reading, send, onClose } = props;
   const [copied, setCopied] = useState('');
   const [failed, setFailed] = useState(false);
-  const names = view.officer?.characters ?? {};
+  const names = view.characters;
   const placed = placedIds(view.rosters);
   const reserves = view.sheets.flatMap((s) => s.reserves);
   const people = matchPeople([...view.signups, ...view.gone], reserves, view.matches)

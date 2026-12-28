@@ -14,7 +14,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Built. Each officer still has to get their own link |
 | 009 | [Guild home page](../specs/009-guild-home/spec.md) | Opens the site on a page for the whole guild, with upcoming raids, links and a trophy case. The raid tools move to their own page | Built. An officer still has to add the links and trophies |
 | 010 | [Backup tanks and healers](../specs/010-backup-roles/spec.md) | Remembers who can also tank or heal, and suggests who could switch when a raid is short | Built. Officers still have to mark who can tank or heal |
-| 011 | [Armory links](../specs/011-armory-links/spec.md) | Opens a person's WoW Forever armory from their name | Planned, waiting for approval |
+| 011 | [Armory links](../specs/011-armory-links/spec.md) | Opens a person's WoW Forever armory from their name | Built. Needs a look with real names |
 
 ## Known unknowns
 

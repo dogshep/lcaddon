@@ -75,7 +75,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     savesFor(s, night.value),
     s.store.get<TabRecord>('tab', id),
     s.store.get<NotesRecord>('notes', id),
-    officer ? s.store.get<CharacterNames>('characters', 'guild') : null,
+    s.store.get<CharacterNames>('characters', 'guild'),
     officer ? s.store.get<Backups>('backups', 'guild') : null,
     s.store.get<LootRecord>('loot', id),
     officer ? s.store.get<TabRecord>('tab', 'loot') : null,
@@ -84,6 +84,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const signups = currentSignups(record);
   const here = new Set(signups.map((x) => x.id));
+  const gone = (rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id));
+  const known = new Set([...here, ...gone.map((x) => x.id)]);
   const data: NightView = {
     night: night.value,
     nightVersion: night.version,
@@ -93,13 +95,16 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     sheets: (night.value.status === 'finished' && rostersRecord?.value.finalSheets) || sheets,
     rosters: rostersRecord?.value.rosters ?? NO_ROSTERS,
     rostersVersion: rostersRecord?.version ?? null,
-    gone: (rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id)),
+    gone,
     flags:
       night.value.status === 'locked'
         ? flagsSince(rostersRecord?.value.lockedSignups ?? null, signups)
         : [],
     matches: Object.fromEntries(
       Object.entries(matches?.value ?? {}).filter(([person]) => here.has(person)),
+    ),
+    characters: Object.fromEntries(
+      Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
     ),
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
@@ -109,7 +114,6 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     officer: null,
   };
   if (!officer) return data;
-  const known = new Set([...here, ...data.gone.map((x) => x.id)]);
   return {
     ...data,
     officer: {
@@ -119,9 +123,6 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
         Object.entries(notes?.value ?? {}).flatMap(([person, { text }]) =>
           text ? [[person, text]] : [],
         ),
-      ),
-      characters: Object.fromEntries(
-        Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
       ),
       backups: Object.fromEntries(
         Object.entries(backups?.value ?? {}).filter(([person]) => known.has(person)),
