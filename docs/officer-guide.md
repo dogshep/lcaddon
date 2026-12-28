@@ -18,6 +18,8 @@ above them stays where it is.
 - **Reserves**, **Signups**, **Boss jobs** and **Loot** are the lists on the right. Boss jobs is there
   once a raid has jobs. Orange words on a button mean a list needs you, such as "1 to match".
   Changing lists loses nothing you typed. To go back to a list from a tool, select the list.
+- **Find** takes part of a person's or an item's name. The line says where the person is, they are marked
+  in the rosters, and Reserves and Signups show only what fits. Clear it to see everything again.
 - **Select a person** and the line offers **Take out** and **Details**. Details has their note, class
   and spec, what else they can play, and pinning.
 - **On a phone or in a narrow window**, the rosters are a tab beside the lists. A phone shows one raid
@@ -107,7 +109,8 @@ the rosters are already in Discord, update the post.
 The raid page lists every reserved item under **Reserves**, with who reserved it in each raid and
 who has no raid yet. It follows the rosters on your screen, also before you save them.
 
-- **Search:** type part of an item's name to see who reserved it.
+- **Search:** type part of an item's name under **Find** to see who reserved it, or a person's name to
+  see what they reserved.
 - **Sort:** select a column title. **Reserves** puts the most wanted item first, and a raid's name sorts
   by that raid. Select it again to turn the order around.
 - **Spread first** marks items from **Loot to spread first** in **Settings**, such as tier pieces.

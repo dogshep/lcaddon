@@ -31,7 +31,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { ApiError, api, messageOf, officerKey } from '../api.ts';
-import { ago, raidTime } from '../format.ts';
+import { ago, plural } from '../format.ts';
 import { nightLine, nightNotices } from '../night-line.ts';
 import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
@@ -39,7 +39,7 @@ import { CopyRosters } from '../parts/CopyRosters.tsx';
 import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
-import { type FormName, HomeLink, NightHeader } from '../parts/NightHeader.tsx';
+import { type FormName, HomeLink, NightHeader, signupLink } from '../parts/NightHeader.tsx';
 import {
   ListButtons,
   type ListId,
@@ -57,6 +57,9 @@ import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { StatusLine } from '../parts/StatusLine.tsx';
 import { FinishNight, type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
+import { YourRaid } from '../parts/YourRaid.tsx';
+import { raidsOf, search, whereIs } from '../search.ts';
+import { findYou, readYou, saveYou } from '../you.ts';
 
 const REFRESH_MS = 60_000;
 
@@ -72,7 +75,7 @@ const useWide = () =>
   );
 
 /** What can take the lists' place until it is closed. */
-type SideName = FormName | 'details' | 'backups' | 'notices';
+type SideName = FormName | 'details' | 'backups' | 'notices' | 'theirs';
 
 /** Rosters being changed, and the saved version they started from. */
 interface Draft {
@@ -91,6 +94,10 @@ export function NightPage({ id }: { id: string }) {
   const [conflict, setConflict] = useState(false);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [find, setFind] = useState('');
+  /** Someone picked from several people the search fits. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  /** The raider this browser belongs to. */
+  const [you, setYou] = useState(readYou);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const wide = useWide();
@@ -169,6 +176,12 @@ export function NightPage({ id }: { id: string }) {
     if (!picked) setSide((open) => (open === 'details' ? null : open));
   }, [picked]);
 
+  // What fits is at the top of a list, however far down it was.
+  useEffect(() => {
+    if (!find) return;
+    for (const list of document.querySelectorAll('.side .pane')) list.scrollTo(0, 0);
+  }, [find]);
+
   // Whoever uses a keyboard or a screen reader goes on in what they just opened.
   useEffect(() => {
     if (side && sideShown) opened.current?.focus({ preventScroll: true });
@@ -241,35 +254,44 @@ export function NightPage({ id }: { id: string }) {
         })
       : {};
 
-  const wanted = find.trim().toLowerCase();
-  const found = wanted
-    ? ([...signups]
-        .filter((p) => `${p.name}\n${p.character ?? ''}`.toLowerCase().includes(wanted))
-        .sort((a, b) => Number(placed.has(b.id)) - Number(placed.has(a.id)))[0] ?? null)
-    : null;
+  const coming = signups.filter((p) => p.status !== 'absent');
+  const rows = reserveRows({
+    raids: night.raids,
+    slots: rosters.slots,
+    sheets: everyone.sheets,
+    away: goneIds,
+    coming: new Set(coming.map((p) => p.id)),
+  });
+
+  const result = search(find, { signups, rows, placed });
+  // Officers have their own work on the line, so their page doesn't ask who they are.
+  const yours = you && !officer ? findYou(you, signups) : [];
+  const fitting = result ? result.people : yours;
+  const found = fitting.find((p) => p.id === chosen) ?? fitting[0] ?? null;
+  const isYou = found !== null && yours.length === 1 && yours[0]?.id === found.id;
   const raidOnPhone =
     night.raids.find((r) => r.id === raidShown) ??
     night.raids.find((r) => found && rosters.slots[r.id]?.some((s) => s?.id === found.id)) ??
     night.raids[0];
-  const spots = found
-    ? night.raids.flatMap((raid) => {
-        const i = rosters.slots[raid.id]?.findIndex((s) => s?.id === found.id) ?? -1;
-        return i < 0
-          ? []
-          : [`${raid.name}, group ${Math.floor(i / 5) + 1}, at ${raidTime(raid.startTime)}`];
-      })
-    : [];
 
   const savedPlaces = fitRosters(view.rosters, night.raids).slots;
-  const inRaid = (raid: Raid, id: string) => savedPlaces[raid.id]?.some((s) => s?.id === id);
-  const foundJobs = found
-    ? night.raids.flatMap((raid) => {
-        const jobs = view.jobs[raid.id];
-        return jobs && inRaid(raid, found.id)
-          ? jobsOf(jobs, found.id).map((text) => ({ raid: raid.name, text }))
-          : [];
-      })
-    : [];
+  const jobsIn = (raid: Raid, id: string) => {
+    const jobs = view.jobs[raid.id];
+    return jobs && savedPlaces[raid.id]?.some((s) => s?.id === id) ? jobsOf(jobs, id) : [];
+  };
+  const wantedBy = (itemId: number, raid: Raid | null) => {
+    const row = rows.find((r) => r.itemId === itemId);
+    return (raid ? row?.raids[raid.id]?.length : row?.total) ?? 0;
+  };
+
+  const theirRaids = (person: Person) => {
+    const raids = raidsOf(person.id, night.raids, rosters).map(({ raid }) => ({
+      raid,
+      reserves: everyone.forRaid(raid).get(person.id)?.reserves ?? [],
+      jobs: jobsIn(raid, person.id),
+    }));
+    return raids.length > 0 ? raids : [{ raid: null, reserves: person.reserves, jobs: [] }];
+  };
 
   async function run<T>(name: string, work: () => Promise<T>): Promise<T | null> {
     setBusy(name);
@@ -375,20 +397,13 @@ export function NightPage({ id }: { id: string }) {
     person: editor,
     backups: editor,
     notices: true,
+    theirs: found !== null,
     paste: editor,
     pairs: editor,
     anchors: editor,
     raids: editor,
     delete: officer,
   };
-  const coming = signups.filter((p) => p.status !== 'absent');
-  const rows = reserveRows({
-    raids: night.raids,
-    slots: rosters.slots,
-    sheets: everyone.sheets,
-    away: goneIds,
-    coming: new Set(coming.map((p) => p.id)),
-  });
   const toMatch = everyone.sheets.reduce((n, s) => n + s.result.unmatched.length, 0);
   const jobRaids = night.raids.filter((raid) => hasJobs(view, raid));
   const jobsOpen = jobRaids.reduce((n, raid) => n + openJobs(view, raid, people, goneIds), 0);
@@ -401,6 +416,7 @@ export function NightPage({ id }: { id: string }) {
       content: (
         <ReservesTable
           rows={rows}
+          found={result?.rows ?? null}
           raids={night.raids}
           split={hasRosters}
           readAt={oldestRead(view.sheets)}
@@ -424,6 +440,7 @@ export function NightPage({ id }: { id: string }) {
           signups={signups}
           sheets={everyone.sheets}
           found={found?.id ?? null}
+          search={result}
           notes={notes}
           signedUpAs={signedUpAs}
           characters={view.characters}
@@ -532,11 +549,31 @@ export function NightPage({ id }: { id: string }) {
       {sent && !sent.changed && !finished && `Rosters posted in Discord ${ago(sent.at, now)}.`}
     </>
   );
+  function remember(yes: boolean) {
+    const next = yes && found ? { id: found.id, name: found.name } : null;
+    saveYou(next);
+    setYou(next);
+    setFind('');
+    setChosen(null);
+    if (!next) closeSide();
+  }
+  const theirs = (label: string) => (
+    <button
+      key="theirs"
+      type="button"
+      aria-expanded={showSide && openSide === 'theirs'}
+      onClick={() => open('theirs')}
+    >
+      {label}
+    </button>
+  );
   const line = nightLine({
     error,
     conflict: conflict && draft !== null,
     picked: editor && pickedPerson !== undefined,
     unsaved: draft !== null,
+    search: result !== null,
+    you: you !== null && !officer && result === null,
     notices: notices.length,
   });
   const [text, buttons]: [ReactNode, ReactNode] = (() => {
@@ -622,6 +659,42 @@ export function NightPage({ id }: { id: string }) {
             </button>
           </Fragment>,
         ];
+      case 'search':
+        return found
+          ? [
+              <>
+                <strong>{found.name}</strong>: {whereIs(found, night, rosters)}.
+                {fitting.length > 1 && ` ${plural(fitting.length - 1, 'other')} fit.`}
+              </>,
+              theirs('See more'),
+            ]
+          : result?.rows.length
+            ? [
+                // On a phone, the rosters can cover what was found.
+                `${plural(result.rows.length, 'reserved item fits', 'reserved items fit')} “${find.trim()}”.`,
+                <button key="items" type="button" onClick={() => showTab('reserves')}>
+                  Show
+                </button>,
+              ]
+            : [`Nobody and nothing here fits “${find.trim()}”.`, null];
+      case 'you':
+        return found
+          ? [
+              <>
+                <strong>{found.name}</strong>: {whereIs(found, night, rosters)}.{' '}
+                <span className="wide-only">{age}</span>
+              </>,
+              theirs('Your raid'),
+            ]
+          : [
+              <>
+                {you?.name} {finished ? 'was not signed up' : 'has not signed up'} for this night.{' '}
+                {!finished && night.eventId && <a href={signupLink(night.eventId)}>Sign up</a>}
+              </>,
+              <button key="forget" type="button" onClick={() => remember(false)}>
+                Not you?
+              </button>,
+            ];
       case 'notice':
         return [
           notices[0] && <NoticeText notice={notices[0]} busy={busy !== ''} onRetry={retrySheet} />,
@@ -663,6 +736,23 @@ export function NightPage({ id }: { id: string }) {
         noticesOpen={showSide && openSide === 'notices'}
         onNotices={() => (showSide && openSide === 'notices' ? closeSide() : open('notices'))}
       />
+      <label className="search">
+        Find
+        <input
+          type="search"
+          className="search-input"
+          aria-label="Find a person or an item"
+          value={find}
+          placeholder={officer ? 'A person or an item' : 'Your name or an item'}
+          onChange={(e) => {
+            setFind(e.target.value);
+            setChosen(null);
+            setRaidShown(null);
+            // What was open is about someone else.
+            if (side === 'theirs') closeSide();
+          }}
+        />
+      </label>
       <ListButtons
         tabs={
           wide || !(hasRosters || editable)
@@ -673,45 +763,6 @@ export function NightPage({ id }: { id: string }) {
         onShow={showTab}
       />
       <div id="rosters-list" className="pane rosters">
-        {!hasRosters && editable && (
-          // As high as the search that takes its place.
-          <p className="find muted">Split into raids, or select a person and then a spot.</p>
-        )}
-        {hasRosters && (
-          <div className="find">
-            <label>
-              Find your raid
-              <input
-                type="search"
-                value={find}
-                placeholder="Type your name"
-                onChange={(e) => {
-                  setFind(e.target.value);
-                  setRaidShown(null);
-                }}
-              />
-            </label>
-            <p role="status">
-              {wanted &&
-                (found
-                  ? `${found.name}: ${spots.join('; ') || 'not in a raid'}`
-                  : `Nobody called “${find.trim()}” has signed up.`)}
-            </p>
-            {foundJobs.length > 0 && (
-              <section className="my-jobs" aria-label={`Jobs for ${found?.name}`}>
-                <ul>
-                  {foundJobs.map(({ raid, text }) => (
-                    <li key={`${raid} ${text}`}>
-                      {spots.length > 1 && `${raid}, `}
-                      {text}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        )}
-
         {(hasRosters || editable) && (
           <>
             {night.raids.length > 1 && (
@@ -871,6 +922,23 @@ export function NightPage({ id }: { id: string }) {
                 onEdit={edit}
                 onClose={closeSide}
                 onRemoved={() => setPicked(null)}
+              />
+            )}
+            {openSide === 'theirs' && found && (
+              <YourRaid
+                person={found}
+                where={whereIs(found, night, rosters)}
+                raids={theirRaids(found)}
+                wantedBy={wantedBy}
+                others={fitting.filter((p) => p.id !== found.id)}
+                onOther={(id) => {
+                  setChosen(id);
+                  setRaidShown(null);
+                }}
+                you={officer ? null : isYou}
+                onYou={remember}
+                onClose={closeSide}
+                age={age}
               />
             )}
             {openSide === 'backups' && (

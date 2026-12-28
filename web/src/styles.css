@@ -300,29 +300,6 @@ fieldset.panel legend {
   flex: 1 1 16rem;
 }
 
-.find {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.5rem 1rem;
-}
-
-.find label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.75rem;
-}
-
-.find input {
-  width: 16rem;
-}
-
-.find p {
-  padding: 0.6rem 0;
-  font-weight: 600;
-}
-
 /* Roughly how Discord shows the post */
 .discord-post {
   display: grid;
@@ -409,11 +386,6 @@ fieldset.panel legend {
 .rosters > * + *,
 .opened > * + * {
   margin-top: 0.75rem;
-}
-
-.rosters .find {
-  align-items: center;
-  min-height: 2.75rem;
 }
 
 .raid-picker {
@@ -749,14 +721,10 @@ fieldset.panel legend {
 
 /* Jobs */
 
-.jobs,
-.my-jobs {
-  border-top: 1px solid var(--line);
-  padding-top: 0.75rem;
-}
-
 .jobs {
   display: grid;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
@@ -787,10 +755,6 @@ fieldset.panel legend {
 .jobs .place select {
   flex: 1;
   min-width: 0;
-}
-
-.find .my-jobs {
-  flex-basis: 100%;
 }
 
 .job-list > li {
@@ -1021,7 +985,10 @@ main.night {
   height: 100dvh;
   padding: 0;
   gap: 0;
-  grid-template: "head" auto "line" 3.5rem "tabs" auto "body" minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: "head" auto "line" 3.5rem "search" auto "tabs" auto "body" minmax(0, 1fr) / minmax(
+      0,
+      1fr
+    );
 }
 
 .night-head {
@@ -1109,6 +1076,20 @@ main.night {
   color: var(--warn);
 }
 
+.search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.search-input {
+  flex: 0 1 22rem;
+  min-width: 0;
+}
+
 .list-tabs {
   grid-area: tabs;
   display: flex;
@@ -1180,7 +1161,7 @@ main.night {
     grid-template:
       "head head" auto
       "line line" 3.5rem
-      "body tabs" auto
+      "search tabs" auto
       "body side" minmax(0, 1fr) / minmax(0, 1.6fr) minmax(0, 1fr);
   }
 
@@ -1197,6 +1178,13 @@ main.night {
   .night > .side,
   .night > .side .pane:not(.off) {
     visibility: visible;
+  }
+}
+
+/* Wider than a phone, there is no raid picker above the raids. */
+@media (min-width: 40.01rem) {
+  .rosters > .raid-picker + .raids {
+    margin-top: 0;
   }
 }
 
@@ -1259,6 +1247,7 @@ main.night {
 
   .night-buttons,
   .status-line,
+  .search,
   .list-tabs {
     display: none;
   }
@@ -1348,6 +1337,21 @@ main.night {
 
   .rosters {
     padding: 0 0.6rem 1rem;
+  }
+
+  .search {
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem 0;
+    border: 0;
+  }
+
+  .search-input {
+    flex: 1;
+  }
+
+  /* Your raid has this too. */
+  .wide-only {
+    display: none;
   }
 
   .side .pane {

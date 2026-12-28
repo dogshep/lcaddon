@@ -1,0 +1,93 @@
+import type { Person, Raid, Reserve } from '@raid/shared';
+import type { ReactNode } from 'react';
+
+/** One raid a person is in, or null when they have no spot. */
+export interface TheirRaid {
+  raid: Raid | null;
+  reserves: Reserve[];
+  jobs: string[];
+}
+
+function rivals(count: number, raid: Raid | null) {
+  const where = raid ? ` in ${raid.name}` : '';
+  return count > 1 ? `${count} people${where} want it` : `nobody else${where} wants it`;
+}
+
+/** A person's own night: where they are, what they reserved and what their jobs are. */
+export function YourRaid(props: {
+  person: Person;
+  where: string;
+  raids: TheirRaid[];
+  /** How many people want an item, in one raid or on the whole night. */
+  wantedBy: (itemId: number, raid: Raid | null) => number;
+  /** Other people the search fits. */
+  others: Person[];
+  onOther: (id: string) => void;
+  /** Whether this browser knows them as its owner. Null for officers, who are not asked. */
+  you: boolean | null;
+  onYou: (you: boolean) => void;
+  onClose: () => void;
+  age: ReactNode;
+}) {
+  const { person, where, raids, wantedBy, others, onOther, you, onYou, onClose, age } = props;
+  return (
+    <section className="panel stack" aria-label={you ? 'Your raid' : `Raid of ${person.name}`}>
+      <div className="top">
+        <h2>{you ? 'Your raid' : person.name}</h2>
+        <button type="button" className="quiet" onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <p>
+        <strong>{person.name}</strong>: {where}.
+      </p>
+      {others.length > 0 && (
+        <div className="row">
+          <span>Or did you mean</span>
+          {others.map((p) => (
+            <button key={p.id} type="button" onClick={() => onOther(p.id)}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {you === false && (
+        <p>
+          <button type="button" className="main" onClick={() => onYou(true)}>
+            This is me
+          </button>{' '}
+          <span className="muted">Every raid night on this device then starts with your raid.</span>
+        </p>
+      )}
+      {raids.map(({ raid, reserves, jobs }) => (
+        <div key={raid?.id ?? ''}>
+          <h3>{raids.length > 1 && raid ? `Reserves in ${raid.name}` : 'Reserves'}</h3>
+          {reserves.length === 0 && <p className="muted">No reserves.</p>}
+          <ul>
+            {reserves.map((r) => (
+              <li key={r.itemId}>
+                {r.item} <span className="muted">({rivals(wantedBy(r.itemId, raid), raid)})</span>
+              </li>
+            ))}
+          </ul>
+          {jobs.length > 0 && (
+            <>
+              <h3>{raids.length > 1 && raid ? `Boss jobs in ${raid.name}` : 'Boss jobs'}</h3>
+              <ul>
+                {jobs.map((job) => (
+                  <li key={job}>{job}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      ))}
+      <p className="muted">{age}</p>
+      {you && (
+        <button type="button" className="quiet start" onClick={() => onYou(false)}>
+          Not you?
+        </button>
+      )}
+    </section>
+  );
+}

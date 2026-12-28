@@ -30,11 +30,11 @@ test('anyone can search and sort the reserves', async ({ page }) => {
   await table(page).getByRole('button', { name: 'Item' }).click();
   await expect(items(page).first()).toHaveText('Sample Band');
 
-  const find = table(page).getByLabel('Find an item');
+  const find = page.getByLabel('Find a person or an item');
   await find.fill('test tier');
   await expect(items(page)).toHaveCount(2);
   await find.fill('nothing like this');
-  await expect(table(page).getByRole('status')).toContainText('Nobody reserved an item called');
+  await expect(table(page).getByRole('status')).toContainText('No reserve fits the search.');
   // Nothing may be wider than a phone.
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(wide).toBeLessThanOrEqual(0);

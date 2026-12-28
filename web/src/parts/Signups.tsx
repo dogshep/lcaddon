@@ -9,6 +9,7 @@ import {
 } from '@raid/shared';
 import { useState } from 'react';
 import { byName, plural } from '../format.ts';
+import type { Found } from '../search.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 import { PersonLine } from './RaidCard.tsx';
 
@@ -16,7 +17,10 @@ interface Props {
   signups: Person[];
   /** One result for each softres.it sheet used tonight. */
   sheets: { id: string; result: MatchResult }[];
+  /** The person marked, such as the raider this browser belongs to. */
   found: string | null;
+  /** What fits the search, or null when nobody is searching. */
+  search: Found | null;
   /** Officers' notes, by person. */
   notes: Record<string, string>;
   /** What people signed up as whom an officer switched. Empty for raiders. */
@@ -62,8 +66,18 @@ function Items(props: {
 }
 
 export function Signups(props: Props) {
-  const { signups, sheets, found, notes, signedUpAs, characters, onPick, onMatch, onAddReservers } =
-    props;
+  const {
+    signups,
+    sheets,
+    found,
+    search,
+    notes,
+    signedUpAs,
+    characters,
+    onPick,
+    onMatch,
+    onAddReservers,
+  } = props;
   const [adding, setAdding] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
   const reservesOf = (id: string) =>
@@ -73,6 +87,14 @@ export function Signups(props: Props) {
   const unmatched = sheets.flatMap(({ id, result }) =>
     result.unmatched.map((u) => ({ ...u, key: `${id}/${u.character}` })),
   );
+  const unmatchedShown = search
+    ? unmatched.filter((u) =>
+        search.fits(
+          u.character,
+          u.reserves.map((r) => r.itemId),
+        ),
+      )
+    : unmatched;
   const wanted = new Map<number, string[]>();
   const count = (name: string, reserves: Reserve[]) => {
     // Two sheets can hold the same item for one person, who still counts once.
@@ -102,7 +124,7 @@ export function Signups(props: Props) {
           {unknownSpec.map((p) => p.name).join(', ')}
         </p>
       )}
-      {unmatched.length > 0 && (
+      {unmatchedShown.length > 0 && (
         <div className="unmatched">
           <h3>Reserved but not signed up</h3>
           {onAddReservers && (
@@ -126,7 +148,7 @@ export function Signups(props: Props) {
             </div>
           )}
           <ul>
-            {unmatched.map((u) => (
+            {unmatchedShown.map((u) => (
               <li key={u.key}>
                 <ArmoryLink
                   className={`name ${u.className.toLowerCase()}`}
@@ -154,8 +176,9 @@ export function Signups(props: Props) {
           </ul>
         </div>
       )}
+      {search && search.signups.length === 0 && <p role="status">No signup fits the search.</p>}
       <ul className="signups">
-        {signups.map((p) => {
+        {(search?.signups ?? signups).map((p) => {
           const reserves = reservesOf(p.id);
           const armory = personArmory(p, characters);
           return (

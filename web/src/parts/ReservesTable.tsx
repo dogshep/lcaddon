@@ -1,5 +1,4 @@
 import {
-  findReserves,
   isImportant,
   type Raid,
   type ReserveRow,
@@ -41,6 +40,8 @@ function columnsFor(rows: ReserveRow[], raids: Raid[], split: boolean): Column[]
 /** Every reserved item and who wants it, following the rosters on screen. */
 export function ReservesTable(props: {
   rows: ReserveRow[];
+  /** The rows that fit the search, or null when nobody is searching. */
+  found: ReserveRow[] | null;
   raids: Raid[];
   /** Someone is on the rosters on screen. */
   split: boolean;
@@ -52,8 +53,7 @@ export function ReservesTable(props: {
   now: number;
   armoryOf: (person: Reserver) => string;
 }) {
-  const { rows, raids, split, readAt, finished, importantItems, now, armoryOf } = props;
-  const [find, setFind] = useState('');
+  const { rows, found, raids, split, readAt, finished, importantItems, now, armoryOf } = props;
   const [chosen, setChosen] = useState<ReserveSort>({ by: 'total', down: true });
   const [all, setAll] = useState(false);
 
@@ -63,8 +63,8 @@ export function ReservesTable(props: {
     ['item', 'total'].includes(chosen.by) || columns.some((c) => c.by === chosen.by)
       ? chosen
       : { by: 'total', down: true };
-  const searching = find.trim() !== '';
-  const matching = sortReserves(findReserves(rows, find), sort);
+  const searching = found !== null;
+  const matching = sortReserves(found ?? rows, sort);
   const shown = searching || all ? matching : matching.slice(0, FIRST);
 
   const title = (by: string, text: string, className?: string) => {
@@ -103,17 +103,6 @@ export function ReservesTable(props: {
                   : `${rows.length === 0 ? 'Nobody has reserved anything yet. ' : ''}Reserves read ${ago(readAt, now)}.`}
           </p>
         </div>
-        {rows.length > 0 && (
-          <label>
-            Find an item
-            <input
-              type="search"
-              value={find}
-              placeholder="Type part of its name"
-              onChange={(e) => setFind(e.target.value)}
-            />
-          </label>
-        )}
       </div>
       {rows.length > 0 && (
         <table>
@@ -169,7 +158,7 @@ export function ReservesTable(props: {
         </table>
       )}
       {searching && matching.length === 0 && rows.length > 0 && (
-        <p role="status">Nobody reserved an item called “{find.trim()}”.</p>
+        <p role="status">No reserve fits the search.</p>
       )}
       {!searching && rows.length > FIRST && (
         <button type="button" onClick={() => setAll(!all)}>

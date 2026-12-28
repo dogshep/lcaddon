@@ -7,11 +7,14 @@ The site's home page lists the upcoming raids, with links to sign up and reserve
 1. **Sign up in Discord.** Find the raid's Raid-Helper post and pick your class and spec.
 2. **Reserve your loot.** Open the softres.it link in the same post and pick your items.
    It's usually two per character each week.
-3. **Find your raid.** Open the raid page, also linked in the post, and type your name under
-   **Find your raid**. Once the raids are split, it shows your raid, your group and your start time.
-   If officers gave you a job on a boss, it's listed there too. A phone shows one raid at a time and
-   switches to yours. The lists beside the raids, or in the row of tabs on a phone, show reserves,
-   signups and loot.
+3. **Find your raid.** Open the raid page, also linked in the post, and type your name under **Find**.
+   Once the raids are split, the line under the title shows your raid, your group and your start time.
+   **See more** adds how many people in your raid want the items you reserved, and your boss jobs.
+4. **Skip the typing next time.** Under **See more**, select **This is me**. Every raid night you open
+   on that device then starts with your raid. **Not you?** undoes it. Your name stays on your device.
+
+On a phone, **Rosters** is the first tab and shows one raid at a time. Reserves, signups and loot are
+the tabs beside it.
 
 Officers may also post the rosters and boss jobs in Discord, under the signup. Rosters can change until the page
 says **Rosters are final**. A red X by your name means you had no soft reserves at the last
@@ -70,8 +73,8 @@ officer. Characters below level 10 aren't on the armory either.
 
 ### Who else reserved my item?
 
-On the raid page, select **Reserves**. Type part of the item's name to see who reserved it in
-each raid. Select a column title to sort, for example **Reserves** for the most wanted items.
+On the raid page, type part of the item's name under **Find** and select **Reserves**. It shows who
+reserved it in each raid. Select a column title to sort, for example **Reserves** for the most wanted items.
 
 ### Where can I see who won what?
 

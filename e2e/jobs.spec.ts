@@ -82,8 +82,9 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   const raider = await phone.newPage();
   await raider.goto(page.url());
   const name = mage?.split(',')[0] ?? '';
-  await raider.getByLabel('Find your raid').fill(name);
-  await expect(raider.getByRole('region', { name: `Jobs for ${name}` })).toContainText(
+  await raider.getByLabel('Find a person or an item').fill(name);
+  await raider.getByRole('button', { name: 'See more' }).click();
+  await expect(raider.getByRole('region', { name: `Raid of ${name}` })).toContainText(
     'Test Boss: Sheep the left add (Moon)',
   );
   await showList(raider, 'Boss jobs');

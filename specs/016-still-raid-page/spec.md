@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Approved by Shep on 2026-12-28. Part 1 built.
+**Status**: Approved by Shep on 2026-12-28. Built.
 
 **Input**: Shep, after using the first part of [014](../014-raid-page-layout/spec.md): "Feels weird having the buttons move around all the time" and "The overall goal will be a single page that doesn't move around a lot". On 2026-12-28 Shep chose "Side by side" after seeing [a mockup](https://claude.ai/artifact/KJLMm2CkcvZy3JHcHJ82LQ).
 
