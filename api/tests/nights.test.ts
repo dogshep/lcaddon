@@ -1,5 +1,7 @@
 import {
   type ActivityView,
+  type AttendanceView,
+  type KnownPerson,
   type NightView,
   nightText,
   type Rosters,
@@ -527,6 +529,117 @@ describe('finishing a night', () => {
   });
 });
 
+describe('who really raided', () => {
+  /** Aldo and Bree are on Raid 1 of a locked night. Cato has no spot. */
+  async function locked() {
+    const id = await newNight();
+    const { signups, night } = await see(id);
+    const [aldo = '', bree = '', cato = ''] = signups.map((p) => p.id);
+    const [r1 = '', r2 = ''] = night.raids.map((r) => r.id);
+    const slots = { [r1]: [aldo, bree].map((x) => ({ id: x, pinned: false })) };
+    await ok('PUT', `nights/${id}/rosters`, { version: null, rosters: { slots, benched: [] } });
+    const { nightVersion: version } = await see(id);
+    await ok('PATCH', `nights/${id}`, { version, status: 'locked' });
+    return { id, aldo, bree, cato, r1, r2 };
+  }
+  const send = async (id: string, raided: object) => {
+    later(1); // The log is sorted by time.
+    return call('POST', `nights/${id}/finish`, { version: (await see(id)).nightVersion, raided });
+  };
+  const log = async () => (await ok<ActivityView>('GET', 'activity')).entries[0]?.text;
+  const attended = async () =>
+    Object.fromEntries(
+      (await ok<AttendanceView>('GET', 'attendance')).players.map((p) => [
+        p.name,
+        Object.values(p.nights).map((n) => n.result),
+      ]),
+    );
+
+  it('takes a fill-in, who stays in that raid this week', async () => {
+    const { id, aldo, cato, r1, r2 } = await locked();
+    expect((await send(id, { [r1]: [aldo], [r2]: [cato] })).status).toBe(200);
+    expect(await log()).toBe(
+      'finished the night; marked as not raiding: Bree; filled in: Cato (Raid 2)',
+    );
+    const next = await see(await newNightOn(2));
+    expect(next.saves.map((x) => [x.id, x.raid])).toEqual([
+      [aldo, 'Raid 1'],
+      [cato, 'Raid 2'],
+    ]);
+    expect(await attended()).toEqual({ Aldo: ['raided'], Bree: ['absent'], Cato: ['raided'] });
+  });
+
+  async function newNightOn(days: number) {
+    const event = JSON.parse(w.event);
+    w.event = JSON.stringify({ ...event, startTime: event.startTime + days * 24 * 3600 });
+    return newNight();
+  }
+
+  it('takes someone from an earlier night, but nobody unknown or in two raids at once', async () => {
+    const earlier = await newNight();
+    const dora = { name: 'Dora', className: 'Mage', spec: 'Fire' };
+    const added = await ok<NightView>('POST', `nights/${earlier}/signups`, dora);
+    const doraId = added.signups.at(-1)?.id ?? '';
+    const known = await ok<KnownPerson[]>('GET', 'people');
+    expect(known.map((p) => p.name)).toEqual(['Aldo', 'Bree', 'Cato', 'Dora']);
+
+    await newNightOn(7);
+    const { id, aldo, bree, r1, r2 } = await locked();
+    expect((await send(id, { [r1]: ['stranger'] })).status).toBe(400);
+    expect((await send(id, { [r1]: [aldo], [r2]: [aldo] })).status).toBe(400);
+    const done = await send(id, { [r1]: [aldo, bree, doraId] });
+    expect(done.body.filledIn).toMatchObject([{ id: doraId, name: 'Dora', className: 'Mage' }]);
+  });
+
+  it('corrects a finished night and nothing else', async () => {
+    const { id, aldo, bree, cato, r1 } = await locked();
+    const before = (await send(id, { [r1]: [aldo, bree] })).body as NightView;
+    w.sheet = csv([]);
+    await newNight(); // Reads the same sheet again, now empty.
+    const after = (await send(id, { [r1]: [aldo, cato] })).body as NightView;
+    expect(await log()).toBe(
+      'corrected who raided: added Cato to Raid 1; removed Bree from Raid 1',
+    );
+    expect(after).toMatchObject({
+      sheets: before.sheets,
+      rosters: before.rosters,
+      night: { status: 'finished', raided: { [r1]: [aldo, cato] } },
+    });
+    const next = await see(await newNightOn(2));
+    expect(next.saves.map((x) => x.id)).toEqual([aldo, cato]);
+    const old = { version: before.nightVersion, raided: { [r1]: [aldo] } };
+    expect((await call('POST', `nights/${id}/finish`, old)).status).toBe(409);
+  });
+
+  it('is only for officers', async () => {
+    const { id, aldo, cato, r1 } = await locked();
+    const plain = JSON.stringify((await call('GET', `nights/${id}`, undefined, null)).body.night);
+    await send(id, { [r1]: [aldo, cato] });
+    for (const [method, path] of [
+      ['GET', `nights/${id}`],
+      ['POST', `nights/${id}/refresh`],
+    ] as const) {
+      const { body } = await call(method, path, undefined, null);
+      expect(JSON.stringify(body.night)).toBe(plain.replace('"locked"', '"finished"'));
+      expect(body).not.toHaveProperty('filledIn');
+      expect(body.officer).toBeNull();
+    }
+    for (const path of ['attendance', 'people']) {
+      expect((await call('GET', path, undefined, null)).status).toBe(401);
+    }
+  });
+
+  it('names nights that started and are not finished', async () => {
+    const id = await newNight();
+    const unfinished = async () =>
+      (await ok<AttendanceView>('GET', 'attendance')).unfinished.map((n) => n.id);
+    w.clock = new Date('2027-01-05T00:00:00.000Z');
+    expect(await unfinished()).toEqual([]);
+    w.clock = new Date('2027-01-07T00:00:00.000Z');
+    expect(await unfinished()).toEqual([id]);
+  });
+});
+
 describe('mains and alts', () => {
   it('stops one player from being in two places at once', async () => {
     const id = await newNight();
@@ -637,6 +750,14 @@ describe('the Google Sheet', () => {
     await ok('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided });
     const came = (w.tabs.get(id)?.rows ?? []).slice(1).map((r) => [r[3], r[9]]);
     expect(Object.fromEntries(came)).toEqual({ Aldo: 'yes', Bree: 'no', Cato: 'no' });
+
+    const other = locked.night.raids[1]?.id ?? '';
+    const cato = locked.signups.find((x) => x.name === 'Cato')?.id;
+    const { nightVersion: version } = await see(id);
+    const fixed = { ...raided, [other]: [cato] };
+    await ok('POST', `nights/${id}/finish`, { version, raided: fixed });
+    const filled = (w.tabs.get(id)?.rows ?? []).find((r) => r[1] === 'Filled in');
+    expect(filled?.slice(0, 4)).toEqual(['Raid 2', 'Filled in', '', 'Cato']);
   });
 
   const names = (id: string) => (w.tabs.get(id)?.rows ?? []).slice(1).map((r) => r[3]);

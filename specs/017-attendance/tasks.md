@@ -4,25 +4,25 @@
 
 **Tests**: included.
 
-`[US1]` names the user story. No task starts before Shep approves this list.
+`[US1]` names the user story. Shep approved this list on 2026-12-28.
 
 ## Phase 1: Record who was there (US2)
 
-- [ ] T001 [US2] Write tests for finishing with a fill-in from tonight and from an earlier night, their weekly save, and refusing someone unknown. Then accept fill-ins in `api/src/nights/lifecycle.ts`
-- [ ] T002 [US2] Write tests that correcting a finished night keeps its rosters, reserves and loot, updates the weekly saves and logs the names. Then build it
-- [ ] T003 [US2] Move the form to `web/src/parts/FinishNight.tsx`, and add **Someone filled in** and **Correct who raided**
-- [ ] T004 [US2] Send who raided only to officers, with a test of everything a raider receives
+- [x] T001 [US2] Write tests for finishing with a fill-in from tonight and from an earlier night, their weekly save, and refusing someone unknown. Then accept fill-ins in `api/src/nights/lifecycle.ts`
+- [x] T002 [US2] Write tests that correcting a finished night keeps its rosters, reserves and loot, updates the weekly saves and logs the names. Then build it
+- [x] T003 [US2] Move the form to `web/src/parts/FinishNight.tsx`, and add **Someone filled in** and **Correct who raided**
+- [x] T004 [US2] Send who raided only to officers, with a test of everything a raider receives
 
 ## Phase 2: The page (US1)
 
-- [ ] T005 [US1] Write tests for every line of the counting rules, nights without a Raid-Helper signup, two raids in one night, alts and joined names. Then build `shared/src/attendance.ts`
-- [ ] T006 [US1] Add `GET attendance` for officers, with a test that raiders are refused
-- [ ] T007 [US1] Build `web/src/pages/Attendance.tsx` for a computer and a phone, and link it from the raid tools
+- [x] T005 [US1] Write tests for every line of the counting rules, nights without a Raid-Helper signup, two raids in one night, alts and joined names. Then build `shared/src/attendance.ts`
+- [x] T006 [US1] Add `GET attendance` for officers, with a test that raiders are refused
+- [x] T007 [US1] Build `web/src/pages/Attendance.tsx` for a computer and a phone, and link it from the raid tools
 
 ## Phase 3: Release
 
-- [ ] T008 Add a browser test that finishes a night with a no-show and a fill-in and reads them on the page, on a computer and a phone
-- [ ] T009 Update `docs/officer-guide.md` and `docs/roadmap.md`
+- [x] T008 Add a browser test that finishes a night with a no-show and a fill-in and reads them on the page, on a computer and a phone
+- [x] T009 Update `docs/officer-guide.md` and `docs/roadmap.md`
 - [ ] T010 After release, check it with an officer on the first finished real night
 
 ## Phase 4: The addon (US3, later)
