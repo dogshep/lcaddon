@@ -18,33 +18,34 @@ test('names open the armory, and officers can still select people', async ({ pag
   await page.getByRole('button', { name: 'Save rosters' }).click();
   await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
 
+  // All tests share one planner, which remembers names. The addon test needs Aldo's and Cato's.
   const id = page.url().split('/').pop();
   const night = await (await page.request.get(`/api/nights/${id}`, { headers: HEADERS })).json();
-  const aldo = night.signups.find((p: { name: string }) => p.name === 'Aldo').id;
+  const dune = night.signups.find((p: { name: string }) => p.name === 'Dune').id;
   const saved = await page.request.put('/api/characters', {
     headers: HEADERS,
-    data: { person: aldo, name: 'Aldo Tankard' },
+    data: { person: dune, name: 'Dune Tankard' },
   });
   expect(saved.ok()).toBe(true);
   await page.reload();
 
   const raids = page.getByRole('region', { name: /^Raid \d/ });
-  const icon = raids.getByRole('link', { name: 'Armory of Aldo' });
-  await expect(icon).toHaveAttribute('href', `${ARMORY}/character/aldo-tankard`);
+  const icon = raids.getByRole('link', { name: 'Armory of Dune' });
+  await expect(icon).toHaveAttribute('href', `${ARMORY}/character/dune-tankard`);
   await expect(icon).toHaveAttribute('target', '_blank');
   // Tests never call a real site, so the new tab is kept from opening.
   await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault()));
   await icon.click();
-  await expect(page.getByRole('toolbar', { name: 'Change Aldo' })).toHaveCount(0);
-  await raids.getByRole('button', { name: /^Aldo/ }).click();
-  await expect(page.getByRole('toolbar', { name: 'Change Aldo' })).toBeVisible();
+  await expect(page.getByRole('toolbar', { name: 'Change Dune' })).toHaveCount(0);
+  await raids.getByRole('button', { name: /^Dune/ }).click();
+  await expect(page.getByRole('toolbar', { name: 'Change Dune' })).toBeVisible();
 
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(page.url());
   const link = visitor
     .getByRole('region', { name: /^Raid \d/ })
-    .getByRole('link', { name: 'Aldo', exact: true });
-  await expect(link).toHaveAttribute('href', `${ARMORY}/character/aldo-tankard`);
+    .getByRole('link', { name: 'Dune', exact: true });
+  await expect(link).toHaveAttribute('href', `${ARMORY}/character/dune-tankard`);
   await expect(link).toHaveAttribute('target', '_blank');
   const signups = section(visitor, 'Signups and reserves');
   await expect(signups.getByRole('link', { name: 'Hugo', exact: true })).toHaveAttribute(
@@ -54,8 +55,8 @@ test('names open the armory, and officers can still select people', async ({ pag
   await expect(
     visitor
       .getByRole('region', { name: 'Soft reserves' })
-      .getByRole('link', { name: 'Aldo', exact: true })
+      .getByRole('link', { name: 'Dune', exact: true })
       .first(),
-  ).toHaveAttribute('href', `${ARMORY}/character/aldo-tankard`);
+  ).toHaveAttribute('href', `${ARMORY}/character/dune-tankard`);
   await expect(visitor.getByRole('link', { name: /^Armory of/ })).toHaveCount(0);
 });
