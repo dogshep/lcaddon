@@ -48,7 +48,7 @@ An officer checks someone's gear while making the rosters, without changing how 
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: Names in the raids, "Not in a raid", "Signups and reserves", "Reserved but not signed up" and recorded loot MUST link to the armory.
+- **FR-001**: Names in the raids, "Not in a raid", "Signups and reserves", "Reserved but not signed up", the "Soft reserves" table and recorded loot MUST link to the armory.
 - **FR-002**: With a first and last name the link MUST open the character's page. With one name it MUST open the armory's search for it.
 - **FR-003**: The name MUST be chosen in this order: the in-game name an officer saved, the character on softres.it, the signup name.
 - **FR-004**: Links MUST open in a new tab, so unsaved rosters stay on screen.

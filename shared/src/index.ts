@@ -17,6 +17,7 @@ export * from './loot/loot.ts';
 export * from './matching.ts';
 export * from './night-rows.ts';
 export * from './night-text.ts';
+export * from './reserve-table.ts';
 export * from './roster-changes.ts';
 export * from './roster-post.ts';
 export * from './rosters.ts';

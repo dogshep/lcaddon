@@ -51,5 +51,11 @@ test('names open the armory, and officers can still select people', async ({ pag
     'href',
     `${ARMORY}?q=Hugo`,
   );
+  await expect(
+    visitor
+      .getByRole('region', { name: 'Soft reserves' })
+      .getByRole('link', { name: 'Aldo', exact: true })
+      .first(),
+  ).toHaveAttribute('href', `${ARMORY}/character/aldo-tankard`);
   await expect(visitor.getByRole('link', { name: /^Armory of/ })).toHaveCount(0);
 });

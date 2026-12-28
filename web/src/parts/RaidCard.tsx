@@ -170,6 +170,12 @@ export function RaidCard(props: Props) {
     return person ? [person] : [];
   });
   const notes = raidNotes(raid, members, props.importantItems);
+  // Someone who isn't coming isn't competing for loot, even while they still hold a spot.
+  const { contested } = raidNotes(
+    raid,
+    members.filter((m) => !gone.has(m.id)),
+    props.importantItems,
+  );
   const empty = members.length === 0;
   const groups = Array.from({ length: Math.ceil(raid.size / 5) }, (_, g) => g);
 
@@ -265,11 +271,11 @@ export function RaidCard(props: Props) {
           ))}
         </div>
       )}
-      {notes.contested.length > 0 && (
-        <details open={notes.contested.length <= 4}>
-          <summary>Wanted by more than one person ({notes.contested.length})</summary>
+      {contested.length > 0 && (
+        <details open={contested.length <= 4}>
+          <summary>Wanted by more than one person ({contested.length})</summary>
           <ul className="contested">
-            {notes.contested.map((c) => (
+            {contested.map((c) => (
               <li key={c.itemId}>
                 <strong className={c.important ? 'warn' : undefined}>{c.item}</strong>
                 <span className="muted">

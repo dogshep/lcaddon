@@ -1,4 +1,5 @@
 import {
+  armoryLink,
   canRaid,
   characterKey,
   diffRosters,
@@ -12,6 +13,8 @@ import {
   placePerson,
   type Raid,
   type Rosters,
+  reserveRows,
+  type Sheet,
   savedRaid,
   saveState,
   sitOut,
@@ -30,11 +33,12 @@ import { NightNotices } from '../parts/NightNotices.tsx';
 import { PickedBar } from '../parts/PickedBar.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
 import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
+import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { FinishNight, type Send, Tools } from '../parts/Tools.tsx';
 
-const REFRESH_MS = 2 * 60_000;
+const REFRESH_MS = 60_000;
 
 /** Rosters being changed, and the saved version they started from. */
 interface Draft {
@@ -43,6 +47,9 @@ interface Draft {
   /** What was on screen before the last split, to show what it changed. Null after a first split. */
   beforeSplit: Rosters | null;
 }
+
+/** Null when a sheet was never read, so the page never claims to know everything. */
+const oldestRead = (sheets: Sheet[]) => sheets.map((s) => s.refreshedAt ?? '').sort()[0] || null;
 
 export function NightPage({ id }: { id: string }) {
   const [view, setView] = useState<NightView | null>(null);
@@ -78,11 +85,17 @@ export function NightPage({ id }: { id: string }) {
         if (!read || Date.now() - new Date(read).getTime() > REFRESH_MS) return load(true);
       })
       .catch((problem) => setError(messageOf(problem)));
-    const timer = setInterval(() => {
+    const again = () => {
       // A quiet failure is fine here: the page already shows how old its data is.
       if (!document.hidden) load(true).catch(() => setNow(Date.now()));
-    }, REFRESH_MS);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(again, REFRESH_MS);
+    // Someone coming back to this tab should not have to wait for the timer.
+    document.addEventListener('visibilitychange', again);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', again);
+    };
   }, [load]);
 
   useEffect(() => {
@@ -497,6 +510,25 @@ export function NightPage({ id }: { id: string }) {
           )}
         </>
       )}
+
+      <ReservesTable
+        rows={reserveRows({
+          raids: night.raids,
+          slots: rosters.slots,
+          sheets: everyone.sheets,
+          away: goneIds,
+          coming: new Set(signups.filter((p) => p.status !== 'absent').map((p) => p.id)),
+        })}
+        raids={night.raids}
+        split={hasRosters}
+        readAt={oldestRead(view.sheets)}
+        finished={finished}
+        now={now}
+        armoryOf={({ id: who, name }) => {
+          const person = people.get(who);
+          return person ? personArmory(person, view.characters) : armoryLink(name);
+        }}
+      />
 
       <Loot view={view} now={now} send={send} />
 

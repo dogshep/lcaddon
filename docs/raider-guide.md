@@ -41,7 +41,7 @@ reserve once. If you raid on Tuesday, you stay in the same raid on Thursday.
 
 ### Why does it say I have no reserves?
 
-If you just reserved, give it two minutes. Otherwise the site couldn't tell which character is
+If you just reserved, give it two minutes with the page open. Otherwise the site couldn't tell which character is
 yours. Signing in with Discord on softres.it lets it match you. If you'd rather not, ask an officer
 to match you. They only have to do it once per character.
 
@@ -65,6 +65,11 @@ If the site knows only one of their names, the armory's search opens instead, so
 
 Blizzard shows that when it can't find the character. The name here may have a typo, so tell an
 officer. Characters below level 10 aren't on the armory either.
+
+### Who else reserved my item?
+
+On the raid page, look under **Soft reserves**. Type part of the item's name to see who reserved it in
+each raid. Select a column title to sort, for example **Reserves** for the most wanted items.
 
 ### Where can I see who won what?
 

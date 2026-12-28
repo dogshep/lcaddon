@@ -209,12 +209,15 @@ describe('the officer link', () => {
 });
 
 describe('refreshing', () => {
-  it('reads the sites at most once a minute', async () => {
+  it('reads the sites about once a minute at most', async () => {
     const id = await newNight();
     const before = w.reads.length;
     await call('POST', `nights/${id}/refresh`, undefined, null);
+    later(45);
+    await call('POST', `nights/${id}/refresh`, undefined, null);
     expect(w.reads.length).toBe(before);
-    later(61);
+    // A page that asks every minute can be a little early.
+    later(10);
     await Promise.all([1, 2, 3].map(() => call('POST', `nights/${id}/refresh`, undefined, null)));
     expect(w.reads.length).toBe(before + 2);
   });
