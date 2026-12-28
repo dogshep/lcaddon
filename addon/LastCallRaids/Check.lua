@@ -79,7 +79,7 @@ local function start()
   report(Check.names("now"))
   report(Check.chat("now"))
   LC.RaidCheck.start()
-  note("Now play as usual. The addon tests the rest by itself for the next 8 hours, also after a /reload.")
+  note("Now play as usual. The addon tests the rest by itself for 8 hours and saves it without using chat.")
   note("With three people in a raid, type /lc check groups. /lc check copy shows all results.")
 end
 

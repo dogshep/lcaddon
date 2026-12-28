@@ -383,11 +383,12 @@ test("runs the checks", function()
   has(w.printed, "1 of 1 names have a last name now")
   w.fire("CHAT_MSG_SYSTEM", "Moro Dawnhoof rolls 57 (1-99)")
   has(w.printed, "ok: addons may use chat now")
-  has(w.printed, "ok: read a roll by Moro Dawnhoof: 57 (1 to 99) outside")
+  local function results() return table.concat(w.env.LastCallRaidsDB.check, "\n") end
+  has(results(), "ok: read a roll by Moro Dawnhoof: 57 (1 to 99) outside")
   w.combat = true
   w.fire("PLAYER_REGEN_DISABLED")
   w.pass(3)
-  has(w.printed, "names have a last name during a normal fight outside")
+  has(results(), "names have a last name during a normal fight outside")
   w.combat, w.raid = false, true
   w.join("Bo Second")
   w.people[2].group = 2
@@ -398,7 +399,7 @@ test("runs the checks", function()
   has(w.printed, "ok: two moves in a row")
   has(w.printed, "ok: make someone else the Master Looter")
   has(w.printed, "ok: take Master Looter back")
-  has(table.concat(w.env.LastCallRaidsDB.check, "\n"), "ok: two moves in a row")
+  has(results(), "ok: two moves in a row")
   w.command("check copy")
   w.command("help")
   has(w.printed, "/lc opens the window")
@@ -410,6 +411,7 @@ test("keeps checking by itself during a raid", function()
   w.fire("ENCOUNTER_END")
   same(w.env.LastCallRaidsDB.check, nil)
   w.command("check")
+  w.printed = ""
   w.join("Bo Second")
   w.raid, w.locked = true, true
   w.fire("ENCOUNTER_START", 1, "Kathris")
@@ -433,6 +435,7 @@ test("keeps checking by itself during a raid", function()
   same(select(2, results():gsub("a roll by", "")), 3)
   w.fire("ADDON_ACTION_BLOCKED", "LastCallRaids", "UseContainerItem()")
   has(results(), "FAILED: the game blocked UseContainerItem()")
+  same(w.printed, "")
   w.command("check stop")
   local before = results()
   w.fire("ENCOUNTER_START", 2, "Nythus")
@@ -440,15 +443,19 @@ test("keeps checking by itself during a raid", function()
   same(results(), before)
 end)
 
-test("stays quiet in a battleground, and says a problem once elsewhere", function()
+test("ignores battlegrounds, and saves a problem at most three times elsewhere", function()
   local w = World.new("Anna Tester")
   w.command("check")
   w.instance, w.hidden, w.printed = "pvp", true, ""
   for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second has joined the instance group.") end
-  same(w.printed, "")
+  local function hidden()
+    return select(2, table.concat(w.env.LastCallRaidsDB.check, "\n"):gsub("system messages are hidden", ""))
+  end
+  same(hidden(), 0)
   w.instance = "raid"
   for _ = 1, 9 do w.fire("CHAT_MSG_SYSTEM", "Bo Second has joined the raid group.") end
-  same(select(2, w.printed:gsub("system messages are hidden in the raid", "")), 1)
+  same(hidden(), 3)
+  same(w.printed, "")
 end)
 
 test("answers another copy, and fills a trade only when asked", function()
