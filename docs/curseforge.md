@@ -29,10 +29,15 @@ can download the beta from its page.
 
 ## Put a new version on CurseForge
 
-Merging never uploads anything. When you want people to get an update:
+Merging never uploads anything. Upload at most one version a week, after raid night, with that week's
+changes together. Go sooner only if something is broken. New versions reach the planner's own download
+first, so they can be tried there before raiders get them.
+
+When it is time:
 
 1. Check that `## Version` in the `.toc` file is higher than the newest version on CurseForge, and
-   that [the changelog](../addon/CHANGELOG.md) has a part for it. CurseForge shows only that part.
+   that [the changelog](../addon/CHANGELOG.md) has a part for it. CurseForge shows only that
+   part, so it should list everything since the last upload.
 2. On GitHub, open [Addon release](https://github.com/dogshep/lcaddon/actions/workflows/addon-release.yml),
    select **Run workflow**, keep the branch on `main`, and select the green **Run workflow** button.
 
