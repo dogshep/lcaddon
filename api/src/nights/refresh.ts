@@ -10,7 +10,8 @@ import { update } from '../storage/store.ts';
 import { writeTab } from './google-tab.ts';
 import { emptySheet, getNight, NO_SIGNUPS, type SignupsRecord, sheetIds } from './records.ts';
 
-const REFRESH_EVERY_MS = 60_000;
+/** Open pages ask every minute. A limit of a full minute would turn away one that asks just early. */
+const REFRESH_EVERY_MS = 50_000;
 
 const problem = (error: unknown) =>
   error instanceof UserError ? error.message : 'Reading the site failed';
@@ -58,7 +59,7 @@ async function refreshSheet(s: Services, id: string, salt: string) {
   }
 }
 
-/** Reads both sites again, at most once a minute. A failure keeps the last good data. */
+/** Reads both sites again, about once a minute at most. A failure keeps the last good data. */
 export async function refresh(s: Services, id: string, force = false) {
   const { value: night } = await getNight(s, id);
   // A finished night is a record of what happened.
