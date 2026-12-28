@@ -81,6 +81,10 @@ test('nothing moves while an officer works', async ({ page, isMobile }) => {
   await expect(page.getByRole('heading', { name: 'Signups' })).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Soft reserves' })).toBeHidden();
   const list = page.getByRole('tabpanel', { name: /^Signups/ });
+  // Its frame ends above the edge of the screen, and the list scrolls inside.
+  const frame = await list.boundingBox();
+  const bottom = (frame?.y ?? 0) + (frame?.height ?? 0);
+  expect(bottom).toBeLessThan(page.viewportSize()?.height ?? 0);
   await list.evaluate((pane) => pane.scrollTo(0, 200));
   await stays('scrolling a list');
   const signups = page.getByRole('tab', { name: /^Signups/ });

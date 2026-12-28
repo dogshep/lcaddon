@@ -1146,10 +1146,25 @@ main.night {
   outline: 0;
 }
 
+/* A frame that ends above the edge of the screen, like a tablet. What is in it scrolls inside. */
 .side .pane {
   position: absolute;
-  inset: 0;
-  padding: 0.75rem;
+  inset: 0.75rem;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+/* The frame is their panel. */
+.side .pane > .panel {
+  background: none;
+  border-radius: 0;
+}
+
+.side .pane > .panel + .panel {
+  border-top: 1px solid var(--line);
 }
 
 /* Hidden this way, a list stays scrolled where it was. */
@@ -1220,6 +1235,10 @@ main.night {
     position: relative;
     inset: auto;
     overflow: visible;
+  }
+
+  .night > .side {
+    padding: 0.75rem;
   }
 
   .night .off {
@@ -1332,7 +1351,7 @@ main.night {
   }
 
   .side .pane {
-    padding: 0.5rem;
+    inset: 0.5rem;
   }
 
   /* All of them fit on one line, with what needs attention below the name. */
