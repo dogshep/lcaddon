@@ -1,6 +1,6 @@
 # Feature Specification: Anchors
 
-**Feature Branch**: `014-anchors`
+**Feature Branch**: `015-anchors`
 
 **Created**: 2026-12-28
 

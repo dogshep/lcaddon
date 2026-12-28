@@ -3,8 +3,10 @@
 ## Core Principles
 
 ### I. Simple First
-Everything about a raid night MUST be visible on one page. A feature that adds a
-step for raiders needs a stated reason. If two designs meet the need, the one with
+Everything about a raid night MUST be on one page. Rosters and warnings are always in
+view, and any other list is one press away. A new feature goes into an existing list, the
+**More** menu or its own page, never into a new section of the raid page without Shep's
+yes. A feature that adds a step for raiders needs a stated reason. If two designs meet the need, the one with
 fewer screens and settings wins.
 
 ### II. Keep the Tools People Know
@@ -53,4 +55,4 @@ This constitution wins over other project documents. A change to it needs a pull
 that says what changed and why. Versions follow MAJOR.MINOR.PATCH: a removed or reversed
 principle is major, a new one is minor, and wording is a patch.
 
-**Version**: 2.0.0 | **Ratified**: on merge of the first pull request | **Last Amended**: 2026-12-27
+**Version**: 2.1.0 | **Ratified**: on merge of the first pull request | **Last Amended**: 2026-12-28

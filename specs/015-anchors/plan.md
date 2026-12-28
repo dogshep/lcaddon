@@ -1,6 +1,6 @@
 # Implementation Plan: Anchors
 
-**Branch**: `014-anchors` | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
+**Branch**: `015-anchors` | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
@@ -75,7 +75,7 @@ web/src/parts/Tools.tsx         # the list
 | --- | --- |
 | Someone tells a raider about the list | It holds only strengths, so it never says that anyone is weak. |
 | Officers mark so many people that it stops helping | The officer guide suggests about four to eight for two raids. |
-| The raid page layout changes in the meantime | The list is one entry under **Officer tools** and moves with it. |
+| The [shorter raid page](../014-raid-page-layout/plan.md) replaces **Officer tools** with **More** | Whichever is built second fits the other. In the new layout the list is one entry under **More**, in the group Change. |
 
 ## Complexity Tracking
 
