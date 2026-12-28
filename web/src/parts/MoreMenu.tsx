@@ -9,11 +9,19 @@ export interface MenuItem {
   disabled?: boolean;
   /** Leaves the menu open, for an item that answers by changing its own words. */
   stay?: boolean;
+  /** Looks like something that can't be undone. */
+  danger?: boolean;
   onSelect?: () => void;
 }
 
+export interface MenuGroup {
+  /** Null for a group of one, whose item says it all. */
+  title: string | null;
+  items: MenuItem[];
+}
+
 /** What officers need less often, in groups. */
-export function MoreMenu({ groups }: { groups: { title: string; items: MenuItem[] }[] }) {
+export function MoreMenu({ groups }: { groups: MenuGroup[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -44,8 +52,8 @@ export function MoreMenu({ groups }: { groups: { title: string; items: MenuItem[
       {open && (
         <div className="more-list">
           {groups.map(({ title, items }) => (
-            <section key={title} aria-label={title}>
-              <h2 className="more-title">{title}</h2>
+            <section key={title ?? ''} className="more-group" aria-label={title ?? undefined}>
+              {title && <h2 className="more-title">{title}</h2>}
               <ul>
                 {items.map((item) => (
                   <li key={item.label}>
@@ -60,7 +68,7 @@ export function MoreMenu({ groups }: { groups: { title: string; items: MenuItem[
                     ) : (
                       <button
                         type="button"
-                        className="more-item"
+                        className={item.danger ? 'more-item risky' : 'more-item'}
                         disabled={item.disabled}
                         onClick={() => {
                           if (!item.stay) {
