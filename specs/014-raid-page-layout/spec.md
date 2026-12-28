@@ -49,7 +49,7 @@ An officer sees one yellow button for the night's next step. Tools they need les
    | Finished, no loot yet | Paste loot from Gargul | |
    | Finished with loot | None | |
 
-2. **Given** any stage, **When** an officer opens **More**, **Then** every other tool the page has today is there, in the groups Share, Change and Look up, with Delete last.
+2. **Given** any stage, **When** an officer opens **More**, **Then** every other tool the page has today is there, in the groups Share and post, Change this night and History, with deleting last.
 3. **Given** an officer picks a tool with a form, **When** it opens, **Then** the form shows above the rosters with a way to close it.
 4. **Given** rosters with unsaved changes, **When** an officer looks for Save, **Then** the save bar works as it does today.
 5. **Given** a raider, **When** they open the page, **Then** they see none of these buttons.

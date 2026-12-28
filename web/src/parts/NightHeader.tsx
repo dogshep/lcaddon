@@ -2,7 +2,7 @@ import { type NightView, placedIds, sheetLinks } from '@raid/shared';
 import { useState } from 'react';
 import { raidDate, raidTime } from '../format.ts';
 import { nextStep, type Step } from '../next-step.ts';
-import { type MenuItem, MoreMenu } from './MoreMenu.tsx';
+import { type MenuGroup, type MenuItem, MoreMenu } from './MoreMenu.tsx';
 import { TOOLS, type ToolName } from './Tools.tsx';
 
 /** What can open beside the rosters. Only one is open at a time. */
@@ -107,9 +107,9 @@ export function NightHeader(props: {
     label: TOOLS[name],
     onSelect: () => props.onForm(name),
   });
-  const groups = [
+  const groups: MenuGroup[] = [
     {
-      title: 'Share',
+      title: 'Share and post',
       items: items(
         !shown.has('post') && steps.post,
         !finished &&
@@ -139,7 +139,7 @@ export function NightHeader(props: {
       ),
     },
     {
-      title: 'Change',
+      title: 'Change this night',
       items: items(
         locked && {
           label: 'Unlock rosters',
@@ -155,14 +155,14 @@ export function NightHeader(props: {
       ),
     },
     {
-      title: 'Look up',
+      title: 'History',
       items: items(
         !shown.has('compare') && steps.compare,
         { label: 'Activity', href: `/activity?night=${night.id}` },
         { label: 'All raid nights', href: '/raids' },
       ),
     },
-    { title: 'Delete', items: [tool('delete')] },
+    { title: null, items: [{ ...tool('delete'), danger: true }] },
   ];
 
   return (
