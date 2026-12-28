@@ -25,3 +25,19 @@ export async function fromMore(page: Page, name: string) {
   await page.getByRole('button', { name: 'More' }).click();
   await page.locator('.more-list').getByText(name, { exact: true }).click();
 }
+
+/** A phone shows one raid at a time. Wider screens have no such button. */
+export async function showRaid(page: Page, n: number) {
+  await expect(page.getByRole('region', { name: /^Raid \d$/ }).first()).toBeVisible();
+  const choice = page.locator('.raid-picker button', { hasText: `Raid ${n}` });
+  if (await choice.isVisible()) await choice.click();
+}
+
+/** Shows the raid a person is in, and says which one it is. */
+export async function showRaidOf(page: Page, name: string): Promise<number> {
+  const spot = page.locator('.raid', { has: page.getByText(name, { exact: true }) });
+  await expect(spot).toHaveCount(1);
+  const n = Number((await spot.getAttribute('aria-label'))?.replace('Raid ', ''));
+  await showRaid(page, n);
+  return n;
+}

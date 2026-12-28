@@ -30,11 +30,12 @@ import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
 import { type FormName, NightHeader } from '../parts/NightHeader.tsx';
-import { type ListId, type NightList, NightLists } from '../parts/NightLists.tsx';
+import { ListButtons, type ListId, type NightList, NightLists } from '../parts/NightLists.tsx';
 import { NightNotices } from '../parts/NightNotices.tsx';
 import { PickedBar } from '../parts/PickedBar.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
 import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../parts/RaidCard.tsx';
+import { RaidPicker } from '../parts/RaidPicker.tsx';
 import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
@@ -64,6 +65,8 @@ export function NightPage({ id }: { id: string }) {
   const [form, setForm] = useState<FormName | null>(null);
   /** The list an officer or raider picked, or null for the one that fits the night. */
   const [list, setList] = useState<ListId | null>(null);
+  /** The raid picked on a phone, or null for the found person's raid or the first one. */
+  const [raidShown, setRaidShown] = useState<string | null>(null);
   const [pastingLoot, setPastingLoot] = useState(false);
   const [unsavedJobs, setUnsavedJobs] = useState(() => new Set<string>());
   const page = useRef<HTMLElement>(null);
@@ -126,7 +129,7 @@ export function NightPage({ id }: { id: string }) {
     });
   }, []);
 
-  // The list buttons stick below this bar, and its height depends on the screen.
+  // On a phone the raid buttons stick below this bar, and its height depends on the screen.
   const measureBar = useCallback((bar: HTMLDivElement | null) => {
     if (!bar) return;
     const watch = new ResizeObserver(() =>
@@ -211,6 +214,10 @@ export function NightPage({ id }: { id: string }) {
         .filter((p) => `${p.name}\n${p.character ?? ''}`.toLowerCase().includes(wanted))
         .sort((a, b) => Number(placed.has(b.id)) - Number(placed.has(a.id)))[0] ?? null)
     : null;
+  const raidOnPhone =
+    night.raids.find((r) => r.id === raidShown) ??
+    night.raids.find((r) => found && rosters.slots[r.id]?.some((s) => s?.id === found.id)) ??
+    night.raids[0];
   const spots = found
     ? night.raids.flatMap((raid) => {
         const i = rosters.slots[raid.id]?.findIndex((s) => s?.id === found.id) ?? -1;
@@ -350,6 +357,7 @@ export function NightPage({ id }: { id: string }) {
           split={hasRosters}
           readAt={oldestRead(view.sheets)}
           finished={finished}
+          importantItems={view.importantItems}
           now={now}
           armoryOf={({ id: who, name }) => {
             const person = people.get(who);
@@ -480,6 +488,7 @@ export function NightPage({ id }: { id: string }) {
           if (name === 'copy') run('refresh', () => load(true));
         }}
       />
+      <ListButtons lists={lists} shown={shown} onShow={showList} />
       <NightNotices view={view} now={now} busy={busy !== ''} error={error} send={send} />
       {openForm && (
         <div className="open-form">
@@ -563,7 +572,10 @@ export function NightPage({ id }: { id: string }) {
               type="search"
               value={find}
               placeholder="Type your name"
-              onChange={(e) => setFind(e.target.value)}
+              onChange={(e) => {
+                setFind(e.target.value);
+                setRaidShown(null);
+              }}
             />
           </label>
           <p role="status">
@@ -592,7 +604,17 @@ export function NightPage({ id }: { id: string }) {
       )}
 
       {(hasRosters || editable) && (
-        <>
+        <div className="rosters">
+          {night.raids.length > 1 && (
+            <RaidPicker
+              raids={night.raids}
+              rosters={rosters}
+              people={people}
+              shown={raidOnPhone?.id}
+              warn={attention}
+              onShow={setRaidShown}
+            />
+          )}
           <div className="raids">
             {night.raids.map((raid) => (
               <RaidCard
@@ -601,7 +623,7 @@ export function NightPage({ id }: { id: string }) {
                 slots={rosters.slots[raid.id] ?? []}
                 people={everyone.forRaid(raid)}
                 gone={goneIds}
-                importantItems={view.importantItems}
+                other={raid.id !== raidOnPhone?.id}
                 savedElsewhere={(p) => savedElsewhere(p, raid)}
                 notes={notes}
                 signedUpAs={signedUpAs}
@@ -631,13 +653,13 @@ export function NightPage({ id }: { id: string }) {
           </div>
           {(out.length > 0 || editable) && (
             <section
-              className="panel"
+              className={out.length === 0 ? 'panel out-none' : 'panel'}
               aria-label="Not in a raid"
               {...(editable ? drop((p) => edit(sitOut(rosters, p.id, p.raidId))) : {})}
             >
               <h2>Not in a raid</h2>
               {out.length === 0 && <p className="muted">Everyone who signed up has a spot.</p>}
-              <ul className="out">
+              <ul className="out" hidden={out.length === 0}>
                 {out.map((p) => {
                   const armory = personArmory(p, view.characters);
                   const selectable = editable || (officer && locked);
@@ -645,6 +667,7 @@ export function NightPage({ id }: { id: string }) {
                     <>
                       <PersonLine
                         person={p}
+                        short
                         saved={savedAnywhere(p)}
                         note={notes[p.id]}
                         was={signedUpAs[p.id]}
@@ -690,10 +713,10 @@ export function NightPage({ id }: { id: string }) {
               </ul>
             </section>
           )}
-        </>
+        </div>
       )}
 
-      <NightLists lists={lists} shown={shown} onShow={showList} />
+      <NightLists lists={lists} shown={shown} />
 
       {officer && !finished && picked && pickedPerson && (
         <PickedBar

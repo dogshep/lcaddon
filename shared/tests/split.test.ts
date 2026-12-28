@@ -25,7 +25,7 @@ describe('splitting two 20-player raids', () => {
     const raids = twoHyjals();
     const result = splitNight(raids, () => people, EMPTY, NO_RULES);
     for (const r of raids) {
-      const notes = raidNotes(r, members(people, ids(result, r.id)), []);
+      const notes = raidNotes(r, members(people, ids(result, r.id)));
       expect(notes.open).toBe(6);
       expect(notes.counts.tank).toBe(2);
       expect(notes.counts.healer).toBe(4);
@@ -80,9 +80,8 @@ describe('splitting two 20-player raids', () => {
     const raids = twoHyjals();
     const result = splitNight(raids, () => people, EMPTY, NO_RULES);
     for (const r of raids) {
-      const notes = raidNotes(r, members(people, ids(result, r.id)), []);
+      const notes = raidNotes(r, members(people, ids(result, r.id)));
       expect([notes.counts.tank, notes.counts.healer]).toEqual([2, 4]);
-      expect(notes.contested[0]?.people).toHaveLength(6);
     }
   });
 
@@ -90,7 +89,7 @@ describe('splitting two 20-player raids', () => {
     const people = crowd({ tank: 1, healer: 3, melee: 10, ranged: 10 });
     const raids = twoHyjals();
     const result = splitNight(raids, () => people, EMPTY, NO_RULES);
-    const notes = raids.map((r) => raidNotes(r, members(people, ids(result, r.id)), []));
+    const notes = raids.map((r) => raidNotes(r, members(people, ids(result, r.id))));
     expect(notes.reduce((n, x) => n + x.tanksShort, 0)).toBe(3);
     expect(notes.reduce((n, x) => n + x.healersShort, 0)).toBe(5);
   });
@@ -103,7 +102,7 @@ describe('splitting two 20-player raids', () => {
     const raids = twoHyjals();
     const result = splitNight(raids, () => people, EMPTY, NO_RULES);
     for (const r of raids) {
-      expect(raidNotes(r, members(people, ids(result, r.id)), []).missingBuffs).toEqual([]);
+      expect(raidNotes(r, members(people, ids(result, r.id))).missingBuffs).toEqual([]);
     }
   });
 

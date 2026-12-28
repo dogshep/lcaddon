@@ -1,5 +1,6 @@
 import {
   findReserves,
+  isImportant,
   type Raid,
   type ReserveRow,
   type Reserver,
@@ -46,10 +47,12 @@ export function ReservesTable(props: {
   /** When the sheets were last read, or null if one never was. */
   readAt: string | null;
   finished: boolean;
+  /** Parts of item names the split spreads first, such as tier pieces. */
+  importantItems: string[];
   now: number;
   armoryOf: (person: Reserver) => string;
 }) {
-  const { rows, raids, split, readAt, finished, now, armoryOf } = props;
+  const { rows, raids, split, readAt, finished, importantItems, now, armoryOf } = props;
   const [find, setFind] = useState('');
   const [chosen, setChosen] = useState<ReserveSort>({ by: 'total', down: true });
   const [all, setAll] = useState(false);
@@ -126,6 +129,9 @@ export function ReservesTable(props: {
               <tr key={row.itemId}>
                 <td>
                   <strong>{row.item}</strong>
+                  {isImportant(row.item, importantItems) && (
+                    <span className="tag">Spread first </span>
+                  )}
                   <span className="muted boss">{row.boss}</span>
                 </td>
                 <td className="total">{row.total}</td>

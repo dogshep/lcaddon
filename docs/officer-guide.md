@@ -9,10 +9,15 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
   the bar with **Save rosters**.
 - **More**, beside it, has everything you need less often, such as adding a person, changing the raids
   and deleting the night. What you pick opens above the rosters, one at a time.
-- **The row of buttons** that stays on your screen shows one list at a time below the rosters:
+- **The row of buttons** above the rosters stays at the top as you scroll. Each one takes you to a
+  list below the rosters:
   **Reserves**, **Signups**, **Boss jobs** and **Loot**. Boss jobs is there once a raid has jobs.
   Orange words on a button mean a list needs you, such as "1 to match". Changing lists loses nothing
   you typed.
+- **On a phone**, one raid shows at a time, with a button for each raid above it. Orange words there
+  mean a raid needs a look. To move someone to another raid, tap them, tap the other raid's button,
+  then tap a spot.
+- In the rosters, the color of a name is the person's class.
 
 ## Before the raid
 
@@ -29,8 +34,8 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    and remove anyone who isn't coming.
    Items that more than one person reserved have a yellow outline and a count. Select one to light up
    everyone who wants it. To look up one item, use the [Soft reserves table](#soft-reserves-table).
-3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and
-   the pugs to look for.
+3. Select **Split into raids**. Each raid shows missing roles, missing buffs and the pugs to
+   look for. **Reserves** shows who wants the same item in each raid.
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
    pinned, so splitting again leaves them there. After **Split again**, a list shows who changed raid,
    who was added and who came out, and those people are marked in the raids until you save or discard.
@@ -98,6 +103,7 @@ who has no raid yet. It follows the rosters on your screen, also before you save
 - **Search:** type part of an item's name to see who reserved it.
 - **Sort:** select a column title. **Reserves** puts the most wanted item first, and a raid's name sorts
   by that raid. Select it again to turn the order around.
+- **Spread first** marks items from **Loot to spread first** in **Settings**, such as tier pieces.
 
 While the page is open, it reads softres.it about once a minute, so a change there shows within two
 minutes. People who aren't coming are not counted.

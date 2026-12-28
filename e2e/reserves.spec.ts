@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { showList, signIn } from './setup.ts';
+import { showList, showRaid, showRaidOf, signIn } from './setup.ts';
 
 const START = new Date('2027-01-05T18:00:00-05:00');
 
@@ -40,19 +40,34 @@ test('anyone can search and sort the reserves', async ({ page }) => {
   expect(wide).toBeLessThanOrEqual(0);
 });
 
+test('items the split spreads first are marked', async ({ page }) => {
+  // The setting belongs to the whole guild, so only this page sees it changed.
+  await page.route(/\/api\/nights\/[^/]+(\/refresh)?$/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), importantItems: ['of the Test Tier'] },
+    });
+  });
+  await planNight(page);
+  const marked = table(page).locator('tbody tr', { hasText: 'Spread first' });
+  await expect(marked).toHaveCount(2);
+  await expect(marked.first()).toContainText('of the Test Tier');
+});
+
 test('the reserves follow a move before it is saved', async ({ page }) => {
   await planNight(page);
   await expect(table(page)).not.toContainText('Not in a raid');
   await page.getByRole('button', { name: 'Split into raids' }).click();
   const raid = (n: number) => page.getByRole('region', { name: `Raid ${n}` });
   const aldo = (n: number) => raid(n).getByRole('button', { name: /^Aldo/ });
-  await expect(aldo(1).or(aldo(2))).toBeVisible();
-  const from = (await aldo(1).count()) ? 1 : 2;
+  const from = await showRaidOf(page, 'Aldo');
   // Aldo reserved the helm. The first two cells of a row are the item and the total.
   const row = table(page).locator('tr', { hasText: 'Helm of the Test Tier' });
   const cell = (n: number) => row.locator('td').nth(n + 1);
   await expect(cell(from)).toContainText('Aldo');
   await aldo(from).click();
+  await showRaid(page, 3 - from);
   await raid(3 - from)
     .getByRole('button', { name: /^Open spot/ })
     .last()
@@ -93,7 +108,6 @@ test('someone who is no longer coming does not compete for loot', async ({ page 
   await page.getByRole('button', { name: 'Save rosters' }).click();
   await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
   await expect(table(page)).toContainText('Aldo');
-  await expect(page.locator('.contested').filter({ hasText: 'Aldo' })).toHaveCount(1);
 
   // The page has no button for this while someone holds a spot. Raid-Helper cancellations do it.
   const night = `/api/nights/${page.url().split('/').at(-1)}`;
@@ -108,5 +122,4 @@ test('someone who is no longer coming does not compete for loot', async ({ page 
   const spot = page.locator('.raid .slot', { hasText: 'Aldo' });
   await expect(spot).toContainText('Not coming');
   await expect(table(page)).not.toContainText('Aldo');
-  await expect(page.locator('.contested').filter({ hasText: 'Aldo' })).toHaveCount(0);
 });

@@ -93,7 +93,7 @@ export function rosterPost(view: RosterView): RosterPost {
       );
       const members = spots.flatMap((p) => p ?? []);
       const missing = withoutReserves(view, raid);
-      const needs = pugNeeds(raidNotes(raid, members, []));
+      const needs = pugNeeds(raidNotes(raid, members));
       return {
         name: raid.name,
         about: `${raidTime(raid.startTime)}, ${members.length} of ${raid.size}`,
