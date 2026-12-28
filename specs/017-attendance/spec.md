@@ -103,7 +103,7 @@ Each player gets one result per finished night. The first line that fits wins.
 
 ## Assumptions
 
-- Officers only is the recommended choice, waiting for Shep's yes. A record of absences can read as a judgment of people, and this can be opened up later but not taken back.
+- Shep chose officers only on 2026-12-28. A record of absences can read as a judgment of people, and this can be opened up later but not taken back.
 - Officers finish each night. A night nobody finishes is not counted.
 - Raid-Helper's own attendance stays on and is not read. It would only repeat the signups the planner already has.
 
