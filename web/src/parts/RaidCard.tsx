@@ -162,7 +162,8 @@ interface Props {
   changes?: RaidMove[];
   picked: Picked | null;
   found: string | null;
-  onSpot: (index: number, id: string | null) => void;
+  /** `clicked` is false for the keyboard, which can't drag. */
+  onSpot: (index: number, id: string | null, clicked: boolean) => void;
   onDropPerson: (picked: Picked, index: number) => void;
   /** On a phone, another raid is the one that shows. */
   other: boolean;
@@ -243,7 +244,7 @@ export function RaidCard(props: Props) {
                               ? undefined
                               : `Open spot ${n + 1} in group ${g + 1}, ${raid.name}`
                           }
-                          onClick={() => props.onSpot(index, person?.id ?? null)}
+                          onClick={(e) => props.onSpot(index, person?.id ?? null, e.detail > 0)}
                           {...(person ? drag({ id: person.id, raidId: raid.id }) : {})}
                           {...drop((p) => props.onDropPerson(p, index))}
                         >

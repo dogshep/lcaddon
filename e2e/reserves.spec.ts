@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { showList, showRaid, showRaidOf, showRosters, signIn } from './setup.ts';
+import { moveTo, showList, showRaid, showRaidOf, showRosters, signIn } from './setup.ts';
 
 const START = new Date('2027-01-05T18:00:00-05:00');
 
@@ -70,10 +70,7 @@ test('the reserves follow a move before it is saved', async ({ page }) => {
   await showRosters(page);
   await aldo(from).click();
   await showRaid(page, 3 - from);
-  await raid(3 - from)
-    .getByRole('button', { name: /^Open spot/ })
-    .last()
-    .click();
+  await moveTo(raid(3 - from));
   await showList(page, 'Reserves');
   await expect(cell(3 - from)).toContainText('Aldo');
   await expect(cell(from)).not.toContainText('Aldo');
