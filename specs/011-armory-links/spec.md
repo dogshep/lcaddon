@@ -66,3 +66,4 @@ An officer checks someone's gear while making the rosters, without changing how 
 - Everyone plays in the Americas & Oceania region, so the region is fixed.
 - In-game names are not private. The game, softres.it and the planner's own loot list already show them.
 - Names in Discord posts, the Google Sheet and the addon are not covered.
+- Claude chose the icon for officers, not Shep. The other option is that the name opens the armory for officers too, and the rest of the row selects the person. It is easy to change later.
