@@ -2,7 +2,7 @@
 ## Title: Last Call Raids
 ## Notes: Shows who is missing from your raid, invites them, sorts the groups and posts boss jobs.
 ## Author: Last Call
-## Version: 0.4.3
+## Version: 0.4.4
 ## X-Curse-Project-ID: 1910849
 ## SavedVariables: LastCallRaidsDB
 

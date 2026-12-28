@@ -2,6 +2,10 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.4
+
+- After `/lc check`, the tests it does while you play are only saved, and no longer fill your chat.
+
 ## 0.4.3
 
 - `/lc check share` says in plain words when the game blocks messages between addons.

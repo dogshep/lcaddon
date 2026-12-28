@@ -57,7 +57,7 @@ If you change jobs in the planner, save them, then copy and paste the night agai
 After a big game patch, type `/lc check`. It prints a line for everything the addon needs, with ok or
 FAILED. Then it keeps testing by itself for 8 hours, also after a `/reload`: names, chat, rolls, loot
 and messages between copies of the addon, before, during and after each boss. It never rolls, loots or
-trades for you. `/lc check stop` ends it.
+trades for you, and it saves these results without filling your chat. `/lc check stop` ends it.
 
 A FAILED line during a boss fight is expected for some of these, and is what the test is for.
 

@@ -25,11 +25,11 @@ local function listening()
   return (saved().checkUntil or 0) > time()
 end
 
--- Saves up to three results of a kind and shows only the first.
+-- Saves up to three results of a kind. Nothing goes to chat, because people are playing meanwhile.
 local function log(kind, ok, text)
   local key = kind .. (ok and "+" or "-")
   seen[key] = (seen[key] or 0) + 1
-  if seen[key] <= MOST_OF_A_KIND then LC.Check.report(ok, text, seen[key] > 1) end
+  if seen[key] <= MOST_OF_A_KIND then LC.Check.report(ok, text, true) end
 end
 
 local function send(text)
@@ -40,22 +40,23 @@ local function send(text)
   return false, sent == 11 and "the game blocks these in boss fights and battlegrounds" or tostring(sent)
 end
 
--- Asks other copies of the addon in the group to answer, and counts them.
-function RaidCheck.share(when)
+-- Asks other copies of the addon in the group to answer, and counts them. quiet: only save the result.
+function RaidCheck.share(when, quiet)
   if not LC.Game.inGroup() then
+    if quiet then return end
     return LC.Check.note("This needs a group with someone else who has the addon.")
   end
   local ping = tostring(time()) .. math.random(1000, 9999)
   lastPing, answers = ping, {}
   local ok, why = send("ping;" .. ping)
   if not ok then
-    return LC.Check.report(false, ("the game refused an addon message %s (%s)"):format(when, why))
+    return LC.Check.report(false, ("the game refused an addon message %s (%s)"):format(when, why), quiet)
   end
   LC.Game.after(3, function()
     if lastPing ~= ping then return end
     local count = 0
     for _ in pairs(answers) do count = count + 1 end
-    LC.Check.report(count > 0, ("%d other copies of the addon answered %s"):format(count, when))
+    LC.Check.report(count > 0, ("%d other copies of the addon answered %s"):format(count, when), quiet)
   end)
 end
 
@@ -144,7 +145,7 @@ function HEARD.ENCOUNTER_START(_, name)
   LC.Game.after(5, function()
     if boss ~= this then return end
     checkAll(this, "during " .. this)
-    RaidCheck.share("during " .. this)
+    RaidCheck.share("during " .. this, true)
   end)
 end
 
@@ -152,7 +153,7 @@ function HEARD.ENCOUNTER_END()
   local this = boss or "a boss"
   boss = nil
   checkAll("after " .. this, "right after " .. this)
-  LC.Game.after(5, function() RaidCheck.share("after " .. this) end)
+  LC.Game.after(5, function() RaidCheck.share("after " .. this, true) end)
 end
 
 function HEARD.CHAT_MSG_SYSTEM(message)
