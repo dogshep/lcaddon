@@ -19,9 +19,9 @@
 
 ## Part 2: Raiders and search (US5)
 
-- [ ] T009 [US5] Build `web/src/parts/YourRaid.tsx` and its line, with tests for no signup, two people who fit and a browser that can't remember
-- [ ] T010 [US5] Replace both searches with one, with tests for people, items and no match
-- [ ] T011 Update both guides and release part 2
+- [x] T009 [US5] Build `web/src/parts/YourRaid.tsx` and its line, with tests for no signup, two people who fit and a browser that can't remember
+- [x] T010 [US5] Replace both searches with one, with tests for people, items and no match
+- [x] T011 Update both guides and release part 2
 
 ## Order
 

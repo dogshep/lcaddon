@@ -2,7 +2,8 @@ import type { NightView } from '@raid/shared';
 import { raidDate } from './format.ts';
 
 /** What the line under a night's title is about. */
-export type NightLine = 'failed' | 'conflict' | 'picked' | 'unsaved' | 'notice' | 'quiet';
+export type NightLine =
+  'failed' | 'conflict' | 'picked' | 'unsaved' | 'search' | 'you' | 'notice' | 'quiet';
 
 /** There is one line, so only the first thing that applies gets it. */
 export function nightLine(now: {
@@ -12,12 +13,18 @@ export function nightLine(now: {
   conflict: boolean;
   picked: boolean;
   unsaved: boolean;
+  /** Someone is searching, and the line says what fits. */
+  search: boolean;
+  /** A raider told this browser who they are. */
+  you: boolean;
   notices: number;
 }): NightLine {
   if (now.error) return 'failed';
   if (now.conflict) return 'conflict';
   if (now.picked) return 'picked';
   if (now.unsaved) return 'unsaved';
+  if (now.search) return 'search';
+  if (now.you) return 'you';
   return now.notices > 0 ? 'notice' : 'quiet';
 }
 

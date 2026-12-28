@@ -2,14 +2,32 @@ import type { NightView } from '@raid/shared';
 import { expect, test } from 'vitest';
 import { nightLine, nightNotices } from '../src/night-line.ts';
 
-const quiet = { error: '', conflict: false, picked: false, unsaved: false, notices: 0 };
-const busy = { error: 'No', conflict: true, picked: true, unsaved: true, notices: 2 };
+const quiet = {
+  error: '',
+  conflict: false,
+  picked: false,
+  unsaved: false,
+  search: false,
+  you: false,
+  notices: 0,
+};
+const busy = {
+  error: 'No',
+  conflict: true,
+  picked: true,
+  unsaved: true,
+  search: true,
+  you: true,
+  notices: 2,
+};
 
 test.each([
   ['failed', busy],
   ['conflict', { ...busy, error: '' }],
   ['picked', { ...busy, error: '', conflict: false }],
-  ['unsaved', { ...quiet, unsaved: true, notices: 2 }],
+  ['unsaved', { ...busy, error: '', conflict: false, picked: false }],
+  ['search', { ...quiet, search: true, you: true, notices: 2 }],
+  ['you', { ...quiet, you: true, notices: 2 }],
   ['notice', { ...quiet, notices: 2 }],
   ['quiet', quiet],
 ] as const)('the line can be %s', (line, now) => {

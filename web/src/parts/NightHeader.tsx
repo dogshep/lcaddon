@@ -6,6 +6,8 @@ import { type MenuItem, MoreMenu } from './MoreMenu.tsx';
 import { TOOLS, type ToolName } from './Tools.tsx';
 
 /** What can open beside the rosters. Only one is open at a time. */
+export const signupLink = (eventId: string) => `https://raid-helper.xyz/event/${eventId}`;
+
 export type FormName = ToolName | 'post' | 'copy' | 'finish' | 'compare';
 
 /** The logo, which leads to the home page. */
@@ -184,7 +186,7 @@ export function NightHeader(props: {
         </p>
         <p className="night-links">
           {!finished && night.eventId && (
-            <a href={`https://raid-helper.xyz/event/${night.eventId}`}>
+            <a href={signupLink(night.eventId)}>
               Signup<span className="where"> on Raid-Helper</span>
             </a>
           )}

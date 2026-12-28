@@ -39,8 +39,9 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
   }
 
   const visitor = await asRaider(browser, page.url());
-  await visitor.getByLabel('Find your raid').fill('hugo');
-  await expect(visitor.getByText(/^Hugo: Raid \d, group \d, at 8:00 PM Eastern$/)).toBeVisible();
+  await visitor.getByLabel('Find a person or an item').fill('hugo');
+  await expect(visitor.getByText(/^Hugo: Raid \d, group \d, at 8:00 PM Eastern\.$/)).toBeVisible();
+  await visitor.getByLabel('Find a person or an item').fill('');
   await expect(visitor.getByRole('button', { name: 'Refresh' })).toBeVisible();
   await expect(visitor.getByRole('button', { name: /split|lock|save/i })).toHaveCount(0);
   await expect(visitor.getByRole('button', { name: 'More' })).toHaveCount(0);

@@ -32,10 +32,12 @@ async function moreItems(page: Page) {
 /** Where the parts that must stay still are. */
 const places = (page: Page) =>
   page.evaluate(() =>
-    ['.night-title', '.night-buttons', '.status-line', '.list-tabs', '.rosters'].map((part) => {
-      const box = document.querySelector(part)?.getBoundingClientRect();
-      return [part, Math.round(box?.top ?? -1), Math.round(box?.height ?? -1)].join(' ');
-    }),
+    ['.night-title', '.night-buttons', '.status-line', '.search', '.list-tabs', '.rosters'].map(
+      (part) => {
+        const box = document.querySelector(part)?.getBoundingClientRect();
+        return [part, Math.round(box?.top ?? -1), Math.round(box?.height ?? -1)].join(' ');
+      },
+    ),
   );
 
 test('nothing moves while an officer works', async ({ page, isMobile }) => {
@@ -237,7 +239,7 @@ test('a phone shows one raid at a time, and the one of the person you look for',
     await expect(raids).toHaveAttribute('aria-label', `Raid ${n}`);
   }
   for (const name of ['Aldo', 'Bree']) {
-    await page.getByLabel('Find your raid').fill(name);
+    await page.getByLabel('Find a person or an item').fill(name);
     await expect(raids.locator('.found')).toContainText(name);
   }
   // Rows stay big enough for a finger.
