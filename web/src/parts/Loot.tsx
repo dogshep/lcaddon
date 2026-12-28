@@ -1,5 +1,6 @@
 import {
   type Award,
+  armoryLink,
   easternDate,
   itemName,
   matchPeople,
@@ -10,6 +11,7 @@ import {
   tidyName,
 } from '@raid/shared';
 import { useState } from 'react';
+import { ArmoryLink } from './ArmoryLink.tsx';
 import { ItemName, PasteLoot } from './PasteLoot.tsx';
 import type { Send } from './Tools.tsx';
 
@@ -29,7 +31,7 @@ function characterOf(view: NightView, id: string): string {
   const signup = peopleOf(view).find((p) => p.id === id)?.name;
   // Discord names can hold characters that an in-game name cannot.
   const nickname = tidyName((signup ?? '').replace(/[;|\r\n]/g, ' ')).slice(0, 48);
-  return view.officer?.characters[id] ?? reserved ?? nickname;
+  return view.characters[id] ?? reserved ?? nickname;
 }
 
 /** Items an officer can pick by name when adding one by hand. */
@@ -240,7 +242,11 @@ export function Loot({ view, now, send }: { view: NightView; now: number; send: 
         <ItemName award={a} />
         <span>
           <span className={person ? `name ${person.className?.toLowerCase() ?? ''}` : undefined}>
-            {a.character || 'Disenchanted'}
+            {a.character ? (
+              <ArmoryLink href={armoryLink(a.character)}>{a.character}</ArmoryLink>
+            ) : (
+              'Disenchanted'
+            )}
           </span>
           {person && person.name !== a.character && <span className="muted"> ({person.name})</span>}
           <AwardMarks award={a} />

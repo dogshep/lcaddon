@@ -8,6 +8,7 @@ import {
 } from '@raid/shared';
 import { useState } from 'react';
 import { ago } from '../format.ts';
+import { ArmoryLink } from './ArmoryLink.tsx';
 
 const FIRST = 10;
 
@@ -46,8 +47,9 @@ export function ReservesTable(props: {
   readAt: string | null;
   finished: boolean;
   now: number;
+  armoryOf: (person: Reserver) => string;
 }) {
-  const { rows, raids, split, readAt, finished, now } = props;
+  const { rows, raids, split, readAt, finished, now, armoryOf } = props;
   const [find, setFind] = useState('');
   const [chosen, setChosen] = useState<ReserveSort>({ by: 'total', down: true });
   const [all, setAll] = useState(false);
@@ -140,11 +142,12 @@ export function ReservesTable(props: {
                               {people.map((p, i) => (
                                 <span key={p.id}>
                                   {i > 0 && ', '}
-                                  <span
+                                  <ArmoryLink
                                     className={`name ${p.className?.toLowerCase() ?? 'unknown'}`}
+                                    href={armoryOf(p)}
                                   >
                                     {p.name}
-                                  </span>
+                                  </ArmoryLink>
                                 </span>
                               ))}
                             </span>

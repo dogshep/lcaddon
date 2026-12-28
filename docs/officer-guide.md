@@ -214,6 +214,15 @@ name. If they didn't, remind them to.
 The planner remembers every name you pick under **Reserved but not signed up**, so one wrong pick comes
 back on later nights. Select the person, then **Undo name match**.
 
+### How do I open someone's armory?
+
+Select the shield beside their name. It doesn't select or move them. On a finished night, in
+the **Soft reserves** table, and for raiders, the name itself is the link.
+
+If it opens a search, the planner doesn't know their full in-game name. Add it once under **Copy for
+addon**, and the link goes straight to the character. If it shows "500: Internal Server Error", check
+that name for a typo. Anyone with the raid page's link can see the characters these links open.
+
 ### I finished a night by mistake. Can I undo it?
 
 Yes. Open the night and select **Reopen night**.

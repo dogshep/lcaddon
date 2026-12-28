@@ -199,7 +199,7 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
   const checked = checkLoot(read, {
     view,
     others: elsewhere.others,
-    names: view.officer?.characters ?? {},
+    names: view.characters,
     past: [...elsewhere.past, ...(view.loot?.awards ?? [])],
     picks,
   });

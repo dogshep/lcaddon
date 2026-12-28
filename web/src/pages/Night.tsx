@@ -1,4 +1,5 @@
 import {
+  armoryLink,
   canRaid,
   characterKey,
   diffRosters,
@@ -7,6 +8,7 @@ import {
   matchPeople,
   type NightView,
   type Person,
+  personArmory,
   placedIds,
   placePerson,
   type Raid,
@@ -21,6 +23,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { raidTime } from '../format.ts';
+import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
 import { JobsCard } from '../parts/JobsCard.tsx';
@@ -410,6 +413,7 @@ export function NightPage({ id }: { id: string }) {
                 savedElsewhere={(p) => savedElsewhere(p, raid)}
                 notes={notes}
                 signedUpAs={signedUpAs}
+                characters={view.characters}
                 backups={
                   <BackupList
                     nightId={night.id}
@@ -453,6 +457,8 @@ export function NightPage({ id }: { id: string }) {
               {out.length === 0 && <p className="muted">Everyone who signed up has a spot.</p>}
               <ul className="out">
                 {out.map((p) => {
+                  const armory = personArmory(p, view.characters);
+                  const selectable = editable || (officer && locked);
                   const line = (
                     <>
                       <PersonLine
@@ -460,6 +466,7 @@ export function NightPage({ id }: { id: string }) {
                         saved={savedAnywhere(p)}
                         note={notes[p.id]}
                         was={signedUpAs[p.id]}
+                        armory={selectable ? undefined : armory}
                       />
                       {editable && rosters.benched.includes(p.id) && (
                         <span className="tag">Sitting out</span>
@@ -470,7 +477,7 @@ export function NightPage({ id }: { id: string }) {
                     picked?.id === p.id ? ' picked' : ''
                   }`;
                   return (
-                    <li key={p.id}>
+                    <li key={p.id} className="person-row">
                       {editable ? (
                         <button
                           type="button"
@@ -494,6 +501,7 @@ export function NightPage({ id }: { id: string }) {
                       ) : (
                         <div className={`slot${mark}`}>{line}</div>
                       )}
+                      {selectable && <ArmoryIcon href={armory} name={p.name} />}
                     </li>
                   );
                 })}
@@ -516,6 +524,10 @@ export function NightPage({ id }: { id: string }) {
         readAt={oldestRead(view.sheets)}
         finished={finished}
         now={now}
+        armoryOf={({ id: who, name }) => {
+          const person = people.get(who);
+          return person ? personArmory(person, view.characters) : armoryLink(name);
+        }}
       />
 
       <Loot view={view} now={now} send={send} />
@@ -526,6 +538,7 @@ export function NightPage({ id }: { id: string }) {
         found={found?.id ?? null}
         notes={notes}
         signedUpAs={signedUpAs}
+        characters={view.characters}
         onPick={
           officer && !finished
             ? (person) => {

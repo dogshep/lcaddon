@@ -1,5 +1,7 @@
 import {
+  type CharacterNames,
   type Person,
+  personArmory,
   pugNeeds,
   type Raid,
   type RaidMove,
@@ -10,6 +12,7 @@ import {
 } from '@raid/shared';
 import type { DragEvent, ReactNode } from 'react';
 import { raidTime } from '../format.ts';
+import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 
 export interface Picked {
   id: string;
@@ -62,16 +65,25 @@ export function PersonLine(props: {
   note?: string;
   /** Set when an officer changed what they play tonight. */
   was?: SignedUpAs;
+  /** Makes the name a link. Left out inside a button, where a link can't be. */
+  armory?: string;
 }) {
-  const { person, gone, saved, note, was } = props;
+  const { person, gone, saved, note, was, armory } = props;
   const other =
     person.character && person.character.toLowerCase() !== person.name.toLowerCase()
       ? person.character
       : null;
+  const nameClass = `name ${person.className?.toLowerCase() ?? 'unknown'}`;
   const status = gone ? 'Not coming' : STATUS_WORDS[person.status];
   return (
     <>
-      <span className={`name ${person.className?.toLowerCase() ?? 'unknown'}`}>{person.name}</span>
+      {armory ? (
+        <ArmoryLink className={nameClass} href={armory}>
+          {person.name}
+        </ArmoryLink>
+      ) : (
+        <span className={nameClass}>{person.name}</span>
+      )}
       <span className="muted">
         {person.className ? `${person.spec} ${person.className}` : (person.spec ?? 'Class unknown')}
         {other && `, reserved as ${other}`}
@@ -134,6 +146,8 @@ interface Props {
   notes: Record<string, string>;
   /** What people signed up as whom an officer switched. Empty for raiders. */
   signedUpAs: Record<string, SignedUpAs>;
+  /** In-game names officers entered, by person. */
+  characters: CharacterNames;
   editable: boolean;
   /** Selects a person while the rosters are locked. Only officers have this. */
   onLocked?: (picked: Picked) => void;
@@ -190,6 +204,8 @@ export function RaidCard(props: Props) {
                   const person = slot ? people.get(slot.id) : undefined;
                   const move = person && props.changes?.find((m) => m.id === person.id);
                   const arrived = move?.joined.includes(raid.name) ? move : undefined;
+                  const armory = person && personArmory(person, props.characters);
+                  const selectable = editable || Boolean(onLocked);
                   const line = person ? (
                     <>
                       <PersonLine
@@ -198,6 +214,7 @@ export function RaidCard(props: Props) {
                         saved={props.savedElsewhere(person)}
                         note={props.notes[person.id]}
                         was={props.signedUpAs[person.id]}
+                        armory={selectable ? undefined : armory}
                       />
                       {arrived && (
                         <span className="tag moved">
@@ -214,7 +231,7 @@ export function RaidCard(props: Props) {
                     person && person.id === found ? ' found' : ''
                   }${arrived ? ' arrived' : ''}`;
                   return (
-                    <li key={index}>
+                    <li key={index} className="person-row">
                       {editable ? (
                         <button
                           type="button"
@@ -242,6 +259,9 @@ export function RaidCard(props: Props) {
                         </button>
                       ) : (
                         <div className={classes}>{line}</div>
+                      )}
+                      {person && armory && selectable && (
+                        <ArmoryIcon href={armory} name={person.name} />
                       )}
                     </li>
                   );

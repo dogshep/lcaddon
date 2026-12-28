@@ -393,6 +393,33 @@ fieldset.panel legend {
   overflow-wrap: anywhere;
 }
 
+/* A person and, for officers, the armory icon beside them */
+
+.person-row {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.person-row .slot {
+  flex: 1;
+  min-width: 0;
+}
+
+.armory-icon {
+  flex: none;
+  width: 2.75rem;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 6px;
+}
+
+.armory-icon:hover,
+.armory-icon:focus-visible {
+  color: var(--accent);
+  background: var(--raised);
+}
+
 .slot .muted {
   font-size: 0.875rem;
 }
