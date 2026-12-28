@@ -1,26 +1,17 @@
 name: Addon release
 on:
-  workflow_run:
-    workflows: [Checks]
-    types: [completed]
-    branches: [main]
-  # Uploads the current version by hand, if an upload failed.
+  # Only by hand, so people who use the addon get an update when Shep decides, not at every merge.
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   upload:
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
-      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          # The version before this change is needed to see if it is new.
-          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -28,4 +19,3 @@ jobs:
       - run: node scripts/upload-addon.ts
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          ONLY_NEW_VERSION: ${{ github.event_name == 'workflow_run' }}

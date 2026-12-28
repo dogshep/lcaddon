@@ -1,4 +1,4 @@
-// Puts the addon on CurseForge. Runs after a merge that raised the addon's version.
+// Puts the addon on CurseForge. Runs only when someone starts Addon release on GitHub.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -66,20 +66,10 @@ export async function upload({ toc, changelog, token, zip }: Upload, call = fetc
 }
 
 async function main() {
-  const path = 'addon/LastCallRaids/LastCallRaids.toc';
-  const toc = readFileSync(path, 'utf8');
+  const toc = readFileSync('addon/LastCallRaids/LastCallRaids.toc', 'utf8');
   const token = process.env.CURSEFORGE_TOKEN;
   if (!token || !tocField(toc, 'X-Curse-Project-ID')) {
-    return 'CurseForge is not set up yet, see docs/curseforge.md.';
-  }
-  if (process.env.ONLY_NEW_VERSION === 'true') {
-    let before = '';
-    try {
-      before = execFileSync('git', ['show', `HEAD^1:${path}`], { encoding: 'utf8' });
-    } catch {
-      // The file is new in this change, so its version is too.
-    }
-    if (tocField(before, 'Version') === tocField(toc, 'Version')) return 'No new addon version.';
+    throw new Error('CurseForge is not set up yet, see docs/curseforge.md.');
   }
   const zip = join(mkdtempSync(join(tmpdir(), 'addon-')), 'addon.zip');
   execFileSync('zip', ['-rqX', zip, 'LastCallRaids'], { cwd: 'addon' });

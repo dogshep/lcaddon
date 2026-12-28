@@ -19,7 +19,7 @@ Done on 2026-12-27. The project number is 1910849.
 The CurseForge app only offers an addon once it has a file marked **Release**. Before that, people
 can download the beta from its page.
 
-## Let new versions upload themselves
+## Set up uploads from GitHub
 
 1. On the project's CurseForge page, find its project number. Add it to
    `addon/LastCallRaids/LastCallRaids.toc` as `## X-Curse-Project-ID: NUMBER` (done).
@@ -27,9 +27,17 @@ can download the beta from its page.
 3. In this repository on GitHub, open **Settings > Secrets and variables > Actions** and add the
    token as `CURSEFORGE_TOKEN`. Anyone who has it can upload files as you, so treat it like a password.
 
-From then on, a merge that raises `## Version` in that file uploads the addon by itself. Every new
-version needs its own part in the changelog. Versions below 1.0 are marked **Beta**, and later ones
-**Release**. If an upload fails, open **Actions > Addon release** and select **Run workflow**.
+## Put a new version on CurseForge
+
+Merging never uploads anything. When you want people to get an update:
+
+1. Check that `## Version` in the `.toc` file is higher than the newest version on CurseForge, and
+   that [the changelog](../addon/CHANGELOG.md) has a part for it. CurseForge shows only that part.
+2. On GitHub, open [Addon release](https://github.com/dogshep/lcaddon/actions/workflows/addon-release.yml),
+   select **Run workflow**, keep the branch on `main`, and select the green **Run workflow** button.
+
+That uploads the addon as it is on `main`. Versions below 1.0 are marked **Beta**, and later ones
+**Release**. Running it twice uploads the same version twice.
 
 ## Summary
 
