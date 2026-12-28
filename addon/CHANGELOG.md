@@ -2,6 +2,10 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.3
+
+- `/lc check share` says in plain words when the game blocks messages between addons.
+
 ## 0.4.2
 
 - Pointing at someone who is missing no longer shows a stray 0.

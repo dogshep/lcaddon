@@ -34,7 +34,7 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T038 Rename the addon to Last Call Raids and prepare it for CurseForge: page text, changelog and uploads after a merge (Shep, 2026-12-27)
 - [x] T040 Give the window the neon look with tabs and the raid as groups (Shep chose it from three drawings, 2026-12-27)
 - [x] T041 Let `/lc check` keep testing by itself during a raid, for the raid test on 2026-12-29 (`RaidCheck.lua`)
-- [ ] T039 Shep puts it on CurseForge once it has worked in the game, then add its project number
+- [x] T039 Shep puts it on CurseForge once it has worked in the game, then add its project number
 - [ ] T018 An officer does the Release 1 checks, then uses it on a real raid night
 
 ## Phase 4: Loot page (US4, US5) Release 2
