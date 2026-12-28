@@ -31,7 +31,7 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T015 [US3] Write tests, then plan the moves in `addon/LastCallRaids/Groups.lua`, and add **Sort groups**
 - [x] T016 Package the addon as a zip on the planner's site in `scripts/prepare-release.mjs`, with one `LastCallRaids/` folder at its root
 - [x] T017 [P] Write install and use steps in `docs/addon.md` and link them from the officer guide and Help page
-- [x] T038 Rename the addon to Last Call Raids and prepare it for CurseForge: page text, changelog and uploads after a merge (Shep, 2026-12-27)
+- [x] T038 Rename the addon to Last Call Raids and prepare it for CurseForge: page text, changelog and uploads from GitHub, started by hand (Shep, 2026-12-27)
 - [x] T040 Give the window the neon look with tabs and the raid as groups (Shep chose it from three drawings, 2026-12-27)
 - [x] T041 Let `/lc check` keep testing by itself during a raid, for the raid test on 2026-12-29 (`RaidCheck.lua`)
 - [x] T039 Shep puts it on CurseForge once it has worked in the game, then add its project number
