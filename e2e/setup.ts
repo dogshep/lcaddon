@@ -14,3 +14,14 @@ export async function connectDiscord(page: Page) {
   await page.getByRole('button', { name: 'Save Discord setup' }).click();
   await expect(page.getByText('New signups will be posted in this channel.')).toBeVisible();
 }
+
+/** Shows one of the lists below a night's rosters. */
+export async function showList(page: Page, name: 'Reserves' | 'Signups' | 'Boss jobs' | 'Loot') {
+  await page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
+}
+
+/** Picks something from the menu with the less used officer tools. */
+export async function fromMore(page: Page, name: string) {
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.locator('.more-list').getByText(name, { exact: true }).click();
+}

@@ -3,17 +3,29 @@
 Every officer has their own private link. Open yours once on each device, and the site remembers you.
 Keep it to yourself, because the activity log puts whatever is done with it under your name.
 
+## Find your way around the raid page
+
+- **The yellow button** at the top is the night's next step. When you have unsaved changes, it moves to
+  the bar with **Save rosters**.
+- **More**, beside it, has everything you need less often, such as adding a person, changing the raids
+  and deleting the night. What you pick opens above the rosters, one at a time.
+- **The row of buttons** that stays on your screen shows one list at a time below the rosters:
+  **Reserves**, **Signups**, **Boss jobs** and **Loot**. Boss jobs is there once a raid has jobs.
+  Orange words on a button mean a list needs you, such as "1 to match". Changing lists loses nothing
+  you typed.
+
 ## Before the raid
 
 1. On **Raid tools**, choose the kind of night and **Create the signup and sheet**. Check the
    preview, then select **Post to Discord**. Tuesday and Thursday share a sheet
    unless you pick another. Any other day starts with a new one. If you made the signup and sheet
    yourself, choose **Paste links I already have**.
-2. Under **Reserved but not signed up**, tell the page who anyone it couldn't match is. It
+2. Under **Signups**, look for **Reserved but not signed up** and tell the page who anyone it couldn't match is. It
    remembers them.
    If people signed up somewhere else, such as oxm.gg, leave the Raid-Helper link empty, paste the
-   softres.it link, and give the title and the first raid's start time under **More options**. On the night's page, select
-   **Add everyone who reserved**. Then add anyone without reserves by hand under **Officer tools**,
+   softres.it link, and give the title and the first raid's start time under **More options**. On the night's page, open
+   **Signups** and select **Add everyone who reserved**. Then add anyone without reserves with
+   **More > Add a person or an alt by hand**,
    and remove anyone who isn't coming.
    Items that more than one person reserved have a yellow outline and a count. Select one to light up
    everyone who wants it. To look up one item, use the [Soft reserves table](#soft-reserves-table).
@@ -23,15 +35,15 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    pinned, so splitting again leaves them there. After **Split again**, a list shows who changed raid,
    who was added and who came out, and those people are marked in the raids until you save or discard.
    If a raid is short a tank or healer, its card lists [who could switch](#backup-tanks-and-healers).
-5. Select **Save rosters**. Saving posts nothing in Discord. **Copy link for raiders** gives you a
-   link that is safe to share.
+5. Select **Save rosters**. Saving posts nothing in Discord. **More > Copy link for raiders** gives
+   you a link that is safe to share.
 6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown at
    the top, and nobody moves.
 7. Select **Post rosters to Discord**, check the picture, then **Post rosters**. It appears under
-   the night's signup, and nobody is pinged. You can also post before locking, and the post then
+   the night's signup, and nobody is pinged. You can also post before locking, under **More**, and the post then
    says the rosters may still change. The post links to the softres.it sheet and the raid page, and
    a red X marks anyone without soft reserves. Boss jobs you saved go in a second message below the rosters.
-8. Raid leaders with the Last Call Raids addon select **Copy for addon**, add any in-game names it asks
+8. Raid leaders with the Last Call Raids addon select **More > Copy for addon**, add any in-game names it asks
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
 
@@ -51,7 +63,7 @@ see who was on those rosters but isn't coming now, and who is new.
 Anchors are people who help carry a raid, such as shot callers and steady healers. **Split into raids**
 gives each raid about the same number, overall and among tanks, healers and damage.
 
-1. On a raid night's page, open **Spread anchors across raids** under **Officer tools**.
+1. On a raid night's page, select **More > Spread anchors across raids**.
 2. Pick a person and select **Add anchor**. The planner remembers them for every night.
 3. Four to eight anchors for two raids is about right. If everyone is one, it does almost nothing.
 
@@ -80,7 +92,7 @@ the rosters are already in Discord, update the post.
 
 ## Soft reserves table
 
-The raid page lists every reserved item under **Soft reserves**, with who reserved it in each raid and
+The raid page lists every reserved item under **Reserves**, with who reserved it in each raid and
 who has no raid yet. It follows the rosters on your screen, also before you save them.
 
 - **Search:** type part of an item's name to see who reserved it.
@@ -98,8 +110,8 @@ on Thursday continues Raid 1 from Tuesday.
 
 Each night gets its own tab in the guild's Google Sheet as soon as you create it. The tab follows the
 signups, reserves and saved rosters while a night page is open, and about once an hour otherwise if
-the weekly raids check is set up. Finishing the night adds who raided. **Open Google Sheet** takes
-you there.
+the weekly raids check is set up. Finishing the night adds who raided. **More > Open Google Sheet**
+takes you there.
 
 Move people on the page, not in the sheet. Your moves reach the sheet when you save the rosters. The
 planner's columns in the sheet are locked, but Google always lets the sheet's owner edit them. The
@@ -115,8 +127,8 @@ row moves. A finished night stops reading the sheet.
 The planner records who won what. It never changes how raids are split.
 
 1. In the game, the loot master types **/gl export** and copies all of the text.
-2. On the raid night's page, under **Loot**, select **Paste loot from Gargul**, paste the text and
-   select **Check loot**. Nothing is saved yet.
+2. Finish the night, then select **Paste loot from Gargul** at the top. Before that, the same button
+   is under **Loot**. Paste the text and select **Check loot**. Nothing is saved yet.
 3. Tell the page who anyone it doesn't know is, or leave them as a pug. It remembers them. Pick the
    raid if it asks.
 4. Select **Save items**.
@@ -163,7 +175,7 @@ Jobs say who does what on a boss, such as who sheeps the left add. Every raid st
 1. **Set them up once:** open **Job lists** from **Raid tools**, find the raid and select **Add a
    job**. Say what it needs, such as Interrupt, and how many people. Select **Save job list**, then
    **Turn on**.
-2. **Fill them:** on the raid night, save the rosters, then select **Fill jobs** under a raid. The
+2. **Fill them:** on the raid night, save the rosters, open **Boss jobs** and select **Fill jobs** for each raid. The
    planner picks people who can do each job and gives everyone one job per boss where it can. People
    keep the job they had in that raid last time.
 3. **Check and save:** pick someone else for any job, then select **Save jobs**. Raiders see their own
@@ -190,9 +202,9 @@ to this night only. The planner knows classes, specs and roles, not talents or g
 
 - With 20 signups or fewer, the split fills one 20-player raid.
 - "Maybe" signups only fill gaps.
-- For an alt, use **Officer tools > Add a person or an alt by hand**. Mains get spots first, and a
+- For an alt, use **More > Add a person or an alt by hand**. Mains get spots first, and a
   player is never put in two places at once.
-- If softres.it can't be read, export the sheet as CSV there and paste it under **Officer tools**.
+- If softres.it can't be read, export the sheet as CSV there and paste it under **More > Paste a softres.it export**.
 - **Settings** holds the tank and healer numbers, needed buffs and the loot to spread first. New
   numbers apply to nights you create afterward.
 
@@ -205,7 +217,7 @@ once on each device. If they lose it, select **Replace link** beside their name 
 
 ### Who changed this?
 
-Open **Activity** from the raid night's page. Notes typed in the Google Sheet are not listed there,
+Select **More > Activity** on the raid night's page. Notes typed in the Google Sheet are not listed there,
 because the planner can't tell who typed them.
 
 ### Can two officers work at the same time?
@@ -215,16 +227,17 @@ between their rosters and yours.
 
 ### Someone changed their signup after I locked. What do I do?
 
-The top of the page lists who. Select **Unlock rosters**, make the change, then **Save and lock**.
+The top of the page lists who. Select **More > Unlock rosters**, make the change, then **Save and lock**.
 
 ### Someone has an X in the Discord post but did reserve. Why?
 
 Either they reserved after the last update, so select **Update rosters in Discord** or wait for the
-next one, or the planner couldn't match their character. Match them under **Reserved but not signed up**, then update the post.
+next one, or the planner couldn't match their character. Match them under **Signups**, in **Reserved but not signed up**, then update the post.
 
 ### I changed the rosters or jobs after posting them. What now?
 
-The page says when the Discord post is out of date. Select **Update rosters in Discord**. It changes
+The page says when the Discord post is out of date. Select **Update rosters in Discord**, which is under **More** while the rosters
+aren't locked. It changes
 the same posts, so raiders never see two versions.
 
 A post also updates itself 2 hours, 1 hour and 15 minutes before the raid, with the rosters, jobs and
@@ -244,15 +257,15 @@ back on later nights. Select the person, then **Undo name match**.
 ### How do I open someone's armory?
 
 Select the shield beside their name. It doesn't select or move them. On a finished night, in
-the **Soft reserves** table, and for raiders, the name itself is the link.
+the **Reserves** table, and for raiders, the name itself is the link.
 
-If it opens a search, the planner doesn't know their full in-game name. Add it once under **Copy for
-addon**, and the link goes straight to the character. If it shows "500: Internal Server Error", check
+If it opens a search, the planner doesn't know their full in-game name. Add it once under
+**More > Copy for addon**, and the link goes straight to the character. If it shows "500: Internal Server Error", check
 that name for a typo. Anyone with the raid page's link can see the characters these links open.
 
 ### I finished a night by mistake. Can I undo it?
 
-Yes. Open the night and select **Reopen night**.
+Yes. Open the night and select **More > Reopen night**.
 
 ### An item shows only a number. Is that a problem?
 

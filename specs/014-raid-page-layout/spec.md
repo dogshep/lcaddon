@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Waiting for Shep's approval. Merging this plan approves it
+**Status**: Approved by Shep on 2026-12-28
 
 **Input**: Shep: "as we expand things we are starting to bloat the raid page. Brainstorm ways to make this easier to manage and cleaner". On 2026-12-28 Shep chose "Rosters plus one switching box" after seeing [a mockup](https://claude.ai/artifact/KpToY5cqp217YWht3CoBxn).
 

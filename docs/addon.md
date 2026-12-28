@@ -16,7 +16,7 @@ Delete that one if you have it.
 
 ## On raid night
 
-1. In the planner, open the night and select **Copy for addon**. Add the in-game names it asks for.
+1. In the planner, open the night and select **More**, then **Copy for addon**. Add the in-game names it asks for.
    People need both their first and last name. You enter each name once.
 2. Select **Copy night**.
 3. In the game, type `/lc` (or `/lcr`, if another addon uses `/lc`), select **Paste night**, press Ctrl+V, then **Read night**.

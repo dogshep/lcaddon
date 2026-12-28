@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { showList, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 const ARMORY = 'https://worldofwarcraft.blizzard.com/en-us/forever/us/armory';
@@ -47,11 +47,13 @@ test('names open the armory, and officers can still select people', async ({ pag
     .getByRole('link', { name: 'Dune', exact: true });
   await expect(link).toHaveAttribute('href', `${ARMORY}/character/dune-tankard`);
   await expect(link).toHaveAttribute('target', '_blank');
-  const signups = section(visitor, 'Signups and reserves');
+  await showList(visitor, 'Signups');
+  const signups = section(visitor, 'Signups');
   await expect(signups.getByRole('link', { name: 'Hugo', exact: true })).toHaveAttribute(
     'href',
     `${ARMORY}?q=Hugo`,
   );
+  await showList(visitor, 'Reserves');
   await expect(
     visitor
       .getByRole('region', { name: 'Soft reserves' })

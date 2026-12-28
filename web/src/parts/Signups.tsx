@@ -86,7 +86,7 @@ export function Signups(props: Props) {
   const unknownSpec = coming.filter((p) => !p.role);
   return (
     <section className="panel">
-      <h2>Signups and reserves</h2>
+      <h2>Signups</h2>
       <p className="muted">
         {plural(coming.length, 'person', 'people')} signed up.
         {sheets.length > 0 && without.length > 0 && ` ${without.length} without reserves.`}

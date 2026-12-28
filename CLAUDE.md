@@ -21,6 +21,8 @@ The raid planner for one WoW Forever guild. Start with the [README](README.md) f
   gets, and the other files each hold one kind of change.
 - `api/src/imports`: reading Raid-Helper and softres.it. `api/src/setup`: posting to Discord.
 - `web/src/pages`: one file per page. `web/src/parts`: pieces of pages.
+  Something new on the raid page goes in one of its lists (`NightLists`) or under **More**, not in a
+  new section.
 
 ## Habits to keep
 

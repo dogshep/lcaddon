@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { fromMore, signIn } from './setup.ts';
 
 test('an officer previews the rosters, posts them and sees when they change', async ({ page }) => {
   await signIn(page);
@@ -8,12 +8,13 @@ test('an officer previews the rosters, posts them and sees when they change', as
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
   await page.getByRole('button', { name: 'Create raid night' }).click();
   await page.waitForURL('**/night/*');
-  const open = page.getByRole('button', { name: 'Post rosters to Discord' });
   await expect(page.getByRole('button', { name: 'Split into raids' })).toBeEnabled();
-  await expect(open).toHaveCount(0);
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('button', { name: 'Post rosters to Discord' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await page.getByRole('button', { name: 'Save rosters' }).click();
-  await open.click();
+  await fromMore(page, 'Post rosters to Discord');
 
   const panel = page.getByRole('region', { name: 'Post rosters to Discord' });
   await expect(panel).toContainText('Nobody is pinged.');

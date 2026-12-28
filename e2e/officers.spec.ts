@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fromMore } from './setup.ts';
 
 test('an officer gets their own link and the log shows what they did', async ({ page, browser }, {
   project,
@@ -20,7 +21,7 @@ test('an officer gets their own link and the log shows what they did', async ({ 
   await page.getByRole('button', { name: 'Save rosters' }).click();
   await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Activity' }).click();
+  await fromMore(page, 'Activity');
   const entries = page.locator('.entry');
   await expect(entries).toHaveText([
     `${dana} saved the first rosters, with 14 in Raid 1, 14 in Raid 2`,

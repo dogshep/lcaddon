@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { fromMore, signIn } from './setup.ts';
 
 test('an officer adds an in-game name and copies the night for the addon', async ({ page }, {
   project,
@@ -19,10 +19,11 @@ test('an officer adds an in-game name and copies the night for the addon', async
   await page.getByRole('button', { name: 'Create raid night' }).click();
   await page.waitForURL('**/night/*');
   await page.getByRole('button', { name: 'Split into raids' }).click();
-  const open = page.getByRole('button', { name: 'Copy for addon' });
-  await expect(open).toHaveCount(0);
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('button', { name: 'Copy for addon' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Save rosters' }).click();
-  await open.click();
+  await fromMore(page, 'Copy for addon');
 
   const panel = page.getByRole('region', { name: 'Copy for addon' });
   const name = panel.getByLabel(`In-game name of ${person}`);
