@@ -1,5 +1,6 @@
 import { ALL_SPECS, type NightView, type Pair } from '@raid/shared';
 import { type FormEvent, useState } from 'react';
+import { byName } from '../format.ts';
 import { type RaidDraft, RaidsForm, toRaidInput } from './RaidsForm.tsx';
 
 export function SpecSelect(props: { label: string; value: string; onChange: (v: string) => void }) {
@@ -53,7 +54,7 @@ function AddPerson({ view, send }: { view: NightView; send: Send }) {
       <SpecSelect label="Class and spec" value={spec} onChange={setSpec} />
       <select aria-label="Main or alt" value={altOf} onChange={(e) => setAltOf(e.target.value)}>
         <option value="">Main character</option>
-        {view.signups
+        {byName(view.signups)
           .filter((p) => !p.altOf)
           .map((p) => (
             <option key={p.id} value={p.id}>
@@ -117,7 +118,7 @@ function Pairs({ view, send }: { view: NightView; send: Send }) {
   const person = (label: string, value: string, set: (v: string) => void) => (
     <select required aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
       <option value="">{label}</option>
-      {view.signups.map((p) => (
+      {byName(view.signups).map((p) => (
         <option key={p.id} value={p.id}>
           {p.name}
         </option>
@@ -162,8 +163,8 @@ function Pairs({ view, send }: { view: NightView; send: Send }) {
 /** Lists only who is marked. Nothing else on the page shows it, as officers may share their screen. */
 function Anchors({ view, send }: { view: NightView; send: Send }) {
   const [person, setPerson] = useState('');
-  const marked = view.officer?.anchors ?? [];
-  const names = new Map([...view.gone, ...view.signups].map((p) => [p.id, p.name]));
+  const ids = view.officer?.anchors ?? [];
+  const marked = byName([...view.signups, ...view.gone].filter((p) => ids.includes(p.id)));
   const save = (id: string, anchor: boolean) => send('PUT', 'anchors', { person: id, anchor });
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -176,13 +177,13 @@ function Anchors({ view, send }: { view: NightView; send: Send }) {
         evenly. Only officers see this list.
       </p>
       <ul>
-        {marked.map((id) => (
+        {marked.map(({ id, name }) => (
           <li key={id} className="row">
-            {names.get(id)}
+            {name}
             <button
               type="button"
               className="quiet"
-              aria-label={`Remove ${names.get(id)}`}
+              aria-label={`Remove ${name}`}
               onClick={() => save(id, false)}
             >
               Remove
@@ -198,8 +199,8 @@ function Anchors({ view, send }: { view: NightView; send: Send }) {
           onChange={(e) => setPerson(e.target.value)}
         >
           <option value="">Person</option>
-          {view.signups
-            .filter((p) => !p.altOf && !marked.includes(p.id))
+          {byName(view.signups)
+            .filter((p) => !p.altOf && !ids.includes(p.id))
             .map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}

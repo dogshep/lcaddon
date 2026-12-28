@@ -245,6 +245,9 @@ test('an officer lists an anchor, and nobody else sees it', async ({ page, brows
   const add = page.getByLabel('Person to add as an anchor');
   const remove = page.getByRole('button', { name: `Remove ${name}` });
   await fromMore(page, 'Spread anchors across raids');
+  // The sample signups don't arrive in this order.
+  const names = (await add.locator('option').allInnerTexts()).slice(1);
+  expect(names).toEqual([...names].sort());
   await add.selectOption(name);
   await page.getByRole('button', { name: 'Add anchor' }).click();
   await expect(remove).toBeVisible();

@@ -18,6 +18,7 @@ import {
 } from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
+import { byName } from '../format.ts';
 import { JobForm } from './JobForm.tsx';
 
 /** Jobs being changed, and the save they started from. */
@@ -315,7 +316,7 @@ export function JobsCard(props: {
                     const able = members.filter((p) => canDo(job, p));
                     const others = members.filter((p) => !canDo(job, p));
                     const options = (from: Person[]) =>
-                      from.map((p) => (
+                      byName(from).map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}, {p.spec} {p.className}
                         </option>
