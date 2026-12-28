@@ -26,6 +26,8 @@
 
 ## Part 3: Raiders and search (US4, US5)
 
+Moved to [016](../016-still-raid-page/tasks.md), which changes where they go.
+
 - [ ] T013 [US4] Build `web/src/parts/YourRaid.tsx`, with tests for no signup, two people who fit and a browser that can't remember
 - [ ] T014 [US5] Replace both searches with one, with tests for people, items and no match
 - [ ] T015 Update both guides and release part 3
