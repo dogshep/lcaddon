@@ -27,6 +27,7 @@ import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
 import { JobsCard } from '../parts/JobsCard.tsx';
+import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
 import { NightHeader } from '../parts/NightHeader.tsx';
 import { NightNotices } from '../parts/NightNotices.tsx';
@@ -62,6 +63,7 @@ export function NightPage({ id }: { id: string }) {
   const [finishing, setFinishing] = useState(false);
   const [posting, setPosting] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const [now, setNow] = useState(Date.now);
 
   const load = useCallback(
@@ -294,6 +296,8 @@ export function NightPage({ id }: { id: string }) {
         busy={busy}
         unsaved={draft !== null}
         hasRosters={hasRosters}
+        comparing={comparing}
+        onCompare={() => setComparing(!comparing)}
         onRefresh={() => run('refresh', () => load(true))}
         onSplit={split}
         onStatus={setStatus}
@@ -397,6 +401,10 @@ export function NightPage({ id }: { id: string }) {
             </section>
           )}
         </div>
+      )}
+
+      {comparing && officer && !finished && (
+        <LastRosters nightId={night.id} signups={view.signups} />
       )}
 
       {(hasRosters || editable) && (

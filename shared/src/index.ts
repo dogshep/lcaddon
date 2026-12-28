@@ -1,6 +1,7 @@
 export * from './armory.ts';
 export * from './backups.ts';
 export * from './characters.ts';
+export * from './earlier.ts';
 export * from './game-data/abilities.ts';
 export * from './game-data/buffs.ts';
 export * from './game-data/classes.ts';

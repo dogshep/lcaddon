@@ -14,6 +14,7 @@ import { loadSettings } from '../auth/officer.ts';
 import { spreadsheetLink } from '../google-sheet.ts';
 import type { Services } from '../services.ts';
 import { postState } from '../setup/roster-message.ts';
+import { earlierNights } from './earlier.ts';
 import type { TabRecord } from './google-tab.ts';
 import { jobsFor } from './jobs.ts';
 import {
@@ -114,6 +115,10 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     officer: null,
   };
   if (!officer) return data;
+  const nights =
+    night.value.status === 'finished'
+      ? []
+      : (await s.store.list<Night>('night')).map((x) => x.value);
   return {
     ...data,
     officer: {
@@ -128,7 +133,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
         Object.entries(backups?.value ?? {}).filter(([person]) => known.has(person)),
       ),
       signedUpAs: signedUpAs(record),
-      unfinished: await unfinishedBefore(s, night.value),
+      unfinished: unfinishedBefore(night.value, nights),
+      hasEarlier: (await earlierNights(s, night.value, nights, 1)).length > 0,
       google: settings.spreadsheetId
         ? {
             link: spreadsheetLink(settings.spreadsheetId),
@@ -157,11 +163,9 @@ async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
   return (week?.value ?? []).filter((x) => x.nightId !== night.id);
 }
 
-async function unfinishedBefore(s: Services, night: Night): Promise<NightSummary[]> {
-  if (night.status === 'finished') return [];
+function unfinishedBefore(night: Night, nights: Night[]): NightSummary[] {
   const types = new Set(night.raids.map((r) => r.typeId));
-  return (await s.store.list<Night>('night'))
-    .map((x) => x.value)
+  return nights
     .filter(
       (other) =>
         other.id !== night.id &&

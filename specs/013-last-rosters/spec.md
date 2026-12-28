@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-28
 
 **Input**: Shep: "adding a feature to look at last week's roster. If I start a roster for Tuesday I should be able to see the roster for last Tues/Thurs easily for comparison", and that it would be nice to have it as the image generated for Discord.
 

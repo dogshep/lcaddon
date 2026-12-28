@@ -28,14 +28,15 @@ The server already saves every night's rosters and draws them. One new officer c
 
 1. **Which nights**: `api/src/nights/earlier.ts` takes nights that start before this one and share a raid size, newest first, and keeps the first two with someone on their saved rosters. The officer part of the night's view says whether there are any, so the button only shows when it has something to open.
 2. **The call**: `GET nights/{id}/earlier`, for officers, returns for each night its id, title, start time, picture, the rosters in words, and the people on them. If a picture fails, it is `null` and the rest is still sent. It changes nothing, so it is not in the activity log.
-3. **The picture**: `rosterPost` in `shared/src/roster-post.ts` makes the same content as for Discord. A new option leaves out the X and the "Open for pugs" line. `drawRosters` draws it unchanged.
+3. **The picture**: `rosterPost` in `shared/src/roster-post.ts` makes the same content as for Discord. `pastRosters` beside it leaves out the X and the "Open for pugs" line. `drawRosters` draws it unchanged.
 4. **The names**: `comparePeople` in `shared/src/earlier.ts` compares those people with tonight's signups. People have the same id every night, because it comes from their Discord user, or from their name when added by hand. The browser does this, so the names follow new signups.
 5. **The page**: `web/src/parts/LastRosters.tsx` sits above the raid cards. The button is in `web/src/parts/NightHeader.tsx`.
 
 ## Project Structure
 
 ```text
-api/src/nights/earlier.ts        # which nights, and the reply
+api/src/nights/earlier.ts        # which nights
+api/src/setup/post-rosters.ts    # the reply, beside the Discord preview
 api/src/router.ts                # GET nights/{id}/earlier
 api/src/nights/view.ts           # whether there are earlier rosters
 shared/src/earlier.ts            # who is missing and who is new
