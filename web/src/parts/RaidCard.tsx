@@ -67,8 +67,10 @@ export function PersonLine(props: {
   was?: SignedUpAs;
   /** Makes the name a link. Left out inside a button, where a link can't be. */
   armory?: string;
+  /** In the rosters, the color of the name already shows the class. */
+  short?: boolean;
 }) {
-  const { person, gone, saved, note, was, armory } = props;
+  const { person, gone, saved, note, was, armory, short } = props;
   const other =
     person.character && person.character.toLowerCase() !== person.name.toLowerCase()
       ? person.character
@@ -85,7 +87,10 @@ export function PersonLine(props: {
         <span className={nameClass}>{person.name}</span>
       )}
       <span className="muted">
-        {person.className ? `${person.spec} ${person.className}` : (person.spec ?? 'Class unknown')}
+        {person.spec ?? (person.className ? '' : 'Class unknown')}
+        {person.className && (
+          <span className={short ? 'hidden' : undefined}> {person.className}</span>
+        )}
         {other && `, reserved as ${other}`}
       </span>
       {was && (
@@ -102,35 +107,37 @@ export function PersonLine(props: {
   );
 }
 
+/** The raid in a sentence, then what is missing and what is open. */
 function Needs({ raid, notes }: { raid: Raid; notes: RaidNotes }) {
   const { tanks, healers } = raid.targets;
   const amount = (min: number, max: number | null) =>
     max === null ? `at least ${min}` : min === max ? `${min}` : `${min} to ${max}`;
-  const line = (
-    label: string,
+  const part = (
+    word: string,
     have: number,
     off: boolean,
     range: { min: number; max: number | null },
   ) => (
-    <li className={off ? 'warn' : undefined}>
-      {label}: {have}
-      {off && `, needs ${amount(range.min, range.max)}`}
-    </li>
+    <span className={off ? 'warn' : undefined}>
+      {have} {word}
+      {have !== 1 && 's'}
+      {off && ` (needs ${amount(range.min, range.max)})`}
+    </span>
   );
-  const damage = notes.counts.melee + notes.counts.ranged;
+  const { melee, ranged } = notes.counts;
   return (
-    <ul className="notes">
-      {line('Tanks', notes.counts.tank, notes.tanksShort + notes.tanksOver > 0, tanks)}
-      {line('Healers', notes.counts.healer, notes.healersShort + notes.healersOver > 0, healers)}
-      <li>
-        Damage: {damage} ({notes.counts.melee} melee, {notes.counts.ranged} ranged)
-      </li>
-      {notes.unknownRole > 0 && <li className="warn">Role unknown: {notes.unknownRole}</li>}
+    <p>
+      {part('tank', notes.counts.tank, notes.tanksShort + notes.tanksOver > 0, tanks)},{' '}
+      {part('healer', notes.counts.healer, notes.healersShort + notes.healersOver > 0, healers)} and{' '}
+      {melee + ranged} damage ({melee} melee, {ranged} ranged).
+      {notes.unknownRole > 0 && <span className="warn"> Role unknown: {notes.unknownRole}.</span>}
       {notes.missingBuffs.length > 0 && (
-        <li className="warn">Missing buffs: {notes.missingBuffs.map((b) => b.name).join(', ')}</li>
+        <span className="warn"> Missing {notes.missingBuffs.map((b) => b.name).join(', ')}.</span>
       )}
-      {notes.open > 0 && <li className="need">Open for pugs: {pugNeeds(notes).join(', ')}</li>}
-    </ul>
+      {notes.open > 0 && (
+        <span className="need"> Open for pugs: {pugNeeds(notes).join(', ')}.</span>
+      )}
+    </p>
   );
 }
 
@@ -139,7 +146,6 @@ interface Props {
   slots: Slots;
   people: Map<string, Person>;
   gone: Set<string>;
-  importantItems: string[];
   /** The other raid a person is saved to this week, if there is one. */
   savedElsewhere: (person: Person) => string | null;
   /** Officers' notes, by person. */
@@ -157,6 +163,8 @@ interface Props {
   found: string | null;
   onSpot: (index: number, id: string | null) => void;
   onDropPerson: (picked: Picked, index: number) => void;
+  /** On a phone, another raid is the one that shows. */
+  other: boolean;
   /** Who could fill missing roles, shown under the raid's numbers. */
   backups?: ReactNode;
 }
@@ -167,18 +175,12 @@ export function RaidCard(props: Props) {
     const person = s && people.get(s.id);
     return person ? [person] : [];
   });
-  const notes = raidNotes(raid, members, props.importantItems);
-  // Someone who isn't coming isn't competing for loot, even while they still hold a spot.
-  const { contested } = raidNotes(
-    raid,
-    members.filter((m) => !gone.has(m.id)),
-    props.importantItems,
-  );
+  const notes = raidNotes(raid, members);
   const empty = members.length === 0;
   const groups = Array.from({ length: Math.ceil(raid.size / 5) }, (_, g) => g);
 
   return (
-    <section className="panel raid" aria-label={raid.name}>
+    <section className={`panel raid${props.other ? ' other' : ''}`} aria-label={raid.name}>
       <header>
         <h2>{raid.name}</h2>
         <p className="muted">
@@ -208,6 +210,7 @@ export function RaidCard(props: Props) {
                     <>
                       <PersonLine
                         person={person}
+                        short
                         gone={gone.has(person.id)}
                         saved={props.savedElsewhere(person)}
                         note={props.notes[person.id]}
@@ -268,21 +271,6 @@ export function RaidCard(props: Props) {
             </div>
           ))}
         </div>
-      )}
-      {contested.length > 0 && (
-        <details open={contested.length <= 4}>
-          <summary>Wanted by more than one person ({contested.length})</summary>
-          <ul className="contested">
-            {contested.map((c) => (
-              <li key={c.itemId}>
-                <strong className={c.important ? 'warn' : undefined}>{c.item}</strong>
-                <span className="muted">
-                  {c.people.map((id) => people.get(id)?.name).join(', ')}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
       )}
     </section>
   );

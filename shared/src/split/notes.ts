@@ -1,13 +1,6 @@
 import { BUFFS, type Buff } from '../game-data/buffs.ts';
 import type { Person, Raid, Role } from '../types.ts';
 
-export interface ContestedItem {
-  itemId: number;
-  item: string;
-  important: boolean;
-  people: string[];
-}
-
 export interface RaidNotes {
   counts: Record<Role, number>;
   unknownRole: number;
@@ -17,7 +10,6 @@ export interface RaidNotes {
   tanksOver: number;
   healersOver: number;
   missingBuffs: Buff[];
-  contested: ContestedItem[];
 }
 
 export const isImportant = (item: string, patterns: string[]) =>
@@ -28,7 +20,7 @@ export const bringsBuff = (person: Person, buff: Buff) =>
   buff.classes.includes(person.className) &&
   (!buff.specs || (person.spec !== null && buff.specs.includes(person.spec)));
 
-export function raidNotes(raid: Raid, members: Person[], importantItems: string[]): RaidNotes {
+export function raidNotes(raid: Raid, members: Person[]): RaidNotes {
   const counts: Record<Role, number> = { tank: 0, healer: 0, melee: 0, ranged: 0 };
   let unknownRole = 0;
   for (const m of members) {
@@ -36,20 +28,6 @@ export function raidNotes(raid: Raid, members: Person[], importantItems: string[
     else unknownRole += 1;
   }
   const { tanks, healers, buffs } = raid.targets;
-  const wanted = new Map<number, ContestedItem>();
-  for (const m of members) {
-    for (const itemId of new Set(m.reserves.map((r) => r.itemId))) {
-      const item = m.reserves.find((r) => r.itemId === itemId)?.item ?? '';
-      const entry = wanted.get(itemId) ?? {
-        itemId,
-        item,
-        important: isImportant(item, importantItems),
-        people: [],
-      };
-      entry.people.push(m.id);
-      wanted.set(itemId, entry);
-    }
-  }
   return {
     counts,
     unknownRole,
@@ -61,14 +39,6 @@ export function raidNotes(raid: Raid, members: Person[], importantItems: string[
     missingBuffs: BUFFS.filter(
       (b) => buffs.includes(b.id) && !members.some((m) => bringsBuff(m, b)),
     ),
-    contested: [...wanted.values()]
-      .filter((c) => c.people.length > 1)
-      .sort(
-        (a, b) =>
-          Number(b.important) - Number(a.important) ||
-          b.people.length - a.people.length ||
-          a.item.localeCompare(b.item),
-      ),
   };
 }
 

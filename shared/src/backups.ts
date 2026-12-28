@@ -78,7 +78,7 @@ export function whoCouldSwitch(input: Input): Record<string, Shortage[]> {
     ]),
   );
   const coming = (raid: Raid) => (inRaid.get(raid.id) ?? []).map((x) => x.person).filter(comes);
-  const notesOf = (raid: Raid, members: Person[]) => raidNotes(raid, members, []);
+  const notesOf = (raid: Raid, members: Person[]) => raidNotes(raid, members);
   const shortOf = (raid: Raid, members: Person[], role: Role | null) => {
     const notes = notesOf(raid, members);
     return role === 'tank' ? notes.tanksShort : role === 'healer' ? notes.healersShort : 0;

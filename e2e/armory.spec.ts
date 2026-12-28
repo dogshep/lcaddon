@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { showList, signIn } from './setup.ts';
+import { showList, showRaidOf, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 const ARMORY = 'https://worldofwarcraft.blizzard.com/en-us/forever/us/armory';
@@ -30,6 +30,7 @@ test('names open the armory, and officers can still select people', async ({ pag
   await page.reload();
 
   const raids = page.getByRole('region', { name: /^Raid \d/ });
+  await showRaidOf(page, 'Dune');
   const icon = raids.getByRole('link', { name: 'Armory of Dune' });
   await expect(icon).toHaveAttribute('href', `${ARMORY}/character/dune-tankard`);
   await expect(icon).toHaveAttribute('target', '_blank');
@@ -42,6 +43,7 @@ test('names open the armory, and officers can still select people', async ({ pag
 
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(page.url());
+  await showRaidOf(visitor, 'Dune');
   const link = visitor
     .getByRole('region', { name: /^Raid \d/ })
     .getByRole('link', { name: 'Dune', exact: true });

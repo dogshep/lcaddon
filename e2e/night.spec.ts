@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { fromMore, showList, signIn } from './setup.ts';
+import { fromMore, showList, showRaid, showRaidOf, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
@@ -33,6 +33,7 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
   await expect(page.getByText('28 people signed up.')).toBeVisible();
   await split(page);
   for (const n of [1, 2]) {
+    await showRaid(page, n);
     await expect(raid(page, n)).toContainText('14 of 20');
     await expect(raid(page, n)).toContainText('Open for pugs: 6');
   }
@@ -97,19 +98,20 @@ test('the Last Call title goes to the home page', async ({ page, browser }) => {
 test('an officer moves a person by tapping, then locks', async ({ page, browser }) => {
   await planNight(page);
   await split(page);
-  await raid(page, 1)
-    .getByRole('button', { name: /^Aldo/ })
-    .or(raid(page, 2).getByRole('button', { name: /^Aldo/ }))
-    .click();
-  const from = (await raid(page, 1).getByRole('button', { name: /^Aldo/ }).count()) ? 1 : 2;
+  const from = await showRaidOf(page, 'Aldo');
   const to = 3 - from;
+  await raid(page, from).getByRole('button', { name: /^Aldo/ }).click();
+  // On a phone the other raid isn't on screen yet, and he stays selected.
+  await showRaid(page, to);
   await raid(page, to)
     .getByRole('button', { name: /^Open spot/ })
     .last()
     .click();
   await expect(raid(page, to).getByRole('button', { name: /^Aldo/ })).toContainText('Pinned');
   await expect(raid(page, to)).toContainText('15 of 20');
-  await expect(raid(page, from)).toContainText('Tanks: 1, needs 2 to 3');
+  await showRaid(page, from);
+  await expect(raid(page, from)).toContainText('1 tank (needs 2 to 3)');
+  await showRaid(page, to);
 
   await page.getByRole('button', { name: 'Split again' }).click();
   await expect(raid(page, to)).toContainText('14 of 20');
@@ -135,6 +137,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await page.getByRole('button', { name: 'Add person' }).click();
   const visitor = await asRaider(browser, page.url());
   await expect(visitor.getByText('New signups: Latecomer')).toBeVisible();
+  await showRaid(visitor, to);
   await expect(raid(visitor, to).getByRole('button')).toHaveCount(0);
   await expect(raid(visitor, to)).toContainText('14 of 20');
 });
@@ -158,6 +161,7 @@ test('splitting again shows what it changed', async ({ page }) => {
   await page.getByRole('button', { name: 'Add person' }).click();
   await page.getByRole('button', { name: 'Split again' }).click();
   await expect(changes).toContainText(/Added to Raid [12]: Latecomer/);
+  await showRaidOf(page, 'Latecomer');
   const latecomer = page
     .getByRole('region', { name: /^Raid \d$/ })
     .getByRole('button', { name: /^Latecomer/ });
@@ -305,6 +309,7 @@ test('two officers cannot overwrite each other by accident', async ({ page, brow
     [page, 'Bree'],
     [second, 'Dune'],
   ] as const) {
+    await showRaidOf(officer, name);
     await officer
       .getByRole('region', { name: /Raid \d/ })
       .getByRole('button', { name: new RegExp(`^${name}`) })

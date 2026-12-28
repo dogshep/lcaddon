@@ -13,8 +13,8 @@ export interface NightList {
 
 const tabId = (id: ListId) => `${id}-tab`;
 
-/** One box that shows one of the night's lists at a time. */
-export function NightLists(props: {
+/** The buttons that choose a list. They keep one place at the top of the screen. */
+export function ListButtons(props: {
   lists: NightList[];
   shown: ListId;
   onShow: (id: ListId) => void;
@@ -32,40 +32,44 @@ export function NightLists(props: {
     tabs.current?.querySelector<HTMLElement>(`#${tabId(next.id)}`)?.focus();
   };
   return (
-    <>
-      <div className="list-tabs" role="tablist" aria-label="Lists" ref={tabs} onKeyDown={move}>
-        {lists.map(({ id, label, count, alert }) => (
-          <button
-            key={id}
-            id={tabId(id)}
-            type="button"
-            className="list-tab"
-            role="tab"
-            aria-selected={id === shown}
-            aria-controls={`${id}-list`}
-            tabIndex={id === shown ? 0 : -1}
-            onClick={() => onShow(id)}
-          >
-            {label}
-            {count !== undefined && <span className="muted"> {count}</span>}
-            {alert && <span className="tag"> {alert}</span>}
-          </button>
-        ))}
-      </div>
-      <div className="list-box">
-        {/* Every list stays on the page, so nothing half-typed is lost by looking at another. */}
-        {lists.map(({ id, content }) => (
-          <div
-            key={id}
-            id={`${id}-list`}
-            role="tabpanel"
-            aria-labelledby={tabId(id)}
-            hidden={id !== shown}
-          >
-            {content}
-          </div>
-        ))}
-      </div>
-    </>
+    <div className="list-tabs" role="tablist" aria-label="Lists" ref={tabs} onKeyDown={move}>
+      {lists.map(({ id, label, count, alert }) => (
+        <button
+          key={id}
+          id={tabId(id)}
+          type="button"
+          className="list-tab"
+          role="tab"
+          aria-selected={id === shown}
+          aria-controls={`${id}-list`}
+          tabIndex={id === shown ? 0 : -1}
+          onClick={() => onShow(id)}
+        >
+          {label}
+          {count !== undefined && <span className="muted"> {count}</span>}
+          {alert && <span className="tag"> {alert}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** One box below the rosters that shows one of the night's lists at a time. */
+export function NightLists({ lists, shown }: { lists: NightList[]; shown: ListId }) {
+  return (
+    <div className="list-box">
+      {/* Every list stays on the page, so nothing half-typed is lost by looking at another. */}
+      {lists.map(({ id, content }) => (
+        <div
+          key={id}
+          id={`${id}-list`}
+          role="tabpanel"
+          aria-labelledby={tabId(id)}
+          hidden={id !== shown}
+        >
+          {content}
+        </div>
+      ))}
+    </div>
   );
 }
