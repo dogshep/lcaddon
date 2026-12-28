@@ -58,7 +58,7 @@ function look(
   const slots = Object.fromEntries(
     Object.entries(spots).map(([id, list]) => [
       id,
-      list.map((x) => ({ id: x.replace('*', ''), pinned: x.endsWith('*') })),
+      list.map((x) => ({ id: x.replace(/\*$/, ''), pinned: x.endsWith('*') })),
     ]),
   );
   const rosters: Rosters = { slots, benched: more.benched ?? [] };
