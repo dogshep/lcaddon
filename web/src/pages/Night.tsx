@@ -36,6 +36,7 @@ import { nightLine, nightNotices } from '../night-line.ts';
 import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
+import { FinishNight } from '../parts/FinishNight.tsx';
 import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
@@ -56,7 +57,7 @@ import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { StatusLine } from '../parts/StatusLine.tsx';
-import { FinishNight, type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
+import { type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 import { YourRaid } from '../parts/YourRaid.tsx';
 import { raidsOf, search, whereIs } from '../search.ts';
 import { findYou, readYou, saveYou } from '../you.ts';
@@ -391,7 +392,7 @@ export function NightPage({ id }: { id: string }) {
     // Unsaved changes would not be in the post or the copy.
     post: editor && draft === null,
     copy: editor && draft === null,
-    finish: officer && locked,
+    finish: officer && (locked || finished),
     compare: editor,
     details: editor && pickedPerson !== undefined,
     person: editor,

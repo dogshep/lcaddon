@@ -1,4 +1,5 @@
 export * from './armory.ts';
+export * from './attendance.ts';
 export * from './backups.ts';
 export * from './characters.ts';
 export * from './earlier.ts';

@@ -5,6 +5,7 @@ import * as officers from './auth/officers.ts';
 import { UserError } from './errors.ts';
 import { homeView } from './home.ts';
 import * as jobLists from './job-lists.ts';
+import { attendanceView, knownPeople } from './nights/attendance.ts';
 import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
@@ -75,10 +76,12 @@ const officer = (method: string, path: string, run: Handler<FromOfficer>): Route
 
 const ROUTES: Route[] = [
   anyone('GET', 'home', (s) => homeView(s)),
-  anyone('GET', 'nights/{id}', (s, r, [id = '']) => nights.view(s, id, r.who !== null)),
+  anyone('GET', 'nights/{id}', (s, r, [id = '']) =>
+    r.who ? nights.view(s, id, true) : nights.publicView(s, id),
+  ),
   anyone('POST', 'nights/{id}/refresh', async (s, r, [id = '']) => {
     await refresh(s, id);
-    return nights.view(s, id, r.who !== null);
+    return r.who ? nights.view(s, id, true) : nights.publicView(s, id);
   }),
   officer('GET', 'nights', (s) => nights.list(s)),
   officer('POST', 'nights', (s, r) => lifecycle.create(s, r.body)),
@@ -132,6 +135,8 @@ const ROUTES: Route[] = [
     await saveJobs(s, id, r.body);
     return nights.view(s, id, true);
   }),
+  officer('GET', 'attendance', (s, r) => attendanceView(s, r.query ?? {})),
+  officer('GET', 'people', (s) => knownPeople(s)),
   officer('GET', 'jobs', (s) => jobLists.view(s)),
   officer('PUT', 'jobs/{id}', (s, r, [id = '']) => jobLists.save(s, id, r.body)),
   officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => pasteSheet(s, id, r.body)),

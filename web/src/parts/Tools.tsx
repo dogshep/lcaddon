@@ -278,67 +278,6 @@ function DeleteNight({ view, send }: { view: NightView; send: Send }) {
   );
 }
 
-/** Asks who raided, so later nights this week keep everyone in the same raid. */
-export function FinishNight(props: { view: NightView; send: Send; onClose: () => void }) {
-  const { view, send, onClose } = props;
-  const names = new Map([...view.gone, ...view.signups].map((p) => [p.id, p.name]));
-  const [missed, setMissed] = useState(() => new Set<string>());
-  const placed = (raidId: string) =>
-    (view.rosters.slots[raidId] ?? []).flatMap((s) => (s ? [s.id] : []));
-  const toggle = (key: string) => {
-    const next = new Set(missed);
-    if (!next.delete(key)) next.add(key);
-    setMissed(next);
-  };
-  return (
-    <form
-      className="panel stack"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const raided = Object.fromEntries(
-          view.night.raids.map((r) => [
-            r.id,
-            placed(r.id).filter((id) => !missed.has(`${r.id}/${id}`)),
-          ]),
-        );
-        const path = `nights/${view.night.id}/finish`;
-        if (await send('POST', path, { version: view.nightVersion, raided })) onClose();
-      }}
-    >
-      <h2>Who raided?</h2>
-      <p className="muted">
-        Clear anyone who did not kill a boss. Everyone else stays in the same raid until the weekly
-        reset.
-      </p>
-      {view.night.raids.map((r) => (
-        <fieldset key={r.id} className="raid-form">
-          <legend>{r.name}</legend>
-          <div className="checks">
-            {placed(r.id).map((id) => (
-              <label key={id}>
-                <input
-                  type="checkbox"
-                  checked={!missed.has(`${r.id}/${id}`)}
-                  onChange={() => toggle(`${r.id}/${id}`)}
-                />
-                {names.get(id)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <div className="row">
-        <button type="submit" className="main">
-          Finish night
-        </button>
-        <button type="button" className="quiet" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
-
 /** What each tool is called, in the menu and above its form. */
 export const TOOLS = {
   person: 'Add a person or an alt by hand',

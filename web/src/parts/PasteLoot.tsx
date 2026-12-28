@@ -14,7 +14,7 @@ import {
 } from '@raid/shared';
 import { useState } from 'react';
 import { api, messageOf } from '../api.ts';
-import { plural } from '../format.ts';
+import { byName, plural } from '../format.ts';
 import type { Send } from './Tools.tsx';
 
 const DAY_MS = 86_400_000;
@@ -63,7 +63,7 @@ function CheckedRow(props: {
   onRaid: (raidId: string | null) => void;
 }) {
   const { view, row, award, selected, pick } = props;
-  const people = [...view.signups, ...view.gone].sort((a, b) => a.name.localeCompare(b.name));
+  const people = byName([...view.signups, ...view.gone, ...(view.filledIn ?? [])]);
   const person = people.find((p) => p.id === award.personId);
   const raids = raidsOf(view, award.personId);
   const item = award.item || `Item ${award.itemId}`;

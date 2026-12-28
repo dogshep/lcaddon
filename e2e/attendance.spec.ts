@@ -1,0 +1,61 @@
+import { expect, type Page, test } from '@playwright/test';
+import { fromMore, showRaidOf, signIn } from './setup.ts';
+
+/** Days after January 5 that no other test uses, since all share one planner. */
+const DAYS: Record<string, string> = { computer: '91', phone: '98' };
+
+const mark = async (page: Page, name: string) => {
+  await page.getByRole('button', { name, exact: true }).click();
+  return page.locator('.reasons');
+};
+
+test('an officer records who was there and sees it under Attendance', async ({ page }, info) => {
+  await signIn(page);
+  await page.getByLabel('Paste links I already have').check();
+  await page
+    .getByLabel('Raid-Helper event link')
+    .fill(`9000000000000000${DAYS[info.project.name]}`);
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
+  await page.getByRole('button', { name: 'Create raid night' }).click();
+  await page.waitForURL('**/night/*');
+  const night = page.url();
+  await page.getByRole('button', { name: 'Split into raids' }).click();
+  await page.getByRole('button', { name: 'Save and lock' }).click();
+
+  const other = (await showRaidOf(page, 'Aldo')) === 1 ? 'Raid 2' : 'Raid 1';
+  await page.getByRole('button', { name: 'Finish night' }).click();
+  await page.getByRole('checkbox', { name: 'Bree' }).uncheck();
+  // Aldo went to the other raid instead.
+  await page.getByRole('checkbox', { name: 'Aldo' }).uncheck();
+  const joined = page.getByRole('group', { name: other });
+  await joined.getByLabel('Someone filled in').selectOption({ label: 'Aldo, Warrior' });
+  await joined.getByRole('button', { name: 'Add' }).click();
+  await expect(joined.getByRole('checkbox', { name: 'Aldo Filled in' })).toBeChecked();
+  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await expect(page.getByText('This night is finished.')).toBeVisible();
+
+  await fromMore(page, 'Correct who raided');
+  await expect(page.getByRole('checkbox', { name: 'Bree' })).not.toBeChecked();
+  await expect(joined.getByRole('checkbox', { name: 'Aldo Filled in' })).toBeChecked();
+  await page.getByRole('checkbox', { name: 'Cato' }).uncheck();
+  await page.getByRole('button', { name: 'Save who raided' }).click();
+  await expect(page.getByRole('button', { name: 'Save who raided' })).toHaveCount(0);
+
+  await page.goto('/raids');
+  await page.getByRole('link', { name: 'Attendance' }).click();
+  const link = `a[href="${new URL(night).pathname}"]`;
+  const reason = async (name: string) =>
+    (await mark(page, name)).locator('li', { has: page.locator(link) });
+  await expect(await reason('Aldo')).toContainText(`Raided in ${other}, filled in`);
+  await expect(await reason('Bree')).toContainText("On the roster, didn't raid");
+  await expect(await reason('Cato')).toContainText("On the roster, didn't raid");
+  await expect(await reason('Dune')).toContainText('Raided in');
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+
+  await page.getByRole('button', { name: 'Absent' }).click();
+  await expect(page.getByRole('columnheader', { name: 'Absent' })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+});

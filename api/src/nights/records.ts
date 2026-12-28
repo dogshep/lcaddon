@@ -33,6 +33,8 @@ export interface RostersRecord {
   rosters: Rosters;
   /** People on a roster as they were when it was saved, in case they cancel. */
   known: Signup[];
+  /** People who raided without being on that raid's roster, as an officer added them. */
+  filledIn?: Signup[];
   /** Everyone's signup when the rosters were locked. */
   lockedSignups: Signup[] | null;
   /** The reserves as they were when the night was finished. */
