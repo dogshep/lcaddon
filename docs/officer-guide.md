@@ -16,7 +16,7 @@ Keep it to yourself, because the activity log puts whatever is done with it unde
    **Add everyone who reserved**. Then add anyone without reserves by hand under **Officer tools**,
    and remove anyone who isn't coming.
    Items that more than one person reserved have a yellow outline and a count. Select one to light up
-   everyone who wants it.
+   everyone who wants it. To look up one item, use the [Soft reserves table](#soft-reserves-table).
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs, contested loot and
    the pugs to look for.
 4. To move someone, drag them, or tap them and then tap a spot. People you move to another raid are
@@ -50,6 +50,18 @@ Some people sign up as damage but can also tank or heal. Tell the planner once, 
 A switch counts for that night only and shows on the page at once, even before you save the rosters.
 The person keeps their spot and their soft reserves. The planner never switches anyone by itself. If
 the rosters are already in Discord, update the post.
+
+## Soft reserves table
+
+The raid page lists every reserved item under **Soft reserves**, with who reserved it in each raid and
+who has no raid yet. It follows the rosters on your screen, also before you save them.
+
+- **Search:** type part of an item's name to see who reserved it.
+- **Sort:** select a column title. **Reserves** puts the most wanted item first, and a raid's name sorts
+  by that raid. Select it again to turn the order around.
+
+While the page is open, it reads softres.it about once a minute, so a change there shows within two
+minutes. People who aren't coming are not counted.
 
 ## After the raid
 

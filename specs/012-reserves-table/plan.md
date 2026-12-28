@@ -54,8 +54,8 @@ api/src/nights/refresh.ts         # the 50 second limit
 | Risk | Plan |
 | --- | --- |
 | softres.it limits or blocks more frequent reads | The page keeps the last reserves and shows their age. The interval is one number to change back. |
-| It changes the page during the raid test | Nothing is built or released before the raid on December 29 is over. |
-| Names on the page are being changed at the same time for armory links | Build after that change is merged and reuse its part. |
+| It changes the page during the raid test | Shep accepted this on 2026-12-28. The table adds to the page and changes nothing that rosters, locking or posting use. |
+| Names on the page are being changed at the same time for armory links | Whichever is merged second uses the other's part for names. |
 
 ## Complexity Tracking
 

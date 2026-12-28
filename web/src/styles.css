@@ -494,6 +494,77 @@ fieldset.panel legend {
   padding: 0.25rem 0;
 }
 
+/* Soft reserves */
+
+.reserves .top {
+  align-items: end;
+}
+
+.reserves input {
+  width: 16rem;
+}
+
+.reserves table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.reserves th {
+  padding: 0;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.sort {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.sort.on {
+  color: var(--accent);
+}
+
+.reserves td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.reserves td strong {
+  display: block;
+  font-weight: 600;
+}
+
+.reserves .boss {
+  font-size: 0.875rem;
+}
+
+.reserves .total {
+  width: 7.5rem;
+}
+
+.reserves td.total {
+  font-weight: 650;
+}
+
+.reserves .who {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+}
+
+/* On a phone every cell says which raid it is about. */
+.reserves .where {
+  display: none;
+}
+
 /* Loot */
 
 .loot li,
@@ -815,6 +886,67 @@ fieldset.panel legend {
 }
 
 @media (max-width: 40rem) {
+  .reserves label,
+  .reserves input {
+    width: 100%;
+  }
+
+  .reserves table,
+  .reserves thead,
+  .reserves tbody {
+    display: block;
+  }
+
+  .reserves thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .reserves .total {
+    width: auto;
+  }
+
+  .sort {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .sort.on {
+    border-color: var(--accent);
+  }
+
+  .reserves tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .reserves td {
+    padding: 0;
+    border: 0;
+  }
+
+  .reserves td.place {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .reserves td.none {
+    display: none;
+  }
+
+  .reserves .where {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
   .names > li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;

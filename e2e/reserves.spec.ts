@@ -1,0 +1,102 @@
+import { expect, type Page, test } from '@playwright/test';
+import { signIn } from './setup.ts';
+
+const START = new Date('2027-01-05T18:00:00-05:00');
+
+async function planNight(page: Page) {
+  await signIn(page);
+  await page.getByLabel('Paste links I already have').check();
+  await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
+  await page.getByRole('button', { name: 'Create raid night' }).click();
+  await page.waitForURL('**/night/*');
+}
+
+const table = (page: Page) => page.getByRole('region', { name: 'Soft reserves' });
+const items = (page: Page) => table(page).locator('tbody strong');
+const totals = async (page: Page) =>
+  (await table(page).locator('td.total').allTextContents()).map(Number);
+
+test('anyone can search and sort the reserves', async ({ page }) => {
+  await planNight(page);
+  await expect(items(page)).toHaveCount(7);
+  const most = await totals(page);
+  expect(most).toEqual([...most].sort((a, b) => b - a));
+  await table(page).getByRole('button', { name: 'Reserves' }).click();
+  expect(await totals(page)).toEqual([...most].reverse());
+
+  await table(page).getByRole('button', { name: 'Item' }).click();
+  await expect(items(page).first()).toHaveText('Cloak of Examples');
+  await table(page).getByRole('button', { name: 'Item' }).click();
+  await expect(items(page).first()).toHaveText('Sample Band');
+
+  const find = table(page).getByLabel('Find an item');
+  await find.fill('test tier');
+  await expect(items(page)).toHaveCount(2);
+  await find.fill('nothing like this');
+  await expect(table(page).getByRole('status')).toContainText('Nobody reserved an item called');
+  // Nothing may be wider than a phone.
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+});
+
+test('the reserves follow a move before it is saved', async ({ page }) => {
+  await planNight(page);
+  await expect(table(page)).not.toContainText('Not in a raid');
+  await page.getByRole('button', { name: 'Split into raids' }).click();
+  const raid = (n: number) => page.getByRole('region', { name: `Raid ${n}` });
+  const aldo = (n: number) => raid(n).getByRole('button', { name: /^Aldo/ });
+  await expect(aldo(1).or(aldo(2))).toBeVisible();
+  const from = (await aldo(1).count()) ? 1 : 2;
+  // Aldo reserved the helm. The first two cells of a row are the item and the total.
+  const row = table(page).locator('tr', { hasText: 'Helm of the Test Tier' });
+  const cell = (n: number) => row.locator('td').nth(n + 1);
+  await expect(cell(from)).toContainText('Aldo');
+  await aldo(from).click();
+  await raid(3 - from)
+    .getByRole('button', { name: /^Open spot/ })
+    .last()
+    .click();
+  await expect(cell(3 - from)).toContainText('Aldo');
+  await expect(cell(from)).not.toContainText('Aldo');
+});
+
+test('an open page reads the sites every minute and on coming back', async ({ page }) => {
+  await planNight(page);
+  const url = page.url();
+  await page.clock.install({ time: START });
+  let reads = 0;
+  page.on('request', (r) => {
+    if (r.url().endsWith('/refresh')) reads++;
+  });
+  await page.goto(url);
+  await expect(items(page)).toHaveCount(7);
+  const before = reads;
+  await page.clock.runFor(61_000);
+  await expect.poll(() => reads).toBe(before + 1);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(() => reads).toBe(before + 2);
+});
+
+test('someone who is no longer coming does not compete for loot', async ({ page }) => {
+  await signIn(page);
+  await page.getByLabel('Paste links I already have').check();
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
+  await page.getByText('More options').click();
+  await page.getByLabel('Starts (your time)').first().fill('2027-01-05T20:00');
+  await page.getByRole('button', { name: 'Create raid night' }).click();
+  await page.waitForURL('**/night/*');
+  await page.getByRole('button', { name: 'Add everyone who reserved' }).click();
+  await page.getByRole('button', { name: 'Split into raids' }).click();
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
+  await expect(table(page)).toContainText('Aldo');
+  await expect(page.locator('.contested').filter({ hasText: 'Aldo' })).toHaveCount(1);
+
+  await page.locator('.signups').getByRole('button', { name: /^Aldo/ }).click();
+  await page.getByRole('button', { name: 'Remove signup' }).click();
+  const spot = page.locator('.raid .slot', { hasText: 'Aldo' });
+  await expect(spot).toContainText('Not coming');
+  await expect(table(page)).not.toContainText('Aldo');
+  await expect(page.locator('.contested').filter({ hasText: 'Aldo' })).toHaveCount(0);
+});

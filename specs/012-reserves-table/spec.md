@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft, waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-28
 
-**Input**: An officer's idea, passed on by Shep: "if we can link it to the SR sheet and I can see the soft res split by roster in real time that would be dope. If the table is sortable by item name (search item, see who is SR on it) or # of reserves (click title header, sort items by # of reserves) would be sweet". The officer asked to get the planner working first, so building waits until after the raid on December 29, 2026.
+**Input**: An officer's idea, passed on by Shep: "if we can link it to the SR sheet and I can see the soft res split by roster in real time that would be dope. If the table is sortable by item name (search item, see who is SR on it) or # of reserves (click title header, sort items by # of reserves) would be sweet". The officer suggested getting the planner working first. Shep chose to build it right away, because the planner is still a beta.
 
 ## What exists today
 
@@ -60,6 +60,7 @@ Someone reserves or changes an item on softres.it. An open raid page shows it wi
 
 - One person reserved the same item twice: they count once for that item.
 - Someone is not coming: they are not counted, even while they still hold a spot. The list of items wanted by more than one person on each raid's card follows the same rule, so the two never disagree.
+- Someone signed up as Bench in Raid-Helper: they are listed under "Not in a raid".
 - Someone raids in both raids of a night, such as Hyjal Summit and then Onyxia's Lair: their name shows in each raid that uses the sheet, and they count once in the total.
 - Raids on one night use different sheets: an item only counts in the raids that use its sheet.
 - Two items have the same name but different item numbers: they stay separate rows, each with its boss.
