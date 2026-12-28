@@ -17,6 +17,7 @@
     "api/src",
     "api/tests",
     "web/src",
+    "web/tests",
     "web/vite.config.ts",
     "e2e",
     "scripts",

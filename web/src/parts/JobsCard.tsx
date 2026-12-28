@@ -28,6 +28,32 @@ interface Draft {
 
 const NO_JOBS: Job[] = [];
 
+/** Whether a raid has boss jobs to show or to fill. */
+export function hasJobs(view: NightView, raid: Raid): boolean {
+  const list = view.officer?.jobLists[raid.id];
+  const saved = view.jobs[raid.id];
+  if (!list && !saved) return false;
+  if (!view.rosters.slots[raid.id]?.some(Boolean)) return false;
+  return (saved?.jobs.length ?? 0) > 0 || (Boolean(list) && view.night.status !== 'finished');
+}
+
+/** How many places in a raid's saved jobs have nobody who can still do them. */
+export function openJobs(
+  view: NightView,
+  raid: Raid,
+  people: Map<string, Person>,
+  away: Set<string>,
+): number {
+  const jobs = view.jobs[raid.id] ?? { jobs: view.officer?.jobLists[raid.id] ?? [], people: {} };
+  const inRaid = new Map(
+    (view.rosters.slots[raid.id] ?? []).flatMap((slot) => {
+      const person = slot && people.get(slot.id);
+      return person ? [[person.id, person] as const] : [];
+    }),
+  );
+  return jobs.jobs.flatMap((job) => jobPlaces(jobs, job, inRaid, away)).filter((p) => !p.id).length;
+}
+
 /** Who does what in one raid. Officers fill and change it, and everyone else reads it. */
 export function JobsCard(props: {
   view: NightView;
@@ -39,8 +65,10 @@ export function JobsCard(props: {
   rosterUnsaved: boolean;
   onSaved: (view: NightView) => void;
   onOutdated: () => void;
+  /** Says whether there are changes to these jobs that are not saved. */
+  onUnsaved: (raidId: string, unsaved: boolean) => void;
 }) {
-  const { view, raid, people, away, rosterUnsaved } = props;
+  const { view, raid, people, away, rosterUnsaved, onUnsaved } = props;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,6 +82,12 @@ export function JobsCard(props: {
     addEventListener('beforeunload', warn);
     return () => removeEventListener('beforeunload', warn);
   }, [draft]);
+
+  const unsaved = draft !== null;
+  useEffect(() => {
+    onUnsaved(raid.id, unsaved);
+    return () => onUnsaved(raid.id, false);
+  }, [raid.id, unsaved, onUnsaved]);
 
   const list = view.officer?.jobLists[raid.id];
   const saved = view.jobs[raid.id];
@@ -135,7 +169,7 @@ export function JobsCard(props: {
   return (
     <section className="jobs" aria-label={`Jobs in ${raid.name}`}>
       <div className="row">
-        <h3>Jobs</h3>
+        <h3>Jobs in {raid.name}</h3>
         {editable && jobs.jobs.length > 0 && (
           <span className={open > 0 ? 'warn' : 'muted'}>
             {open > 0 ? `${open} of ${places.length} open` : 'All filled'}

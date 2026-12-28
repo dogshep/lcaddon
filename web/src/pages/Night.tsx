@@ -20,16 +20,17 @@ import {
   sitOut,
   whoCouldSwitch,
 } from '@raid/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { raidTime } from '../format.ts';
 import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
 import { CopyRosters } from '../parts/CopyRosters.tsx';
-import { JobsCard } from '../parts/JobsCard.tsx';
+import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
-import { NightHeader } from '../parts/NightHeader.tsx';
+import { type FormName, NightHeader } from '../parts/NightHeader.tsx';
+import { type ListId, type NightList, NightLists } from '../parts/NightLists.tsx';
 import { NightNotices } from '../parts/NightNotices.tsx';
 import { PickedBar } from '../parts/PickedBar.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
@@ -37,7 +38,7 @@ import { drag, drop, PersonLine, type Picked, RaidCard, refuseDrag } from '../pa
 import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
-import { FinishNight, type Send, Tools } from '../parts/Tools.tsx';
+import { FinishNight, type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 
 const REFRESH_MS = 60_000;
 
@@ -60,9 +61,12 @@ export function NightPage({ id }: { id: string }) {
   const [find, setFind] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [finishing, setFinishing] = useState(false);
-  const [posting, setPosting] = useState(false);
-  const [copying, setCopying] = useState(false);
+  const [form, setForm] = useState<FormName | null>(null);
+  /** The list an officer or raider picked, or null for the one that fits the night. */
+  const [list, setList] = useState<ListId | null>(null);
+  const [pastingLoot, setPastingLoot] = useState(false);
+  const [unsavedJobs, setUnsavedJobs] = useState(() => new Set<string>());
+  const page = useRef<HTMLElement>(null);
   const [comparing, setComparing] = useState(false);
   const [now, setNow] = useState(Date.now);
 
@@ -111,6 +115,28 @@ export function NightPage({ id }: { id: string }) {
     const cancel = (e: KeyboardEvent) => e.key === 'Escape' && setPicked(null);
     addEventListener('keydown', cancel);
     return () => removeEventListener('keydown', cancel);
+  }, []);
+
+  const markJobs = useCallback((raidId: string, unsaved: boolean) => {
+    setUnsavedJobs((before) => {
+      if (before.has(raidId) === unsaved) return before;
+      const next = new Set(before);
+      if (!next.delete(raidId)) next.add(raidId);
+      return next;
+    });
+  }, []);
+
+  // The list buttons stick below this bar, and its height depends on the screen.
+  const measureBar = useCallback((bar: HTMLDivElement | null) => {
+    if (!bar) return;
+    const watch = new ResizeObserver(() =>
+      page.current?.style.setProperty('--save-bar', `${bar.offsetHeight + 8}px`),
+    );
+    watch.observe(bar);
+    return () => {
+      watch.disconnect();
+      page.current?.style.removeProperty('--save-bar');
+    };
   }, []);
 
   const everyone = useMemo(() => {
@@ -288,8 +314,149 @@ export function NightPage({ id }: { id: string }) {
     ? diffRosters(draft.beforeSplit, rosters, night.raids)
     : null;
 
+  const openForm =
+    form === null ||
+    !officer ||
+    // Unsaved changes would not be in the post or the copy.
+    ((form === 'post' || form === 'copy') && (draft !== null || finished)) ||
+    (form === 'finish' && !locked) ||
+    (form in TOOLS && form !== 'delete' && finished)
+      ? null
+      : form;
+  const closeForm = () => setForm(null);
+
+  const coming = signups.filter((p) => p.status !== 'absent');
+  const rows = reserveRows({
+    raids: night.raids,
+    slots: rosters.slots,
+    sheets: everyone.sheets,
+    away: goneIds,
+    coming: new Set(coming.map((p) => p.id)),
+  });
+  const toMatch = everyone.sheets.reduce((n, s) => n + s.result.unmatched.length, 0);
+  const jobRaids = night.raids.filter((raid) => hasJobs(view, raid));
+  const jobsOpen = jobRaids.reduce((n, raid) => n + openJobs(view, raid, people, goneIds), 0);
+  const attention = officer && !finished;
+
+  const lists: NightList[] = [
+    {
+      id: 'reserves',
+      label: 'Reserves',
+      count: rows.length,
+      content: (
+        <ReservesTable
+          rows={rows}
+          raids={night.raids}
+          split={hasRosters}
+          readAt={oldestRead(view.sheets)}
+          finished={finished}
+          now={now}
+          armoryOf={({ id: who, name }) => {
+            const person = people.get(who);
+            return person ? personArmory(person, view.characters) : armoryLink(name);
+          }}
+        />
+      ),
+    },
+    {
+      id: 'signups',
+      label: 'Signups',
+      count: coming.length,
+      alert: attention && toMatch > 0 ? `${toMatch} to match` : null,
+      content: (
+        <Signups
+          signups={signups}
+          sheets={everyone.sheets}
+          found={found?.id ?? null}
+          notes={notes}
+          signedUpAs={signedUpAs}
+          characters={view.characters}
+          onPick={
+            officer && !finished
+              ? (person) => {
+                  const raid = night.raids.find((r) =>
+                    rosters.slots[r.id]?.some((s) => s?.id === person),
+                  );
+                  setPicked({ id: person, raidId: raid?.id ?? null });
+                }
+              : undefined
+          }
+          onMatch={
+            officer
+              ? (person, character) =>
+                  send('PUT', 'matches', { person, character: characterKey(character) })
+              : undefined
+          }
+          onAddReservers={
+            officer && !night.eventId && night.status === 'open'
+              ? () => send('POST', `nights/${night.id}/signups/reserves`, {})
+              : undefined
+          }
+        />
+      ),
+    },
+    ...(jobRaids.length > 0
+      ? [
+          {
+            id: 'jobs' as const,
+            label: 'Boss jobs',
+            alert:
+              unsavedJobs.size > 0
+                ? 'not saved'
+                : attention && jobsOpen > 0
+                  ? `${jobsOpen} open`
+                  : null,
+            content: (
+              <section className="panel" aria-label="Boss jobs">
+                <h2>Boss jobs</h2>
+                <div className="raids">
+                  {jobRaids.map((raid) => (
+                    <JobsCard
+                      key={raid.id}
+                      view={view}
+                      raid={raid}
+                      people={people}
+                      away={goneIds}
+                      rosterUnsaved={draft !== null}
+                      onSaved={setView}
+                      onOutdated={() => load(false).catch(() => {})}
+                      onUnsaved={markJobs}
+                    />
+                  ))}
+                </div>
+              </section>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'loot',
+      label: 'Loot',
+      count: view.loot?.awards.length || undefined,
+      alert: officer && finished && !view.loot ? 'not added' : null,
+      content: (
+        <Loot view={view} now={now} send={send} pasting={pastingLoot} onPasting={setPastingLoot} />
+      ),
+    },
+  ];
+  const usual = finished ? 'loot' : 'reserves';
+  const shown = lists.some((l) => l.id === list) && list ? list : usual;
+
+  /** Moves to something that was just opened, when its start is not in sight. */
+  const moveTo = (selector: string) =>
+    requestAnimationFrame(() => {
+      const box = page.current?.querySelector(selector);
+      const top = box?.getBoundingClientRect().top ?? 0;
+      if (top < 0 || top > innerHeight * 0.6) box?.scrollIntoView();
+    });
+
+  function showList(id: ListId) {
+    setList(id);
+    moveTo('.list-box');
+  }
+
   return (
-    <main className={picked ? 'with-bar' : undefined}>
+    <main ref={page} className={picked ? 'night with-bar' : 'night'}>
       <NightHeader
         view={view}
         now={now}
@@ -301,31 +468,48 @@ export function NightPage({ id }: { id: string }) {
         onRefresh={() => run('refresh', () => load(true))}
         onSplit={split}
         onStatus={setStatus}
-        onFinish={() => setFinishing(true)}
-        onPost={() => setPosting(true)}
-        onCopy={() => {
-          setCopying(true);
+        onPasteLoot={() => {
+          setPastingLoot(true);
+          showList('loot');
+        }}
+        formOpen={openForm !== null || pastingLoot}
+        onForm={(name) => {
+          setForm(name);
+          moveTo('.open-form');
           // The copy should hold the newest reserves.
-          run('refresh', () => load(true));
+          if (name === 'copy') run('refresh', () => load(true));
         }}
       />
       <NightNotices view={view} now={now} busy={busy !== ''} error={error} send={send} />
-      {posting && !draft && !finished && (
-        <PostRosters view={view} send={send} onClose={() => setPosting(false)} />
-      )}
-      {copying && !draft && !finished && (
-        <CopyRosters
-          view={view}
-          reading={busy === 'refresh'}
-          send={send}
-          onClose={() => setCopying(false)}
-        />
-      )}
-      {finishing && locked && (
-        <FinishNight view={view} send={send} onClose={() => setFinishing(false)} />
+      {openForm && (
+        <div className="open-form">
+          {openForm === 'post' && <PostRosters view={view} send={send} onClose={closeForm} />}
+          {openForm === 'copy' && (
+            <CopyRosters view={view} reading={busy === 'refresh'} send={send} onClose={closeForm} />
+          )}
+          {openForm === 'finish' && (
+            <FinishNight
+              view={view}
+              send={send}
+              onClose={() => {
+                closeForm();
+                setList(null);
+              }}
+            />
+          )}
+          {openForm in TOOLS && (
+            <Tool
+              key={openForm}
+              name={openForm as ToolName}
+              view={view}
+              send={send}
+              onClose={closeForm}
+            />
+          )}
+        </div>
       )}
       {draft && (
-        <div className="unsaved" role="status">
+        <div className="unsaved" role="status" ref={measureBar}>
           {conflict ? (
             <>
               <p>
@@ -442,17 +626,7 @@ export function NightPage({ id }: { id: string }) {
                   else if (person) setPicked({ id: person, raidId: raid.id });
                 }}
                 onDropPerson={(p, index) => place(p, raid, index)}
-              >
-                <JobsCard
-                  view={view}
-                  raid={raid}
-                  people={people}
-                  away={goneIds}
-                  rosterUnsaved={draft !== null}
-                  onSaved={setView}
-                  onOutdated={() => load(false).catch(() => {})}
-                />
-              </RaidCard>
+              />
             ))}
           </div>
           {(out.length > 0 || editable) && (
@@ -519,58 +693,7 @@ export function NightPage({ id }: { id: string }) {
         </>
       )}
 
-      <ReservesTable
-        rows={reserveRows({
-          raids: night.raids,
-          slots: rosters.slots,
-          sheets: everyone.sheets,
-          away: goneIds,
-          coming: new Set(signups.filter((p) => p.status !== 'absent').map((p) => p.id)),
-        })}
-        raids={night.raids}
-        split={hasRosters}
-        readAt={oldestRead(view.sheets)}
-        finished={finished}
-        now={now}
-        armoryOf={({ id: who, name }) => {
-          const person = people.get(who);
-          return person ? personArmory(person, view.characters) : armoryLink(name);
-        }}
-      />
-
-      <Loot view={view} now={now} send={send} />
-
-      <Signups
-        signups={signups}
-        sheets={everyone.sheets}
-        found={found?.id ?? null}
-        notes={notes}
-        signedUpAs={signedUpAs}
-        characters={view.characters}
-        onPick={
-          officer && !finished
-            ? (person) => {
-                const raid = night.raids.find((r) =>
-                  rosters.slots[r.id]?.some((s) => s?.id === person),
-                );
-                setPicked({ id: person, raidId: raid?.id ?? null });
-              }
-            : undefined
-        }
-        onMatch={
-          officer
-            ? (person, character) =>
-                send('PUT', 'matches', { person, character: characterKey(character) })
-            : undefined
-        }
-        onAddReservers={
-          officer && !night.eventId && night.status === 'open'
-            ? () => send('POST', `nights/${night.id}/signups/reserves`, {})
-            : undefined
-        }
-      />
-
-      {officer && <Tools view={view} send={send} />}
+      <NightLists lists={lists} shown={shown} onShow={showList} />
 
       {officer && !finished && picked && pickedPerson && (
         <PickedBar

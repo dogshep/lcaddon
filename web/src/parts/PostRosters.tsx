@@ -84,8 +84,8 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
           <a href="https://github.com/dogshep/lcaddon/blob/main/docs/azure-setup.md#let-the-planner-post-rosters">
             setup steps
           </a>{' '}
-          take about five minutes, once. Until then, use Copy link for raiders and paste it in
-          Discord.
+          take about five minutes, once. Until then, use Copy link for raiders, under More, and
+          paste it in Discord.
         </p>
         <div className="row">{close}</div>
       </section>

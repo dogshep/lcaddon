@@ -66,12 +66,13 @@ function AddPerson({ view, send }: { view: NightView; send: Send }) {
   );
 }
 
-function PasteSheet({ sheetIds, send }: { sheetIds: string[]; send: Send }) {
+function PasteSheet(props: { sheetIds: string[]; send: Send; onDone: () => void }) {
+  const { sheetIds, send, onDone } = props;
   const [sheet, setSheet] = useState(sheetIds[0] ?? '');
   const [csv, setCsv] = useState('');
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (await send('POST', `sheets/${sheet}/paste`, { csv })) setCsv('');
+    if (await send('POST', `sheets/${sheet}/paste`, { csv })) onDone();
   }
   if (sheetIds.length === 0) return <p className="muted">No raid tonight has a softres.it link.</p>;
   return (
@@ -211,7 +212,8 @@ function Anchors({ view, send }: { view: NightView; send: Send }) {
   );
 }
 
-function EditRaids({ view, send }: { view: NightView; send: Send }) {
+function EditRaids(props: { view: NightView; send: Send; onDone: () => void }) {
+  const { view, send, onDone } = props;
   const [title, setTitle] = useState(view.night.title);
   const [raids, setRaids] = useState<RaidDraft[]>(() =>
     view.night.raids.map((r) => ({
@@ -227,13 +229,14 @@ function EditRaids({ view, send }: { view: NightView; send: Send }) {
   return (
     <form
       className="stack"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        send('PATCH', `nights/${view.night.id}`, {
+        const saved = await send('PATCH', `nights/${view.night.id}`, {
           version: view.nightVersion,
           title,
           raids: raids.map(toRaidInput),
         });
+        if (saved) onDone();
       }}
     >
       <label>
@@ -335,39 +338,39 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
   );
 }
 
-export function Tools({ view, send }: { view: NightView; send: Send }) {
-  const finished = view.night.status === 'finished';
+/** What each tool is called, in the menu and above its form. */
+export const TOOLS = {
+  person: 'Add a person or an alt by hand',
+  paste: 'Paste a softres.it export',
+  pairs: 'Keep people together or apart',
+  anchors: 'Spread anchors across raids',
+  raids: 'Change raids, links and role numbers',
+  delete: 'Delete this raid night',
+};
+
+export type ToolName = keyof typeof TOOLS;
+
+/** The form of the one tool an officer opened. */
+export function Tool(props: { name: ToolName; view: NightView; send: Send; onClose: () => void }) {
+  const { name, view, send, onClose } = props;
   return (
-    <section className="panel">
-      <h2>Officer tools</h2>
-      {!finished && (
-        <>
-          <details>
-            <summary>Add a person or an alt by hand</summary>
-            <AddPerson view={view} send={send} />
-          </details>
-          <details>
-            <summary>Paste a softres.it export</summary>
-            <PasteSheet sheetIds={view.sheets.map((s) => s.id)} send={send} />
-          </details>
-          <details>
-            <summary>Keep people together or apart</summary>
-            <Pairs view={view} send={send} />
-          </details>
-          <details>
-            <summary>Spread anchors across raids</summary>
-            <Anchors view={view} send={send} />
-          </details>
-          <details>
-            <summary>Change raids, links and role numbers</summary>
-            <EditRaids key={view.nightVersion} view={view} send={send} />
-          </details>
-        </>
+    <section className="panel stack" aria-label={TOOLS[name]}>
+      <div className="top">
+        <h2>{TOOLS[name]}</h2>
+        <button type="button" className="quiet" onClick={onClose}>
+          Close
+        </button>
+      </div>
+      {name === 'person' && <AddPerson view={view} send={send} />}
+      {name === 'paste' && (
+        <PasteSheet sheetIds={view.sheets.map((s) => s.id)} send={send} onDone={onClose} />
       )}
-      <details>
-        <summary>Delete this raid night</summary>
-        <DeleteNight view={view} send={send} />
-      </details>
+      {name === 'pairs' && <Pairs view={view} send={send} />}
+      {name === 'anchors' && <Anchors view={view} send={send} />}
+      {name === 'raids' && (
+        <EditRaids key={view.nightVersion} view={view} send={send} onDone={onClose} />
+      )}
+      {name === 'delete' && <DeleteNight view={view} send={send} />}
     </section>
   );
 }

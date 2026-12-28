@@ -211,8 +211,15 @@ export const AwardMarks = ({ award }: { award: Award }) => (
 );
 
 /** Who won what on this night. Everyone sees the list, and officers record and correct it. */
-export function Loot({ view, now, send }: { view: NightView; now: number; send: Send }) {
-  const [pasting, setPasting] = useState(false);
+export function Loot(props: {
+  view: NightView;
+  now: number;
+  send: Send;
+  /** The form for a Gargul export is open. */
+  pasting: boolean;
+  onPasting: (open: boolean) => void;
+}) {
+  const { view, now, send, pasting, onPasting } = props;
   const [changing, setChanging] = useState('');
   const { night, loot } = view;
   const officer = view.officer !== null;
@@ -220,7 +227,6 @@ export function Loot({ view, now, send }: { view: NightView; now: number; send: 
   const awards = loot?.awards ?? [];
   const starts = night.raids.map((r) => Date.parse(r.startTime));
   const started = finished || now >= Math.min(...starts) - EARLY_MS;
-  if (awards.length === 0 && !(officer && started)) return null;
 
   const names = new Map(peopleOf(view).map((p) => [p.id, p]));
   const groups = [...night.raids, null]
@@ -263,7 +269,15 @@ export function Loot({ view, now, send }: { view: NightView; now: number; send: 
           This night's loot is not recorded yet. Add it before the loot master clears Gargul.
         </p>
       )}
-      {loot && awards.length === 0 && <p className="muted">There was no loot this night.</p>}
+      {awards.length === 0 && (loot || !(officer && finished)) && (
+        <p className="muted">
+          {loot
+            ? 'There was no loot this night.'
+            : finished
+              ? 'Officers have not added this night’s loot yet.'
+              : 'Loot shows here after the raid.'}
+        </p>
+      )}
       {groups.map(({ raid, list }) => (
         <div key={raid?.id ?? ''}>
           {(night.raids.length > 1 || !raid) && <h3>{raid?.name ?? 'Raid not known'}</h3>}
@@ -309,14 +323,10 @@ export function Loot({ view, now, send }: { view: NightView; now: number; send: 
       {officer && started && (
         <>
           {pasting ? (
-            <PasteLoot view={view} send={send} onClose={() => setPasting(false)} />
+            <PasteLoot view={view} send={send} onClose={() => onPasting(false)} />
           ) : (
             <div className="row">
-              <button
-                type="button"
-                className={finished && !loot ? 'main' : undefined}
-                onClick={() => setPasting(true)}
-              >
+              <button type="button" onClick={() => onPasting(true)}>
                 Paste loot from Gargul
               </button>
               {!loot && (

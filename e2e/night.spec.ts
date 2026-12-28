@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { fromMore, showList, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
@@ -29,6 +29,7 @@ const raid = (page: Page, n: number) => page.getByRole('region', { name: `Raid $
 
 test('an officer splits a night and a pug finds their raid', async ({ page, browser }) => {
   await planNight(page);
+  await showList(page, 'Signups');
   await expect(page.getByText('28 people signed up.')).toBeVisible();
   await split(page);
   for (const n of [1, 2]) {
@@ -41,7 +42,7 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
   await expect(visitor.getByText(/^Hugo: Raid \d, group \d, at 8:00 PM Eastern$/)).toBeVisible();
   await expect(visitor.getByRole('button', { name: 'Refresh' })).toBeVisible();
   await expect(visitor.getByRole('button', { name: /split|lock|save/i })).toHaveCount(0);
-  await expect(visitor.getByText('Officer tools')).toHaveCount(0);
+  await expect(visitor.getByRole('button', { name: 'More' })).toHaveCount(0);
 });
 
 test('an officer adds everyone who reserved when signups are elsewhere', async ({ page }) => {
@@ -52,6 +53,7 @@ test('an officer adds everyone who reserved when signups are elsewhere', async (
   await page.getByLabel('Starts (your time)').first().fill('2027-01-05T20:00');
   await page.getByRole('button', { name: 'Create raid night' }).click();
   await page.waitForURL('**/night/*');
+  await showList(page, 'Signups');
   await expect(page.getByText('0 people signed up.')).toBeVisible();
   await page.getByRole('button', { name: 'Add everyone who reserved' }).click();
   await expect(page.getByText('Reserved but not signed up')).toHaveCount(0);
@@ -62,8 +64,9 @@ test('an officer adds everyone who reserved when signups are elsewhere', async (
 test('anyone sees which items several people reserved', async ({ page, browser }) => {
   await planNight(page);
   const visitor = await asRaider(browser, page.url());
+  await showList(visitor, 'Signups');
   const list = visitor.locator('section', {
-    has: visitor.getByRole('heading', { name: 'Signups and reserves' }),
+    has: visitor.getByRole('heading', { name: 'Signups' }),
   });
   const shared = list.getByRole('button', { name: /×\d+$/ }).first();
   const name = (await shared.innerText()).trim();
@@ -126,7 +129,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await page.getByRole('button', { name: 'Lock rosters', exact: true }).click();
   await expect(page.getByText('Rosters are final.')).toBeVisible();
 
-  await page.getByText('Add a person or an alt by hand').click();
+  await fromMore(page, 'Add a person or an alt by hand');
   await page.getByRole('textbox', { name: 'Name' }).fill('Latecomer');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByRole('button', { name: 'Add person' }).click();
@@ -149,7 +152,7 @@ test('splitting again shows what it changed', async ({ page }) => {
   await page.getByRole('button', { name: 'Discard' }).click();
   await expect(changes).toHaveCount(0);
 
-  await page.getByText('Add a person or an alt by hand').click();
+  await fromMore(page, 'Add a person or an alt by hand');
   await page.getByRole('textbox', { name: 'Name' }).fill('Latecomer');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByRole('button', { name: 'Add person' }).click();
@@ -172,12 +175,14 @@ test('splitting again shows what it changed', async ({ page }) => {
 
 test('an officer writes a note that raiders cannot see', async ({ page, browser }) => {
   await planNight(page);
+  await showList(page, 'Signups');
   const signups = page.locator('.signups');
   await signups.getByRole('button', { name: /^Aldo/ }).click();
   await page.getByLabel('Note about Aldo').fill('Brings the summoning stone');
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(signups).toContainText('Brings the summoning stone');
   await page.reload();
+  await showList(page, 'Signups');
   await expect(signups).toContainText('Brings the summoning stone');
   await signups.getByRole('button', { name: /^Aldo/ }).click();
   const visitor = await asRaider(browser, page.url());
@@ -190,6 +195,7 @@ test('an officer marks a backup tank and switches them', async ({ page, browser,
   const [name, was] = isMobile ? ['Nico', 'Arms'] : ['Mona', 'Fury'];
   const someone = new RegExp(`^${name}`);
   await planNight(page);
+  await showList(page, 'Signups');
   const signups = page.locator('.signups');
   const bar = page.getByRole('toolbar');
   // Two of the four tanks play something else, so a raid is short.
@@ -225,6 +231,7 @@ test('an officer marks a backup tank and switches them', async ({ page, browser,
   await expect(bar.getByRole('button', { name: `Back to ${was}` })).toHaveCount(0);
   // Another night still knows.
   await planNight(page);
+  await showList(page, 'Signups');
   await signups.getByRole('button', { name: someone }).click();
   await expect(bar.getByLabel('Protection (tank)')).toBeChecked();
   await bar.getByLabel('Protection (tank)').uncheck();
@@ -237,8 +244,7 @@ test('an officer lists an anchor, and nobody else sees it', async ({ page, brows
   await planNight(page);
   const add = page.getByLabel('Person to add as an anchor');
   const remove = page.getByRole('button', { name: `Remove ${name}` });
-  await expect(add).toBeHidden();
-  await page.getByText('Spread anchors across raids').click();
+  await fromMore(page, 'Spread anchors across raids');
   await add.selectOption(name);
   await page.getByRole('button', { name: 'Add anchor' }).click();
   await expect(remove).toBeVisible();
@@ -251,9 +257,9 @@ test('an officer lists an anchor, and nobody else sees it', async ({ page, brows
 
   // Another night still knows, and starts with the list closed.
   await planNight(page);
-  await expect(page.getByText('Officer tools')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
   await expect(remove).toBeHidden();
-  await page.getByText('Spread anchors across raids').click();
+  await fromMore(page, 'Spread anchors across raids');
   await remove.click();
   await expect(remove).toHaveCount(0);
 });
@@ -315,11 +321,15 @@ test('two officers cannot overwrite each other by accident', async ({ page, brow
 test('an officer matches a name once and it is remembered', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Matches belong to the whole guild, so two runs at once would clash');
   await planNight(page);
+  await expect(page.getByRole('tab', { name: /1 to match/ })).toBeVisible();
+  await showList(page, 'Signups');
   const who = page.getByLabel('Who is Finnabar?');
   await who.selectOption('Finn');
   await expect(who).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: /to match/ })).toHaveCount(0);
   await expect(page.getByText('reserved as Finnabar').first()).toBeVisible();
   await planNight(page);
+  await showList(page, 'Signups');
   await expect(page.getByText('reserved as Finnabar').first()).toBeVisible();
   await page.getByRole('button', { name: /^Finn/ }).first().click();
   await page.getByRole('button', { name: 'Undo name match' }).click();
@@ -382,7 +392,7 @@ test('Thursday keeps the people who raided on Tuesday together', async ({ page, 
 
 test('an officer adds an alt and deletes the night', async ({ page }) => {
   await planNight(page);
-  await page.getByText('Add a person or an alt by hand').click();
+  await fromMore(page, 'Add a person or an alt by hand');
   await page.getByRole('textbox', { name: 'Name' }).fill('Hugomage');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByLabel('Main or alt').selectOption({ label: 'Alt of Hugo' });
@@ -393,7 +403,7 @@ test('an officer adds an alt and deletes the night', async ({ page }) => {
   await expect(out.getByRole('button', { name: /^Hugomage/ })).toBeVisible();
 
   const url = page.url();
-  await page.getByText('Delete this raid night').first().click();
+  await fromMore(page, 'Delete this raid night');
   await page.getByRole('checkbox', { name: /^Delete Hyjal/ }).check();
   await page.getByRole('button', { name: 'Delete this raid night' }).click();
   await expect(page).toHaveURL('/raids');
@@ -405,6 +415,9 @@ test('an officer connects a Google Sheet', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Settings belong to the whole guild, so two runs at once would clash');
   await planNight(page);
   const night = page.url();
+  const more = page.getByRole('button', { name: 'More' });
+  await more.click();
+  await expect(page.getByRole('link', { name: 'Activity' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toHaveCount(0);
   await page.goto('/settings');
   const link = page.getByLabel('Google Sheet link');
@@ -415,5 +428,6 @@ test('an officer connects a Google Sheet', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'Save Google Sheet' }).click();
   await expect(page.getByText('Connected.')).toBeVisible();
   await page.goto(night);
+  await more.click();
   await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toBeVisible();
 });

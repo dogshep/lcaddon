@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { fromMore, signIn } from './setup.ts';
 
 /** Days after January 5, far from other tests and from each other, since all share one planner. */
 const WEEKS: Record<string, string[]> = { computer: ['56', '58', '63'], phone: ['49', '51', '54'] };
@@ -31,7 +31,7 @@ test('an officer sees the last two rosters while making new ones', async ({ page
   await expect(panel).not.toContainText('not coming now');
   await expect(panel).not.toContainText('New since then');
 
-  await page.getByText('Add a person or an alt by hand').click();
+  await fromMore(page, 'Add a person or an alt by hand');
   await page.getByRole('textbox', { name: 'Name' }).first().fill('Rolf');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByRole('button', { name: 'Add person' }).click();

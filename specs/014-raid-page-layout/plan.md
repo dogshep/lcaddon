@@ -35,8 +35,8 @@ The rest of the principle stays. The version becomes 2.1.0.
 ## How it works
 
 1. **The box**: `web/src/parts/NightLists.tsx` draws the buttons as tabs and holds the four lists. Every list stays in the page and the ones not chosen are hidden, so unsaved boss jobs and half-filled loot forms survive a switch. Warnings about unsaved jobs show on the Boss jobs button.
-2. **Staying on screen**: the row of buttons is sticky at the bottom until the box is reached, then at the top. It sits below the "unsaved changes" bar, which already sticks to the top. Pure CSS.
-3. **Boss jobs** move out of `RaidCard` into the box, with one part for each raid. `JobsCard` itself does not change.
+2. **Staying on screen**: the row of buttons is sticky at the bottom until the box is reached, then at the top. It sits below the "unsaved changes" bar, which already sticks to the top. A few lines measure that bar, because its height depends on the screen.
+3. **Boss jobs** move out of `RaidCard` into the box, with one part for each raid. `JobsCard` only gains a way to say that it has unsaved changes.
 4. **The top**: `NightHeader` gets the yellow button from one function, `nextStep(view, ...)`, tested for every row of the table in the spec. **More** is a new part, `web/src/parts/MoreMenu.tsx`.
 5. **Officer tools**: the forms in `Tools.tsx` stay the same, but open one at a time above the rosters, where posting and copying already open.
 6. **Tighter rosters**: `Needs` in `RaidCard.tsx` becomes one sentence. Rows are lower with a mouse and stay 44 pixels on a touch screen (`pointer: coarse`). The class is dropped from each row, because the name's color shows it, and stays for screen readers. "Wanted by more than one person" goes, and the Reserves table marks tier pieces instead.

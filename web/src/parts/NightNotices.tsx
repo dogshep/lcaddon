@@ -43,7 +43,7 @@ export function NightNotices(props: {
       {officer && night.sheetMissing && (
         <p className="problem" role="alert">
           The signup was posted, but its softres.it sheet was not made. Make one on softres.it, then
-          add its link to each raid under Officer tools.
+          add its link to each raid under More, Change raids, links and role numbers.
         </p>
       )}
       {error && (

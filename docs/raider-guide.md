@@ -52,7 +52,7 @@ Ask an officer if you're not sure.
 
 ### Can other people see my reserves?
 
-Yes. Anyone with the raid page or the softres.it link can see them. Under **Signups and reserves**, a
+Yes. Anyone with the raid page or the softres.it link can see them. Under **Signups**, a
 yellow outline and a number such as ×3 mean that many people reserved the item. Select it to light up
 everyone who did.
 
@@ -68,10 +68,10 @@ officer. Characters below level 10 aren't on the armory either.
 
 ### Who else reserved my item?
 
-On the raid page, look under **Soft reserves**. Type part of the item's name to see who reserved it in
+On the raid page, select **Reserves**. Type part of the item's name to see who reserved it in
 each raid. Select a column title to sort, for example **Reserves** for the most wanted items.
 
 ### Where can I see who won what?
 
-On the raid page, under **Loot**, once an officer has added it after the raid. **All loot** there
+On the raid page, select **Loot**, once an officer has added it after the raid. **All loot** there
 shows every raid night, by person or item. Past loot doesn't change which raid you're put in.

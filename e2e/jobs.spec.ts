@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { fromMore, showList, signIn } from './setup.ts';
 
 test('an officer lists the usual jobs, fills them, and raiders see their own', async ({
   page,
@@ -40,6 +40,7 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await page.getByRole('button', { name: 'Save rosters' }).click();
 
+  await showList(page, 'Boss jobs');
   const jobs = page.getByRole('region', { name: /^Jobs in/ });
   await expect(jobs).toContainText('3 of 3 open');
   await jobs.getByRole('button', { name: 'Fill jobs' }).click();
@@ -47,6 +48,12 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   const sheep = jobs.getByLabel('Sheep the left add');
   await expect(sheep.locator('option:checked')).toContainText('Mage');
   await sheep.selectOption({ label: 'Aldo, Protection Warrior' });
+  await expect(jobs).toContainText('May not be able to do this');
+  // Looking at another list keeps the jobs that are not saved yet, and says so.
+  await showList(page, 'Signups');
+  await expect(jobs).toBeHidden();
+  await expect(page.getByRole('tab', { name: /^Boss jobs/ })).toContainText('not saved');
+  await showList(page, 'Boss jobs');
   await expect(jobs).toContainText('May not be able to do this');
   await jobs.getByRole('button', { name: 'Save jobs' }).click();
   await expect(jobs.getByRole('button', { name: 'Copy jobs' })).toBeVisible();
@@ -62,7 +69,7 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await jobs.getByRole('button', { name: 'Save jobs' }).click();
   await expect(jobs.getByRole('button', { name: 'Save jobs' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Post rosters to Discord' }).click();
+  await fromMore(page, 'Post rosters to Discord');
   const post = page.getByRole('region', { name: 'Post rosters to Discord' });
   await expect(post.getByRole('img', { name: /^Jobs in .*Sheep the left add/ })).toBeVisible();
   if (process.env.SHOTS) await post.screenshot({ path: `${process.env.SHOTS}/post.png` });
@@ -77,6 +84,7 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await expect(raider.getByRole('region', { name: `Jobs for ${name}` })).toContainText(
     'Test Boss: Sheep the left add (Moon)',
   );
+  await showList(raider, 'Boss jobs');
   await expect(raider.getByRole('region', { name: /^Jobs in/ })).toContainText(name);
   await expect(raider.getByRole('button', { name: 'Fill jobs' })).toHaveCount(0);
   if (process.env.SHOTS) {

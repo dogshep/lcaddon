@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { showList, signIn } from './setup.ts';
 
 const START = new Date('2027-01-05T18:00:00-05:00');
 
@@ -86,7 +86,9 @@ test('someone who is no longer coming does not compete for loot', async ({ page 
   await page.getByLabel('Starts (your time)').first().fill('2027-01-05T20:00');
   await page.getByRole('button', { name: 'Create raid night' }).click();
   await page.waitForURL('**/night/*');
+  await showList(page, 'Signups');
   await page.getByRole('button', { name: 'Add everyone who reserved' }).click();
+  await showList(page, 'Reserves');
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await page.getByRole('button', { name: 'Save rosters' }).click();
   await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);

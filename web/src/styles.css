@@ -353,6 +353,86 @@ fieldset.panel legend {
   border-radius: 8px;
 }
 
+/* The less used officer tools */
+
+.more {
+  position: relative;
+}
+
+.more-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 4;
+  width: 21rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem;
+  background: var(--raised);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+
+.more-title {
+  padding: 0.4rem 0.6rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.more-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.more-item:hover {
+  background: var(--ground);
+}
+
+/* The lists below the rosters */
+
+/* Not a grid like other pages: in a grid the list buttons could not stick to the screen. */
+main.night {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-tabs {
+  position: sticky;
+  top: var(--save-bar, 0px);
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 -1rem;
+  padding: 0.4rem 1rem;
+  background: var(--ground);
+  border-block: 1px solid var(--line);
+}
+
+.list-tab {
+  background: none;
+  border-color: transparent;
+}
+
+.list-tab[aria-selected="true"] {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+
+.open-form,
+.list-box {
+  scroll-margin-top: calc(var(--save-bar, 0px) + 4.5rem);
+}
+
 /* Raids */
 
 .raids {
@@ -928,6 +1008,42 @@ fieldset.panel legend {
 }
 
 @media (max-width: 40rem) {
+  /* As wide as the page, wherever the button wraps to. */
+  header.top {
+    position: relative;
+  }
+
+  .more {
+    position: static;
+  }
+
+  .more-list {
+    left: 0;
+    width: auto;
+  }
+
+  /* All four fit on one line, with what needs attention below the name. */
+  .list-tabs {
+    justify-content: space-between;
+    gap: 0.15rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .list-tab {
+    flex: 1 1 auto;
+    padding: 0.25rem 0.4rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .list-tab .muted {
+    display: none;
+  }
+
+  .list-tab .tag {
+    display: block;
+  }
+
   .reserves label,
   .reserves input {
     width: 100%;

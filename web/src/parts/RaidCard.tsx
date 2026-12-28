@@ -159,8 +159,6 @@ interface Props {
   onDropPerson: (picked: Picked, index: number) => void;
   /** Who could fill missing roles, shown under the raid's numbers. */
   backups?: ReactNode;
-  /** Shown at the end of the card. */
-  children?: ReactNode;
 }
 
 export function RaidCard(props: Props) {
@@ -286,7 +284,6 @@ export function RaidCard(props: Props) {
           </ul>
         </details>
       )}
-      {props.children}
     </section>
   );
 }
