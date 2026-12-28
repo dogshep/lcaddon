@@ -17,6 +17,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 011 | [Armory links](../specs/011-armory-links/spec.md) | Opens a person's WoW Forever armory from their name | Built. Needs a look with real names |
 | 012 | [Soft reserves table](../specs/012-reserves-table/spec.md) | One table of every reserved item, split by raid, that can be searched and sorted | Built. Needs its first check with a changing sheet |
 | 013 | [Last rosters](../specs/013-last-rosters/spec.md) | Shows the last two nights' rosters, as the Discord picture, above the ones being planned | Built. Needs its first check on a night that has an earlier one |
+| 014 | [Anchors](../specs/014-anchors/spec.md) | Spreads the people who help carry a raid evenly when a night is split. Only officers see who they are | Planned, waiting for Shep's approval |
 
 ## Known unknowns
 
