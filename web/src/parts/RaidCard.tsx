@@ -108,7 +108,7 @@ export function PersonLine(props: {
 }
 
 /** The raid in a sentence, then what is missing and what is open. */
-function Needs({ raid, notes }: { raid: Raid; notes: RaidNotes }) {
+function Needs({ raid, notes, more }: { raid: Raid; notes: RaidNotes; more: ReactNode }) {
   const { tanks, healers } = raid.targets;
   const amount = (min: number, max: number | null) =>
     max === null ? `at least ${min}` : min === max ? `${min}` : `${min} to ${max}`;
@@ -126,7 +126,7 @@ function Needs({ raid, notes }: { raid: Raid; notes: RaidNotes }) {
   );
   const { melee, ranged } = notes.counts;
   return (
-    <p>
+    <p className="needs">
       {part('tank', notes.counts.tank, notes.tanksShort + notes.tanksOver > 0, tanks)},{' '}
       {part('healer', notes.counts.healer, notes.healersShort + notes.healersOver > 0, healers)} and{' '}
       {melee + ranged} damage ({melee} melee, {ranged} ranged).
@@ -136,7 +136,8 @@ function Needs({ raid, notes }: { raid: Raid; notes: RaidNotes }) {
       )}
       {notes.open > 0 && (
         <span className="need"> Open for pugs: {pugNeeds(notes).join(', ')}.</span>
-      )}
+      )}{' '}
+      {more}
     </p>
   );
 }
@@ -165,7 +166,7 @@ interface Props {
   onDropPerson: (picked: Picked, index: number) => void;
   /** On a phone, another raid is the one that shows. */
   other: boolean;
-  /** Who could fill missing roles, shown under the raid's numbers. */
+  /** Leads to who could fill missing roles, at the end of the raid's numbers. */
   backups?: ReactNode;
 }
 
@@ -188,11 +189,10 @@ export function RaidCard(props: Props) {
         </p>
       </header>
       {empty ? (
-        <p className="muted">Nobody is in this raid yet.</p>
+        <p className="needs muted">Nobody is in this raid yet.</p>
       ) : (
-        <Needs raid={raid} notes={notes} />
+        <Needs raid={raid} notes={notes} more={props.backups} />
       )}
-      {props.backups}
       {(!empty || editable) && (
         <div className="groups">
           {groups.map((g) => (

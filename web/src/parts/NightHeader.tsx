@@ -1,17 +1,23 @@
-import { type NightView, placedIds } from '@raid/shared';
+import { type NightView, placedIds, sheetLinks } from '@raid/shared';
 import { useState } from 'react';
-import { ago, raidDate, raidTime } from '../format.ts';
+import { raidDate, raidTime } from '../format.ts';
 import { nextStep, type Step } from '../next-step.ts';
 import { type MenuItem, MoreMenu } from './MoreMenu.tsx';
 import { TOOLS, type ToolName } from './Tools.tsx';
 
-/** A form that opens above the rosters. Only one is open at a time. */
-export type FormName = ToolName | 'post' | 'copy' | 'finish';
+/** What can open beside the rosters. Only one is open at a time. */
+export type FormName = ToolName | 'post' | 'copy' | 'finish' | 'compare';
+
+/** The logo, which leads to the home page. */
+export const HomeLink = () => (
+  <a href="/" className="night-logo">
+    <img src="/logo.png" alt="Last Call" width="48" height="48" />
+  </a>
+);
 
 /** The night's title and status, the next step for officers, and the menu with the rest. */
 export function NightHeader(props: {
   view: NightView;
-  now: number;
   /** Names the change being made, or is empty. */
   busy: string;
   /** The rosters on screen have changes that are not saved. */
@@ -20,8 +26,6 @@ export function NightHeader(props: {
   hasRosters: boolean;
   /** The last rosters are on show. */
   comparing: boolean;
-  onCompare: () => void;
-  onRefresh: () => void;
   onSplit: () => void;
   onStatus: (status: 'open' | 'locked') => void;
   onPasteLoot: () => void;
@@ -29,7 +33,7 @@ export function NightHeader(props: {
   formOpen: boolean;
   onForm: (name: FormName) => void;
 }) {
-  const { view, now, busy, unsaved, hasRosters } = props;
+  const { view, busy, unsaved, hasRosters } = props;
   const [copied, setCopied] = useState(false);
   const { night } = view;
   const officer = view.officer !== null;
@@ -60,8 +64,8 @@ export function NightHeader(props: {
     compare:
       !finished && view.officer?.hasEarlier
         ? {
-            label: props.comparing ? 'Hide last rosters' : 'Last rosters',
-            onSelect: props.onCompare,
+            label: 'Last rosters',
+            onSelect: () => props.onForm('compare'),
           }
         : null,
     post:
@@ -120,6 +124,11 @@ export function NightHeader(props: {
             setCopied(true);
           },
         },
+        discordPost?.sent && {
+          label: 'Open the Discord post',
+          href: discordPost.sent.link,
+          external: true,
+        },
         view.officer?.google && {
           label: 'Open Google Sheet',
           href: view.officer.google.link,
@@ -155,30 +164,42 @@ export function NightHeader(props: {
   ];
 
   return (
-    <header className="top">
-      <div>
-        <h1>{night.title}</h1>
+    <header className="night-head">
+      <HomeLink />
+      <div className="night-title">
+        <h1 title={night.title}>{night.title}</h1>
         <p>
-          {raidDate(night.startTime)}, {raidTime(night.startTime)}.{' '}
-          {finished
-            ? 'This night is finished.'
-            : locked
-              ? 'Rosters are final.'
-              : hasRosters
-                ? 'Rosters are a draft and may change.'
-                : 'Rosters are not out yet.'}
+          <span>
+            {raidDate(night.startTime)}, {raidTime(night.startTime)}.
+          </span>{' '}
+          <span>
+            {finished
+              ? 'This night is finished.'
+              : locked
+                ? 'Rosters are final.'
+                : hasRosters
+                  ? 'Rosters are a draft and may change.'
+                  : 'Rosters are not out yet.'}
+          </span>
         </p>
-        <p className="muted">
-          {view.signupsRefreshedAt
-            ? `Signups read ${ago(view.signupsRefreshedAt, now)}.`
-            : 'Signups have not been read yet.'}{' '}
-          <button type="button" className="link" disabled={busy !== ''} onClick={props.onRefresh}>
-            {busy === 'refresh' ? 'Reading…' : 'Refresh'}
-          </button>
+        <p className="night-links">
+          {!finished && night.eventId && (
+            <a href={`https://raid-helper.xyz/event/${night.eventId}`}>
+              Signup<span className="where"> on Raid-Helper</span>
+            </a>
+          )}
+          {!finished &&
+            sheetLinks(view).map(({ url, raids }) => (
+              <a key={url} href={url}>
+                Reserve loot<span className="where"> on softres.it</span>
+                {raids && ` (${raids})`}
+              </a>
+            ))}
+          <a href="/help">Help</a>
         </p>
       </div>
       {officer && (
-        <div className="row">
+        <div className="night-buttons">
           {main && button(main, true)}
           {beside.map((step) => button(step, false))}
           <MoreMenu groups={groups} />

@@ -13,9 +13,9 @@ export function BackupList(props: {
 }) {
   const { nightId, raid, shortages, busy, send } = props;
   return shortages.map(({ role, short, away, ready, switches }) => (
-    <section key={role} className="backups" aria-label={`Who could ${verb(role)}`}>
+    <section key={role} className="backups" aria-label={`Who could ${verb(role)} in ${raid.name}`}>
       <h3>
-        Who could {verb(role)} ({short} needed)
+        {raid.name}: who could {verb(role)} ({short} needed)
       </h3>
       {away.length > 0 && <p className="muted">Not coming: {names(away)}</p>}
       {ready.length > 0 && (

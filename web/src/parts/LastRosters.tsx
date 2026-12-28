@@ -19,7 +19,8 @@ function Names({ label, people }: { label: string; people: Signup[] }) {
 }
 
 /** The rosters of the last nights, as their Discord pictures, and who differs from now. */
-export function LastRosters({ nightId, signups }: { nightId: string; signups: Signup[] }) {
+export function LastRosters(props: { nightId: string; signups: Signup[]; onClose: () => void }) {
+  const { nightId, signups, onClose } = props;
   const [nights, setNights] = useState<EarlierRosters[] | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -38,7 +39,12 @@ export function LastRosters({ nightId, signups }: { nightId: string; signups: Si
   const { missing, added } = comparePeople(earlier, signups);
   return (
     <section className="panel stack" aria-label="Last rosters">
-      <h2>Last rosters</h2>
+      <div className="top">
+        <h2>Last rosters</h2>
+        <button type="button" className="quiet" onClick={onClose}>
+          Close
+        </button>
+      </div>
       {!nights && <p role={error ? 'alert' : 'status'}>{error || 'Drawing the last rosters…'}</p>}
       {nights?.length === 0 && <p>No earlier night has saved rosters any more.</p>}
       {nights && nights.length > 0 && (

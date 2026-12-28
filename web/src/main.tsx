@@ -12,10 +12,11 @@ import { SchedulePage } from './pages/Schedule.tsx';
 import { SettingsPage } from './pages/Settings.tsx';
 import './styles.css';
 
+const nightId = location.pathname.match(/^\/night\/([^/]+)/)?.[1];
+
 /** Null for the home page, which has its own large logo. */
 function innerPage() {
-  const [, first, second] = location.pathname.split('/');
-  if (first === 'night' && second) return <NightPage id={second} />;
+  const [, first] = location.pathname.split('/');
   if (first === 'activity') return <ActivityPage />;
   if (first === 'loot') return <LootPage />;
   if (first === 'jobs') return <JobListsPage />;
@@ -37,7 +38,10 @@ const root = document.getElementById('root');
 if (root) {
   const inner = innerPage();
   createRoot(root).render(
-    inner ? (
+    // A raid night needs the room, so its logo is beside its title.
+    nightId ? (
+      <NightPage id={nightId} />
+    ) : inner ? (
       <>
         <div className="brand">
           <a href="/" className="home">

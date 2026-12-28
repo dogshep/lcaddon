@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { fromMore, showList, showRaid, showRaidOf, signIn } from './setup.ts';
+import { fromMore, openDetails, showList, showRaid, showRaidOf, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
@@ -125,7 +125,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   const bar = page.getByRole('toolbar');
   await raid(page, to).getByRole('button', { name: /^Aldo/ }).click();
   await expect(bar).toContainText('Rosters are locked.');
-  await bar.getByRole('button', { name: 'Unlock rosters' }).click();
+  await bar.getByRole('button', { name: 'Unlock' }).click();
   await expect(bar).toContainText('Choose a spot to move them to.');
   await bar.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Lock rosters', exact: true }).click();
@@ -142,7 +142,7 @@ test('an officer moves a person by tapping, then locks', async ({ page, browser 
   await expect(raid(visitor, to)).toContainText('14 of 20');
 });
 
-test('splitting again shows what it changed', async ({ page }) => {
+test('splitting again shows what it changed', async ({ page, isMobile }) => {
   await planNight(page);
   const changes = page.getByRole('region', { name: 'What this split changed' });
   await page.getByRole('button', { name: 'Split into raids' }).click();
@@ -150,7 +150,16 @@ test('splitting again shows what it changed', async ({ page }) => {
   await expect(changes).toHaveCount(0);
   await page.getByRole('button', { name: 'Save rosters' }).click();
 
-  await page.getByRole('button', { name: 'Split again' }).click();
+  // A phone goes on showing the rosters, and counts what changed on the line.
+  const showNotices = async () => {
+    if (isMobile) await page.getByRole('button', { name: /^\d+ notices?$/ }).click();
+  };
+  const splitAgain = async () => {
+    await page.getByRole('button', { name: 'Split again' }).click();
+    await expect(page.getByRole('button', { name: 'Save rosters' })).toBeVisible();
+    await showNotices();
+  };
+  await splitAgain();
   await expect(changes).toContainText('Everyone stays in their raid.');
   await page.getByRole('button', { name: 'Discard' }).click();
   await expect(changes).toHaveCount(0);
@@ -159,7 +168,7 @@ test('splitting again shows what it changed', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Name' }).fill('Latecomer');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByRole('button', { name: 'Add person' }).click();
-  await page.getByRole('button', { name: 'Split again' }).click();
+  await splitAgain();
   await expect(changes).toContainText(/Added to Raid [12]: Latecomer/);
   await showRaidOf(page, 'Latecomer');
   const latecomer = page
@@ -170,6 +179,7 @@ test('splitting again shows what it changed', async ({ page }) => {
   // Taking them out by hand afterward keeps the list true.
   await latecomer.click();
   await page.getByRole('button', { name: 'Take out' }).click();
+  await showNotices();
   await expect(changes).not.toContainText('Latecomer');
 
   await page.getByRole('button', { name: 'Save rosters' }).click();
@@ -182,6 +192,7 @@ test('an officer writes a note that raiders cannot see', async ({ page, browser 
   await showList(page, 'Signups');
   const signups = page.locator('.signups');
   await signups.getByRole('button', { name: /^Aldo/ }).click();
+  await openDetails(page, 'Aldo');
   await page.getByLabel('Note about Aldo').fill('Brings the summoning stone');
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(signups).toContainText('Brings the summoning stone');
@@ -204,23 +215,36 @@ test('an officer marks a backup tank and switches them', async ({ page, browser,
   const bar = page.getByRole('toolbar');
   // Two of the four tanks play something else, so a raid is short.
   for (const [i, tank] of ['Aldo', 'Dune'].entries()) {
+    await showList(page, 'Signups');
     await signups.getByRole('button', { name: new RegExp(`^${tank}`) }).click();
-    await bar.getByLabel(`Class and spec for ${tank}`).selectOption('Warrior/Arms');
+    const details = await openDetails(page, tank);
+    await details.getByLabel(`Class and spec for ${tank}`).selectOption('Warrior/Arms');
     await expect(signups.getByText('Signed up as Protection')).toHaveCount(i + 1);
     await bar.getByRole('button', { name: 'Cancel' }).click();
   }
   await split(page);
   const help = page.getByRole('region', { name: /^Who could tank/ });
+  const ask = page.getByRole('button', { name: 'Who could tank?' }).first();
+  const openHelp = async () => {
+    await showRaid(page, 1);
+    if (!(await ask.isVisible())) await showRaid(page, 2);
+    await ask.click();
+  };
+  await openHelp();
   await expect(help.first()).toBeVisible();
 
+  await showList(page, 'Signups');
   await signups.getByRole('button', { name: someone }).click();
-  await bar.getByLabel('Protection (tank)').check();
-  await expect(bar.getByLabel('Protection (tank)')).toBeChecked();
+  const details = await openDetails(page, name);
+  await details.getByLabel('Protection (tank)').check();
+  await expect(details.getByLabel('Protection (tank)')).toBeChecked();
   await bar.getByRole('button', { name: 'Cancel' }).click();
+  await openHelp();
   await help
     .getByRole('button', { name: `Switch ${name} to Protection` })
     .first()
     .click();
+  await showList(page, 'Signups');
   await expect(signups.getByRole('button', { name: someone })).toContainText(
     `Protection WarriorSigned up as ${was}`,
   );
@@ -230,16 +254,19 @@ test('an officer marks a backup tank and switches them', async ({ page, browser,
   await expect(visitor.locator('.signups')).toContainText(name);
   await expect(visitor.getByText(/Signed up as|Who could tank/)).toHaveCount(0);
 
+  await showList(page, 'Signups');
   await signups.getByRole('button', { name: someone }).click();
-  await bar.getByRole('button', { name: `Back to ${was}` }).click();
-  await expect(bar.getByRole('button', { name: `Back to ${was}` })).toHaveCount(0);
+  await openDetails(page, name);
+  await details.getByRole('button', { name: `Back to ${was}` }).click();
+  await expect(details.getByRole('button', { name: `Back to ${was}` })).toHaveCount(0);
   // Another night still knows.
   await planNight(page);
   await showList(page, 'Signups');
   await signups.getByRole('button', { name: someone }).click();
-  await expect(bar.getByLabel('Protection (tank)')).toBeChecked();
-  await bar.getByLabel('Protection (tank)').uncheck();
-  await expect(bar.getByLabel('Protection (tank)')).not.toBeChecked();
+  await openDetails(page, name);
+  await expect(details.getByLabel('Protection (tank)')).toBeChecked();
+  await details.getByLabel('Protection (tank)').uncheck();
+  await expect(details.getByLabel('Protection (tank)')).not.toBeChecked();
 });
 
 test('an officer lists an anchor, and nobody else sees it', async ({ page, browser, isMobile }) => {
@@ -340,7 +367,9 @@ test('an officer matches a name once and it is remembered', async ({ page, isMob
   await showList(page, 'Signups');
   await expect(page.getByText('reserved as Finnabar').first()).toBeVisible();
   await page.getByRole('button', { name: /^Finn/ }).first().click();
+  await openDetails(page, 'Finn');
   await page.getByRole('button', { name: 'Undo name match' }).click();
+  await showList(page, 'Signups');
   await expect(who).toBeVisible();
 });
 
@@ -405,6 +434,7 @@ test('an officer adds an alt and deletes the night', async ({ page }) => {
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByLabel('Main or alt').selectOption({ label: 'Alt of Hugo' });
   await page.getByRole('button', { name: 'Add person' }).click();
+  await showList(page, 'Signups');
   await expect(page.getByRole('button', { name: /^Hugomage/ }).first()).toContainText('Alt');
   await split(page);
   const out = page.getByRole('region', { name: 'Not in a raid' });

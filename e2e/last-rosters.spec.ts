@@ -14,7 +14,10 @@ async function planNight(page: Page, days: string) {
   await expect(page.getByRole('button', { name: 'Split into raids' })).toBeEnabled();
 }
 
-test('an officer sees the last two rosters while making new ones', async ({ page }, info) => {
+test('an officer sees the last two rosters while making new ones', async ({
+  page,
+  isMobile,
+}, info) => {
   const [tuesday = '', thursday = '', next = ''] = WEEKS[info.project.name] ?? [];
   for (const days of [tuesday, thursday]) {
     await planNight(page, days);
@@ -35,14 +38,22 @@ test('an officer sees the last two rosters while making new ones', async ({ page
   await page.getByRole('textbox', { name: 'Name' }).first().fill('Rolf');
   await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
   await page.getByRole('button', { name: 'Add person' }).click();
+  // The form took their place.
+  await expect(panel).toHaveCount(0);
+  await page.getByRole('button', { name: 'Last rosters' }).click();
   await expect(panel).toContainText('New since then: Rolf');
 
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await expect(page.getByRole('button', { name: 'Save rosters' })).toBeVisible();
+  // Beside the new rosters on a computer. A phone shows one or the other.
+  if (isMobile) {
+    await expect(panel).toBeHidden();
+    await page.getByRole('button', { name: 'Last rosters' }).click();
+  }
   await expect(pictures).toHaveCount(2);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(wide).toBeLessThanOrEqual(0);
 
-  await page.getByRole('button', { name: 'Hide last rosters' }).click();
+  await panel.getByRole('button', { name: 'Close' }).click();
   await expect(panel).toHaveCount(0);
 });

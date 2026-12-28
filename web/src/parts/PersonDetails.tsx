@@ -7,7 +7,6 @@ import {
   placedIds,
   type Rosters,
   type SignedUpAs,
-  sitOut,
   togglePin,
 } from '@raid/shared';
 import { useState } from 'react';
@@ -84,8 +83,8 @@ function CanPlay(props: {
   );
 }
 
-/** What an officer can do with the person they selected. */
-export function PickedBar(props: {
+/** Everything an officer can change about the person they selected, except moving them. */
+export function PersonDetails(props: {
   view: NightView;
   picked: Picked;
   person: Person;
@@ -94,13 +93,13 @@ export function PickedBar(props: {
   busy: boolean;
   send: Send;
   onEdit: (rosters: Rosters) => void;
-  onUnlock: () => void;
   onClose: () => void;
+  /** The person is gone, so nobody is selected any more. */
+  onRemoved: () => void;
 }) {
-  const { view, picked, person, rosters, busy, send, onEdit, onUnlock, onClose } = props;
+  const { view, picked, person, rosters, busy, send, onEdit, onClose, onRemoved } = props;
   const { night } = view;
   const editable = night.status === 'open';
-  const locked = night.status === 'locked';
   const notes = view.officer?.notes ?? {};
   const was = view.officer?.signedUpAs[picked.id];
   const placed = placedIds(rosters);
@@ -109,17 +108,13 @@ export function PickedBar(props: {
       ? rosters.benched.includes(picked.id)
       : rosters.slots[picked.raidId]?.some((s) => s?.id === picked.id && s.pinned);
   return (
-    <div className="bar" role="toolbar" aria-label={`Change ${person.name}`}>
-      <p>
-        <strong>{person.name}</strong>
-        {editable && <span className="muted"> Choose a spot to move them to.</span>}
-        {locked && <span className="muted"> Rosters are locked. Unlock them to move people.</span>}
-      </p>
-      {locked && (
-        <button type="button" className="main" disabled={busy} onClick={onUnlock}>
-          Unlock rosters
+    <section className="panel stack" aria-label={`Details of ${person.name}`}>
+      <div className="top">
+        <h2>{person.name}</h2>
+        <button type="button" className="quiet" onClick={onClose}>
+          Close
         </button>
-      )}
+      </div>
       <NoteForm
         key={picked.id}
         name={person.name}
@@ -138,17 +133,12 @@ export function PickedBar(props: {
       />
       <div className="row">
         {editable && picked.raidId !== null && (
-          <>
-            <button
-              type="button"
-              onClick={() => onEdit(togglePin(rosters, picked.id, picked.raidId))}
-            >
-              {pinned ? 'Unpin' : 'Pin to this raid'}
-            </button>
-            <button type="button" onClick={() => onEdit(sitOut(rosters, picked.id, picked.raidId))}>
-              Take out
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => onEdit(togglePin(rosters, picked.id, picked.raidId))}
+          >
+            {pinned ? 'Unpin' : 'Pin to this raid'}
+          </button>
         )}
         {editable && picked.raidId === null && canRaid(person) && (
           <button type="button" onClick={() => onEdit(togglePin(rosters, picked.id, null))}>
@@ -194,16 +184,13 @@ export function PickedBar(props: {
             type="button"
             onClick={async () => {
               const path = `nights/${night.id}/signups/${picked.id}`;
-              if (await send('PATCH', path, { remove: true })) onClose();
+              if (await send('PATCH', path, { remove: true })) onRemoved();
             }}
           >
             Remove signup
           </button>
         )}
-        <button type="button" className="quiet" onClick={onClose}>
-          Cancel
-        </button>
       </div>
-    </div>
+    </section>
   );
 }

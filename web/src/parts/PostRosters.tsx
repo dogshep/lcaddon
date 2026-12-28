@@ -13,8 +13,13 @@ import { api, messageOf } from '../api.ts';
 import type { Send } from './Tools.tsx';
 
 /** Shows what the rosters will look like in Discord, then posts them or updates the earlier post. */
-export function PostRosters(props: { view: NightView; send: Send; onClose: () => void }) {
-  const { view, send, onClose } = props;
+export function PostRosters(props: {
+  view: NightView;
+  send: Send;
+  onPosted: () => void;
+  onClose: () => void;
+}) {
+  const { view, send, onPosted, onClose } = props;
   const [busy, setBusy] = useState(false);
   const [picture, setPicture] = useState('');
   const [jobsPicture, setJobsPicture] = useState<string | null>(null);
@@ -66,7 +71,7 @@ export function PostRosters(props: { view: NightView; send: Send; onClose: () =>
       siteUrl: location.origin,
     });
     setBusy(false);
-    if (worked) onClose();
+    if (worked) onPosted();
   }
 
   const close = (

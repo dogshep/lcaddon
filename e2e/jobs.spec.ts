@@ -74,7 +74,9 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await expect(post.getByRole('img', { name: /^Jobs in .*Sheep the left add/ })).toBeVisible();
   if (process.env.SHOTS) await post.screenshot({ path: `${process.env.SHOTS}/post.png` });
   await post.getByRole('button', { name: 'Post rosters' }).click();
-  await expect(page.getByText('Rosters posted in Discord just now.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Notices' })).toContainText(
+    'Rosters posted in Discord just now.',
+  );
 
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const raider = await phone.newPage();
