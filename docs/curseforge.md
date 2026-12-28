@@ -5,15 +5,15 @@ page and the steps to put it there.
 
 ## Put it there the first time
 
-Do this after the addon has worked in the game once.
+Done on 2026-12-27. The project number is 1910849.
 
 1. On [CurseForge for authors](https://authors.curseforge.com), create a World of Warcraft addon
    project called **Last Call Raids**.
 2. Use the summary and description below, and the guild's logo as a square picture of 400 by 400.
    Choose **All Rights Reserved** as the license, because this
    repository has none, and categories for raids and guilds.
-3. Upload `LastCallRaids.zip` from the planner's site. Choose **Beta** and the newest WoW Forever
-   version, and copy that version's part of [the changelog](../addon/CHANGELOG.md).
+3. Upload `LastCallRaids.zip` from the planner's site. Choose **Beta** and every WoW Forever
+   version in the `## Interface` line of its `.toc` file (16001 is 1.60.1), and copy that version's part of [the changelog](../addon/CHANGELOG.md).
 4. Submit it. CurseForge checks new projects by hand before they appear.
 
 The CurseForge app only offers an addon once it has a file marked **Release**. Before that, people
@@ -22,7 +22,7 @@ can download the beta from its page.
 ## Let new versions upload themselves
 
 1. On the project's CurseForge page, find its project number. Add it to
-   `addon/LastCallRaids/LastCallRaids.toc` as `## X-Curse-Project-ID: NUMBER`.
+   `addon/LastCallRaids/LastCallRaids.toc` as `## X-Curse-Project-ID: NUMBER` (done).
 2. On CurseForge, make a token under [API tokens](https://authors.curseforge.com/#/settings/api-tokens).
 3. In this repository on GitHub, open **Settings > Secrets and variables > Actions** and add the
    token as `CURSEFORGE_TOKEN`. Anyone who has it can upload files as you, so treat it like a password.
