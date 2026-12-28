@@ -93,8 +93,16 @@ test('someone who is no longer coming does not compete for loot', async ({ page 
   await expect(table(page)).toContainText('Aldo');
   await expect(page.locator('.contested').filter({ hasText: 'Aldo' })).toHaveCount(1);
 
-  await page.locator('.signups').getByRole('button', { name: /^Aldo/ }).click();
-  await page.getByRole('button', { name: 'Remove signup' }).click();
+  // The page has no button for this while someone holds a spot. Raid-Helper cancellations do it.
+  const night = `/api/nights/${page.url().split('/').at(-1)}`;
+  const { signups } = await (await page.request.get(night)).json();
+  const aldo = signups.find((s: { name: string }) => s.name === 'Aldo');
+  const removed = await page.request.patch(`${night}/signups/${aldo.id}`, {
+    headers: { 'x-officer-key': 'browser-test' },
+    data: { remove: true },
+  });
+  expect(removed.status()).toBe(200);
+  await page.reload();
   const spot = page.locator('.raid .slot', { hasText: 'Aldo' });
   await expect(spot).toContainText('Not coming');
   await expect(table(page)).not.toContainText('Aldo');
