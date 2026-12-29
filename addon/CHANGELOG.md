@@ -2,6 +2,14 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.5
+
+- **Set roles** gives everyone on the roster their planned role: tanks first, then healers and damage.
+  It only does this when you press it, and never during a fight.
+- Select a person in the window to give them another role. **Set roles** keeps that, and any role
+  somebody changed by hand after it was set.
+- Tanks and healers are marked in the window.
+
 ## 0.4.4
 
 - After `/lc check`, the tests it does while you play are only saved, and no longer fill your chat.

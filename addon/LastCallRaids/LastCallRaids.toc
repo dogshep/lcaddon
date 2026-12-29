@@ -1,8 +1,8 @@
 ## Interface: 16001, 16002
 ## Title: Last Call Raids
-## Notes: Shows who is missing from your raid, invites them, sorts the groups and posts boss jobs.
+## Notes: Shows who is missing from your raid, invites them, sorts the groups, sets roles and posts boss jobs.
 ## Author: Last Call
-## Version: 0.4.4
+## Version: 0.4.5
 ## X-Curse-Project-ID: 1910849
 ## SavedVariables: LastCallRaidsDB
 
@@ -10,6 +10,7 @@ Text.lua
 NightText.lua
 Compare.lua
 Groups.lua
+Roles.lua
 Jobs.lua
 Night.lua
 Game.lua

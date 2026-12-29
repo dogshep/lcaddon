@@ -7,7 +7,7 @@ read_globals = {
   "GetBuildInfo", "GetLootSlotLink", "GetMasterLootCandidate", "GetNumGroupMembers",
   "GetNumLootItems", "GetRaidRosterInfo", "GetTradePlayerItemLink", "GetUnitName", "GiveMasterLoot", "InCombatLockdown",
   "IsInGroup", "IsInInstance", "IsInRaid", "RAID_CLASS_COLORS", "RANDOM_ROLL_RESULT", "SetRaidSubgroup",
-  "SwapRaidSubgroup", "UIParent", "UISpecialFrames", "UnitClass", "UnitExists",
-  "UnitIsConnected", "UnitIsGroupAssistant", "UnitIsGroupLeader", "date", "issecretvalue", "time",
+  "SwapRaidSubgroup", "UIParent", "UISpecialFrames", "UnitClass", "UnitExists", "UnitGroupRolesAssigned",
+  "UnitIsConnected", "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitSetRole", "date", "issecretvalue", "time",
 }
 files["tests"] = { allow_defined_top = true, globals = { "_G" } }
