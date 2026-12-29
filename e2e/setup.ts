@@ -33,6 +33,8 @@ export async function openTool(page: Page, name: string) {
 
 /** Goes back to the rosters on a phone. Wider screens always show them. */
 export async function showRosters(page: Page) {
+  // Right after a reload there is nothing yet, which looks the same as a wider screen.
+  await expect(page.getByRole('tab').first()).toBeVisible();
   const tab = page.getByRole('tab', { name: 'Rosters' });
   if (await tab.isVisible()) await tab.click();
 }
