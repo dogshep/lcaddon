@@ -48,6 +48,21 @@ When Warcraft Logs is down or has no key, an officer picks the combat log file f
 
 **Independent Test**: The same made-up raid, as a report and as a file, gives the same results.
 
+### User Story 4 - Check a raid that isn't in the planner (Priority: P1)
+
+*Asked for by Shep on 2026-12-29. Waiting for approval.*
+
+An officer checks the report of a raid with no raid night here, such as an older one, and it stays saved on its own.
+
+**Independent Test**: Save a report on its own, open the page as a raider and pick it from the list. No raid night was added or changed.
+
+**Acceptance Scenarios**:
+
+1. **Given** any report link, **When** an officer selects **Check another report** and saves it, **Then** its results show under the report's own name and date.
+2. **Given** saved reports, **When** anyone opens the list, **Then** they are in it with the raid nights, newest first.
+3. **Given** a report from another day than the chosen night, **When** the page warns about it, **Then** **Save it on its own** is offered first, and **Save it on this night anyway** second.
+4. **Given** a report that is saved on its own, **When** an officer removes it, **Then** its results are gone and the raid nights are as they were.
+
 ## The three labels
 
 | Label | What it covers |
@@ -90,6 +105,9 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - **FR-008**: The page MUST show counts, never a score or rank of people.
 - **FR-009**: Saving, changing and removing a report MUST be in the activity log, without the link.
 - **FR-010**: Consumes MUST NOT change splits, spots, loot or attendance.
+
+- **FR-011**: An officer MUST be able to save a report without a raid night, read it again, pick specs in it and remove it. Everyone can see its results, like any other.
+- **FR-012**: The same report MUST NOT be saved on its own twice. Saving it again opens the saved one.
 
 ## Success Criteria *(mandatory)*
 

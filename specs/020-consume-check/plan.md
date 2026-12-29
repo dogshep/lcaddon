@@ -48,6 +48,10 @@ One key serves every officer, and raiders and officers never see it.
 6. **The calls**: `GET consumes` lists nights and `GET consumes/{id}` returns one night's results, both for anyone. Raiders open a night's results by a separate ID, so they never get the link to its page. `PUT nights/{id}/logs` saves the links and reads them, and is for officers. Only report codes from `warcraftlogs.com` links are accepted, and the server builds the address itself.
 7. **The page**: `web/src/pages/Consumes.tsx`. What stands out comes first, then the table on a computer. A phone shows a list of raiders that open.
 
+### Reports on their own
+
+Waiting for approval, with User Story 4. The `logs` record gets the report's own name and date when no raid night has it, and its own ID. `POST consumes` saves one, `PUT consumes/{id}` changes it and `DELETE consumes/{id}` removes it, all for officers. The two calls to look stay as they are. It uses the spec the log gives, because there are no signups.
+
 ## Project Structure
 
 ```text
