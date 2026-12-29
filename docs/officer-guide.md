@@ -49,6 +49,8 @@ above them stays where it is.
    pinned, so splitting again leaves them there. After **Split again**, a list on the right shows who
    changed raid, who was added and who came out. On a phone, open it with the notices button. Those
    people are also marked in the raids until you save or discard.
+   To start over, select **More > Clear rosters**. It empties every raid, removes the pins and lets
+   everyone sitting out back into splits. **Discard** brings the saved rosters back until you save.
    If a raid is short a tank or healer, its card links to [who could switch](#backup-tanks-and-healers).
 5. Select **Save rosters**. Saving posts nothing in Discord. **More > Copy link for raiders** gives
    you a link that is safe to share.

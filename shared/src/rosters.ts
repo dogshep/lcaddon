@@ -10,6 +10,9 @@ export function fitRosters(rosters: Rosters, raids: Raid[]): Rosters {
   return { slots, benched: rosters.benched };
 }
 
+/** Rosters to start over with: every spot is open, and nobody is pinned or sitting out. */
+export const clearRosters = (raids: Raid[]) => fitRosters({ slots: {}, benched: [] }, raids);
+
 export const placedIds = (rosters: Rosters) =>
   new Set(Object.values(rosters.slots).flatMap((s) => s.flatMap((x) => (x ? [x.id] : []))));
 

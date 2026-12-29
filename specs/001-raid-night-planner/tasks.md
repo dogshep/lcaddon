@@ -108,6 +108,15 @@ page or setting. How people are split does not change.
 - [x] T052 Add the list and the marks, and clear them on save and discard
 - [x] T053 Update `docs/officer-guide.md`, and add a browser test
 
+## Phase 12: Start the rosters over (FR-028)
+
+Shep asked for this on 2026-12-29. The plan: a rule in `shared/src/rosters.ts` gives empty rosters, and
+**Clear rosters** under **More > Change this night** puts them on the page as an unsaved change. Saving
+and discarding work as they do today. There is no new call, page or setting.
+
+- [x] T054 Write a test for the rule, and add it
+- [x] T055 Add the button, a browser test and a line in `docs/officer-guide.md`
+
 ## Order
 
 - Phases 1 and 2 come first. Phase 3 needs both.

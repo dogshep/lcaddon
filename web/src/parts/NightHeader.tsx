@@ -29,6 +29,8 @@ export function NightHeader(props: {
   /** The last rosters are on show. */
   comparing: boolean;
   onSplit: () => void;
+  /** Null when there is nothing to clear, or the rosters can't change now. */
+  onClear: (() => void) | null;
   onStatus: (status: 'open' | 'locked') => void;
   onPasteLoot: () => void;
   /** A form is on show, which has a yellow button of its own. */
@@ -145,6 +147,11 @@ export function NightHeader(props: {
           label: 'Unlock rosters',
           disabled: busy !== '',
           onSelect: () => props.onStatus('open'),
+        },
+        props.onClear && {
+          label: 'Clear rosters',
+          disabled: busy !== '',
+          onSelect: props.onClear,
         },
         finished && { label: 'Correct who raided', onSelect: () => props.onForm('finish') },
         finished && {

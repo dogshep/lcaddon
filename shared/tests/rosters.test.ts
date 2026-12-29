@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitRosters, placePerson, sitOut, togglePin } from '../src/index.ts';
+import { clearRosters, fitRosters, placePerson, sitOut, togglePin } from '../src/index.ts';
 import { ids, raid, twoHyjals } from './people.ts';
 
 const at = (id: string, pinned = false) => ({ id, pinned });
@@ -43,5 +43,12 @@ describe('moving people by hand', () => {
     expect(out.benched).toEqual(['d', 'a']);
     expect(togglePin(out, 'a', null).benched).toEqual(['d']);
     expect(togglePin(start, 'b', 'r1').slots.r1?.[1]).toEqual(at('b', true));
+  });
+});
+
+it('clears every spot, pin and person sitting out', () => {
+  expect(clearRosters(raids)).toEqual({
+    slots: { r1: Array(20).fill(null), r2: Array(20).fill(null) },
+    benched: [],
   });
 });
