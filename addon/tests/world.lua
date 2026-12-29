@@ -54,6 +54,7 @@ function World.new(player, online)
   local world = {
     clock = 0, timers = {}, listeners = {}, widgets = {}, texts = {}, raid = false, combat = false,
     leader = player, invited = {}, declines = {}, online = {}, moves = 0,
+    roles = {}, refuses = {},
     people = { { name = player, group = 1 } },
   }
   for _, name in ipairs(online or {}) do world.online[name] = true end
@@ -96,13 +97,17 @@ function World.new(player, online)
     end
     world.fire("GROUP_ROSTER_UPDATE")
   end
+  function world.roleOf(name)
+    for _, p in ipairs(world.people) do if p.name == name then return p.role or "DAMAGER" end end
+  end
   function world.groupOf(name)
     for _, p in ipairs(world.people) do if p.name == name then return p.group end end
   end
   local function person(unit)
     if unit == "player" then return world.people[1] end
     local i = tonumber(unit:match("^party(%d)$"))
-    return i and world.people[i + 1]
+    if i then return world.people[i + 1] end
+    return world.people[tonumber(unit:match("^raid(%d+)$"))]
   end
 
   local env = setmetatable({}, { __index = _G })
@@ -132,7 +137,19 @@ function World.new(player, online)
   env.UnitIsGroupLeader = function(unit)
     return env.IsInGroup() and person(unit).name == world.leader
   end
-  env.UnitIsGroupAssistant = function() return false end
+  env.UnitIsGroupAssistant = function() return world.assistant == true end
+  env.UnitGroupRolesAssigned = function(unit) return person(unit).role or "DAMAGER" end
+  env.UnitSetRole = function(unit, role)
+    assert(not world.combat, "set a role during a fight")
+    local p = person(unit)
+    table.insert(world.roles, p.name .. " " .. role)
+    if world.stuck or world.refuses[p.name] then return false end
+    world.after(0.3, function()
+      p.role = role
+      world.fire("PLAYER_ROLES_ASSIGNED")
+    end)
+    return true
+  end
   env.UnitExists = function(unit) return person(unit) ~= nil end
   env.UnitIsConnected = function() return true end
   env.UnitClass = function() return "Mage", "MAGE" end

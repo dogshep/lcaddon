@@ -9,6 +9,7 @@ local function refreshSoon()
   queued = true
   LC.Game.after(0.5, function()
     queued = false
+    LC.Night.watchLeavers()
     LC.Window.refresh()
   end)
 end
@@ -19,6 +20,8 @@ events:RegisterEvent("GROUP_ROSTER_UPDATE")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("PARTY_LOOT_METHOD_CHANGED")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+-- Asking for an event that a game version lacks is an error, and the addon can do without this one.
+pcall(events.RegisterEvent, events, "PLAYER_ROLES_ASSIGNED")
 events:SetScript("OnEvent", function(_, event, message)
   if event == "CHAT_MSG_SYSTEM" then LC.Actions.heard(message) else refreshSoon() end
 end)

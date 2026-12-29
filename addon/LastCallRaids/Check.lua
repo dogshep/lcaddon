@@ -35,6 +35,7 @@ local NEEDED = {
   "C_PartyInfo.InviteUnit", "C_PartyInfo.ConvertToRaid", "C_PartyInfo.SetLootMethod",
   "C_ChatInfo.SendChatMessage", "C_ChatInfo.InChatMessagingLockdown",
   "C_PartyInfo.GetLootMethod", "SetRaidSubgroup", "SwapRaidSubgroup",
+  "UnitSetRole", "UnitGroupRolesAssigned",
   "GetRaidRosterInfo", "GetUnitName", "GiveMasterLoot", "GetMasterLootCandidate", "GetLootSlotInfo",
   "GetNumLootItems", "GetLootSlotLink", "RANDOM_ROLL_RESULT", "ERR_BAD_PLAYER_NAME_S",
   "ERR_DECLINE_GROUP_S",

@@ -33,6 +33,25 @@ function Game.canMove()
   return IsInRaid() and (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player"))
 end
 
+function Game.canSetRoles()
+  return IsInGroup() and (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player"))
+end
+
+local function unitOf(member)
+  if IsInRaid() then return "raid" .. member.index end
+  return member.index == 1 and "player" or "party" .. (member.index - 1)
+end
+
+-- TANK, HEALER, DAMAGER or NONE, or nil when the game hides it.
+function Game.roleOf(member)
+  local role = UnitGroupRolesAssigned(unitOf(member))
+  if role and not Game.isSecret(role) then return role end
+end
+
+function Game.setRole(member, role)
+  UnitSetRole(unitOf(member), role)
+end
+
 -- WoW Forever puts the last name after the first, with a space. Some calls leave it out.
 function Game.nameOf(unit)
   local name = GetUnitName(unit, true)

@@ -10,6 +10,9 @@ local function db()
   saved.version = 1
   saved.standIns = saved.standIns or {}
   saved.window = saved.window or {}
+  -- By member name. set: the role each person had when the addon last looked after it. picked: the role an
+  -- officer chose in the window instead of the planned one.
+  saved.roles = saved.roles or { set = {}, picked = {} }
   return saved
 end
 Night.db = db
@@ -24,7 +27,7 @@ function Night.load(text)
   if not night then return false, problem end
   local saved = db()
   if not saved.night or saved.night.id ~= night.id then
-    saved.raid, saved.standIns = nil, {}
+    saved.raid, saved.standIns, saved.roles = nil, {}, { set = {}, picked = {} }
   end
   saved.night = night
   if not LC.NightText.raid(night, saved.raid) then
@@ -100,4 +103,50 @@ function Night.wanted(members)
   local result = {}
   for i, m in ipairs(members) do result[i] = { index = m.index, group = m.group, want = want[m] } end
   return result
+end
+
+function Night.pickedRole(memberName)
+  return db().roles.picked[LC.Text.key(memberName)]
+end
+
+-- role: nil goes back to the planned one.
+function Night.pickRole(memberName, role)
+  local roles, key = db().roles, LC.Text.key(memberName)
+  roles.picked[key], roles.set[key] = role, nil
+end
+
+function Night.roleSeen(memberName, role)
+  db().roles.set[LC.Text.key(memberName)] = role
+end
+
+-- The role everyone in the group should have and the one they have now, for Roles.next.
+function Night.roles(members)
+  local planned, saved = {}, db().roles
+  for _, pair in ipairs(LC.Compare.match(Night.raid().people, members, db().standIns).here) do
+    planned[pair.member] = LC.Roles.planned(pair.person)
+  end
+  local result = {}
+  for i, m in ipairs(members) do
+    local key = LC.Text.key(m.name)
+    result[i] = {
+      member = m, want = saved.picked[key] or planned[m], planned = planned[m],
+      now = LC.Game.roleOf(m), set = saved.set[key],
+    }
+  end
+  return result
+end
+
+local wasHere = {}
+
+-- The game forgets the role of someone who leaves. If they come back, that is not a change by hand. Only
+-- people seen leaving count, because right after logging in the group can look empty for a moment.
+function Night.watchLeavers()
+  local members = LC.Game.inGroup() and LC.Game.members() or {}
+  if LC.Game.inGroup() and #members == 0 then return end
+  local here = {}
+  for _, m in ipairs(members) do here[LC.Text.key(m.name)] = true end
+  for key in pairs(wasHere) do
+    if not here[key] then db().roles.set[key] = nil end
+  end
+  wasHere = here
 end

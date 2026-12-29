@@ -7,9 +7,11 @@ LC.Window = Window
 local Look = LC.Look
 local WIDTH, HEIGHT, EDGE = 420, 560, 14
 local INSIDE = WIDTH - 2 * EDGE
+-- Four buttons beside each other at the bottom.
+local BUTTON, BUTTON_GAP = 93, 6
 
 local frame, status, notice, canvas, scroll, paste, tabs, raidButtons
-local titleButton, looterButton, inviteButton, sortButton, pasteButton, postButton, count
+local titleButton, looterButton, inviteButton, sortButton, rolesButton, pasteButton, postButton, count
 local showingJobs, choosingRaid = false, false
 
 -- "2027-01-05T23:15:00Z" as local time, because raiders do not think in UTC.
@@ -79,6 +81,8 @@ function Window.refresh()
   pasteButton:SetShown(not onJobs)
   sortButton:SetShown(onRaid)
   sortButton:SetEnabled(not busy)
+  rolesButton:SetShown(onRaid)
+  rolesButton:SetEnabled(not busy)
   inviteButton:SetShown(onRaid)
   postButton:SetShown(onJobs and #LC.Night.jobs() > 0)
   count:SetShown(ready)
@@ -235,11 +239,13 @@ local function build()
   paste.scroll:Hide()
   tabs = { raid = makeTab("Raid", 0, false), jobs = makeTab("Boss jobs", INSIDE / 2, true) }
 
-  pasteButton = Look.button(frame, "Paste night", 110, readPaste)
+  pasteButton = Look.button(frame, "Paste night", BUTTON, readPaste)
   pasteButton:SetPoint("BOTTOMLEFT", EDGE, 13)
-  sortButton = Look.button(frame, "Sort groups", 110, function() LC.Actions.sort(LC.Night.wanted) end)
-  sortButton:SetPoint("BOTTOMRIGHT", -EDGE - 116, 13)
-  inviteButton = Look.button(frame, "Invite", 110, function()
+  sortButton = Look.button(frame, "Sort groups", BUTTON, function() LC.Actions.sort(LC.Night.wanted) end)
+  sortButton:SetPoint("BOTTOMLEFT", EDGE + BUTTON + BUTTON_GAP, 13)
+  rolesButton = Look.button(frame, "Set roles", BUTTON, function() LC.Actions.roles() end)
+  rolesButton:SetPoint("BOTTOMRIGHT", -EDGE - BUTTON - BUTTON_GAP, 13)
+  inviteButton = Look.button(frame, "Invite", BUTTON, function()
     if LC.Actions.busy() then return LC.Actions.stop() end
     LC.Actions.invite(Window.missing or {}, LC.Night.raid().size)
   end, "main")

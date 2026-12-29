@@ -76,6 +76,26 @@ The raid leader presses **Invite**, then **Sort groups**.
 
 ---
 
+### User Story 8 - Set everyone's role (Priority: P2, with Story 3)
+
+The raid leader or an assistant presses **Set roles**, and everyone in the raid who is on the roster gets the tank, healer or damage role the planner has for them (Shep, 2026-12-29).
+
+**Why this priority**: WoW Forever marks people as damage by itself, and addons that show raid frames use the role to find tanks and healers.
+
+**Independent Test**: with one other person, press Set roles, change one role by hand, and press it again.
+
+**Acceptance Scenarios**:
+
+1. **Given** the raid is formed, **When** the leader presses Set roles, **Then** each rostered person gets their planned role, tanks first.
+2. **Given** nobody presses the button, **When** people join, the raid starts or a boss dies, **Then** the addon changes no role.
+3. **Given** a person is in the group, **When** the leader selects them in the window, **Then** the leader can pick Tank, Healer or Damage for them.
+4. **Given** someone's role was changed after the addon set it, by anyone and in any way, **When** the leader presses Set roles again, **Then** that change stays.
+5. **Given** the raid is in combat, **When** the leader presses Set roles, **Then** the addon says it must wait and changes nothing.
+6. **Given** the game refuses a role, **When** the addon is done, **Then** it names the person, so the leader can set it by hand.
+7. **Given** a pug is not on the roster, **When** Set roles is pressed, **Then** their role stays as it is.
+
+---
+
 ### User Story 4 - Hand out loot (Priority: P2)
 
 A boss dies. The loot master opens the body and sees each item with the people in the raid who reserved
@@ -182,6 +202,8 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 - **FR-005**: The addon MUST check that a paste is complete and MUST NOT replace a good night with a broken one.
 - **FR-006**: The addon MUST show missing, extra and misplaced people for the chosen raid.
 - **FR-007**: The addon MUST invite missing people and sort groups only when the leader presses the button, and MUST NOT remove anyone from a raid.
+- **FR-023**: The addon MUST set roles only when the leader or an assistant presses a button, never by itself, and never during a fight.
+- **FR-024**: The leader and assistants MUST be able to pick another role for anyone in the group, and **Set roles** MUST keep every role that was changed since the addon set it.
 
 **Loot**
 

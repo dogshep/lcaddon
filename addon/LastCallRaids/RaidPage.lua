@@ -9,6 +9,8 @@ local GROUP_SIZE = 5
 -- The member on another character that the officer selected first.
 local standInFrom
 local choosingLooter = false
+-- The name of the member whose role is being chosen.
+local choosingRole
 
 -- The short notes on a tile, in more words.
 local LONGER = {
@@ -18,11 +20,18 @@ local LONGER = {
 }
 
 function RaidPage.reset()
-  standInFrom, choosingLooter = nil, false
+  standInFrom, choosingLooter, choosingRole = nil, false, nil
 end
 
 function RaidPage.chooseLooter()
-  standInFrom, choosingLooter = nil, true
+  standInFrom, choosingLooter, choosingRole = nil, true, nil
+end
+
+local function chooseRole(member)
+  return function()
+    standInFrom, choosingRole = nil, member.name
+    LC.Window.refresh()
+  end
 end
 
 local function inviteOne(person)
@@ -60,6 +69,14 @@ local function missingTile(p)
   return tile
 end
 
+local function undoStandIn(name)
+  return function()
+    LC.Night.standIn(name, nil)
+    choosingRole = nil
+    LC.Window.refresh()
+  end
+end
+
 local function hereTile(x, misplaced)
   local tile = { name = x.member.name, class = x.person.class, ground = "plain", tip = { x.member.name } }
   tile.tip[2] = describe(x.person)
@@ -69,13 +86,19 @@ local function hereTile(x, misplaced)
   elseif x.member.online == false then
     tile.note = "offline"
   end
-  if LC.Night.standInFor(x.member.name) then
+  local canSet, standIn = LC.Game.canSetRoles(), LC.Night.standInFor(x.member.name)
+  if standIn then
     tile.note = tile.note or "stand-in"
-    tile.tip[3] = "Here as " .. x.person.name .. ". Click to undo."
-    tile.onClick = function()
-      LC.Night.standIn(x.member.name, nil)
-      LC.Window.refresh()
-    end
+    tile.tip[3] = "Here as " .. x.person.name .. "." .. (canSet and "" or " Click to undo.")
+  end
+  local role = LC.Game.inGroup() and LC.Game.roleOf(x.member)
+  if role == "TANK" or role == "HEALER" then tile.note = tile.note or LC.Roles.names[role]:lower() end
+  if canSet and not standInFrom then
+    tile.tip[#tile.tip + 1] = standIn and "Click to change their role or undo the stand-in."
+      or "Click to change their role."
+    tile.onClick = chooseRole(x.member)
+  elseif standIn then
+    tile.onClick = undoStandIn(x.member.name)
   end
   return tile
 end
@@ -167,9 +190,48 @@ local function drawLooters(canvas, members)
   return (#members + 1) * (ROW + GAP)
 end
 
+local function drawRoles(canvas, member, x)
+  canvas.add({
+    y = 0, header = true, text = ("Which role for %s?"):format(member.name), button = "Cancel",
+    onButton = function()
+      choosingRole = nil
+      LC.Window.refresh()
+    end,
+  })
+  local y = ROW + GAP
+  for _, role in ipairs(LC.Roles.order) do
+    local notes = {}
+    if role == x.now then notes[1] = "now" end
+    if role == x.planned then notes[#notes + 1] = "planned" end
+    canvas.add({
+      y = y, height = ROW, ground = "plain", text = LC.Roles.names[role], note = table.concat(notes, ", "),
+      onClick = function()
+        choosingRole = nil
+        LC.Actions.pickRole(member.name, role ~= x.planned and role or nil)
+      end,
+    })
+    y = y + ROW + GAP
+  end
+  if LC.Night.standInFor(member.name) then
+    canvas.add({
+      y = y + 8, height = ROW, ground = "plain", text = "Undo the stand-in",
+      onClick = undoStandIn(member.name),
+    })
+    y = y + 8 + ROW + GAP
+  end
+  return y
+end
+
 -- Returns how far down it drew.
 function RaidPage.draw(canvas, members, lists, width)
   if choosingLooter and LC.Game.isLeader() then return drawLooters(canvas, members) end
+  if choosingRole and LC.Game.canSetRoles() then
+    for _, x in ipairs(LC.Night.roles(members)) do
+      if x.member.name == choosingRole then return drawRoles(canvas, x.member, x) end
+    end
+  end
+  choosingRole = nil
+  local canSet = LC.Game.canSetRoles() and not standInFrom
   local y = 0
   if standInFrom then
     canvas.add({
@@ -187,6 +249,7 @@ function RaidPage.draw(canvas, members, lists, width)
     return {
       text = m.name, class = m.class,
       note = standInFrom ~= m.name and "click if this is someone missing" or nil,
+      button = canSet and "Role" or nil, onButton = chooseRole(m),
       onClick = function()
         standInFrom = m.name
         LC.Window.refresh()
@@ -194,7 +257,8 @@ function RaidPage.draw(canvas, members, lists, width)
     }
   end)
   y = section(canvas, y, "From the bench", lists.benchHere, function(x)
-    return { text = x.member.name, class = x.person.class, note = describe(x.person) }
+    return { text = x.member.name, class = x.person.class, note = describe(x.person),
+      button = canSet and "Role" or nil, onButton = chooseRole(x.member) }
   end)
   return section(canvas, y, "Bench", lists.bench, function(p)
     local answer = LC.Actions.answers[LC.Text.key(p.name)]

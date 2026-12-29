@@ -11,6 +11,10 @@ local GIVE_UP_AFTER = 75
 local MOVE_AGAIN_AFTER = 2
 local MOVE_TRIES = 3
 local LOOTER_WAIT = 3
+local ROLE_AGAIN_AFTER = 2
+local ROLE_TRIES = 2
+-- If the game refuses this many before it takes any, it will refuse the rest too.
+local ROLE_REFUSALS = 3
 -- Faster than this, the game drops messages.
 local SAY_EVERY = 0.5
 
@@ -228,4 +232,101 @@ function Actions.sort(wanted)
     say("Sorting groups…")
     return 0.25
   end)
+end
+
+-- "Anna, Bo, Cy and 2 more", so a long list still fits in the window.
+local function firstNames(people)
+  local names = {}
+  for i = 1, math.min(3, #people) do names[i] = LC.Text.firstName(people[i].member.name) end
+  local text = table.concat(names, ", ")
+  return #people > 3 and ("%s and %d more"):format(text, #people - 3) or text
+end
+
+local function rolesBlocked()
+  local Game = LC.Game
+  if not Game.inGroup() then return "Roles need a group." end
+  if not Game.canSetRoles() then return "Only the leader or an assistant can set roles." end
+  if Game.inCombat() then return "The game blocks roles during a fight. Try again after it." end
+end
+
+-- Gives everyone their role, one at a time. only: the one member to do it for, or nil for everyone.
+local function setRoles(only)
+  local Game, Night, key = LC.Game, LC.Night, LC.Text.key
+  local set, refused, isRefused = 0, {}, {}
+  local last, tries, since = nil, 0, 0
+
+  local function finish(kept)
+    local parts = {}
+    if set > 0 then parts[1] = set == 1 and "Set 1 role." or ("Set %d roles."):format(set)
+    elseif #refused == 0 and #kept == 0 then
+      parts[1] = only and "They already have that role." or "Everyone already has their role."
+    end
+    if #kept > 0 then parts[#parts + 1] = ("Changed by hand, so left alone: %s."):format(firstNames(kept)) end
+    if #refused > 0 then
+      parts[#parts + 1] = ("The game refused %s. Set that by hand."):format(firstNames(refused))
+    end
+    return Actions.stop(table.concat(parts, " "))
+  end
+
+  loop(function()
+    if Game.inCombat() then return Actions.stop("A fight started. Set the roles again after it.") end
+    local members = Game.members()
+    if not members or not Game.canSetRoles() then
+      return Actions.stop("Setting roles stopped. Try again.")
+    end
+    local people = {}
+    for _, p in ipairs(Night.roles(members)) do
+      local name = key(p.member.name)
+      if p.want and (not only or name == key(only)) then
+        if not p.now then return Actions.stop("The game hides roles right now. Try again later.") end
+        if p.now == p.want then
+          if last == name then set, last = set + 1, nil end
+          Night.roleSeen(name, p.now)
+        end
+        p.refused = isRefused[name]
+        people[#people + 1] = p
+      end
+    end
+    if #people == 0 then return Actions.stop("Nobody on the roster is here yet.") end
+
+    local p, kept = LC.Roles.next(people)
+    if not p then return finish(kept) end
+    local name = key(p.member.name)
+    if name == last then
+      since = since + 0.25
+      if since < ROLE_AGAIN_AFTER then return 0.25 end
+      tries = tries + 1
+      if tries >= ROLE_TRIES then
+        isRefused[name], last = true, nil
+        refused[#refused + 1] = p
+        -- A role someone sets by hand from here on is their choice.
+        if only then Night.pickRole(name, nil) end
+        Night.roleSeen(name, p.now)
+        if set == 0 and #refused >= ROLE_REFUSALS then return finish(kept) end
+        return 0
+      end
+    else
+      last, tries = name, 0
+    end
+    since = 0
+    Game.setRole(p.member, p.want)
+    say("Setting roles…")
+    return 0.25
+  end)
+end
+
+function Actions.roles()
+  if running then return end
+  local problem = rolesBlocked()
+  if problem then return say(problem) end
+  setRoles()
+end
+
+-- Gives one person another role than the planned one, which Set roles then keeps.
+function Actions.pickRole(name, role)
+  if running then return end
+  local problem = rolesBlocked()
+  if problem then return say(problem) end
+  LC.Night.pickRole(name, role)
+  setRoles(name)
 end

@@ -334,6 +334,154 @@ test("lets the leader make someone else the Master Looter", function()
   has(w.LC.Actions.notice, "Only the group leader")
 end)
 
+-- Four people: a damage dealer, a healer, a tank and one more damage dealer, all here. Plus a pug.
+local function roleWorld()
+  local people = { "Anna Tester", "Bo Second", "Cy Third", "Di Fourth" }
+  local w = World.new(people[1])
+  for i = 2, #people do w.join(people[i]) end
+  w.raid = true
+  w.join("Pug One")
+  w.command("")
+  local text = nightOf(people):gsub("Bo Second;Mage;Fire;ranged", "Bo Second;Priest;Holy;healer")
+    :gsub("Cy Third;Mage;Fire;ranged", "Cy Third;Warrior;Protection;tank")
+  w.paste(text)
+  w.pass(1)
+  return w, text
+end
+
+test("sets planned roles, tanks first, only when asked, and leaves pugs alone", function()
+  local w = roleWorld()
+  w.fire("GROUP_ROSTER_UPDATE")
+  w.pass(30)
+  same(#w.roles, 0)
+  w.people[5].role = "HEALER"
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(table.concat(w.roles, ", "), "Cy Third TANK, Bo Second HEALER")
+  same(w.roleOf("Pug One"), "HEALER")
+  has(w.LC.Actions.notice, "Set 2 roles.")
+  has(w.rows(), "Cy: tank")
+  w.button("Set roles"):Click()
+  has(w.LC.Actions.notice, "Everyone already has their role.")
+  same(#w.roles, 2)
+end)
+
+test("keeps roles that someone changed after Set roles", function()
+  local w, text = roleWorld()
+  w.button("Set roles"):Click()
+  w.pass(10)
+  -- Anna already had the planned role when the button was pressed, and that counts as set too.
+  w.people[1].role, w.people[3].role = "TANK", "DAMAGER"
+  w.paste(text)
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(#w.roles, 2)
+  same(w.roleOf("Anna Tester") .. w.roleOf("Cy Third"), "TANKDAMAGER")
+  has(w.LC.Actions.notice, "left alone: Cy, Anna.")
+
+  -- Someone who left and came back lost their role, which nobody chose.
+  w.leave("Cy Third")
+  w.pass(1)
+  w.join("Cy Third")
+  w.pass(1)
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(w.roleOf("Cy Third"), "TANK")
+  same(w.roleOf("Anna Tester"), "TANK")
+  -- A changed plan is followed.
+  w.paste((text:gsub("Di Fourth;Mage;Fire;ranged", "Di Fourth;Priest;Holy;healer")))
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(w.roleOf("Di Fourth"), "HEALER")
+end)
+
+test("lets the leader or an assistant pick a role for one person", function()
+  local w = roleWorld()
+  w.leader, w.assistant = "Bo Second", true
+  w.LC.Window.refresh()
+  w.row("Cy"):Click()
+  has(w.rows(), "Which role for Cy Third?")
+  has(w.rows(), "Tank: planned")
+  has(w.rows(), "Damage: now")
+  w.row("Healer"):Click()
+  w.pass(5)
+  same(table.concat(w.roles, ", "), "Cy Third HEALER")
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(w.roleOf("Cy Third"), "HEALER")
+  -- Picking the planned role goes back to the plan.
+  w.row("Cy"):Click()
+  w.row("Tank"):Click()
+  w.pass(5)
+  same(w.roleOf("Cy Third"), "TANK")
+  same(w.LC.Night.pickedRole("Cy Third"), nil)
+
+  w.button("Role"):Click()
+  w.row("Tank"):Click()
+  w.pass(5)
+  same(w.roleOf("Pug One"), "TANK")
+
+  w.assistant = false
+  w.LC.Window.refresh()
+  same(w.row("Cy").onClick, nil)
+  w.button("Set roles"):Click()
+  has(w.LC.Actions.notice, "Only the leader or an assistant")
+end)
+
+test("sets no roles during a fight, and stops when one starts", function()
+  local w = roleWorld()
+  w.combat = true
+  w.button("Set roles"):Click()
+  has(w.LC.Actions.notice, "blocks roles during a fight")
+  w.LC.Actions.pickRole("Bo Second", "TANK")
+  same(w.LC.Night.pickedRole("Bo Second"), nil)
+  w.combat = false
+  w.pass(30)
+  same(#w.roles, 0)
+  w.button("Set roles"):Click()
+  w.combat = true
+  w.pass(10)
+  same(#w.roles, 1)
+  has(w.LC.Actions.notice, "A fight started")
+end)
+
+test("names the people whose role the game refuses, and goes on with the rest", function()
+  local w = roleWorld()
+  w.refuses["Cy Third"] = true
+  w.button("Set roles"):Click()
+  w.pass(20)
+  same(w.roleOf("Bo Second"), "HEALER")
+  has(w.LC.Actions.notice, "Set 1 role. The game refused Cy.")
+  -- The leader then made somebody else of them by hand.
+  w.people[3].role, w.refuses = "HEALER", {}
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(w.roleOf("Cy Third"), "HEALER")
+  -- A refused pick is forgotten.
+  w.refuses["Di Fourth"] = true
+  w.row("Di"):Click()
+  w.row("Tank"):Click()
+  w.pass(20)
+  has(w.LC.Actions.notice, "The game refused Di.")
+  same(w.LC.Night.pickedRole("Di Fourth"), nil)
+end)
+
+test("sets roles in a party, and for a stand-in, who can still be undone", function()
+  local w = World.new("Alt Name")
+  w.join("Sela Ashwind")
+  w.command("")
+  w.paste(SAMPLE)
+  w.button("Raid 1"):Click()
+  w.row("Alt Name"):Click()
+  w.row("Moro"):Click()
+  w.button("Set roles"):Click()
+  w.pass(10)
+  same(table.concat(w.roles, ", "), "Alt Name TANK, Sela Ashwind HEALER")
+  w.row("Alt"):Click()
+  w.row("Undo the stand-in"):Click()
+  has(w.rows(), "Moro: missing")
+end)
+
 test("shows boss jobs and posts one boss to raid chat", function()
   local w = World.new("Moro Dawnhoof")
   w.command("")

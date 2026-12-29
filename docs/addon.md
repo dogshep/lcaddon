@@ -1,7 +1,7 @@
 # The Last Call Raids addon
 
-The addon shows a raid leader who is missing, invites them, and sorts the groups. It also
-shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
+The addon shows a raid leader who is missing, invites them, sorts the groups and sets everyone's role.
+It also shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
 Loot comes later, so keep using Gargul for that.
 
 ## Install
@@ -27,6 +27,14 @@ Delete that one if you have it.
    can be anyone in the raid, not only the leader. The game starts a new group with Group Loot, so do
    this after inviting. You can also type `/lc ml` and their full name.
 7. Select **Sort groups**. The game does not allow moves during a fight.
+8. Select **Set roles**. Everyone on the roster gets the tank, healer or damage role from the planner,
+   tanks first. The leader and assistants can do this, outside a fight. It never happens by itself.
+
+To give someone another role, select them in the window and pick one. For someone who is not on the roster,
+select **Role** beside their name. **Set roles** keeps what you picked, and every role that somebody
+changed by hand after it was set. To go back, select the person and pick the role marked "planned".
+
+The game's **Main Tank** mark is something else. Addons may not set it, so set it yourself in the game.
 
 If the rosters or reserves change, copy and paste again.
 
@@ -39,6 +47,7 @@ about the note. Select a missing person to invite only them.
 | Yellow, "move to 3" | In the wrong group. **Sort groups** fixes these |
 | Not on the roster | Pugs, or someone on another character. Select them, then the missing person they are |
 | From the bench | Signed up without a spot, and in the group |
+| "tank" or "healer" | In place, with that role in the game |
 | No note | In place, nothing to do |
 | Bench | Signed up without a spot. **Invite** asks one of them |
 
