@@ -32,10 +32,21 @@ export async function everyoneSeen(s: Services): Promise<Map<string, Signup>> {
   return new Map(oldestFirst.flatMap((x) => currentSignups(x.value).map((p) => [p.id, p])));
 }
 
-/** For picking someone who filled in without signing up. */
+/** Nights that say who raided. */
+export const countedNights = (nights: Night[]) =>
+  nights.filter((n) => n.status === 'finished' && !n.lootOnly);
+
+/** For picking someone who is not on a night's signup. */
 export async function knownPeople(s: Services): Promise<KnownPerson[]> {
-  return [...(await everyoneSeen(s)).values()]
-    .map(({ id, name, className, spec }) => ({ id, name, className, spec }))
+  const [everyone, characters] = await Promise.all([
+    everyoneSeen(s),
+    s.store.get<CharacterNames>('characters', 'guild'),
+  ]);
+  return [...everyone.values()]
+    .map(({ id, name, className, spec }) => {
+      const character = characters?.value[id];
+      return { id, name, className, spec, ...(character ? { character } : {}) };
+    })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -74,7 +85,7 @@ export async function attendanceView(
     s.store.list<Night>('night'),
     s.store.get<CharacterNames>('characters', 'guild'),
   ]);
-  const finished = nights.map((n) => n.value).filter((n) => n.status === 'finished');
+  const finished = countedNights(nights.map((n) => n.value));
   const records = await nightRecords(s, finished);
   const types = new Set(finished.flatMap((n) => n.raids.map((r) => r.typeId)));
   const now = s.now().toISOString();

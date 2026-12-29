@@ -33,6 +33,7 @@ import { FinishNight } from '../parts/FinishNight.tsx';
 import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
+import { LootOnly } from '../parts/LootOnly.tsx';
 import { Missing } from '../parts/Missing.tsx';
 import { type FormName, HomeLink, NightHeader, signupLink } from '../parts/NightHeader.tsx';
 import { type ListId, type NightList, NightLists, type TabId } from '../parts/NightLists.tsx';
@@ -115,6 +116,7 @@ export function NightPage({ id }: { id: string }) {
     load(false)
       .then((first) => {
         document.title = first.night.title;
+        if (first.night.lootOnly && officerKey() && !first.loot) setPastingLoot(true);
         const read = first.signupsRefreshedAt;
         if (!read || Date.now() - new Date(read).getTime() > REFRESH_MS) return load(true);
       })
@@ -365,6 +367,19 @@ export function NightPage({ id }: { id: string }) {
     });
     return worked;
   };
+
+  if (night.lootOnly) {
+    return (
+      <LootOnly
+        view={view}
+        now={now}
+        error={error}
+        send={send}
+        pasting={pastingLoot}
+        onPasting={setPastingLoot}
+      />
+    );
+  }
 
   const place = (person: Picked, raid: Raid, index: number) =>
     edit(placePerson(rosters, night.raids, person.id, raid.id, index));

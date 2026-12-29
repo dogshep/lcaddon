@@ -21,7 +21,7 @@ import { writeTab } from './google-tab.ts';
 import {
   type AnchorsRecord,
   currentSignups,
-  getNight,
+  getRaidNight,
   loadSheets,
   NO_ROSTERS,
   NO_SIGNUPS,
@@ -45,7 +45,7 @@ export async function addSignup(s: Job, id: string, body: unknown) {
     body,
   );
   const spec = findSpec(input);
-  const { value: night } = await getNight(s, id);
+  const { value: night } = await getRaidNight(s, id);
   const personId = manualId((await settingsOf(s)).salt, input.name);
   await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
     const everyone = [...r.imported, ...r.manual];
@@ -75,7 +75,7 @@ export async function addSignup(s: Job, id: string, body: unknown) {
 
 /** For a night signed up for elsewhere: everyone who reserved but is not on the list is coming. */
 export async function addReservers(s: Job, id: string) {
-  const { value: night } = await getNight(s, id);
+  const { value: night } = await getRaidNight(s, id);
   if (night.eventId) {
     throw new UserError(400, 'This night has a Raid-Helper signup, so people sign up there');
   }
@@ -132,7 +132,7 @@ const CorrectionShape = z.union([
 
 export async function correctSignup(s: Job, id: string, person: string, body: unknown) {
   const input = check(CorrectionShape, body);
-  const { value: night } = await getNight(s, id);
+  const { value: night } = await getRaidNight(s, id);
   if ('spec' in input) findSpec(input);
   let name = 'someone';
   const record = await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {

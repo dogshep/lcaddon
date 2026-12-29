@@ -5,6 +5,7 @@ import { raidDate } from '../format.ts';
 import { ArmoryLink } from '../parts/ArmoryLink.tsx';
 import { AwardMarks } from '../parts/Loot.tsx';
 import { ItemName } from '../parts/PasteLoot.tsx';
+import { RecordLoot } from '../parts/RecordLoot.tsx';
 import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 
 const PAGE = 100;
@@ -53,8 +54,9 @@ export function LootPage() {
       <ToolsHeader title="Loot" />
       <p className="muted">
         Who won what, newest first.
-        {officerKey() && ' To correct something, open its raid night.'}
+        {officerKey() && ' To correct something, select its raid.'}
       </p>
+      {officerKey() && <RecordLoot />}
       <div className="raid-form">
         <label>
           Winner

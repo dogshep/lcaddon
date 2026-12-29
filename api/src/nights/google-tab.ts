@@ -1,4 +1,4 @@
-import { nightRows } from '@raid/shared';
+import { type Night, nightRows } from '@raid/shared';
 import { z } from 'zod';
 import { hash } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
@@ -142,10 +142,13 @@ export async function writeOnce(
 }
 
 /** Syncs the night's tab with the planner. It writes only if something changed, or with `force`. */
-export const writeTab = (s: Services, id: string, force = false) =>
-  writeOnce(s, id, force, (spreadsheetId, google, written) =>
+export async function writeTab(s: Services, id: string, force = false) {
+  // Its loot is on the Loot tab, and there is nothing else to show.
+  if ((await s.store.get<Night>('night', id))?.value.lootOnly) return;
+  await writeOnce(s, id, force, (spreadsheetId, google, written) =>
     syncTab(s, google, spreadsheetId, id, written),
   );
+}
 
 export async function saveNote(s: Job, id: string, person: string, body: unknown) {
   const { text } = check(z.object({ text: z.string().trim().max(500) }), body);

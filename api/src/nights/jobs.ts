@@ -12,7 +12,7 @@ import { JobsShape, jobListFor } from '../job-lists.ts';
 import type { Job as Request, Services } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update, VersionConflict } from '../storage/store.ts';
-import { getNight, type RostersRecord } from './records.ts';
+import { getRaidNight, type RostersRecord } from './records.ts';
 
 /** A night's jobs, by raid. */
 type JobsRecord = Record<string, SavedJobs>;
@@ -81,7 +81,7 @@ const SaveShape = z.object({
 
 export async function saveJobs(s: Request, id: string, body: unknown) {
   const { raidId, version, jobs, people } = check(SaveShape, body);
-  const { value: night } = await getNight(s, id);
+  const { value: night } = await getRaidNight(s, id);
   const raid = night.raids.find((r) => r.id === raidId);
   if (!raid) throw new UserError(404, 'That raid is no longer part of this night');
   if (night.status === 'finished') throw new UserError(409, 'Reopen the night first');

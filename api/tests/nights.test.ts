@@ -632,6 +632,9 @@ describe('who really raided', () => {
     const doraId = added.signups.at(-1)?.id ?? '';
     const known = await ok<KnownPerson[]>('GET', 'people');
     expect(known.map((p) => p.name)).toEqual(['Aldo', 'Bree', 'Cato', 'Dora']);
+    await ok('PUT', 'characters', { person: doraId, name: 'Dora Quill' });
+    const named = await ok<KnownPerson[]>('GET', 'people');
+    expect(named.map((p) => p.character)).toEqual([undefined, undefined, undefined, 'Dora Quill']);
 
     await newNightOn(7);
     const { id, aldo, bree, r1, r2 } = await locked();

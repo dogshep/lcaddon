@@ -76,6 +76,8 @@ export interface Night {
   raided?: Record<string, string[]>;
   /** The signup was posted, but its softres.it sheet was not made. */
   sheetMissing?: boolean;
+  /** Not a raid night: it only holds the loot of a raid nobody planned. */
+  lootOnly?: true;
 }
 
 /** Ties a character to a raid until the weekly reset. */

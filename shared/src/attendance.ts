@@ -50,7 +50,10 @@ export interface AttendanceView {
 }
 
 /** Someone from an earlier night, who can be picked as a fill-in. */
-export type KnownPerson = Pick<Signup, 'id' | 'name' | 'className' | 'spec'>;
+export interface KnownPerson extends Pick<Signup, 'id' | 'name' | 'className' | 'spec'> {
+  /** Their name in the game, if an officer or their loot told us. */
+  character?: string;
+}
 
 const everyoneOn = (r: NightRecord) => [
   ...r.signups,

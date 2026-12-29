@@ -239,6 +239,17 @@ it, or use **Add an item by hand**. If nothing dropped, select **No loot tonight
 who won what and when. The guild's Google Sheet has the same list on its **Loot** tab, which the
 planner rewrites after every change.
 
+### Loot from a raid nobody planned
+
+For a raid without a signup, such as a pug Onyxia, you don't need a raid night.
+
+1. Open **Loot** and select **Record loot only**.
+2. Pick the raid and the date, then select **Continue**.
+3. Paste the text from **/gl export**, or use **Add an item by hand**.
+
+It doesn't count for attendance and isn't listed with the raid nights. To correct or delete it, select
+its heading on **Loot**. The same raid and date always open the same record.
+
 ## Weekly raids
 
 **Weekly raids**, in the menu at the top, posts the usual signups for you. Pausing stops them,

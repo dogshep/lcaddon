@@ -70,6 +70,13 @@ export async function getNight(s: Services, id: string) {
   return night;
 }
 
+/** For changing what only a raid night has, such as its rosters. */
+export async function getRaidNight(s: Services, id: string) {
+  const night = await getNight(s, id);
+  if (night.value.lootOnly) throw new UserError(409, 'This only holds loot, not a raid night');
+  return night;
+}
+
 /** Officer corrections win over what Raid-Helper says. */
 export function currentSignups(record: SignupsRecord): Signup[] {
   return [...record.imported, ...record.manual].map((signup) => {

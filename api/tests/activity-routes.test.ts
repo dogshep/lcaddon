@@ -62,6 +62,8 @@ it('has an entry for every call that changes something', async () => {
     ],
   });
 
+  await change('POST', 'loot', { typeId: 'onyxias-lair', date: '2027-01-04' });
+
   const raids = [{ typeId: 'hyjal-summit', name: 'Raid 1' }];
   await change('POST', 'nights/post', {
     title: 'Hyjal',
