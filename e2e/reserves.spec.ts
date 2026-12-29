@@ -29,6 +29,8 @@ const totals = async (page: Page) =>
 test('anyone can search and sort the reserves', async ({ page }) => {
   await planNight(page);
   await expect(items(page)).toHaveCount(7);
+  // People, not items.
+  await expect(page.getByRole('tab', { name: /^Reserves/ })).toHaveText('Reserves 26');
   const most = await totals(page);
   expect(most).toEqual([...most].sort((a, b) => b - a));
   await table(page).getByRole('button', { name: 'Number of reserves' }).click();

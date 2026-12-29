@@ -1,5 +1,5 @@
 import { characterKey, type MatchResult } from './matching.ts';
-import type { Raid, Slots } from './types.ts';
+import type { Raid, Sheet, Slots } from './types.ts';
 
 export interface Reserver {
   /** The person's id, or one made from the character when nobody signed up as them. */
@@ -75,6 +75,13 @@ export function reserveRows(night: {
   }
   return [...rows.values()].map(({ people, ...row }) => ({ ...row, total: people.size }));
 }
+
+/**
+ * How many people reserved, counted as softres.it does so the two can be compared. That includes
+ * people who are not coming, whom the table leaves out.
+ */
+export const howManyReserved = (sheets: Pick<Sheet, 'reserves'>[]): number =>
+  new Set(sheets.flatMap((s) => s.reserves.map((r) => characterKey(r.character)))).size;
 
 /** `item`, `total`, `outside` or a raid's id. */
 export interface ReserveSort {

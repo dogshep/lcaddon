@@ -119,8 +119,11 @@ who has no raid yet. It follows the rosters on your screen, also before you save
   raid's name sorts by the reserves in that raid. Select the same one again to turn the order around.
 - **Spread first** marks items from **Loot to spread first** in **Settings**, such as tier pieces.
 
+The number on the **Reserves** button is how many people reserved, the same as on softres.it. It also
+counts people who aren't coming, but the table leaves them out.
+
 While the page is open, it reads softres.it about once a minute, so a change there shows within two
-minutes. People who aren't coming are not counted.
+minutes.
 
 ## After the raid
 
