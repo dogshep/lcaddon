@@ -35,6 +35,10 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T040 Give the window the neon look with tabs and the raid as groups (Shep chose it from three drawings, 2026-12-27)
 - [x] T041 Let `/lc check` keep testing by itself during a raid, for the raid test on 2026-12-29 (`RaidCheck.lua`)
 - [x] T039 Shep puts it on CurseForge once it has worked in the game, then add its project number
+- [ ] T042 [US8] Write tests for planned roles, roles changed by hand, pugs, fights and refusals, then `addon/LastCallRaids/Roles.lua`, and add **Set roles**
+- [ ] T043 [US8] Let the leader or an assistant pick a role for one person in the window, with tests
+- [ ] T044 [P] [US8] Add roles to `docs/addon.md` and the changelog
+- [ ] T045 [US8] Shep tries it with one other person before using it on a raid
 - [ ] T018 An officer does the Release 1 checks, then uses it on a real raid night
 
 ## Phase 4: Loot page (US4, US5) Release 2
