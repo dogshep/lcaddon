@@ -65,8 +65,7 @@ test('an upcoming night is on the home page with its signup and sheet', async ({
     'href',
     'https://raid-helper.xyz/event/900000000000000000',
   );
-  await expect(listed.getByRole('link', { name: 'Reserve loot' })).toHaveAttribute(
-    'href',
-    'https://softres.it/raid/Ab12Cd34',
-  );
+  const reserve = listed.getByRole('link', { name: 'Reserve loot' });
+  await expect(reserve).toHaveAttribute('href', 'https://softres.it/raid/Ab12Cd34');
+  await expect(reserve).toHaveAttribute('target', '_blank');
 });
