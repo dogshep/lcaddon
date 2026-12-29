@@ -82,7 +82,9 @@ export function ReservesTable(props: {
           onClick={() => setChosen({ by, down: on ? !sort.down : by !== 'item' })}
         >
           {text}
-          {on && <span aria-hidden="true">{sort.down ? ' ▼' : ' ▲'}</span>}
+          <span className="arrow" aria-hidden="true">
+            {on ? (sort.down ? '▼' : '▲') : '⇅'}
+          </span>
         </button>
       </th>
     );
@@ -104,13 +106,21 @@ export function ReservesTable(props: {
           </p>
         </div>
       </div>
+      {rows.length > 0 && <p className="sort-by">Sort by</p>}
       {rows.length > 0 && (
         <table>
           <thead>
             <tr>
-              {title('item', 'Item')}
-              {title('total', 'Reserves', 'total')}
-              {columns.map((c) => title(c.by, c.title))}
+              {title('item', 'Item name')}
+              {title('total', 'Number of reserves', 'total')}
+              {split ? (
+                columns.map((c) => title(c.by, c.title))
+              ) : (
+                // Its order would be the same as by number of reserves.
+                <th scope="col" className="no-sort">
+                  Reserved by
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>

@@ -7,6 +7,7 @@ import {
   showPlanning,
   showRaid,
   showRaidOf,
+  showRosters,
   signIn,
 } from './setup.ts';
 
@@ -324,6 +325,27 @@ test('an officer lists an anchor, and nobody else sees it', async ({ page, brows
   await expect(remove).toHaveCount(0);
 });
 
+test('people who are not in a raid are listed by name, down each column', async ({ page }) => {
+  await planNight(page);
+  await expect(page.getByRole('button', { name: 'Split into raids' })).toBeVisible();
+  await showRosters(page);
+  const people = page.getByRole('region', { name: 'Not in a raid' }).getByRole('listitem');
+  await expect(people).toHaveCount(28);
+  const names = await people.locator('.name').allTextContents();
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  const places = await people.evaluateAll((all) =>
+    all.map((x) => ({
+      x: Math.round(x.getBoundingClientRect().x),
+      y: x.getBoundingClientRect().y,
+    })),
+  );
+  for (const [i, place] of places.entries()) {
+    const before = places[i - 1];
+    if (before) expect(place.x > before.x || place.y > before.y).toBe(true);
+    if (before) expect(place.x).toBeGreaterThanOrEqual(before.x);
+  }
+});
+
 test('an officer drags a person out and back', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones move people by tapping');
   // Tall enough that nothing has to scroll in the middle of a drag.
@@ -491,4 +513,40 @@ test('an officer connects a Google Sheet', async ({ page, isMobile }) => {
   await page.goto(night);
   await more.click();
   await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toBeVisible();
+});
+
+test('an officer clears the rosters to start over', async ({ page }) => {
+  await planNight(page);
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('button', { name: 'Clear rosters' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await split(page);
+  const from = await showRaidOf(page, 'Aldo');
+  await raid(page, from).getByRole('button', { name: /^Aldo/ }).click();
+  await page.getByRole('button', { name: 'Take out' }).click();
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  const out = page.getByRole('region', { name: 'Not in a raid' });
+  await expect(out).toContainText('Sitting out');
+
+  // Discarding brings the saved rosters back.
+  await fromMore(page, 'Clear rosters');
+  await expect(raid(page, from)).toContainText('0 of 20');
+  await expect(out.getByRole('listitem')).toHaveCount(28);
+  await expect(out).not.toContainText('Sitting out');
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(raid(page, from)).toContainText('13 of 20');
+
+  await fromMore(page, 'Clear rosters');
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
+  await page.reload();
+  await showRaid(page, from);
+  await expect(raid(page, from)).toContainText('0 of 20');
+
+  // Someone who sat out before is split like everyone else.
+  await split(page);
+  for (const n of [1, 2]) {
+    await showRaid(page, n);
+    await expect(raid(page, n)).toContainText('14 of 20');
+  }
 });

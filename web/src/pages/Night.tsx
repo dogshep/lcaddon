@@ -2,6 +2,7 @@ import {
   armoryLink,
   canRaid,
   characterKey,
+  clearRosters,
   diffRosters,
   fitRosters,
   jobsOf,
@@ -22,7 +23,7 @@ import {
 } from '@raid/shared';
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, api, messageOf, officerKey } from '../api.ts';
-import { ago, plural } from '../format.ts';
+import { ago, byName, plural } from '../format.ts';
 import { useMedia, wideScreen } from '../media.ts';
 import { nightLine, nightNotices } from '../night-line.ts';
 import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
@@ -222,7 +223,7 @@ export function NightPage({ id }: { id: string }) {
       : null;
   const savedAnywhere = (person: Person) =>
     night.raids.map((r) => savedRaid(view.saves, person, r)).find((name) => name) ?? null;
-  const out = signups.filter((p) => canRaid(p) && !placed.has(p.id));
+  const out = byName(signups.filter((p) => canRaid(p) && !placed.has(p.id)));
 
   const shortages =
     view.officer && !finished
@@ -346,6 +347,12 @@ export function NightPage({ id }: { id: string }) {
     // Officers split with the last rosters open to compare them, and a phone shows the new rosters.
     if (placed.size > 0 && wide && side !== 'compare') open('notices');
     else if (!wide) setSideShown(false);
+    setOnRosters(true);
+  }
+
+  function clear() {
+    edit(clearRosters(night.raids), null);
+    if (!wide) setSideShown(false);
     setOnRosters(true);
   }
 
@@ -713,6 +720,7 @@ export function NightPage({ id }: { id: string }) {
         hasRosters={hasRosters}
         comparing={showSide && openSide === 'compare'}
         onSplit={split}
+        onClear={editable && (hasRosters || rosters.benched.length > 0) ? clear : null}
         onStatus={setStatus}
         onPasteLoot={() => {
           setPastingLoot(true);

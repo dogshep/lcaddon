@@ -49,6 +49,8 @@ above them stays where it is.
    pinned, so splitting again leaves them there. After **Split again**, a list on the right shows who
    changed raid, who was added and who came out. On a phone, open it with the notices button. Those
    people are also marked in the raids until you save or discard.
+   To start over, select **More > Clear rosters**. It empties every raid, removes the pins and lets
+   everyone sitting out back into splits. **Discard** brings the saved rosters back until you save.
    If a raid is short a tank or healer, its card links to [who could switch](#backup-tanks-and-healers).
 5. Select **Save rosters**. Saving posts nothing in Discord. **More > Copy link for raiders** gives
    you a link that is safe to share.
@@ -112,8 +114,8 @@ who has no raid yet. It follows the rosters on your screen, also before you save
 
 - **Search:** type part of an item's name under **Find** to see who reserved it, or a person's name to
   see what they reserved.
-- **Sort:** select a column title. **Reserves** puts the most wanted item first, and a raid's name sorts
-  by that raid. Select it again to turn the order around.
+- **Sort by:** select **Item name** for A to Z, or **Number of reserves** for the most wanted first. A
+  raid's name sorts by the reserves in that raid. Select the same one again to turn the order around.
 - **Spread first** marks items from **Loot to spread first** in **Settings**, such as tier pieces.
 
 While the page is open, it reads softres.it about once a minute, so a change there shows within two
