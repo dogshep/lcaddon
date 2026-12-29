@@ -1,0 +1,279 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_SPECS,
+  CONSUME_OF_SPELL,
+  type Consume,
+  checkConsumes,
+  consumesFor,
+  type FoundFight,
+  type FoundLog,
+  type FoundRaider,
+  spellOf,
+  WELL_FED,
+} from '../src/index.ts';
+
+const spells = (...names: Consume[]) => names.map(spellOf);
+const FURY_BEST = spells(
+  'Flask of Natural Aggression',
+  'Elixir of the Mongoose',
+  'Juju Power',
+  'Juju Might',
+  'Elixir of the Phalanx',
+);
+const STONE = 1643;
+
+const raider = (who: number, more: Partial<FoundRaider> = {}): FoundRaider => ({
+  who,
+  spec: 'Fury',
+  pull: [...FURY_BEST, WELL_FED],
+  later: spells('Mighty Rage Potion'),
+  listed: true,
+  weapon: [STONE],
+  ...more,
+});
+const fight = (raiders: FoundRaider[], more: Partial<FoundFight> = {}): FoundFight => ({
+  boss: 'Test Boss',
+  at: 1_000_000,
+  kill: true,
+  typeId: 'hyjal-summit',
+  raiders,
+  ...more,
+});
+/** Aldo is always prepared, so the log is known to record everything. */
+const log = (fights: FoundFight[], more: Partial<FoundLog> = {}) => ({
+  id: 'a',
+  readAt: '',
+  uploading: false,
+  title: 'Raid 1',
+  raiders: ['Aldo', 'Bree', 'Cato'].map((name) => ({ name, className: 'Warrior' })),
+  fights,
+  ...more,
+});
+const check = (
+  fights: FoundFight[],
+  { wipes = false, picked = {}, planned = {}, ...more }: Record<string, unknown> = {},
+) =>
+  checkConsumes(
+    {
+      logs: [log(fights, more)],
+      picked: picked as Record<string, string>,
+      planned: planned as Record<string, string>,
+    },
+    wipes as boolean,
+  );
+const resultOf = (report: ReturnType<typeof check>, name: string, consume: string) =>
+  report.raiders.find((r) => r.name === name)?.fights[0]?.checks.find((c) => c.name === consume);
+/** Bree beside a prepared Aldo. */
+const bree = (more: Partial<FoundRaider>, on: Partial<FoundFight> = {}) =>
+  check([fight([raider(0), raider(1, more)], on)]);
+
+describe('the lists', () => {
+  it('has one for every spec in the planner', () => {
+    for (const { className, spec } of ALL_SPECS) {
+      const list = consumesFor(className, spec);
+      expect([className, spec, list?.elixirs.length]).not.toContain(undefined);
+      expect(list?.elixirs.length).toBeGreaterThan(0);
+      expect(list?.food.length).toBeGreaterThan(0);
+      expect(list?.weapon.length).toBeGreaterThan(0);
+      expect(list?.potion.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('knows a spell for every item on them', () => {
+    for (const { className, spec } of ALL_SPECS) {
+      const list = consumesFor(className, spec);
+      if (!list) continue;
+      const groups = [...list.elixirs, ...list.second, ...list.optional].flatMap((g) => g.any);
+      for (const item of [...list.flask, ...list.weapon, ...list.potion, ...groups]) {
+        expect([item, CONSUME_OF_SPELL.has(spellOf(item))]).toEqual([item, true]);
+      }
+    }
+  });
+});
+
+describe('checking a raid', () => {
+  it('finds nothing to say about someone with everything', () => {
+    const report = check([fight([raider(0)])]);
+    expect(report).toMatchObject({ bosses: 1, required: [], easy: [] });
+    expect(report.raiders[0]?.counts).toEqual({
+      Flask: { had: 1, of: 1 },
+      Food: { had: 1, of: 1 },
+      Elixirs: { had: 1, of: 1 },
+      Weapon: { had: 1, of: 1 },
+      Potion: { had: 1, of: 1 },
+    });
+    // Optional ones only show in the details.
+    expect(resultOf(report, 'Aldo', 'Elixir of Minor Force')).toMatchObject({
+      label: 'optional',
+      result: 'missing',
+    });
+  });
+
+  it('lists what is missing by label, with the number of bosses', () => {
+    const bare = { pull: [], later: [], weapon: [] };
+    const report = check([
+      fight([raider(0), raider(1, bare)]),
+      fight([raider(0), raider(1, bare)], { boss: 'Other Boss', at: 2_000_000 }),
+    ]);
+    expect(report.required.map((g) => g.name)).toEqual([
+      'Flask',
+      'Food',
+      'Agility elixir',
+      'Attack power elixir',
+      'Strength elixir',
+    ]);
+    expect(report.required[0]?.people).toEqual([{ name: 'Bree', className: 'Warrior', bosses: 2 }]);
+    expect(report.easy.map((g) => g.name)).toEqual([
+      'Health elixir',
+      'Potion',
+      'Weapon oil or stone',
+    ]);
+  });
+
+  it('counts a cheaper version and names it', () => {
+    const pull = [WELL_FED, ...spells('Flask of Natural Aggression', 'Elixir of Greater Agility')];
+    expect(resultOf(bree({ pull }), 'Bree', 'Agility elixir')).toMatchObject({
+      result: 'had',
+      had: ['Elixir of Greater Agility'],
+    });
+  });
+
+  it('says a different flask or potion is different, not missing', () => {
+    const report = bree({
+      pull: [...FURY_BEST.slice(1), WELL_FED, spellOf('Flask of Supreme Power')],
+      later: spells('Major Healing Potion'),
+      weapon: [9999],
+    });
+    expect(resultOf(report, 'Bree', 'Flask')?.result).toBe('other');
+    expect(resultOf(report, 'Bree', 'Potion')?.result).toBe('other');
+    expect(resultOf(report, 'Bree', 'Weapon oil or stone')?.result).toBe('other');
+    expect(report).toMatchObject({ required: [], easy: [] });
+  });
+
+  it('says a Natural flask does nothing in Onyxia’s Lair, where Titans counts', () => {
+    const report = bree(
+      { pull: [...FURY_BEST.slice(1), WELL_FED, spellOf('Flask of the Titans')] },
+      { typeId: 'onyxias-lair' },
+    );
+    expect(resultOf(report, 'Aldo', 'Flask')?.result).toBe('useless');
+    expect(resultOf(report, 'Bree', 'Flask')).toMatchObject({
+      result: 'had',
+      wanted: ['Flask of the Titans'],
+    });
+    expect(report.required).toMatchObject([
+      { name: 'Flask that does nothing in that raid', people: [{ name: 'Aldo' }] },
+    ]);
+    expect(report.raiders[0]?.counts.Flask).toEqual({ had: 0, of: 1 });
+  });
+
+  it('counts a buff from after the pull, and says so', () => {
+    const report = bree({ pull: [...FURY_BEST.slice(1), WELL_FED], later: [FURY_BEST[0] ?? 0] });
+    expect(resultOf(report, 'Bree', 'Flask')?.result).toBe('late');
+    expect(report.required).toEqual([]);
+  });
+
+  it('leaves out wipes until asked', () => {
+    const fights = [
+      fight([raider(0)]),
+      fight([raider(0, { pull: [] })], { kill: false, at: 5_000_000 }),
+    ];
+    expect(check(fights).required).toEqual([]);
+    expect(check(fights)).toMatchObject({ bosses: 1, wipes: 1 });
+    expect(check(fights, { wipes: true }).raiders[0]?.counts.Flask).toEqual({ had: 1, of: 2 });
+  });
+
+  it('counts someone only for the bosses they were in', () => {
+    const report = check([
+      fight([raider(0), raider(1)]),
+      fight([raider(0)], { boss: 'Other Boss', at: 2_000_000 }),
+    ]);
+    expect(report.raiders.map((r) => r.counts.Flask?.of)).toEqual([2, 1]);
+  });
+
+  it('counts a boss once when two people logged the same raid', () => {
+    const fights = [fight([raider(0)])];
+    const twice = [log(fights), log(fights, { title: 'Copy' })];
+    const other = log(fights, { raiders: [{ name: 'Dune', className: 'Warrior' }] });
+    const count = (logs: typeof twice) =>
+      checkConsumes({ logs, picked: {}, planned: {} }, false).bosses;
+    expect(count(twice)).toBe(1);
+    expect(count([log(fights), other])).toBe(2);
+  });
+});
+
+describe('what a log can’t tell', () => {
+  it('never calls it missing', () => {
+    // Nobody ate, used a potion or has anything on a weapon, and there is no list of buffs.
+    const silent = { pull: [], later: [], listed: false, weapon: null };
+    const report = check([fight([raider(0, silent)])]);
+    expect(report).toMatchObject({ required: [], easy: [] });
+    expect(Object.values(report.raiders[0]?.counts ?? {})).toEqual([null, null, null, null, null]);
+  });
+
+  it('still trusts a list of buffs when only food, potions and weapons are never there', () => {
+    const report = check([fight([raider(0, { pull: [], later: [], weapon: [] })])]);
+    expect(report.required.map((g) => g.name)).toEqual([
+      'Flask',
+      'Agility elixir',
+      'Attack power elixir',
+      'Strength elixir',
+    ]);
+    expect(report.easy.map((g) => g.name)).toEqual(['Health elixir']);
+  });
+});
+
+describe('whose list to use', () => {
+  const specs = (report: ReturnType<typeof check>) =>
+    report.raiders.map((r) => [r.name, r.spec, r.fights.map((f) => f.spec).join()]);
+
+  it('uses the spec of each boss', () => {
+    const report = check([
+      fight([raider(0)]),
+      fight([raider(0, { spec: 'Protection' })], { at: 2_000_000 }),
+    ]);
+    expect(specs(report)).toEqual([['Aldo', 'Protection', 'Fury,Protection']]);
+  });
+
+  it('asks only for flask and food without a spec', () => {
+    const report = bree({ spec: null, pull: [], later: [], weapon: [] });
+    expect(report.required.map((g) => g.name)).toEqual(['Flask', 'Food']);
+    expect(report.easy).toEqual([]);
+    expect(report.raiders[1]?.counts.Elixirs).toBeNull();
+  });
+
+  it('takes the signup when the log has no spec, and an officer’s choice over both', () => {
+    const fights = [fight([raider(0, { spec: null }), raider(1), raider(2)])];
+    const report = check(fights, {
+      planned: { Aldo: 'Arms', Bree: 'Arms' },
+      picked: { Cato: 'Protection' },
+    });
+    expect(specs(report)).toEqual([
+      ['Aldo', 'Arms', 'Arms'],
+      ['Bree', 'Fury', 'Fury'],
+      ['Cato', 'Protection', 'Protection'],
+    ]);
+  });
+
+  it('believes the signup for specs a log can’t tell apart', () => {
+    const raiders = [
+      { name: 'Smith', className: 'Priest' },
+      { name: 'Paws', className: 'Druid' },
+      { name: 'Leaf', className: 'Druid' },
+      { name: 'Beast', className: 'Hunter' },
+    ];
+    const report = check(
+      [
+        fight(
+          ['Holy', 'Feral', 'Balance', 'BeastMastery'].map((spec, who) => raider(who, { spec })),
+        ),
+      ],
+      { raiders, planned: { Smith: 'Smite', Paws: 'Guardian', Leaf: 'Feral' } },
+    );
+    expect(specs(report).map((x) => x.slice(0, 2))).toEqual([
+      ['Beast', 'Beast Mastery'],
+      ['Leaf', 'Balance'],
+      ['Paws', 'Guardian'],
+      ['Smith', 'Smite'],
+    ]);
+  });
+});

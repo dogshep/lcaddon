@@ -191,6 +191,23 @@ and two raids on one night count once.
 Raid-Helper keeps its own attendance too. It goes by signups, so it doesn't know who you benched here
 or who didn't show up.
 
+## Consumes
+
+**Consumes**, in the menu at the top, shows who was missing a flask, food or other consumes on each boss. Everyone can
+see the results from the home page, but only officers see the report links.
+
+1. Pick the raid night and paste its Warcraft Logs link. For two raids, put each report on its own line.
+   A report must be Public or Unlisted.
+2. Select **Save reports**. If the report was still being uploaded, select **Read again** later.
+
+- **Required:** a flask, food and the spec's main elixirs.
+- **Easy wins:** a weapon oil or stone, the cheap second elixirs, and a potion on each boss.
+- **Optional:** the rest of Wowhead's list. Only the raider's details show it.
+
+Only bosses killed count until you tick **Include wipes**. **Not in log** means the log can't tell, so it
+isn't counted as missing. If the spec is wrong or missing, select the name and pick it. Wowhead lists the
+items, and the labels are our choice. Nothing here changes a split, loot or attendance.
+
 ## Loot
 
 The planner records who won what. It never changes how raids are split.

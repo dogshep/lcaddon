@@ -7,6 +7,7 @@ const PAGES = [
   { href: '/schedule', label: 'Weekly raids' },
   { href: '/loot', label: 'Loot' },
   { href: '/attendance', label: 'Attendance' },
+  { href: '/consumes', label: 'Consumes' },
   { href: '/jobs', label: 'Job lists' },
   { href: '/activity', label: 'Activity' },
   { href: '/settings', label: 'Settings' },

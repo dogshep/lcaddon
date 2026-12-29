@@ -6,6 +6,7 @@ import { UserError } from './errors.ts';
 import { homeView } from './home.ts';
 import * as jobLists from './job-lists.ts';
 import { attendanceView, knownPeople } from './nights/attendance.ts';
+import * as consumes from './nights/consumes.ts';
 import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
@@ -137,6 +138,9 @@ const ROUTES: Route[] = [
     return nights.view(s, id, true);
   }),
   anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null)),
+  officer('PUT', 'nights/{id}/logs', (s, r, [id = '']) => consumes.saveLogs(s, id, r.body)),
+  anyone('GET', 'consumes', (s, r) => consumes.listNights(s, r.who !== null)),
+  anyone('GET', 'consumes/{id}', (s, r, [id = '']) => consumes.view(s, id, r.who !== null)),
   officer('PUT', 'nights/{id}/jobs', async (s, r, [id = '']) => {
     await saveJobs(s, id, r.body);
     return nights.view(s, id, true);

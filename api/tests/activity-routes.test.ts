@@ -1,5 +1,6 @@
 import type { ActivityView, NightView, SettingsView } from '@raid/shared';
 import { expect, it } from 'vitest';
+import { sampleWarcraftLogs } from '../src/dev/sample.ts';
 import { CHANGES, handle } from '../src/router.ts';
 import { csv, EVENT, KEY, SERVER, world } from './samples.ts';
 
@@ -21,6 +22,7 @@ it('has an entry for every call that changes something', async () => {
       text: JSON.stringify({ id: EVENT, channel_id: EVENT, guild_id: SERVER }),
     }),
   };
+  w.services.warcraftLogs = sampleWarcraftLogs;
   const missing = new Set(CHANGES);
   for (const path of NOT_CHANGES) {
     for (const route of CHANGES) if (route.path.test(path)) missing.delete(route);
@@ -123,6 +125,13 @@ it('has an entry for every call that changes something', async () => {
   });
   await change('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided: {} });
   await change('PUT', `nights/${id}/loot`, { version: null, awards: [] });
+  await change('PUT', `nights/${id}/logs`, {
+    version: null,
+    links: ['https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p'],
+    picked: {},
+    again: false,
+    otherDay: true,
+  });
   await change('DELETE', `nights/${id}`);
 
   await change('PUT', 'schedule/raids/weekly', {

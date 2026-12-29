@@ -34,6 +34,16 @@ After that, every change merged to `main` goes online once its checks pass.
 
 Without this key, pasting links still works.
 
+## Let the planner read Warcraft Logs
+
+1. Sign in to Warcraft Logs and open [your API clients](https://www.warcraftlogs.com/api/clients). Select
+   **Create Client**, name it "Last Call raid planner", enter your site's address as the redirect URL, and leave **Public Client** off.
+2. In the Static Web App, open **Environment variables**, add `WARCRAFT_LOGS_ID` with the client ID and
+   `WARCRAFT_LOGS_SECRET` with the client secret, and select **Apply**.
+3. On the planner's **Consumes** page, pick a past night and save its report's link.
+
+Without this key, saved results still show, but no new report can be read.
+
 ## Let the planner post rosters
 
 1. In Discord, open the settings of the forum (or channel) your signups go to, then
