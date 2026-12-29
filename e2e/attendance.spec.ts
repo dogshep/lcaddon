@@ -48,14 +48,14 @@ test('an officer records who was there and sees it under Attendance', async ({ p
   const reason = async (name: string) =>
     (await mark(page, name)).locator('li', { has: page.locator(link) });
   await expect(await reason('Aldo')).toContainText(`Raided in ${other}, filled in`);
+  // The first tab only has people who raided at least once.
+  await page.getByRole('tab', { name: 'By night' }).click();
   await expect(await reason('Bree')).toContainText("On the roster, didn't raid");
   await expect(await reason('Cato')).toContainText("On the roster, didn't raid");
   await expect(await reason('Dune')).toContainText('Raided in');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(wide).toBeLessThanOrEqual(0);
 
-  await page.getByRole('tab', { name: 'By night' }).click();
-  await expect(await reason('Bree')).toContainText("On the roster, didn't raid");
   await page.getByRole('button', { name: 'Absent' }).click();
   await expect(page.getByRole('columnheader', { name: 'Absent' })).toHaveAttribute(
     'aria-sort',
