@@ -194,13 +194,13 @@ export function NightHeader(props: {
         </p>
         <p className="night-links">
           {!finished && night.eventId && (
-            <a href={signupLink(night.eventId)}>
+            <a href={signupLink(night.eventId)} target="_blank" rel="noreferrer">
               Signup<span className="where"> on Raid-Helper</span>
             </a>
           )}
           {!finished &&
             sheetLinks(view).map(({ url, raids }) => (
-              <a key={url} href={url}>
+              <a key={url} href={url} target="_blank" rel="noreferrer">
                 Reserve loot<span className="where"> on softres.it</span>
                 {raids && ` (${raids})`}
               </a>

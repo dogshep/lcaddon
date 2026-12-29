@@ -61,12 +61,10 @@ test('an upcoming night is on the home page with its signup and sheet', async ({
   const night = new URL(page.url()).pathname;
   await page.goto('/');
   const listed = page.getByRole('listitem').filter({ has: page.locator(`a[href="${night}"]`) });
-  await expect(listed.getByRole('link', { name: 'Sign up' })).toHaveAttribute(
-    'href',
-    'https://raid-helper.xyz/event/900000000000000000',
-  );
-  await expect(listed.getByRole('link', { name: 'Reserve loot' })).toHaveAttribute(
-    'href',
-    'https://softres.it/raid/Ab12Cd34',
-  );
+  const signup = listed.getByRole('link', { name: 'Sign up' });
+  await expect(signup).toHaveAttribute('href', 'https://raid-helper.xyz/event/900000000000000000');
+  await expect(signup).toHaveAttribute('target', '_blank');
+  const reserve = listed.getByRole('link', { name: 'Reserve loot' });
+  await expect(reserve).toHaveAttribute('href', 'https://softres.it/raid/Ab12Cd34');
+  await expect(reserve).toHaveAttribute('target', '_blank');
 });

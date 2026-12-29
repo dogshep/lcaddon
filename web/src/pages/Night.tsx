@@ -695,7 +695,11 @@ export function NightPage({ id }: { id: string }) {
           : [
               <>
                 {you?.name} {finished ? 'was not signed up' : 'has not signed up'} for this night.{' '}
-                {!finished && night.eventId && <a href={signupLink(night.eventId)}>Sign up</a>}
+                {!finished && night.eventId && (
+                  <a href={signupLink(night.eventId)} target="_blank" rel="noreferrer">
+                    Sign up
+                  </a>
+                )}
               </>,
               <button key="forget" type="button" onClick={() => remember(false)}>
                 Not you?

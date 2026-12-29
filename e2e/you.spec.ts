@@ -64,10 +64,9 @@ test('a raider who has not signed up is told so, with the signup', async ({
   await raider.evaluate(() => localStorage.setItem('you', '{"id":"x","name":"Zelda"}'));
   await raider.reload();
   await expect(line(raider)).toContainText('Zelda has not signed up for this night.');
-  await expect(line(raider).getByRole('link', { name: 'Sign up' })).toHaveAttribute(
-    'href',
-    /900000000000000000$/,
-  );
+  const signup = line(raider).getByRole('link', { name: 'Sign up' });
+  await expect(signup).toHaveAttribute('href', /900000000000000000$/);
+  await expect(signup).toHaveAttribute('target', '_blank');
   await raider.getByRole('button', { name: 'Not you?' }).click();
   await expect(line(raider)).toContainText('Signups read');
 });

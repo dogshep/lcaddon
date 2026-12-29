@@ -128,7 +128,9 @@ export function PostRosters(props: {
           {post.sheets.map(({ url, raids }) => (
             <Fragment key={url}>
               <br />
-              <a href={url}>Pick or change your soft reserves{raids && ` (${raids})`}</a>
+              <a href={url} target="_blank" rel="noreferrer">
+                Pick or change your soft reserves{raids && ` (${raids})`}
+              </a>
             </Fragment>
           ))}
           <br />
