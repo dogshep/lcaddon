@@ -10,6 +10,7 @@ import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
 import * as loot from './nights/loot.ts';
+import { saveUnlisted, tagsFor } from './nights/missing.ts';
 import * as people from './nights/people.ts';
 import { pasteSheet, refresh, refreshUpcoming } from './nights/refresh.ts';
 import * as rosters from './nights/rosters.ts';
@@ -113,6 +114,11 @@ const ROUTES: Route[] = [
   }),
   officer('PUT', 'nights/{id}/notes/{id}', async (s, r, [id = '', person = '']) => {
     await googleTab.saveNote(s, id, person, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('GET', 'nights/{id}/tags', (s, r, [id = '']) => tagsFor(s, id, r.query ?? {})),
+  officer('PUT', 'nights/{id}/unlisted', async (s, r, [id = '']) => {
+    await saveUnlisted(s, id, r.body);
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/split', (s, r, [id = '']) => rosters.split(s, id, r.body)),

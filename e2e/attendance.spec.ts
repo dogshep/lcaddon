@@ -54,6 +54,8 @@ test('an officer records who was there and sees it under Attendance', async ({ p
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(wide).toBeLessThanOrEqual(0);
 
+  await page.getByRole('tab', { name: 'By night' }).click();
+  await expect(await reason('Bree')).toContainText("On the roster, didn't raid");
   await page.getByRole('button', { name: 'Absent' }).click();
   await expect(page.getByRole('columnheader', { name: 'Absent' })).toHaveAttribute(
     'aria-sort',

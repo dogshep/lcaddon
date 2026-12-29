@@ -32,6 +32,7 @@ import { FinishNight } from '../parts/FinishNight.tsx';
 import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
+import { Missing } from '../parts/Missing.tsx';
 import { type FormName, HomeLink, NightHeader, signupLink } from '../parts/NightHeader.tsx';
 import { type ListId, type NightList, NightLists, type TabId } from '../parts/NightLists.tsx';
 import { Notices, NoticeText } from '../parts/Notices.tsx';
@@ -442,6 +443,19 @@ export function NightPage({ id }: { id: string }) {
             officer
               ? (person, character) =>
                   send('PUT', 'matches', { person, character: characterKey(character) })
+              : undefined
+          }
+          missing={
+            view.officer?.missing
+              ? (without) =>
+                  view.officer?.missing && (
+                    <Missing
+                      night={night}
+                      missing={view.officer.missing}
+                      without={without}
+                      send={send}
+                    />
+                  )
               : undefined
           }
           onAddReservers={

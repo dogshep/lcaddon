@@ -17,6 +17,7 @@ import { postState } from '../setup/roster-message.ts';
 import { earlierNights } from './earlier.ts';
 import type { TabRecord } from './google-tab.ts';
 import { jobsFor } from './jobs.ts';
+import { missingFrom } from './missing.ts';
 import {
   type AnchorsRecord,
   currentSignups,
@@ -151,6 +152,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
           }
         : null,
       discordPost: await postState(s, data),
+      missing: await missingFrom(s, data, nights, characters?.value ?? {}),
       jobLists: jobs.lists,
       jobsBefore: jobs.before,
     },

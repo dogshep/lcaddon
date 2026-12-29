@@ -14,6 +14,7 @@ Each row is one kind of record, as named in `api/src/storage/store.ts`.
 | `sheet` | Each softres.it sheet | Its reserves, refresh time and source (auto or pasted). Several raids and nights can share it |
 | `saves` | Each reset week | Who raided, with class, raid type and raid name. Written when officers confirm who raided |
 | `matches` | The guild | Signup and reserve character pairs, saved the first time an officer makes one |
+| `unlisted` | The guild | People not to list as missing, each with the night it starts from ([019](../019-missing-signups/spec.md)) |
 | `settings` | The guild | Officer link hash, the secret that player codes are made with, important items, pair rules, targets and the Google Sheet's ID |
 
 A person's id is a one-way code made from the Discord user ID, which is never stored. People added by hand get a code made from their name.

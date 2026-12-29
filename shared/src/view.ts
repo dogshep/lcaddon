@@ -4,6 +4,7 @@ import type { GuildLink } from './home.ts';
 import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
 import type { NightLoot } from './loot/loot.ts';
 import type { Matches } from './matching.ts';
+import type { MissingView } from './regulars.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
 
 export interface Flag {
@@ -59,6 +60,8 @@ export interface NightView {
     /** The guild's Google Sheet, or null while it is not set up. */
     google: { link: string; writtenAt: string | null; error: string | null } | null;
     discordPost: RosterPostState;
+    /** Who usually raids and has not answered, or null once the night is finished. */
+    missing: MissingView | null;
     /** The usual jobs of each raid tonight whose jobs are on, by raid. */
     jobLists: Record<string, Job[]>;
     /** Who had each job in the same raid's last night, by raid. */
