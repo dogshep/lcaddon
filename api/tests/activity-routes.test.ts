@@ -125,13 +125,17 @@ it('has an entry for every call that changes something', async () => {
   });
   await change('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided: {} });
   await change('PUT', `nights/${id}/loot`, { version: null, awards: [] });
-  await change('PUT', `nights/${id}/logs`, {
+  await change('PUT', `consumes/${id}`, {
     version: null,
     links: ['https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p'],
     picked: {},
     again: false,
     otherDay: true,
   });
+  const own = await change('POST', 'consumes', {
+    link: 'https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p',
+  });
+  await change('DELETE', `consumes/${own.id}`);
   await change('DELETE', `nights/${id}`);
 
   await change('PUT', 'schedule/raids/weekly', {

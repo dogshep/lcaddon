@@ -55,17 +55,20 @@ export interface ConsumeNight {
   /** Specs from the signups, for people whose in-game name is known. */
   planned: Record<string, string>;
   /** Null for everyone else, because a report's link and the night's page are the officers'. */
-  officer: { nightId: string; version: string | null; links: string[] } | null;
+  officer: { version: string | null; links: string[] } | null;
+  /** The report was saved without a raid night. */
+  own: boolean;
 }
 
 export interface ConsumeNights {
-  nights: { id: string; title: string; startTime: string; reports: number }[];
+  nights: { id: string; title: string; startTime: string; reports: number; own: boolean }[];
   /** False while the site has no Warcraft Logs key. */
   ready: boolean;
 }
 
 /** A report from another evening is only saved after an officer says it is right. */
-export type SavedLogs = { otherDay: { title: string; at: string }[] } | { night: ConsumeNight };
+export type SavedLogs =
+  { otherDay: { title: string; at: string; link: string }[] } | { night: ConsumeNight };
 
 export type ConsumeLabel = 'required' | 'easy' | 'optional';
 /**

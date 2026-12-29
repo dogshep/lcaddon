@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, messageOf, officerKey } from '../api.ts';
 import { ago, plural, raidDate } from '../format.ts';
 import { ConsumeLinks, type LogChange } from '../parts/ConsumeLinks.tsx';
+import { OtherReport, OwnReport } from '../parts/ConsumeOwn.tsx';
 import { ConsumeGaps, ConsumeTable } from '../parts/ConsumeResults.tsx';
 import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 
@@ -19,15 +20,19 @@ export function ConsumesPage() {
   const [wipes, setWipes] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    api<ConsumeNights>('GET', 'consumes').then(
-      (found) => {
-        setList(found);
-        setId(firstNight(found));
-      },
-      (problem) => setError(messageOf(problem)),
-    );
+  /** Without a night to show, the one worth seeing first. */
+  const load = useCallback(async (show?: string) => {
+    try {
+      const found = await api<ConsumeNights>('GET', 'consumes');
+      setList(found);
+      setId(show ?? firstNight(found));
+    } catch (problem) {
+      setError(messageOf(problem));
+    }
   }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     if (!id) return;
@@ -48,7 +53,7 @@ export function ConsumesPage() {
       if (!night?.officer) return null;
       setError('');
       try {
-        const saved = await api<SavedLogs>('PUT', `nights/${night.officer.nightId}/logs`, {
+        const saved = await api<SavedLogs>('PUT', `consumes/${night.id}`, {
           version: night.officer.version,
           links: night.officer.links,
           picked: night.picked,
@@ -66,6 +71,35 @@ export function ConsumesPage() {
     [night],
   );
 
+  /** Saves each report without a raid night, and shows the last one. */
+  const saveOwn = useCallback(
+    async (links: string[]): Promise<boolean> => {
+      setError('');
+      try {
+        let show: string | undefined;
+        for (const link of links) show = (await api<ConsumeNight>('POST', 'consumes', { link })).id;
+        await load(show);
+        return true;
+      } catch (problem) {
+        setError(messageOf(problem));
+        return false;
+      }
+    },
+    [load],
+  );
+
+  const removeOwn = async () => {
+    if (!night) return;
+    setError('');
+    try {
+      await api('DELETE', `consumes/${night.id}`);
+      setNight(null);
+      await load();
+    } catch (problem) {
+      setError(messageOf(problem));
+    }
+  };
+
   const report = night && night.logs.length > 0 ? checkConsumes(night, wipes) : null;
   const read = night?.logs.map((log) => log.readAt).sort()[0];
   return (
@@ -77,7 +111,7 @@ export function ConsumesPage() {
       {list && list.nights.length > 0 && (
         <div className="raid-form">
           <label>
-            Raid night
+            Raid
             <select value={id} onChange={(e) => setId(e.target.value)}>
               {list.nights.map((n) => (
                 <option key={n.id} value={n.id}>
@@ -102,9 +136,19 @@ export function ConsumesPage() {
             : 'No results yet. They show here after an officer adds a raid’s Warcraft Logs report.'}
         </p>
       )}
-      {night?.officer && (
-        <ConsumeLinks key={night.id} night={night} ready={list?.ready ?? true} onSave={save} />
-      )}
+      {officerKey() && list && <OtherReport onSave={saveOwn} />}
+      {night?.officer &&
+        (night.own ? (
+          <OwnReport key={night.id} night={night} onSave={save} onRemove={removeOwn} />
+        ) : (
+          <ConsumeLinks
+            key={night.id}
+            night={night}
+            ready={list?.ready ?? true}
+            onSave={save}
+            onOwn={saveOwn}
+          />
+        ))}
       {error && (
         <p className="problem" role="alert">
           {error}

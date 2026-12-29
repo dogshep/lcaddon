@@ -23,10 +23,12 @@ const MAX_REPORTS = 4;
 /** A raid can start late and end after midnight. */
 const SAME_EVENING_MS = 14 * 3_600_000;
 
-/** A night's reports. What was found in each one is a record of its own, because it is long. */
+/** The reports of a night, or one report on its own. What was found in each one is a record of its own, because it is long. */
 interface LogsRecord {
   /** Raiders open the results by this, so they never get the link to the night's page. */
   openId: string;
+  /** The report's own name and date, when no raid night has it. */
+  own?: { title: string; startTime: string };
   reports: { id: string; code: string; title: string; readAt: string; uploading: boolean }[];
   picked: Record<string, string>;
 }
@@ -41,16 +43,29 @@ export async function listNights(s: Services, officer: boolean): Promise<Consume
   ]);
   const logsOf = new Map(logs.map((x) => [x.id, x.value]));
   return {
-    nights: nights
-      .flatMap(({ id, value: { title, startTime } }) => {
-        const saved = logsOf.get(id);
+    nights: [
+      ...nights.map(({ id, value: { title, startTime } }) => ({
+        id,
+        title,
+        startTime,
+        own: false,
+      })),
+      ...logs.flatMap(({ id, value: { own } }) => (own ? [{ id, ...own, own: true }] : [])),
+    ]
+      .flatMap((night) => {
+        const saved = logsOf.get(night.id);
         const reports = saved?.reports.length ?? 0;
-        if (officer) return [{ id, title, startTime, reports }];
-        return saved && reports > 0 ? [{ id: saved.openId, title, startTime, reports }] : [];
+        if (officer) return [{ ...night, reports }];
+        return saved && reports > 0 ? [{ ...night, id: saved.openId, reports }] : [];
       })
       .sort((a, b) => b.startTime.localeCompare(a.startTime)),
     ready: s.warcraftLogs !== null,
   };
+}
+
+/** The night these results belong to, or null for a report on its own. */
+async function nightOf(s: Services, id: string, saved: LogsRecord | undefined) {
+  return saved?.own ? null : (await getNight(s, id)).value;
 }
 
 /** Officers open a night by its own id, and everyone else by the one its results have. */
@@ -61,11 +76,10 @@ export async function view(s: Services, id: string, officer: boolean): Promise<C
         (x) => x.value.openId === id && x.value.reports.length > 0,
       )?.id;
   if (!nightId) throw new UserError(404, 'There are no results at this link');
-  const [{ value: night }, saved, planned] = await Promise.all([
-    getNight(s, nightId),
-    s.store.get<LogsRecord>('logs', nightId),
-    plannedSpecs(s, nightId),
-  ]);
+  const saved = await s.store.get<LogsRecord>('logs', nightId);
+  const night = await nightOf(s, nightId, saved?.value);
+  const { title, startTime } = (saved?.value.own ?? night) as Pick<Night, 'title' | 'startTime'>;
+  const planned = night ? await plannedSpecs(s, nightId) : {};
   const reports = saved?.value.reports ?? [];
   const found = await Promise.all(reports.map((r) => s.store.get<FoundLog>('found', r.id)));
   const logs = reports.flatMap(({ id: report, readAt, uploading }, i) => {
@@ -75,15 +89,15 @@ export async function view(s: Services, id: string, officer: boolean): Promise<C
   const inLogs = new Set(logs.flatMap((log) => log.raiders.map((r) => r.name)));
   return {
     id,
-    title: night.title,
-    startTime: night.startTime,
+    title,
+    startTime,
+    own: night === null,
     logs,
     picked: saved?.value.picked ?? {},
     // Only for names in the log, so nobody else's in-game name is given away.
     planned: Object.fromEntries(Object.entries(planned).filter(([name]) => inLogs.has(name))),
     officer: officer
       ? {
-          nightId,
           version: saved?.version ?? null,
           links: reports.map((r) => reportLink(r.code)),
         }
@@ -117,41 +131,72 @@ const LogsShape = z.object({
   otherDay: z.boolean(),
 });
 
+function codeIn(link: string): string {
+  const code = reportCode(link);
+  if (code) return code;
+  throw new UserError(
+    400,
+    'Paste the link of a Warcraft Logs report, such as https://forever.warcraftlogs.com/reports/…',
+  );
+}
+
+function readNow(s: Services, code: string): Promise<ReadReport> {
+  if (s.warcraftLogs) return readReport(s.warcraftLogs, code, s.now);
+  throw new UserError(409, 'Save a Warcraft Logs key in Azure first. The setup guide says how');
+}
+
+/** Saves what was found first, so nothing ever points at something that isn't there. */
+async function keep(s: Services, code: string, { log, uploading }: ReadReport) {
+  const report = { id: newId(), code, title: log.title, readAt: s.now().toISOString(), uploading };
+  await s.store.put<FoundLog>('found', report.id, log, null);
+  return report;
+}
+
+/** Saves a report that belongs to no raid night here. One that is already saved is only opened. */
+export async function saveOwn(s: Job, body: unknown): Promise<ConsumeNight> {
+  const code = codeIn(check(z.object({ link: z.string().trim().max(300) }), body).link);
+  const saved = (await s.store.list<LogsRecord>('logs')).find(
+    ({ value }) => value.own && value.reports.some((r) => r.code === code),
+  );
+  if (saved) return view(s, saved.id, true);
+  const read = await readNow(s, code);
+  const own = { title: read.log.title, startTime: read.start };
+  const reports = [await keep(s, code, read)];
+  const id = newId();
+  await s.store.put<LogsRecord>('logs', id, { openId: newId(), own, reports, picked: {} }, null);
+  s.did(`saved the consumes of ${own.title} on their own`);
+  return view(s, id, true);
+}
+
+export async function removeOwn(s: Job, id: string) {
+  const own = (await s.store.get<LogsRecord>('logs', id))?.value.own;
+  if (!own) throw new UserError(404, 'Those results are already gone');
+  await removeLogs(s, id);
+  s.did(`removed the consumes of ${own.title}`);
+}
+
 /** Saves which reports belong to a night, and reads those it doesn't have yet. */
 export async function saveLogs(s: Job, id: string, body: unknown): Promise<SavedLogs> {
   const input = check(LogsShape, body);
-  const { value: night } = await getNight(s, id);
   const current = await s.store.get<LogsRecord>('logs', id);
+  const night = await nightOf(s, id, current?.value);
   if ((current?.version ?? null) !== input.version) throw new VersionConflict();
   const before = current?.value ?? { openId: newId(), reports: [], picked: {} };
 
+  // A report on its own stays the same report. Another one is saved beside it.
   const codes = new Set(
-    input.links.filter(Boolean).map((link) => {
-      const code = reportCode(link);
-      if (code) return code;
-      throw new UserError(
-        400,
-        'Paste the link of a Warcraft Logs report, such as https://forever.warcraftlogs.com/reports/…',
-      );
-    }),
+    night ? input.links.filter(Boolean).map(codeIn) : before.reports.map((r) => r.code),
   );
   const known = new Map(before.reports.map((r) => [r.code, r]));
   const wanted = [...codes].filter((code) => input.again || !known.has(code));
-  const call = s.warcraftLogs;
-  if (wanted.length > 0 && !call) {
-    throw new UserError(409, 'Save a Warcraft Logs key in Azure first. The setup guide says how');
-  }
-  const read = new Map<string, ReadReport>();
-  if (call) {
-    const found = await Promise.all(wanted.map((code) => readReport(call, code, s.now)));
-    for (const [i, code] of wanted.entries()) read.set(code, found[i] as ReadReport);
-  }
+  const found = await Promise.all(wanted.map((code) => readNow(s, code)));
+  const read = new Map(wanted.map((code, i) => [code, found[i] as ReadReport]));
 
-  const start = new Date(night.startTime).getTime();
+  const start = night ? new Date(night.startTime).getTime() : 0;
   const elsewhere = [...read]
-    .filter(([code]) => !known.has(code))
+    .filter(([code]) => night && !known.has(code))
     .filter(([, r]) => Math.abs(new Date(r.start).getTime() - start) > SAME_EVENING_MS)
-    .map(([, r]) => ({ title: r.log.title, at: r.start }));
+    .map(([code, r]) => ({ title: r.log.title, at: r.start, link: reportLink(code) }));
   if (elsewhere.length > 0 && !input.otherDay) return { otherDay: elsewhere };
 
   const reports: LogsRecord['reports'] = [];
@@ -162,17 +207,7 @@ export async function saveLogs(s: Job, id: string, body: unknown): Promise<Saved
       if (old) reports.push(old);
       continue;
     }
-    const { log, uploading } = fresh;
-    const report = {
-      id: newId(),
-      code,
-      title: log.title,
-      readAt: s.now().toISOString(),
-      uploading,
-    };
-    // Saved first, so the night never points at something that isn't there.
-    await s.store.put<FoundLog>('found', report.id, log, null);
-    reports.push(report);
+    reports.push(await keep(s, code, fresh));
   }
   const raiders = await classesIn(s, reports, read);
   const picked = Object.fromEntries(
@@ -210,7 +245,10 @@ export async function saveLogs(s: Job, id: string, body: unknown): Promise<Saved
       .filter((name) => !picked[name])
       .map((name) => `let the log decide the spec of ${name} for consumes`),
   ].filter(Boolean);
-  if (changes.length > 0) s.did(changes.join('; '), night);
+  if (changes.length > 0) {
+    const about = before.own ? ` in the consumes of ${before.own.title}` : '';
+    s.did(`${changes.join('; ')}${about}`, night ?? undefined);
+  }
   return { night: await view(s, id, true) };
 }
 

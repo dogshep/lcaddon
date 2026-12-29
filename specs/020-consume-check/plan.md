@@ -45,8 +45,12 @@ One key serves every officer, and raiders and officers never see it.
 3. **Reading a report**: `api/src/imports/warcraft-logs.ts` asks for the fights with their players and specs, then for three kinds of events, limited to the spells on the lists: what each player had at the pull, buffs that came and went, and casts such as potions. Replies come in pages and are followed to the end.
 4. **Had it at the pull**: the log's own list of buffs at the pull decides. Where a log has no such list, a buff that ends during the fight without starting in it was there before. If neither can tell, the result is "Not in this log".
 5. **Weapon oils and stones**: these are not buffs, so they are only known if the log records the weapon's temporary enchant. T001 finds out. If it doesn't, the column says "Not in this log" for everyone and is left out of the lists at the top.
-6. **The calls**: `GET consumes` lists nights and `GET consumes/{id}` returns one night's results, both for anyone. Raiders open a night's results by a separate ID, so they never get the link to its page. `PUT nights/{id}/logs` saves the links and reads them, and is for officers. Only report codes from `warcraftlogs.com` links are accepted, and the server builds the address itself.
+6. **The calls**: `GET consumes` lists nights and `GET consumes/{id}` returns one night's results, both for anyone. Raiders open a night's results by a separate ID, so they never get the link to its page. `PUT consumes/{id}` saves the links and reads them, and is for officers. Only report codes from `warcraftlogs.com` links are accepted, and the server builds the address itself.
 7. **The page**: `web/src/pages/Consumes.tsx`. What stands out comes first, then the table on a computer. A phone shows a list of raiders that open.
+
+### Reports on their own
+
+Approved with User Story 4. The `logs` record gets the report's own name and date when no raid night has it, and its own ID. `POST consumes` saves one, `PUT consumes/{id}` changes it or a raid night's reports, and `DELETE consumes/{id}` removes it, all for officers. The two calls to look stay as they are. It uses the spec the log gives, because there are no signups.
 
 ## Project Structure
 

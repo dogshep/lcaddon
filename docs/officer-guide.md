@@ -200,6 +200,10 @@ see the results from the home page, but only officers see the report links.
    A report must be Public or Unlisted.
 2. Select **Save reports**. If the report was still being uploaded, select **Read again** later.
 
+For a raid without a raid night here, such as an older one, select **Check another report**. It is saved
+under the report's own name and date, in the same list. **Remove** takes it off again. If you paste a report from
+another day on a raid night, the page offers to save it on its own.
+
 - **Required:** a flask, food and the spec's main elixirs.
 - **Easy wins:** a weapon oil or stone, the cheap second elixirs, and a potion on each boss.
 - **Optional:** the rest of Wowhead's list. Only the raider's details show it.
