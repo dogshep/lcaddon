@@ -18,7 +18,7 @@ async function call(method: string, path: string, body?: unknown, key: string | 
 }
 const night = async () => (await call('GET', `consumes/${id}`)).body as ConsumeNight;
 const save = async (links: string[], more: object = {}) =>
-  call('PUT', `nights/${id}/logs`, {
+  call('PUT', `consumes/${id}`, {
     version: (await night()).officer?.version ?? null,
     links,
     picked: {},
@@ -73,7 +73,7 @@ it('reads a report, and everyone can see the results without the links', async (
 });
 
 it('lets only officers save links', async () => {
-  const reply = await call('PUT', `nights/${id}/logs`, {}, null);
+  const reply = await call('PUT', `consumes/${id}`, {}, null);
   expect(reply.status).toBe(401);
   expect((await forRaiders()).nights).toEqual([]);
 });
@@ -119,7 +119,7 @@ it('asks before it saves a report from another day', async () => {
     return { ...reply, text: reply.text.replace(/"startTime":1\d{12}/, `"startTime":${+later}`) };
   };
   expect((await save([LINK])).body).toEqual({
-    otherDay: [{ title: 'Hyjal Summit (made-up report)', at: later.toISOString() }],
+    otherDay: [{ title: 'Hyjal Summit (made-up report)', at: later.toISOString(), link: LINK }],
   });
   expect((await night()).logs).toEqual([]);
   expect((await saved([LINK], { otherDay: true })).logs).toHaveLength(1);
@@ -148,4 +148,58 @@ it('knows the signup’s spec by the in-game name', async () => {
     return { ...reply, text: reply.text.replaceAll('"Aldo"', '"Aldo Tankard"') };
   };
   expect((await saved([LINK])).planned).toEqual({ 'Aldo Tankard': 'Protection' });
+});
+
+it('saves a report on its own, for everyone, without touching the raid nights', async () => {
+  const nights = await w.services.store.list('night');
+  const own = (await call('POST', 'consumes', { link: LINK })).body as ConsumeNight;
+  expect(own).toMatchObject({
+    title: 'Hyjal Summit (made-up report)',
+    startTime: '2027-01-06T01:00:00.000Z',
+    own: true,
+  });
+  expect(await newest()).toBe('saved the consumes of Hyjal Summit (made-up report) on their own');
+  expect(await w.services.store.list('night')).toEqual(nights);
+  expect((await night()).logs).toEqual([]);
+
+  const open = (await forRaiders()).nights;
+  expect(open).toMatchObject([{ title: own.title, own: true, reports: 1 }]);
+  const seen = await call('GET', `consumes/${open[0]?.id}`, undefined, null);
+  expect(seen.body).toMatchObject({ officer: null, logs: [{ title: own.title }] });
+  expect(JSON.stringify([open, seen.body])).not.toContain('aB3dE5gH7jK9mN1p');
+  expect(JSON.stringify([open, seen.body])).not.toContain(own.id);
+});
+
+it('opens a report that is already saved on its own', async () => {
+  const first = (await call('POST', 'consumes', { link: LINK })).body as ConsumeNight;
+  const again = (await call('POST', 'consumes', { link: `${LINK}?fight=2` })).body as ConsumeNight;
+  expect(again.id).toBe(first.id);
+  expect(await w.services.store.list('found')).toHaveLength(1);
+});
+
+it('reads a report on its own again, keeps its specs, and removes it', async () => {
+  const own = (await call('POST', 'consumes', { link: LINK })).body as ConsumeNight;
+  const change = {
+    version: own.officer?.version,
+    links: [OTHER],
+    picked: { Mona: 'Arms' },
+    again: true,
+    otherDay: false,
+  };
+  const reply = await call('PUT', `consumes/${own.id}`, change);
+  expect(reply.body.night).toMatchObject({ officer: { links: [LINK] }, picked: { Mona: 'Arms' } });
+  expect(await newest()).toContain('in the consumes of Hyjal Summit (made-up report)');
+  expect((await call('PUT', `consumes/${own.id}`, change)).status).toBe(409);
+
+  for (const method of ['POST', 'PUT', 'DELETE']) {
+    const path = method === 'POST' ? 'consumes' : `consumes/${own.id}`;
+    expect((await call(method, path, change, null)).status).toBe(401);
+  }
+  // A night is only removed on its own page.
+  await saved([LINK]);
+  expect((await call('DELETE', `consumes/${id}`)).status).toBe(404);
+  expect((await night()).logs).toHaveLength(1);
+  expect((await call('DELETE', `consumes/${own.id}`)).status).toBe(200);
+  expect((await forRaiders()).nights).toHaveLength(1);
+  expect(await w.services.store.list('found')).toHaveLength(1);
 });

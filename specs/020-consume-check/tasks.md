@@ -39,10 +39,10 @@ Checked on 2026-12-29 on the live page, with one real report of 17 pulls. Every 
 
 ## Phase 7: Reports on their own (US4)
 
-Waiting for Shep's approval.
+Approved by Shep on 2026-12-29.
 
-- [ ] T012 [US4] Write tests for saving, reading again, picking specs, removing, saving twice, the activity log, and what raiders can and can't get. Then build it in `api/src/nights/consumes.ts` and its calls
-- [ ] T013 [US4] Add **Check another report** and **Save it on its own** to the page, with a browser test on a computer and a phone, and update the officer guide
+- [x] T012 [US4] Write tests for saving, reading again, picking specs, removing, saving twice, the activity log, and what raiders can and can't get. Then build it in `api/src/nights/consumes.ts` and its calls
+- [x] T013 [US4] Add **Check another report** and **Save it on its own** to the page, with a browser test on a computer and a phone, and update the officer guide
 
 ## Order
 

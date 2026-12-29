@@ -50,7 +50,7 @@ When Warcraft Logs is down or has no key, an officer picks the combat log file f
 
 ### User Story 4 - Check a raid that isn't in the planner (Priority: P1)
 
-*Asked for by Shep on 2026-12-29. Waiting for approval.*
+*Asked for and approved by Shep on 2026-12-29.*
 
 An officer checks the report of a raid with no raid night here, such as an older one, and it stays saved on its own.
 

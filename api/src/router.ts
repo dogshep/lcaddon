@@ -138,7 +138,9 @@ const ROUTES: Route[] = [
     return nights.view(s, id, true);
   }),
   anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null)),
-  officer('PUT', 'nights/{id}/logs', (s, r, [id = '']) => consumes.saveLogs(s, id, r.body)),
+  officer('PUT', 'consumes/{id}', (s, r, [id = '']) => consumes.saveLogs(s, id, r.body)),
+  officer('POST', 'consumes', (s, r) => consumes.saveOwn(s, r.body)),
+  officer('DELETE', 'consumes/{id}', (s, _r, [id = '']) => consumes.removeOwn(s, id)),
   anyone('GET', 'consumes', (s, r) => consumes.listNights(s, r.who !== null)),
   anyone('GET', 'consumes/{id}', (s, r, [id = '']) => consumes.view(s, id, r.who !== null)),
   officer('PUT', 'nights/{id}/jobs', async (s, r, [id = '']) => {

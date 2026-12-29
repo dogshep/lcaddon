@@ -14,13 +14,19 @@ export function ConsumeLinks(props: {
   night: ConsumeNight;
   ready: boolean;
   onSave: (change: LogChange) => Promise<SavedLogs | null>;
+  /** Saves reports without this night. */
+  onOwn: (links: string[]) => Promise<boolean>;
 }) {
-  const { night, ready, onSave } = props;
+  const { night, ready, onSave, onOwn } = props;
   const saved = night.officer?.links ?? [];
   const [text, setText] = useState(saved.join('\n'));
   const [open, setOpen] = useState(saved.length === 0);
   const [busy, setBusy] = useState(false);
-  const [ask, setAsk] = useState<{ change: LogChange; reports: string } | null>(null);
+  const [ask, setAsk] = useState<{
+    change: LogChange;
+    reports: string;
+    others: string[];
+  } | null>(null);
 
   const save = async (change: LogChange) => {
     setBusy(true);
@@ -30,12 +36,20 @@ export function ConsumeLinks(props: {
     if (!reply) return;
     if ('otherDay' in reply) {
       const reports = reply.otherDay.map((r) => `${r.title}, ${raidDate(r.at)}`).join('; ');
-      setAsk({ change, reports });
+      setAsk({ change, reports, others: reply.otherDay.map((r) => r.link) });
       return;
     }
     const links = reply.night.officer?.links ?? [];
     setText(links.join('\n'));
     setOpen(links.length === 0);
+  };
+  /** What does belong to this night is still saved on it. */
+  const saveOwn = async (others: string[], all: string[]) => {
+    const codes = others.map((link) => link.split('/').at(-1) ?? link);
+    const rest = all.filter((link) => !codes.some((code) => link.includes(code)));
+    setBusy(true);
+    if (rest.join() === saved.join() || (await onSave({ links: rest }))) await onOwn(others);
+    setBusy(false);
   };
   const links = text.split('\n').flatMap((x) => x.trim() || []);
 
@@ -73,13 +87,23 @@ export function ConsumeLinks(props: {
         {ask && (
           <div role="alert">
             <p className="warn">This isn’t from the evening of this raid: {ask.reports}.</p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => save({ ...ask.change, otherDay: true })}
-            >
-              Save it anyway
-            </button>
+            <div className="row">
+              <button
+                type="button"
+                className="start"
+                disabled={busy}
+                onClick={() => saveOwn(ask.others, ask.change.links ?? [])}
+              >
+                Save it on its own
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => save({ ...ask.change, otherDay: true })}
+              >
+                Save it on this night anyway
+              </button>
+            </div>
           </div>
         )}
         <div className="row">
