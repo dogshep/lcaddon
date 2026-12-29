@@ -39,7 +39,8 @@ above them stays where it is.
    softres.it link, and give the title and the first raid's start time under **More options**. On the night's page, open
    **Signups** and select **Add everyone who reserved**. Then add anyone without reserves with
    **More > Add a person or an alt by hand**,
-   and remove anyone who isn't coming.
+   and remove anyone who isn't coming. Once you match someone you added by hand, the page, the Google
+   Sheet and the Discord post show their softres.it name instead of what you typed. **Undo name match** brings yours back.
    Items that more than one person reserved have a yellow outline and a count. Select one to light up
    everyone who wants it. To look up one item, use the [Soft reserves table](#soft-reserves-table).
 3. Select **Split into raids**. Each raid shows missing roles, missing buffs and the pugs to

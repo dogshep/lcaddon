@@ -1,4 +1,4 @@
-import type { Person, Reserve, Signup } from './types.ts';
+import type { Person, Reserve, Sheet, Signup } from './types.ts';
 
 export const characterKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
 
@@ -67,4 +67,28 @@ export function matchPeople(signups: Signup[], reserves: Reserve[], saved: Match
       reserves: list,
     }));
   return { people, unmatched };
+}
+
+/**
+ * Shows people added by hand under the character an officer matched them to, since the typed name
+ * was only a placeholder. Worked out each time, so undoing the match brings the typed name back.
+ */
+export function withMatchedNames<T extends Signup>(
+  people: T[],
+  sheets: Sheet[],
+  saved: Matches,
+): T[] {
+  if (!people.some((p) => p.manual && saved[p.id])) return people;
+  const names = new Map<string, string>();
+  for (const { reserves } of sheets) {
+    for (const { id, character } of matchPeople(people, reserves, saved).people) {
+      if (character && characterKey(character) === saved[id] && !names.has(id)) {
+        names.set(id, character);
+      }
+    }
+  }
+  return people.map((p) => {
+    const name = names.get(p.id);
+    return p.manual && name && name !== p.name ? { ...p, name, addedAs: p.name } : p;
+  });
 }

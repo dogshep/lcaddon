@@ -350,6 +350,56 @@ describe('matching and settings', () => {
     expect((await see(id)).matches).toEqual({});
   });
 
+  it('shows someone added by hand under the character they are matched to', async () => {
+    const id = await newNight();
+    const person = { className: 'Mage', spec: 'Fire' };
+    await ok('POST', `nights/${id}/signups`, { name: 'Pug from trade', ...person });
+    const added = (data: NightView) => data.signups.find((x) => x.manual);
+    const pug = added(await see(id))?.id ?? '';
+    const cato = (await see(id)).signups[2]?.id ?? '';
+    await ok('PUT', 'matches', { person: pug, character: 'Pugsy' });
+
+    const data = await see(id);
+    expect(added(data)).toMatchObject({ id: pug, name: 'Pugsy', addedAs: 'Pug from trade' });
+    const slots = { [data.night.raids[0]?.id ?? '']: [{ id: pug, pinned: false }] };
+    const rosters = { slots, benched: [] };
+    await ok('PUT', `nights/${id}/rosters`, { version: data.rostersVersion, rosters });
+    const { rostersVersion } = await see(id);
+    const nobody = { slots: {}, benched: [] };
+    await ok('PUT', `nights/${id}/rosters`, { version: rostersVersion, rosters: nobody });
+    const { entries } = await ok<ActivityView>('GET', 'activity');
+    expect(entries.some((x) => /took Pugsy|Pugsy.*Raid 1/.test(x.text))).toBe(true);
+
+    await ok('PUT', 'matches', { person: pug, character: null });
+    expect(added(await see(id))).toMatchObject({ name: 'Pug from trade' });
+    expect(added(await see(id))).not.toHaveProperty('addedAs');
+
+    // People who signed up themselves keep the name they are known by.
+    await ok('PUT', 'matches', { person: cato, character: 'Pugsy' });
+    expect((await see(id)).signups[2]?.name).toBe('Cato');
+  });
+
+  it('keeps the matched name on a locked and a finished night', async () => {
+    const id = await newNight();
+    const person = { className: 'Mage', spec: 'Fire' };
+    await ok('POST', `nights/${id}/signups`, { name: 'Pug from trade', ...person });
+    const pug = (await see(id)).signups.find((x) => x.manual)?.id ?? '';
+    await ok('PUT', 'matches', { person: pug, character: 'Pugsy' });
+    const { nightVersion: version } = await see(id);
+    await ok('PATCH', `nights/${id}`, { version, status: 'locked' });
+    expect((await see(id)).flags).toEqual([]);
+    const raid = (await see(id)).night.raids[0]?.id ?? '';
+    await ok('POST', `nights/${id}/finish`, {
+      version: (await see(id)).nightVersion,
+      raided: { [raid]: [pug] },
+    });
+    // A later sheet at the same link must not change what the night shows.
+    w.sheet = csv([]);
+    expect((await see(id)).signups.find((x) => x.id === pug)?.name).toBe('Pugsy');
+    const { players } = await ok<AttendanceView>('GET', 'attendance');
+    expect(players.map((p) => p.name)).toContain('Pugsy');
+  });
+
   it('remembers an in-game name, which everyone on the page may see', async () => {
     const id = await newNight();
     const cato = (await see(id)).signups[2]?.id ?? '';

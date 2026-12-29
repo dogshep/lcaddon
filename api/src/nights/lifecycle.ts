@@ -19,6 +19,7 @@ import {
   NO_SIGNUPS,
   type RostersRecord,
   type SignupsRecord,
+  shownNames,
 } from './records.ts';
 import { refresh } from './refresh.ts';
 
@@ -188,7 +189,8 @@ export async function finish(s: Job, id: string, body: unknown) {
       people.set(x, { ...person, status: 'going' });
     }
   }
-  const nameOf = (x: string) => people.get(x)?.name ?? 'someone';
+  const names = await shownNames(s, night, [...people.values()]);
+  const nameOf = (x: string) => names.get(x) ?? 'someone';
   const missed: string[] = [];
   const filledIn = new Map<string, Signup>();
   const filledNames: string[] = [];
@@ -202,12 +204,12 @@ export async function finish(s: Job, id: string, body: unknown) {
       if (!person) return [];
       const place = `${raid.startTime}/${playerOf(person)}`;
       if (busy.has(place)) {
-        throw new UserError(400, `${person.name} can only be in one raid at a time. Clear one`);
+        throw new UserError(400, `${nameOf(x)} can only be in one raid at a time. Clear one`);
       }
       busy.add(place);
       if (!placed.has(x)) {
         filledIn.set(x, person);
-        filledNames.push(`${person.name} (${raid.name})`);
+        filledNames.push(`${nameOf(x)} (${raid.name})`);
       }
       return [saveFor(person, raid, id)];
     });

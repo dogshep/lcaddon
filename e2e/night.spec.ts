@@ -419,6 +419,23 @@ test('an officer matches a name once and it is remembered', async ({ page, isMob
   await page.getByRole('button', { name: 'Undo name match' }).click();
   await showList(page, 'Signups');
   await expect(who).toBeVisible();
+
+  await fromMore(page, 'Add a person or an alt by hand');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Trade pug');
+  await page.getByLabel('Class and spec', { exact: true }).selectOption('Mage/Frost');
+  await page.getByRole('button', { name: 'Add person' }).click();
+  await showList(page, 'Signups');
+  await who.selectOption('Trade pug');
+  await expect(page.getByRole('button', { name: /^Trade pug/ })).toHaveCount(0);
+  await page
+    .getByRole('button', { name: /^Finnabar/ })
+    .first()
+    .click();
+  await openDetails(page, 'Finnabar');
+  await expect(page.getByText('Added by hand as Trade pug')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo name match' }).click();
+  await showList(page, 'Signups');
+  await expect(page.getByRole('button', { name: /^Trade pug/ }).first()).toBeVisible();
 });
 
 test('changes without the officer link are refused', async ({ page, browser }) => {

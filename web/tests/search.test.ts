@@ -61,3 +61,8 @@ test('a person is in a raid, left out, not coming or not split yet', () => {
   expect(whereIs(bree, tonight, none)).toContain('not split yet');
   expect(whereIs({ ...bree, status: 'absent' }, tonight, rosters)).toContain('not coming');
 });
+
+test('someone added by hand is still found by the name that was typed', () => {
+  const pug = { ...person('p', 'Pugsy'), addedAs: 'Trade pug' };
+  expect(names(search('trade', { ...night, signups: [pug] })?.people)).toEqual(['Pugsy']);
+});

@@ -9,6 +9,7 @@ import {
   type SaveEntry,
   type Signup,
   weekOf,
+  withMatchedNames,
 } from '@raid/shared';
 import { loadSettings } from '../auth/officer.ts';
 import { spreadsheetLink } from '../google-sheet.ts';
@@ -87,10 +88,14 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     jobsFor(s, night.value, officer),
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
-  const signups = currentSignups(record);
+  const shownSheets =
+    (night.value.status === 'finished' && rostersRecord?.value.finalSheets) || sheets;
+  const named = (people: Signup[]) => withMatchedNames(people, shownSheets, matches?.value ?? {});
+  const signups = named(currentSignups(record));
   const here = new Set(signups.map((x) => x.id));
-  const gone = (rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id));
+  const gone = named((rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id)));
   const known = new Set([...here, ...gone.map((x) => x.id)]);
+  const lockedSignups = rostersRecord?.value.lockedSignups ?? null;
   const cameToo = new Set(Object.values(night.value.raided ?? {}).flat());
   const data: NightView = {
     night: night.value,
@@ -98,16 +103,16 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     signups,
     signupsRefreshedAt: record.refreshedAt,
     signupsError: record.error,
-    sheets: (night.value.status === 'finished' && rostersRecord?.value.finalSheets) || sheets,
+    sheets: shownSheets,
     rosters: rostersRecord?.value.rosters ?? NO_ROSTERS,
     rostersVersion: rostersRecord?.version ?? null,
     gone,
-    filledIn: (rostersRecord?.value.filledIn ?? []).filter(
-      (x) => cameToo.has(x.id) && !known.has(x.id),
+    filledIn: named(
+      (rostersRecord?.value.filledIn ?? []).filter((x) => cameToo.has(x.id) && !known.has(x.id)),
     ),
     flags:
       night.value.status === 'locked'
-        ? flagsSince(rostersRecord?.value.lockedSignups ?? null, signups)
+        ? flagsSince(lockedSignups && named(lockedSignups), signups)
         : [],
     matches: Object.fromEntries(
       Object.entries(matches?.value ?? {}).filter(([person]) => here.has(person)),
