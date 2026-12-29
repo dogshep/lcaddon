@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { showPlanning, signIn } from './setup.ts';
 
 /** Names, dates and matches belong to the whole guild, so each browser uses its own. */
 const setups = {
@@ -16,6 +16,7 @@ const HEAD = 'dateTime,character,itemID,offspec,id';
 
 async function finishedNight(page: Page, event: string) {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill(`9000000000000000${event}`);
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

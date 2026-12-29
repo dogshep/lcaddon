@@ -8,6 +8,7 @@ import {
 import { Fragment, useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { raidDate } from '../format.ts';
+import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 
 const WEEKS = 8;
 /** Nights with a column of their own. Selecting a name lists the rest. */
@@ -105,11 +106,8 @@ export function AttendancePage() {
   };
 
   return (
-    <main className="attendance">
-      <header className="top">
-        <h1>Attendance</h1>
-        <a href="/raids">All raid nights</a>
-      </header>
+    <main className="tools attendance">
+      <ToolsHeader title="Attendance" />
       <p className="muted">
         Who raided, sat out or was absent, from finished nights. Only officers can see this.
       </p>

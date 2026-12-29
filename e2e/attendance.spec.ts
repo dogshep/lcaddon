@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { fromMore, showRaidOf, signIn } from './setup.ts';
+import { fromMore, openTool, showPlanning, showRaidOf, signIn } from './setup.ts';
 
 /** Days after January 5 that no other test uses, since all share one planner. */
 const DAYS: Record<string, string> = { computer: '91', phone: '98' };
@@ -11,6 +11,7 @@ const mark = async (page: Page, name: string) => {
 
 test('an officer records who was there and sees it under Attendance', async ({ page }, info) => {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page
     .getByLabel('Raid-Helper event link')
@@ -42,7 +43,7 @@ test('an officer records who was there and sees it under Attendance', async ({ p
   await expect(page.getByRole('button', { name: 'Save who raided' })).toHaveCount(0);
 
   await page.goto('/raids');
-  await page.getByRole('link', { name: 'Attendance' }).click();
+  await openTool(page, 'Attendance');
   const link = `a[href="${new URL(night).pathname}"]`;
   const reason = async (name: string) =>
     (await mark(page, name)).locator('li', { has: page.locator(link) });

@@ -1,11 +1,12 @@
 import { expect, type Page, test } from '@playwright/test';
-import { fromMore, signIn } from './setup.ts';
+import { fromMore, showPlanning, signIn } from './setup.ts';
 
 /** Days after January 5, far from other tests and from each other, since all share one planner. */
 const WEEKS: Record<string, string[]> = { computer: ['56', '58', '63'], phone: ['49', '51', '54'] };
 
 async function planNight(page: Page, days: string) {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill(`9000000000000000${days}`);
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

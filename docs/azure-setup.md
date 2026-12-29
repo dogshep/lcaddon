@@ -28,7 +28,7 @@ After that, every change merged to `main` goes online once its checks pass.
 1. In Discord, run Raid-Helper's `/apikey` command. Only you should see the reply.
 2. In the Static Web App, open **Environment variables**, add `RAID_HELPER_KEY` with that key as its
    value, and select **Apply**.
-3. On the planner's **Settings** page, under **Posting signups to Discord**, paste the channel's link
+3. On the planner's **Settings** page, under **Discord & Sheet**, paste the channel's link
    and the link of any earlier Raid-Helper signup from your server. Start with a private test
    channel. For a forum, link the forum itself, so each night should get its own thread.
 

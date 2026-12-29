@@ -25,7 +25,7 @@ The forms and lists stay as they are and move to better places. Only the page ch
 ## How it works
 
 1. **The menu**: `web/src/parts/ToolsHeader.tsx` draws the menu and the title for every officer page. It replaces the links on Raid tools and **All raid nights** on the others.
-2. **Raid nights**: `RaidTools.tsx` shows the list beside `NewNight`. One tested function sorts nights into coming up and finished. The page's title becomes **Raid nights**, and its address stays `/raids`.
+2. **Raid nights**: `RaidTools.tsx` shows the list beside `NewNight`. One tested function, `web/src/nights.ts`, sorts nights into coming up, not finished yet and finished. The page's title becomes **Raid nights**, and its address stays `/raids`.
 3. **Settings**: `Settings.tsx` shows one tab at a time. Hidden tabs stay in the page, so nothing typed is lost. A save updates only its own part of what is on screen.
 4. **Tabs**: they look and work like the ones on the raid night page.
 

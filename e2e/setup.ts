@@ -6,13 +6,29 @@ export async function signIn(page: Page) {
 }
 
 export async function connectDiscord(page: Page) {
-  await page.goto('/settings');
+  await page.goto('/settings#discord');
   await page
     .getByLabel('Discord channel or forum link')
     .fill('https://discord.com/channels/700000000000000001/710000000000000001');
   await page.getByLabel('A Raid-Helper signup to copy').fill('900000000000000000');
   await page.getByRole('button', { name: 'Save Discord setup' }).click();
   await expect(page.getByText('New signups will be posted in this channel.')).toBeVisible();
+}
+
+/** Shows the form for a new night, which is a tab on a phone. */
+export async function showPlanning(page: Page) {
+  const tab = page.getByRole('tab', { name: 'Plan a night' });
+  await expect(page.getByRole('navigation', { name: 'Raid tools' })).toBeVisible();
+  if (await tab.isVisible()) await tab.click();
+}
+
+/** Goes to another officer page. On a phone they are in a menu. */
+export async function openTool(page: Page, name: string) {
+  const tools = page.getByRole('navigation', { name: 'Raid tools' });
+  await expect(tools).toBeVisible();
+  const menu = tools.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  await tools.getByRole('link', { name }).click();
 }
 
 /** Goes back to the rosters on a phone. Wider screens always show them. */

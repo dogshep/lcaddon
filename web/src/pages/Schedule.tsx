@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { ago, plural, raidDate, raidTime } from '../format.ts';
+import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 import { newWeekly, WeeklyForm } from '../parts/WeeklyForm.tsx';
 
 const TUESDAY = 2;
@@ -143,11 +144,8 @@ export function SchedulePage() {
   }
 
   return (
-    <main className="narrow">
-      <header className="top">
-        <h1>Weekly raids</h1>
-        <a href="/raids">All raid nights</a>
-      </header>
+    <main className="tools narrow">
+      <ToolsHeader title="Weekly raids" />
       <p>
         Signups for these raids are posted for you. Tuesday and Thursday raids of the same kind
         share the week's softres.it sheet. Other days get their own.
@@ -160,7 +158,8 @@ export function SchedulePage() {
       {!schedule && !error && <p className="muted">Loading…</p>}
       {schedule && !schedule.ready && (
         <p className="problem">
-          Connect Raid-Helper in <a href="/settings">Settings</a> first. Nothing can be posted yet.
+          Connect Raid-Helper in <a href="/settings#discord">Settings</a> first. Nothing can be
+          posted yet.
         </p>
       )}
       {schedule?.checkStopped && (

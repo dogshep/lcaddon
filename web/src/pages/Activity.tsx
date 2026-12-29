@@ -2,6 +2,7 @@ import type { ActivityView, NightSummary, OfficersView, Who } from '@raid/shared
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { raidDate, raidTime } from '../format.ts';
+import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 
 const ALWAYS: Who[] = [
   { id: 'schedule', name: 'Weekly schedule' },
@@ -92,11 +93,8 @@ export function ActivityPage() {
   }
 
   return (
-    <main className="narrow">
-      <header className="top">
-        <h1>Activity</h1>
-        <a href="/raids">All raid nights</a>
-      </header>
+    <main className="tools narrow">
+      <ToolsHeader title="Activity" />
       <p className="muted">
         What officers changed, newest first. Entries are kept for 12 months, and only officers can
         see them.

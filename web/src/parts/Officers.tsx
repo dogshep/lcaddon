@@ -114,7 +114,7 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
   );
 
   return (
-    <section className="panel stack" id="officers">
+    <section className="panel stack" aria-label="Officers">
       <h2>Officers</h2>
       <p>
         Everyone here can change rosters and settings. Each link is personal, so the{' '}

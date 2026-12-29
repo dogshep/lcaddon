@@ -1,14 +1,10 @@
 import { type FormEvent, useState } from 'react';
 import { api, messageOf, saveOfficerKey } from '../api.ts';
 
-const LATER = 'name-later';
-
 /** Moves someone from the shared officer link to their own. */
 export function YourName() {
   const [name, setName] = useState('');
-  const [state, setState] = useState<'asking' | 'busy' | 'done' | 'later'>(
-    sessionStorage.getItem(LATER) ? 'later' : 'asking',
-  );
+  const [state, setState] = useState<'closed' | 'asking' | 'busy' | 'done'>('closed');
   const [error, setError] = useState('');
 
   async function submit(e: FormEvent) {
@@ -25,7 +21,16 @@ export function YourName() {
     }
   }
 
-  if (state === 'later') return null;
+  if (state === 'closed') {
+    return (
+      <p className="muted">
+        You are using the link all officers share.{' '}
+        <button type="button" className="link" onClick={() => setState('asking')}>
+          Get your own
+        </button>
+      </p>
+    );
+  }
   if (state === 'done') {
     return (
       <p className="panel" role="status">
@@ -37,10 +42,7 @@ export function YourName() {
   return (
     <form className="panel stack" onSubmit={submit}>
       <h2>Get your own officer link</h2>
-      <p>
-        You are using the link all officers share. With your own, the activity log can show who
-        changed what.
-      </p>
+      <p>With your own link, the activity log can show who changed what.</p>
       <label>
         Your name
         <input required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
@@ -54,15 +56,8 @@ export function YourName() {
         <button type="submit" className="main" disabled={state === 'busy'}>
           Get my link
         </button>
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => {
-            sessionStorage.setItem(LATER, 'yes');
-            setState('later');
-          }}
-        >
-          Later
+        <button type="button" className="quiet" onClick={() => setState('closed')}>
+          Cancel
         </button>
       </div>
     </form>

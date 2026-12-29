@@ -29,7 +29,7 @@ above them stays where it is.
 
 ## Before the raid
 
-1. On **Raid tools**, choose the kind of night and **Create the signup and sheet**. Check the
+1. On **Raid nights**, use **Plan a raid night**, or the **Plan a night** tab on a phone. Choose the kind of night and **Create the signup and sheet**. Check the
    preview, then select **Post to Discord**. Tuesday and Thursday share a sheet
    unless you pick another. Any other day starts with a new one. If you made the signup and sheet
    yourself, choose **Paste links I already have**.
@@ -146,7 +146,7 @@ row moves. A finished night stops reading the sheet.
 
 ## Attendance
 
-**Raid tools > Attendance** shows how often each person raided, was benched and was absent. Only
+**Attendance**, in the menu at the top of every officer page, shows how often each person raided, was benched and was absent. Only
 officers can see it, and it never changes a split.
 
 - **Raided:** you left them ticked in **Finish night**, or added them as a fill-in.
@@ -191,26 +191,28 @@ selected, so select it if you raided past midnight.
 Everyone with the night's link sees its loot. Select **Change** beside an item to correct or remove
 it, or use **Add an item by hand**. If nothing dropped, select **No loot tonight**.
 
-**Loot**, linked from **Raid tools**, shows every night. Raiders can open it too. Pick a person or an item to see
+**Loot**, in the menu at the top of every officer page, shows every night. Raiders can open it too. Pick a person or an item to see
 who won what and when. The guild's Google Sheet has the same list on its **Loot** tab, which the
 planner rewrites after every change.
 
 ## Weekly raids
 
-**Weekly raids**, linked from **Raid tools**, posts the usual signups for you. Pausing stops them,
+**Weekly raids**, in the menu at the top, posts the usual signups for you. Pausing stops them,
 **Skip** leaves out one date, and **Post now** opens one early. Changes apply to the next signup, not
 to ones already posted. A night you made yourself for the same raid and day counts, so it isn't
-posted again. Opening **Raid tools** also posts anything that is due.
+posted again. Opening **Raid nights** also posts anything that is due.
 
 ## The guild's home page
 
 The site's address opens a page for everyone, with upcoming raids, links and the trophy case. Your
-officer link still opens **Raid tools**, and the home page links there in any browser that has used it.
+officer link opens **Raid nights**, and **Raid tools** on the home page goes there in any browser that has
+used it. The next raid is at the top. A raid nobody finished moves to **Not finished yet** six hours after
+its start. The menu at the top goes to the other officer pages. On a phone, select **Menu**.
 
 - **Upcoming raids** lists every night until it is finished or six hours past its start. Test nights
   show too, so delete them when you are done.
-- **Links:** under **Settings > Home page links**, add places such as Warcraft Logs. Up to 12 fit.
-- **Trophy case:** under **Settings > Trophy case**, add speed runs and ranks. Each needs the game,
+- **Links:** under **Settings > Home page**, add places such as Warcraft Logs. Up to 12 fit.
+- **Trophy case:** under **Settings > Home page**, add speed runs and ranks. Each needs the game,
   what the guild did, and a time or rank. Changes to links and trophies are saved at once.
 - **Discord:** the page tells people to whisper an officer in the game for an invite, or ask the raid
   leader if they are in a pug you are running.
@@ -219,7 +221,7 @@ officer link still opens **Raid tools**, and the home page links there in any br
 
 Jobs say who does what on a boss, such as who sheeps the left add. Every raid starts without them.
 
-1. **Set them up once:** open **Job lists** from **Raid tools**, find the raid and select **Add a
+1. **Set them up once:** open **Job lists** from the menu at the top, find the raid and select **Add a
    job**. Say what it needs, such as Interrupt, and how many people. Select **Save job list**, then
    **Turn on**.
 2. **Fill them:** on the raid night, save the rosters, open **Boss jobs** and select **Fill jobs** for each raid. The
@@ -235,14 +237,14 @@ to this night only. The planner knows classes, specs and roles, not talents or g
 
 ## Officers and activity
 
-- **Your own link:** if you still use the link all officers shared, **Raid tools** asks for your name
-  and switches you to your own. **Settings > Officers > Copy my link** gets it for your other devices.
+- **Your own link:** if you still use the link all officers shared, select **Get your own** below the
+  list on **Raid nights** and type your name. **Settings > Officers > Copy my link** gets it for your other devices.
 - **A new officer:** add their name under **Settings > Officers** and send them the link it shows.
 - **Someone leaves, or a link gets out:** select **Remove** or **Replace link** beside their name.
   Everyone else's link keeps working.
 - **The shared link:** it works until someone turns it off under **Settings > Officers**. Do that once
   every officer is on the list. Until then, anyone who has it can still get in.
-- **Activity**, linked from **Raid tools** and each raid night, shows who changed what for the last
+- **Activity**, in the menu at the top and on each raid night under **More**, shows who changed what for the last
   12 months. Only officers can see it.
 
 ## Good to know
@@ -252,7 +254,7 @@ to this night only. The planner knows classes, specs and roles, not talents or g
 - For an alt, use **More > Add a person or an alt by hand**. Mains get spots first, and a
   player is never put in two places at once.
 - If softres.it can't be read, export the sheet as CSV there and paste it under **More > Paste a softres.it export**.
-- **Settings** holds the tank and healer numbers, needed buffs and the loot to spread first. New
+- **Settings > Raids** holds the tank and healer numbers, needed buffs and the loot to spread first. New
   numbers apply to nights you create afterward.
 
 ## Common questions

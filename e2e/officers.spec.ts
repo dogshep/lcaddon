@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fromMore } from './setup.ts';
+import { fromMore, showPlanning } from './setup.ts';
 
 test('an officer gets their own link and the log shows what they did', async ({ page, browser }, {
   project,
@@ -8,10 +8,12 @@ test('an officer gets their own link and the log shows what they did', async ({ 
   const dana = `Dana ${project.name}`;
   const eli = `Eli ${project.name}`;
   await page.goto('/officer#key=browser-test');
+  await page.getByRole('button', { name: 'Get your own' }).click();
   await page.getByLabel('Your name').fill(dana);
   await page.getByRole('button', { name: 'Get my link' }).click();
   await expect(page.getByText('This browser now uses your own link.')).toBeVisible();
 
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
@@ -31,14 +33,14 @@ test('an officer gets their own link and the log shows what they did', async ({ 
   await page.getByLabel('Who').selectOption(dana);
   await expect(entries).toHaveCount(2);
 
-  await page.goto('/settings');
+  await page.goto('/settings#officers');
   await page.getByLabel('Name of a new officer').fill(eli);
   await page.getByRole('button', { name: 'Add officer' }).click();
   const link = await page.getByLabel(`Officer link for ${eli}`).inputValue();
   const second = await (await browser.newContext()).newPage();
   await second.goto(link);
   await expect(second.getByRole('heading', { name: 'Raid nights' })).toBeVisible();
-  await expect(second.getByLabel('Your name')).toHaveCount(0);
+  await expect(second.getByText('link all officers share')).toHaveCount(0);
 
   await page.getByRole('button', { name: `Remove ${eli}` }).click();
   await page.getByRole('button', { name: 'Remove now' }).click();

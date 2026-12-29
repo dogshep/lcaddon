@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-28. Built.
 
 **Input**: Shep, after [016](../016-still-raid-page/spec.md): "This looks good! What's next on cleanup". On 2026-12-28 Shep chose "Raid tools page and Settings". See [the mockup](https://claude.ai/artifact/H6U7GDW48aurSGTtDUxD6r).
 
@@ -25,7 +25,7 @@ An officer opens the raid tools and sees the next raid night at the top.
 
 **Acceptance Scenarios**:
 
-1. **Given** planned nights, **When** an officer opens the page, **Then** **Coming up** lists them with the soonest first, and the next one is marked. A night that has not been finished stays there after it starts.
+1. **Given** planned nights, **When** an officer opens the page, **Then** **Coming up** lists them with the soonest first, and the next one is marked. A night stays there until six hours after its start, as on the home page. Older nights nobody finished are under **Not finished yet**.
 2. **Given** finished nights, **When** the page opens, **Then** the newest five show under **Finished**, and **Show older nights** shows the rest.
 3. **Given** a computer, **When** the page opens, **Then** **Plan a raid night** is beside the list.
 4. **Given** a phone, **When** the page opens, **Then** **Nights** and **Plan a night** are tabs, and going between them keeps what was typed.

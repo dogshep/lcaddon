@@ -2,7 +2,7 @@ import { GAMES, type GameId } from './game-data/games.ts';
 import type { Night } from './types.ts';
 
 /** Long enough that a raid stays listed until it is over. */
-const STILL_ON = 6 * 60 * 60 * 1000;
+export const STILL_ON = 6 * 60 * 60 * 1000;
 
 export interface GuildLink {
   name: string;

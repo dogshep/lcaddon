@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { connectDiscord, signIn } from './setup.ts';
+import { connectDiscord, showPlanning, signIn } from './setup.ts';
 
 test('an officer connects Discord, then creates a signup and sheet', async ({ page }) => {
   await signIn(page);
   await connectDiscord(page);
 
   await page.goto('/raids');
+  await showPlanning(page);
   await expect(page.getByLabel('Create the signup and sheet')).toBeChecked();
   // Each run needs its own title, because the same raid is never posted twice.
   const title = `Hyjal ${Date.now()}`;
@@ -26,6 +27,7 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
 
   // Thursday shares Tuesday's sheet. Any other day starts with a new one.
   await page.goto('/raids');
+  await showPlanning(page);
   const chosen = page.getByLabel('softres.it sheet').locator('option:checked');
   await page.getByLabel('Raid starts (your time)').fill('2032-01-08T20:00');
   await expect(chosen).toContainText('Same as Hyjal');

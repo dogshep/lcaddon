@@ -25,12 +25,9 @@ export function GuildLinks(props: {
         nameOf={(x) => x.name ?? ''}
         onSave={async (links) => {
           try {
-            const saved = await api<SettingsView>('PATCH', 'settings', {
-              version: settings.version,
-              links,
-            });
-            // Keeps role numbers someone has typed above but not saved yet.
-            onSaved({ ...settings, version: saved.version, links: saved.links });
+            onSaved(
+              await api<SettingsView>('PATCH', 'settings', { version: settings.version, links }),
+            );
           } catch (problem) {
             if (problem instanceof ApiError && problem.status === 409) {
               onSaved(await api<SettingsView>('GET', 'settings'));

@@ -1,10 +1,20 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { fromMore, moveTo, openDetails, showList, showRaid, showRaidOf, signIn } from './setup.ts';
+import {
+  fromMore,
+  moveTo,
+  openDetails,
+  showList,
+  showPlanning,
+  showRaid,
+  showRaidOf,
+  signIn,
+} from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 
 async function planNight(page: Page, event = '900000000000000000') {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill(event);
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
@@ -49,6 +59,7 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
 
 test('an officer adds everyone who reserved when signups are elsewhere', async ({ page }) => {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
   await page.getByText('More options').click();
@@ -469,7 +480,7 @@ test('an officer connects a Google Sheet', async ({ page, isMobile }) => {
   await more.click();
   await expect(page.getByRole('link', { name: 'Activity' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toHaveCount(0);
-  await page.goto('/settings');
+  await page.goto('/settings#discord');
   const link = page.getByLabel('Google Sheet link');
   await link.fill('https://example.com');
   await page.getByRole('button', { name: 'Save Google Sheet' }).click();
