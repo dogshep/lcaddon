@@ -18,6 +18,8 @@ All paths start with `/api`. Officer calls send the officer secret in the `X-Off
 | `PUT /matches` | Officers | Saves a signup and character match |
 | `PUT /backups` | Officers | Saves the tank and healer specs a person can also play ([010](../../010-backup-roles/plan.md)) |
 | `PUT /anchors` | Officers | Adds or removes someone whom splits spread evenly ([015](../../015-anchors/plan.md)) |
+| `GET /nights/{id}/tags?people=` | Officers | Discord user IDs of these people, read again from the other sites and never saved ([019](../../019-missing-signups/plan.md)) |
+| `PUT /nights/{id}/unlisted` | Officers | Stops listing someone as missing, or lists them again |
 | `POST /nights/{id}/split` | Officers | Returns a suggestion without saving it |
 | `PUT /nights/{id}/rosters` | Officers | Saves rosters, bench and pins |
 | `POST /nights/{id}/finish` | Officers | Confirms who raided and writes weekly saves |

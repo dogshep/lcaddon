@@ -37,21 +37,16 @@ export async function knownPeople(s: Services): Promise<KnownPerson[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Only for officers. `raid` is the kind of raid to count, or missing for all of them. */
-export async function attendanceView(
-  s: Services,
-  query: Record<string, string>,
-): Promise<AttendanceView> {
-  const [nights, signups, rosters, characters] = await Promise.all([
-    s.store.list<Night>('night'),
+/** What is saved about these nights, for counting who raided. */
+export async function nightRecords(s: Services, nights: Night[]): Promise<NightRecord[]> {
+  if (nights.length === 0) return [];
+  const [signups, rosters] = await Promise.all([
     s.store.list<SignupsRecord>('signups'),
     s.store.list<RostersRecord>('rosters'),
-    s.store.get<CharacterNames>('characters', 'guild'),
   ]);
   const signupsOf = new Map(signups.map((x) => [x.id, x.value]));
   const rostersOf = new Map(rosters.map((x) => [x.id, x.value]));
-  const finished = nights.map((n) => n.value).filter((n) => n.status === 'finished');
-  const records = finished.map((night): NightRecord => {
+  return nights.map((night) => {
     const saved = rostersOf.get(night.id);
     return {
       night,
@@ -63,6 +58,19 @@ export async function attendanceView(
       sheets: saved?.finalSheets ?? [],
     };
   });
+}
+
+/** Only for officers. `raid` is the kind of raid to count, or missing for all of them. */
+export async function attendanceView(
+  s: Services,
+  query: Record<string, string>,
+): Promise<AttendanceView> {
+  const [nights, characters] = await Promise.all([
+    s.store.list<Night>('night'),
+    s.store.get<CharacterNames>('characters', 'guild'),
+  ]);
+  const finished = nights.map((n) => n.value).filter((n) => n.status === 'finished');
+  const records = await nightRecords(s, finished);
   const types = new Set(finished.flatMap((n) => n.raids.map((r) => r.typeId)));
   const now = s.now().toISOString();
   return {

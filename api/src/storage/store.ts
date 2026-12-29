@@ -20,6 +20,7 @@ export type Kind =
   | 'characters'
   | 'backups'
   | 'anchors'
+  | 'unlisted'
   | 'loot'
   | 'settings'
   | 'saves'

@@ -63,7 +63,10 @@ const everyoneOn = (r: NightRecord) => [
  * Whose row someone added by hand belongs on. They have no Discord user, so only their full in-game
  * name can tell. With any doubt they keep their own row.
  */
-function joinByName(records: NightRecord[], characters: CharacterNames): Map<string, string> {
+export function joinByName(
+  records: NightRecord[],
+  characters: CharacterNames,
+): Map<string, string> {
   const byHand = new Map<string, Set<string>>();
   const signedUp = new Set<string>();
   for (const p of records.flatMap(everyoneOn)) {

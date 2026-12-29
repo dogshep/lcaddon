@@ -146,6 +146,23 @@ open **Details** and use **Save note**. Only officers see notes on the page. The
 places changed since the last update, both notes are kept. A note stays with the person when their
 row moves. A finished night stops reading the sheet.
 
+## Who is missing
+
+On a raid night's page, **Signups** has a line such as "Missing: 4 regulars, 3 without reserves". Only
+officers see it. Select it for the names.
+
+- **Not signed up:** regulars who gave no answer. A regular raided in at least 2 of the last 4 raid weeks, in
+  raids of the same size. Anyone who signed up as absent, maybe or late has answered, so they aren't listed.
+- **No reserves yet:** everyone who is coming without soft reserves.
+- **Copy message** copies a text with a link. Paste it in Discord, and it pings those people. The planner
+  posts nothing itself. If it can't find someone's Discord user, their plain name is in the text and the page
+  tells you.
+- **Stop listing** is for someone who left or is away. They come back by themselves once they raid regularly
+  again, or with **List again**.
+
+Regulars come from finished nights, so select **Finish night** after every raid. After the first one, everyone
+who was there counts as a regular until there is a second week.
+
 ## Attendance
 
 **Attendance**, in the menu at the top of every officer page, shows how often each person raided, was benched and was absent. Only
@@ -157,9 +174,12 @@ officers can see it, and it never changes a split.
 - **Benched:** they signed up and got no spot, or an officer benched them.
 - **A dash:** they didn't sign up, only said maybe, or removed their signup early. It isn't counted.
 
+**Everyone** lists each person who has raided with us at least once, with their class, their counts and when
+they last raided. **By night** has a column for each of the newest nights. It hides people seen on only one
+night, such as pugs, until you tick **Show people seen once**.
+
 Select a name to see the reason for each night, or a column title to sort. An alt counts for the main,
-and two raids on one night count once. People seen on only one night, such as pugs, are hidden until
-you tick **Show people seen once**.
+and two raids on one night count once.
 
 - **Finish every night.** The page lists nights that started and aren't finished, because they don't count
   yet. Deleting a night removes it here too.

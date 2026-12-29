@@ -7,7 +7,7 @@ import {
   type Reserve,
   type SignedUpAs,
 } from '@raid/shared';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { byName, plural } from '../format.ts';
 import type { Found } from '../search.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
@@ -29,6 +29,8 @@ interface Props {
   characters: CharacterNames;
   onPick?: (id: string) => void;
   onMatch?: (person: string, character: string) => void;
+  /** Shows who is missing, given who has no reserves. Only for officers. */
+  missing?: (without: Person[] | null) => ReactNode;
   /** Only on an open night without a Raid-Helper signup. */
   onAddReservers?: () => Promise<unknown>;
 }
@@ -76,6 +78,7 @@ export function Signups(props: Props) {
     characters,
     onPick,
     onMatch,
+    missing,
     onAddReservers,
   } = props;
   const [adding, setAdding] = useState(false);
@@ -113,6 +116,7 @@ export function Signups(props: Props) {
         {plural(coming.length, 'person', 'people')} signed up.
         {sheets.length > 0 && without.length > 0 && ` ${without.length} without reserves.`}
       </p>
+      {missing?.(sheets.length > 0 ? without : null)}
       {[...wanted.values()].some((names) => names.length > 1) && (
         <p className="muted">
           A number means that many people reserved the item. Select it to see them all.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-29
 
 **Input**: Shep liked that oxm.gg "keeps track of people who generally raid but didn't sign up or do SRs". On how to do it: "Recent raids make most sense. A full list of anyone who HAS raided with us and attendance would also be good in a simple table. Nudging them a copy message is easiest with the ping."
 
@@ -75,7 +75,7 @@ Someone quit or is away for a month. The officer selects **Stop listing** beside
 **Acceptance Scenarios**:
 
 1. **Given** someone was taken off, **When** any later night opens, **Then** they are not under **Not signed up**. A line below the list names them with **List again**.
-2. **Given** they come back and become a regular again with raids after that day, **When** they miss a signup, **Then** they are listed again without anyone changing a setting.
+2. **Given** they come back and become a regular again with raids from that night on, **When** they miss a signup, **Then** they are listed again without anyone changing a setting.
 
 ## Who is a regular
 
@@ -119,7 +119,7 @@ Someone who **raided in at least 2 of the last 4 raid weeks**.
 ## Assumptions
 
 - Officers finish each night. A raid nobody finishes makes no regulars.
-- Old signups and sheets can still be read for a few weeks. This is not tested yet and is the first task.
+- Old signups and sheets can still be read for a few weeks. This could not be tested before release, because the planner's own signups are only days old. If one can't be read, FR-005 applies.
 
 ## Out of scope
 
