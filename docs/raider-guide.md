@@ -74,7 +74,7 @@ officer. Characters below level 10 aren't on the armory either.
 ### Who else reserved my item?
 
 On the raid page, type part of the item's name under **Find** and select **Reserves**. It shows who
-reserved it in each raid. Select a column title to sort, for example **Reserves** for the most wanted items.
+reserved it in each raid. To sort the list, select **Item name** or **Number of reserves** under **Sort by**.
 
 ### Where can I see who won what?
 

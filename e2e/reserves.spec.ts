@@ -31,13 +31,14 @@ test('anyone can search and sort the reserves', async ({ page }) => {
   await expect(items(page)).toHaveCount(7);
   const most = await totals(page);
   expect(most).toEqual([...most].sort((a, b) => b - a));
-  await table(page).getByRole('button', { name: 'Reserves' }).click();
+  await table(page).getByRole('button', { name: 'Number of reserves' }).click();
   expect(await totals(page)).toEqual([...most].reverse());
 
-  await table(page).getByRole('button', { name: 'Item' }).click();
+  await table(page).getByRole('button', { name: 'Item name' }).click();
   await expect(items(page).first()).toHaveText('Cloak of Examples');
-  await table(page).getByRole('button', { name: 'Item' }).click();
+  await table(page).getByRole('button', { name: 'Item name' }).click();
   await expect(items(page).first()).toHaveText('Sample Band');
+  await expect(table(page).getByRole('button', { name: 'Item name' })).toContainText('▼');
 
   const find = page.getByLabel('Find a person or an item');
   await find.fill('test tier');

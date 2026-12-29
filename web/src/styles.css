@@ -639,7 +639,7 @@ fieldset.panel legend {
 
 .reserves table {
   width: 100%;
-  margin: 0.75rem 0;
+  margin: 0.35rem 0 0.75rem;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -662,6 +662,24 @@ fieldset.panel legend {
 
 .sort.on {
   color: var(--accent);
+}
+
+/* As wide for every arrow, so choosing one doesn't move the others. */
+.arrow {
+  display: inline-block;
+  width: 1.1em;
+  margin-left: 0.3rem;
+  text-align: center;
+}
+
+.sort-by {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.no-sort {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .reserves td {
@@ -1450,6 +1468,10 @@ main.night {
 
   .reserves .total {
     width: auto;
+  }
+
+  .no-sort {
+    display: none;
   }
 
   .sort {

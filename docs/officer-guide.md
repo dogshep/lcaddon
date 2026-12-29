@@ -112,8 +112,8 @@ who has no raid yet. It follows the rosters on your screen, also before you save
 
 - **Search:** type part of an item's name under **Find** to see who reserved it, or a person's name to
   see what they reserved.
-- **Sort:** select a column title. **Reserves** puts the most wanted item first, and a raid's name sorts
-  by that raid. Select it again to turn the order around.
+- **Sort by:** select **Item name** for A to Z, or **Number of reserves** for the most wanted first. A
+  raid's name sorts by the reserves in that raid. Select the same one again to turn the order around.
 - **Spread first** marks items from **Loot to spread first** in **Settings**, such as tier pieces.
 
 While the page is open, it reads softres.it about once a minute, so a change there shows within two
