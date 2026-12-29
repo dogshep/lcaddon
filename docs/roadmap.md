@@ -24,6 +24,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 018 | [Tidier raid tools and settings](../specs/018-raid-tools-pages/spec.md) | Puts raid nights first, the same menu on every officer page, and Settings in tabs | Built |
 | 019 | [Missing signups](../specs/019-missing-signups/spec.md) | Shows officers which regulars haven't signed up and who has no reserves, with a message to copy that tags them. Attendance gets a list of everyone who ever raided | Built. Needs its first night after a finished raid, and a first real ping |
 | 020 | [Consume check](../specs/020-consume-check/spec.md) | Reads a raid's Warcraft Logs report and shows everyone who was missing flasks, food and other consumes, by Wowhead's list for each spec | Built, and read its first real report. Five raiders still have to be checked by hand |
+| 021 | [Record loot only](../specs/021-loot-only/spec.md) | Records loot from a raid nobody planned, such as a pug Onyxia, without a raid night | Planned, waiting for approval |
 
 ## Known unknowns
 
