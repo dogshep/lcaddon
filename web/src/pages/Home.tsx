@@ -13,7 +13,15 @@ function Night({ night }: { night: HomeView['nights'][number] }) {
         {raidDate(night.startTime)}, {raidTime(night.startTime)}
       </span>
       <span className="links">
-        {night.eventId && <a href={`https://raid-helper.xyz/event/${night.eventId}`}>Sign up</a>}
+        {night.eventId && (
+          <a
+            href={`https://raid-helper.xyz/event/${night.eventId}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Sign up
+          </a>
+        )}
         {night.sheets.map((sheet) => (
           <a
             key={sheet.id}

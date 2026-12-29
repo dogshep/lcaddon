@@ -194,7 +194,7 @@ export function NightHeader(props: {
         </p>
         <p className="night-links">
           {!finished && night.eventId && (
-            <a href={signupLink(night.eventId)}>
+            <a href={signupLink(night.eventId)} target="_blank" rel="noreferrer">
               Signup<span className="where"> on Raid-Helper</span>
             </a>
           )}

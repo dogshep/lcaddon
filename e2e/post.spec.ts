@@ -19,10 +19,10 @@ test('an officer connects Discord, then creates a signup and sheet', async ({ pa
   await page.getByRole('button', { name: 'Post to Discord' }).click();
   await page.waitForURL('**/night/*');
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Signup/ })).toBeVisible();
+  // Other sites open beside the raid page, so nobody loses their place.
+  await expect(page.getByRole('link', { name: /^Signup/ })).toHaveAttribute('target', '_blank');
   const reserve = page.getByRole('link', { name: /^Reserve loot/ });
   await expect(reserve).toHaveAttribute('href', 'https://softres.it/raid/Ab12Cd34');
-  // softres.it opens beside the raid page, so nobody loses their place.
   await expect(reserve).toHaveAttribute('target', '_blank');
 
   // Thursday shares Tuesday's sheet. Any other day starts with a new one.
