@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { fromMore, signIn } from './setup.ts';
+import { fromMore, showPlanning, signIn } from './setup.ts';
 
 test('an officer previews the rosters, posts them and sees when they change', async ({ page }) => {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './setup.ts';
+import { showPlanning, signIn } from './setup.ts';
 
 test('officers fill the home page, and raiders see it without the raid tools', async ({
   page,
@@ -9,7 +9,7 @@ test('officers fill the home page, and raiders see it without the raid tools', a
   const link = `Logs ${project.name}`;
   const trophy = `Example run ${project.name}`;
   await signIn(page);
-  await page.goto('/settings');
+  await page.goto('/settings#home');
   const links = page.getByRole('region', { name: 'Home page links' });
   const trophies = page.getByRole('region', { name: 'Trophy case' });
 
@@ -52,6 +52,7 @@ test('officers fill the home page, and raiders see it without the raid tools', a
 
 test('an upcoming night is on the home page with its signup and sheet', async ({ page }) => {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

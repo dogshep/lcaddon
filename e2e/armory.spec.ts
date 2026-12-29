@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { showList, showRaidOf, signIn } from './setup.ts';
+import { showList, showPlanning, showRaidOf, signIn } from './setup.ts';
 
 const HEADERS = { 'x-officer-key': 'browser-test' };
 const ARMORY = 'https://worldofwarcraft.blizzard.com/en-us/forever/us/armory';
@@ -9,6 +9,7 @@ const section = (page: Page, name: string) =>
 
 test('names open the armory, and officers can still select people', async ({ page, browser }) => {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

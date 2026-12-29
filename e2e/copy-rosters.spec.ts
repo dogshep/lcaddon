@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fromMore, signIn } from './setup.ts';
+import { fromMore, showPlanning, signIn } from './setup.ts';
 
 test('an officer adds an in-game name and copies the night for the addon', async ({ page }, {
   project,
@@ -14,6 +14,7 @@ test('an officer adds an in-game name and copies the night for the addon', async
     };
   });
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByRole('button', { name: 'Create raid night' }).click();

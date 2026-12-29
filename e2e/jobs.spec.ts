@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fromMore, showList, signIn } from './setup.ts';
+import { fromMore, openTool, showList, showPlanning, signIn } from './setup.ts';
 
 test('an officer lists the usual jobs, fills them, and raiders see their own', async ({
   page,
@@ -8,7 +8,7 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
 }) => {
   test.skip(isMobile, 'Job lists belong to the whole guild, so two runs at once would clash');
   await signIn(page);
-  await page.getByRole('link', { name: 'Job lists' }).click();
+  await openTool(page, 'Job lists');
   // Its own kind of raid, so it never mixes with the nights of other tests.
   const list = page.getByRole('region', { name: "Onyxia's Lair" });
   const add = async (name: string, need: string, more: { turns?: boolean; mark?: string } = {}) => {
@@ -32,6 +32,7 @@ test('an officer lists the usual jobs, fills them, and raiders see their own', a
   await expect(list.getByRole('button', { name: 'Turn off' })).toBeVisible();
 
   await page.goto('/raids');
+  await showPlanning(page);
   await page.getByRole('radio', { name: 'Onyxia' }).check();
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');

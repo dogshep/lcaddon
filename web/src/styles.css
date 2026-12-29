@@ -1108,6 +1108,12 @@ main.night {
   border-bottom: 1px solid var(--line);
 }
 
+/* In line with the page, which has no named places for them. */
+.page-tabs .list-tabs {
+  grid-area: auto;
+  padding-inline: 0;
+}
+
 .list-tab {
   background: none;
   border-color: transparent;
@@ -1318,12 +1324,12 @@ main.night {
     font-size: 1rem;
   }
 
-  .more {
+  .night-buttons .more {
     position: static;
     flex: none;
   }
 
-  .more-list {
+  .night-buttons .more-list {
     left: 0.75rem;
     right: 0.75rem;
     width: auto;
@@ -1625,6 +1631,104 @@ main.night {
   color: #c69b6d;
 }
 
+/* Pages for officers. They share one width, so their menu never moves. */
+main.tools {
+  max-width: 72rem;
+}
+
+main.tools.narrow > :not(.tools-head) {
+  max-width: 42rem;
+}
+
+.tools-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tools-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: -0.85rem;
+}
+
+.tool-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tool-link:hover {
+  background: var(--panel);
+}
+
+/* No bold here, because wider words would move the rest of the menu. */
+.tool-link[aria-current],
+.more-item[aria-current] {
+  background: var(--raised);
+  color: var(--accent);
+}
+
+.side-by-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (min-width: 62.5rem) {
+  .tools-head {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .side-by-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.night-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.night-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--panel);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.night-when {
+  display: grid;
+}
+
+.night-link .need {
+  white-space: nowrap;
+}
+
+.night-link:hover,
+.night-link.next {
+  border-color: var(--accent);
+}
+
+.night-link.next {
+  background: var(--raised);
+}
+
 /* Attendance */
 
 .who-raided {
@@ -1645,10 +1749,6 @@ main.night {
 .fill-in label {
   flex: 0 1 18rem;
   min-width: 0;
-}
-
-main.attendance {
-  max-width: 70rem;
 }
 
 .attendance table {
@@ -1812,4 +1912,9 @@ main.attendance {
     border: 0;
     padding-top: 0;
   }
+}
+
+/* Last, so it wins over how these are laid out while they show. */
+[hidden] {
+  display: none;
 }

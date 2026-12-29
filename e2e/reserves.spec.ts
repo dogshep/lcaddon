@@ -1,10 +1,19 @@
 import { expect, type Page, test } from '@playwright/test';
-import { moveTo, showList, showRaid, showRaidOf, showRosters, signIn } from './setup.ts';
+import {
+  moveTo,
+  showList,
+  showPlanning,
+  showRaid,
+  showRaidOf,
+  showRosters,
+  signIn,
+} from './setup.ts';
 
 const START = new Date('2027-01-05T18:00:00-05:00');
 
 async function planNight(page: Page) {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill('900000000000000000');
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
@@ -95,6 +104,7 @@ test('an open page reads the sites every minute and on coming back', async ({ pa
 
 test('someone who is no longer coming does not compete for loot', async ({ page }) => {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
   await page.getByText('More options').click();

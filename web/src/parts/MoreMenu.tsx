@@ -6,6 +6,8 @@ export interface MenuItem {
   href?: string;
   /** The page is on another site, so it gets its own tab. */
   external?: boolean;
+  /** The page that is open now. */
+  current?: boolean;
   disabled?: boolean;
   /** Leaves the menu open, for an item that answers by changing its own words. */
   stay?: boolean;
@@ -20,8 +22,8 @@ export interface MenuGroup {
   items: MenuItem[];
 }
 
-/** What officers need less often, in groups. */
-export function MoreMenu({ groups }: { groups: MenuGroup[] }) {
+/** A button that opens a list over the page, such as what officers need less often. */
+export function MoreMenu({ groups, label = 'More' }: { groups: MenuGroup[]; label?: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -47,7 +49,7 @@ export function MoreMenu({ groups }: { groups: MenuGroup[] }) {
   return (
     <div className="more" ref={box}>
       <button ref={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        More <span aria-hidden="true">▾</span>
+        {label} <span aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="more-list">
@@ -61,6 +63,7 @@ export function MoreMenu({ groups }: { groups: MenuGroup[] }) {
                       <a
                         className="more-item"
                         href={item.href}
+                        aria-current={item.current ? 'page' : undefined}
                         {...(item.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                       >
                         {item.label}

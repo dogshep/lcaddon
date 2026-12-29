@@ -3,6 +3,7 @@ import {
   fromMore,
   openDetails,
   showList,
+  showPlanning,
   showRaid,
   showRaidOf,
   showRosters,
@@ -11,6 +12,7 @@ import {
 
 async function planNight(page: Page, event = '900000000000000000') {
   await signIn(page);
+  await showPlanning(page);
   await page.getByLabel('Paste links I already have').check();
   await page.getByLabel('Raid-Helper event link').fill(event);
   await page.getByLabel('softres.it link').first().fill('Ab12Cd34');

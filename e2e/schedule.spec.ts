@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connectDiscord, signIn } from './setup.ts';
+import { connectDiscord, openTool, signIn } from './setup.ts';
 
 test('an officer adds a weekly raid, skips a date and posts one early', async ({
   page,
@@ -10,7 +10,7 @@ test('an officer adds a weekly raid, skips a date and posts one early', async ({
   await connectDiscord(page);
 
   await page.goto('/raids');
-  await page.getByRole('link', { name: 'Weekly raids' }).click();
+  await openTool(page, 'Weekly raids');
   await page.getByRole('button', { name: 'Add a weekly raid' }).click();
   // Its own kind of raid, so it never mixes with the nights of other tests.
   await page

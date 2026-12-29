@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ApiError, api, messageOf } from '../api.ts';
 import { plural } from '../format.ts';
 import { JobForm } from '../parts/JobForm.tsx';
+import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 
 const about = (job: Job) =>
   [
@@ -214,11 +215,8 @@ export function JobListsPage() {
   }, []);
 
   return (
-    <main className="narrow">
-      <header className="top">
-        <h1>Job lists</h1>
-        <a href="/raids">All raid nights</a>
-      </header>
+    <main className="tools narrow">
+      <ToolsHeader title="Job lists" />
       <p>
         List the jobs a raid always needs, such as who sheeps what. On each raid night, the planner
         picks people for them from the rosters. Raiders can read job names and instructions.

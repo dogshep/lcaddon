@@ -94,7 +94,7 @@ export function NewNight({ nights }: { nights: NightSummary[] }) {
         />
       ) : (
         <p>
-          Connect Raid-Helper in <a href="/settings">Settings</a> first.
+          Connect Raid-Helper in <a href="/settings#discord">Settings</a> first.
         </p>
       )}
     </section>

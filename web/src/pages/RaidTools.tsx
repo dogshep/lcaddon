@@ -2,6 +2,10 @@ import type { NightSummary, OfficersView } from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { ApiError, api, forgetOfficerKey, messageOf, officerKey } from '../api.ts';
 import { raidDate, raidTime } from '../format.ts';
+import { useMedia, wideScreen } from '../media.ts';
+import { sortNights } from '../nights.ts';
+import { paneId, Tabs, tabId } from '../parts/Tabs.tsx';
+import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 import { YourName } from '../parts/YourName.tsx';
 import { NewNight } from './NewNight.tsx';
 
@@ -16,23 +20,67 @@ async function catchUp(): Promise<boolean> {
   return posted > 0;
 }
 
-const NightList = ({ nights }: { nights: NightSummary[] }) => (
-  <ul className="nights">
-    {nights.map((n) => (
-      <li key={n.id}>
-        <a href={`/night/${n.id}`}>{n.title}</a>
-        <span className="muted">
-          {raidDate(n.startTime)}, {raidTime(n.startTime)}
-          {n.status === 'locked' && ', locked'}
-        </span>
-      </li>
-    ))}
-  </ul>
-);
+const RECENT = 5;
+
+function NightList({ nights, next }: { nights: NightSummary[]; next?: boolean }) {
+  return (
+    <ul className="night-list">
+      {nights.map((n, i) => (
+        <li key={n.id}>
+          <a href={`/night/${n.id}`} className={next && i === 0 ? 'night-link next' : 'night-link'}>
+            <span className="night-when">
+              <strong>{n.title}</strong>
+              <span className="muted">
+                {raidDate(n.startTime)}, {raidTime(n.startTime)}
+                {n.status === 'locked' && ', locked'}
+              </span>
+            </span>
+            {next && i === 0 && <span className="need">Next</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Nights({ nights }: { nights: NightSummary[] }) {
+  const [all, setAll] = useState(false);
+  const { coming, unfinished, finished } = sortNights(nights, Date.now());
+  return (
+    <>
+      <section className="stack">
+        <h2>Coming up</h2>
+        {coming.length === 0 && (
+          <p className="muted">Nothing is planned. The nights you plan will be listed here.</p>
+        )}
+        <NightList nights={coming} next />
+      </section>
+      {unfinished.length > 0 && (
+        <section className="stack">
+          <h2>Not finished yet</h2>
+          <NightList nights={unfinished} />
+        </section>
+      )}
+      {finished.length > 0 && (
+        <section className="stack">
+          <h2>Finished</h2>
+          <NightList nights={all ? finished : finished.slice(0, RECENT)} />
+          {!all && finished.length > RECENT && (
+            <button type="button" className="start" onClick={() => setAll(true)}>
+              Show older nights
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
 
 export function RaidToolsPage() {
   const [nights, setNights] = useState<NightSummary[] | null>(null);
   const [error, setError] = useState('');
+  const [tab, setTab] = useState<'nights' | 'plan'>('nights');
+  const wide = useMedia(wideScreen);
   const [officers, setOfficers] = useState<OfficersView | null>(null);
 
   useEffect(() => {
@@ -69,33 +117,36 @@ export function RaidToolsPage() {
       </main>
     );
   }
+  /** On a narrow screen the two sides are tabs. Both stay on the page, so nothing typed is lost. */
+  const side = (id: 'nights' | 'plan') =>
+    wide
+      ? {}
+      : { id: paneId(id), role: 'tabpanel', 'aria-labelledby': tabId(id), hidden: tab !== id };
   return (
-    <main className="narrow">
-      <header className="top">
-        <h1>Raid tools</h1>
-        <nav className="links">
-          <a href="/schedule">Weekly raids</a>
-          <a href="/loot">Loot</a>
-          <a href="/attendance">Attendance</a>
-          <a href="/jobs">Job lists</a>
-          <a href="/activity">Activity</a>
-          <a href="/settings">Settings</a>
-        </nav>
-      </header>
-      {officers?.you === 'shared' && <YourName />}
-      <NewNight nights={nights ?? []} />
-      <section>
-        <h2>Raid nights</h2>
-        {!nights && <p className="muted">Loading…</p>}
-        {nights?.length === 0 && <p className="muted">The nights you plan will be listed here.</p>}
-        <NightList nights={(nights ?? []).filter((n) => n.status !== 'finished').reverse()} />
-      </section>
-      {nights?.some((n) => n.status === 'finished') && (
-        <section>
-          <h2>Finished nights</h2>
-          <NightList nights={nights.filter((n) => n.status === 'finished')} />
-        </section>
+    <main className="tools">
+      <ToolsHeader title="Raid nights" />
+      {!wide && (
+        <div className="page-tabs">
+          <Tabs
+            tabs={[
+              { id: 'nights', label: 'Nights' },
+              { id: 'plan', label: 'Plan a night' },
+            ]}
+            shown={tab}
+            onShow={setTab}
+            label="Raid nights"
+          />
+        </div>
       )}
+      <div className="side-by-side">
+        <div className="stack" {...side('nights')}>
+          {nights ? <Nights nights={nights} /> : <p className="muted">Loading…</p>}
+          {officers?.you === 'shared' && <YourName />}
+        </div>
+        <div {...side('plan')}>
+          <NewNight nights={nights ?? []} />
+        </div>
+      </div>
     </main>
   );
 }

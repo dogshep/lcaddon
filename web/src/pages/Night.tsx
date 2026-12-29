@@ -20,18 +20,10 @@ import {
   sitOut,
   whoCouldSwitch,
 } from '@raid/shared';
-import {
-  Fragment,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, api, messageOf, officerKey } from '../api.ts';
 import { ago, plural } from '../format.ts';
+import { useMedia, wideScreen } from '../media.ts';
 import { nightLine, nightNotices } from '../night-line.ts';
 import { ArmoryIcon } from '../parts/ArmoryLink.tsx';
 import { BackupList } from '../parts/BackupList.tsx';
@@ -41,13 +33,7 @@ import { hasJobs, JobsCard, openJobs } from '../parts/JobsCard.tsx';
 import { LastRosters } from '../parts/LastRosters.tsx';
 import { Loot } from '../parts/Loot.tsx';
 import { type FormName, HomeLink, NightHeader, signupLink } from '../parts/NightHeader.tsx';
-import {
-  ListButtons,
-  type ListId,
-  type NightList,
-  NightLists,
-  type TabId,
-} from '../parts/NightLists.tsx';
+import { type ListId, type NightList, NightLists, type TabId } from '../parts/NightLists.tsx';
 import { Notices, NoticeText } from '../parts/Notices.tsx';
 import { PersonDetails } from '../parts/PersonDetails.tsx';
 import { PostRosters } from '../parts/PostRosters.tsx';
@@ -57,6 +43,7 @@ import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { StatusLine } from '../parts/StatusLine.tsx';
+import { Tabs } from '../parts/Tabs.tsx';
 import { type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 import { YourRaid } from '../parts/YourRaid.tsx';
 import { raidsOf, search, whereIs } from '../search.ts';
@@ -64,18 +51,8 @@ import { findYou, readYou, saveYou } from '../you.ts';
 
 const REFRESH_MS = 60_000;
 
-/** Wide enough for the rosters and a list next to each other. styles.css has the same width. */
-const wideScreen = matchMedia('(min-width: 62.5rem)');
 /** People are dragged with a mouse, so there a click must never move anyone. A finger can't drag. */
 const mouse = matchMedia('(pointer: fine)');
-const useMedia = (media: MediaQueryList) =>
-  useSyncExternalStore(
-    (changed) => {
-      media.addEventListener('change', changed);
-      return () => media.removeEventListener('change', changed);
-    },
-    () => media.matches,
-  );
 
 /** What can take the lists' place until it is closed. */
 type SideName = FormName | 'details' | 'backups' | 'notices' | 'theirs';
@@ -761,7 +738,8 @@ export function NightPage({ id }: { id: string }) {
           }}
         />
       </label>
-      <ListButtons
+      <Tabs<TabId>
+        label="Lists"
         tabs={
           wide || !(hasRosters || editable)
             ? lists
