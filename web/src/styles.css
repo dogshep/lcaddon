@@ -445,15 +445,10 @@ fieldset.panel legend {
   gap: 0.6rem 0.5rem;
 }
 
-.groups ul,
-.out {
+.groups ul {
   display: grid;
   gap: 0.2rem;
   margin-top: 0.2rem;
-}
-
-.out[hidden] {
-  display: none;
 }
 
 /* Low rows with a mouse. A finger needs the full height. */
@@ -469,8 +464,16 @@ fieldset.panel legend {
   }
 }
 
+/* Columns and not a grid, so names go down one column before the next. */
 .out {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  columns: 15rem;
+  column-gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.out > li {
+  break-inside: avoid;
+  margin-bottom: 0.2rem;
 }
 
 .slot {
