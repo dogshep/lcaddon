@@ -492,3 +492,39 @@ test('an officer connects a Google Sheet', async ({ page, isMobile }) => {
   await more.click();
   await expect(page.getByRole('link', { name: 'Open Google Sheet' })).toBeVisible();
 });
+
+test('an officer clears the rosters to start over', async ({ page }) => {
+  await planNight(page);
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('button', { name: 'Clear rosters' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await split(page);
+  const from = await showRaidOf(page, 'Aldo');
+  await raid(page, from).getByRole('button', { name: /^Aldo/ }).click();
+  await page.getByRole('button', { name: 'Take out' }).click();
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  const out = page.getByRole('region', { name: 'Not in a raid' });
+  await expect(out).toContainText('Sitting out');
+
+  // Discarding brings the saved rosters back.
+  await fromMore(page, 'Clear rosters');
+  await expect(raid(page, from)).toContainText('0 of 20');
+  await expect(out.getByRole('listitem')).toHaveCount(28);
+  await expect(out).not.toContainText('Sitting out');
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(raid(page, from)).toContainText('13 of 20');
+
+  await fromMore(page, 'Clear rosters');
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  await expect(page.getByRole('button', { name: 'Save rosters' })).toHaveCount(0);
+  await page.reload();
+  await showRaid(page, from);
+  await expect(raid(page, from)).toContainText('0 of 20');
+
+  // Someone who sat out before is split like everyone else.
+  await split(page);
+  for (const n of [1, 2]) {
+    await showRaid(page, n);
+    await expect(raid(page, n)).toContainText('14 of 20');
+  }
+});

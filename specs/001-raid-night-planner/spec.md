@@ -160,6 +160,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 **Editing and access**
 
 - **FR-016**: Officers MUST be able to move, pin and bench people, then lock rosters.
+- **FR-028**: Before locking, officers MUST be able to clear the rosters in one press. It empties every raid, removes the pins and lets everyone sitting out back into splits. Like any other change, only that officer sees it until they save, and they can discard it.
 - **FR-017**: Only someone with the officer link MUST be able to make changes, and officers MUST be able to replace that link.
 - **FR-018**: After locking, new signups and cancellations MUST be flagged without changing the rosters.
 - **FR-019**: The tool MUST warn an officer whose edit would overwrite another officer's newer edit.

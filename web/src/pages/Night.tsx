@@ -2,6 +2,7 @@ import {
   armoryLink,
   canRaid,
   characterKey,
+  clearRosters,
   diffRosters,
   fitRosters,
   jobsOf,
@@ -345,6 +346,12 @@ export function NightPage({ id }: { id: string }) {
     // Officers split with the last rosters open to compare them, and a phone shows the new rosters.
     if (placed.size > 0 && wide && side !== 'compare') open('notices');
     else if (!wide) setSideShown(false);
+    setOnRosters(true);
+  }
+
+  function clear() {
+    edit(clearRosters(night.raids), null);
+    if (!wide) setSideShown(false);
     setOnRosters(true);
   }
 
@@ -699,6 +706,7 @@ export function NightPage({ id }: { id: string }) {
         hasRosters={hasRosters}
         comparing={showSide && openSide === 'compare'}
         onSplit={split}
+        onClear={editable && (hasRosters || rosters.benched.length > 0) ? clear : null}
         onStatus={setStatus}
         onPasteLoot={() => {
           setPastingLoot(true);
