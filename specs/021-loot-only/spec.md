@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Waiting for Shep's approval.
+**Status**: Approved by Shep on 2026-12-29. Built.
 
 **Input**: Shep: "What's a good way to record loot from a onyxia or something that may not have invites or SRs". Offered a **Record loot only** button that asks for the raid and the date, then goes straight to the paste box: "Ya let's do that".
 

@@ -15,7 +15,7 @@ import { readSheet } from '../imports/softres.ts';
 import { type Job, type Services, settingsOf } from '../services.ts';
 import { check, DiscordId } from '../shapes.ts';
 import { update } from '../storage/store.ts';
-import { nightRecords } from './attendance.ts';
+import { countedNights, nightRecords } from './attendance.ts';
 import { namesOf } from './people.ts';
 import { getNight, type SignupsRecord, sheetIds } from './records.ts';
 
@@ -28,10 +28,7 @@ export async function missingFrom(
 ): Promise<MissingView | null> {
   if (view.night.status === 'finished') return null;
   const [finished, unlisted] = await Promise.all([
-    nightRecords(
-      s,
-      nights.filter((n) => n.status === 'finished'),
-    ),
+    nightRecords(s, countedNights(nights)),
     s.store.get<Unlisted>('unlisted', 'guild'),
   ]);
   const { night, signups, rosters, sheets } = view;

@@ -28,7 +28,7 @@ A loot-only record is a saved night with one raid and a mark that says so. Pasti
 
 1. **Making one**: `POST loot` takes a raid and a date, for officers. It returns the record for that raid and date if there is one. Otherwise it saves a night with that raid, already finished, starting at 8 PM Eastern on that date. It reads no other site and writes no tab for the night.
 2. **The form**: `web/src/pages/Loot.tsx` gets the button and the form. It uses the list of nights to find a planned one for that raid and date.
-3. **The short page**: `web/src/pages/Night.tsx` hands a loot-only night to a new `web/src/pages/LootOnly.tsx`, which shows the existing `Loot` part with the paste box open, and **Delete**.
+3. **The short page**: `web/src/pages/Night.tsx` hands a loot-only night to a new `web/src/parts/LootOnly.tsx`, which shows the existing `Loot` part with the paste box open, and **Delete**.
 4. **Which day**: in `shared/src/loot/loot.ts`, a loot-only night takes everything from its date, because nobody said when the raid started.
 5. **Who won**: `GET people` also returns in-game names. The short page gives those people to the check and to the winner lists, after what nearby nights know.
 6. **Left out**: Raid nights and the planning form, Consumes, Attendance, regulars, the nights the weekly schedule looks at, and the night's own Google tab. The list of nights keeps the record, marked, because the loot check needs it to tell two raids on one day apart.

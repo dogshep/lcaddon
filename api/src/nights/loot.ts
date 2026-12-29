@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import {
   type Award,
   type CharacterNames,
+  easternDate,
+  easternTime,
   inGameName,
   type LootView,
   lootRows,
@@ -12,7 +14,9 @@ import {
   type NightView,
   nameOfItem,
   type PastAward,
+  RAID_TYPES,
   raidsOf,
+  shortDate,
   tidyName,
   UNSAFE_IN_NAMES,
   wasReserved,
@@ -20,10 +24,11 @@ import {
 import { z } from 'zod';
 import { hash } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
-import type { Job, Services } from '../services.ts';
+import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update, VersionConflict } from '../storage/store.ts';
 import { type TabRecord, writeOnce, writeTab } from './google-tab.ts';
+import { buildRaids, newNightId } from './raids.ts';
 import { getNight, type LootRecord, type SignupsRecord } from './records.ts';
 import { view } from './view.ts';
 
@@ -190,6 +195,42 @@ export async function saveLoot(s: Job, id: string, body: unknown) {
     awards.filter((a) => !old.has(a.id)),
   );
   await writeLootTab(s);
+}
+
+const RecordShape = z.object({
+  typeId: z.enum(RAID_TYPES.map((t) => t.id) as [string, ...string[]]),
+  date: z.iso.date(),
+});
+
+/** When most raids start. Only the day matters, because nobody says when the raid was. */
+const USUAL_START = '20:00';
+
+/** Makes a place for the loot of a raid nobody planned, or finds the one for that raid and day. */
+export async function recordLootOnly(s: Job, body: unknown): Promise<{ id: string }> {
+  const { typeId, date } = check(RecordShape, body);
+  if (date > easternDate(s.now().toISOString())) {
+    throw new UserError(400, 'Pick a day that is not in the future');
+  }
+  const saved = (await s.store.list<Night>('night')).find(
+    ({ value: n }) =>
+      n.lootOnly && easternDate(n.startTime) === date && n.raids.some((r) => r.typeId === typeId),
+  );
+  if (saved) return { id: saved.id };
+  const title = RAID_TYPES.find((t) => t.id === typeId)?.name ?? '';
+  const startTime = easternTime(date, USUAL_START);
+  const id = newNightId();
+  const night: Night = {
+    id,
+    title,
+    startTime,
+    eventId: null,
+    status: 'finished',
+    raids: buildRaids([{ typeId, name: title }], startTime, await settingsOf(s)),
+    lootOnly: true,
+  };
+  await s.store.put('night', id, night, null);
+  s.did(`started a loot-only record for ${shortDate(startTime)}`, night);
+  return { id };
 }
 
 /**

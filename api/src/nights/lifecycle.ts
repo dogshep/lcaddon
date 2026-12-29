@@ -14,6 +14,7 @@ import { buildRaids, newNightId, RaidInput } from './raids.ts';
 import {
   currentSignups,
   getNight,
+  getRaidNight,
   loadSheets,
   NO_ROSTERS,
   NO_SIGNUPS,
@@ -99,7 +100,7 @@ function nightChanges(before: Night, after: Night): string[] {
 
 export async function change(s: Job, id: string, body: unknown) {
   const input = check(ChangeShape, body);
-  const { value: night, version } = await getNight(s, id);
+  const { value: night, version } = await getRaidNight(s, id);
   if (version !== input.version) throw new VersionConflict();
   const settings = await settingsOf(s);
   if (night.status === 'finished' && input.raids) {
@@ -164,7 +165,7 @@ function corrections(night: Night, raided: Record<string, string[]>, name: (id: 
  */
 export async function finish(s: Job, id: string, body: unknown) {
   const { version, raided: sent } = check(FinishShape, body);
-  const { value: night, version: current } = await getNight(s, id);
+  const { value: night, version: current } = await getRaidNight(s, id);
   if (version !== current) throw new VersionConflict();
   if (night.status === 'open') throw new UserError(409, 'Lock the rosters first');
   const raided = Object.fromEntries(night.raids.map((r) => [r.id, [...new Set(sent[r.id])]]));

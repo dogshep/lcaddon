@@ -140,6 +140,57 @@ describe('which awards belong to the night', () => {
   });
 });
 
+describe('loot without a raid night', () => {
+  const lootOnly = (typeId = 'onyxias-lair') => {
+    const view = night([raid(typeId, 'o')], {});
+    view.night.lootOnly = true;
+    return view;
+  };
+
+  it('takes the whole day, whatever the time', () => {
+    const result = check(lootOnly(), [
+      won('zed', 1),
+      won('zed', 2, '2027-01-05T15:00:00.000Z'),
+      won('zed', 3, '2027-01-06T04:30:00.000Z'),
+      won('zed', 4, '2027-01-06T06:00:00.000Z'),
+      won('zed', 5, '2027-01-04'),
+    ]);
+    expect(result.leftOut).toBe(1);
+    expect(result.awards.map((a) => [a.award.itemId, a.why])).toEqual([
+      [1, null],
+      [2, null],
+      [3, null],
+      [4, 'day-after'],
+    ]);
+  });
+
+  it('is told apart from a raid night that day by the item, also for its raiders', () => {
+    const hyjal = night(twoHyjals(), { r1: ['moro'] });
+    const awards = [won('moro', ONYXIA_ITEM), won('moro', HYJAL_ITEM), won('moro', 1)];
+    const here = check(lootOnly(), awards, { others: [hyjal] });
+    expect(here.awards).toMatchObject([
+      { award: { itemId: ONYXIA_ITEM }, selected: true },
+      { award: { itemId: 1 }, selected: false, why: 'other-night' },
+    ]);
+    const there = check(hyjal, awards, { others: [lootOnly()] });
+    expect(there.awards).toMatchObject([
+      { award: { itemId: HYJAL_ITEM }, selected: true },
+      { award: { itemId: 1 }, selected: false },
+    ]);
+  });
+
+  it('never ends a raid night early', () => {
+    const early = night(
+      [{ ...raid('hyjal-summit', 'r1'), startTime: '2027-01-06T00:00:00.000Z' }],
+      {
+        r1: ['moro'],
+      },
+    );
+    const late = won('moro', HYJAL_ITEM, '2027-01-06T02:00:00.000Z');
+    expect(check(early, [late], { others: [lootOnly()] }).awards).toHaveLength(1);
+  });
+});
+
 describe('the raid', () => {
   it('is where the winner was, or where the item drops', () => {
     const raids = [...twoHyjals(), raid('onyxias-lair', 'o')];

@@ -187,14 +187,16 @@ function lookup({ view, others, names, past, picks }: LootContext): Lookup {
 function fits(view: LootNight, others: LootNight[], at: string): 'yes' | 'day-after' | 'no' {
   const starts = (n: LootNight) => n.night.raids.map((r) => new Date(r.startTime).getTime());
   const first = Math.min(...starts(view));
-  if (!isTime(at)) {
+  // Nobody said when a loot-only raid started, so only its day counts.
+  if (!isTime(at) || view.night.lootOnly) {
+    const day = awardDay(at);
     const night = new Date(`${easternDate(new Date(first).toISOString())}T00:00:00Z`);
-    if (at === night.toISOString().slice(0, 10)) return 'yes';
+    if (day === night.toISOString().slice(0, 10)) return 'yes';
     night.setUTCDate(night.getUTCDate() + 1);
-    return at === night.toISOString().slice(0, 10) ? 'day-after' : 'no';
+    return day === night.toISOString().slice(0, 10) ? 'day-after' : 'no';
   }
   const time = new Date(at).getTime();
-  const otherStarts = others.map((n) => Math.min(...starts(n)));
+  const otherStarts = others.filter((n) => !n.night.lootOnly).map((n) => Math.min(...starts(n)));
   const from = otherStarts.some((t) => t < first && t > first - AFTER) ? first : first - BEFORE;
   const next = Math.min(...otherStarts.filter((t) => t > first));
   const until = Math.min(Math.max(...starts(view)) + AFTER, next);
@@ -211,7 +213,8 @@ function whichNight(
   if (rivals.length === 0) return 'this';
   let nights = [view, ...rivals];
   const been = nights.filter((n) => personId && onRoster(n, personId));
-  if (been.length > 0) nights = been;
+  // A loot-only raid has no roster, so nobody can say they were not there.
+  if (been.length > 0) nights = nights.filter((n) => n.night.lootOnly || been.includes(n));
   if (nights.length > 1) {
     const dropping = nights.filter((n) =>
       raidsOf(n, personId ?? null).some((r) => dropsIn(itemId, r, n.sheets)),

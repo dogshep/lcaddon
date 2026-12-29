@@ -266,7 +266,7 @@ export function Loot(props: {
   return (
     <section className="panel stack" aria-label="Loot">
       <h2>Loot</h2>
-      {officer && finished && !loot && (
+      {officer && finished && !loot && !night.lootOnly && (
         <p className="problem" role="status">
           This night's loot is not recorded yet. Add it before the loot master clears Gargul.
         </p>
@@ -331,7 +331,7 @@ export function Loot(props: {
               <button type="button" onClick={() => onPasting(true)}>
                 Paste loot from Gargul
               </button>
-              {!loot && (
+              {!loot && !night.lootOnly && (
                 <button type="button" onClick={() => save([])}>
                   No loot tonight
                 </button>

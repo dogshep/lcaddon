@@ -44,12 +44,14 @@ export async function listNights(s: Services, officer: boolean): Promise<Consume
   const logsOf = new Map(logs.map((x) => [x.id, x.value]));
   return {
     nights: [
-      ...nights.map(({ id, value: { title, startTime } }) => ({
-        id,
-        title,
-        startTime,
-        own: false,
-      })),
+      ...nights
+        .filter((n) => !n.value.lootOnly)
+        .map(({ id, value: { title, startTime } }) => ({
+          id,
+          title,
+          startTime,
+          own: false,
+        })),
       ...logs.flatMap(({ id, value: { own } }) => (own ? [{ id, ...own, own: true }] : [])),
     ]
       .flatMap((night) => {

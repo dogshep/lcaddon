@@ -82,6 +82,7 @@ export interface NightSummary {
   startTime: string;
   status: Night['status'];
   raids: Pick<Raid, 'typeId' | 'sheetId'>[];
+  lootOnly?: true;
 }
 
 export interface SettingsView {

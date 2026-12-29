@@ -248,6 +248,14 @@ describe('posting the weekly raids', () => {
   });
 });
 
+it('still posts a raid on a day that has loot from another run', async () => {
+  await add('hyjal');
+  at('2027-01-13T00:30:00Z');
+  await call('POST', 'loot', { typeId: 'hyjal-summit', date: '2027-01-12' });
+  at(FRIDAY);
+  expect(await hourlyCheck()).toEqual({ posted: 1, failed: 0 });
+});
+
 describe('when something goes wrong', () => {
   it('says why, keeps Thursday waiting, and tries again', async () => {
     await add('tue');

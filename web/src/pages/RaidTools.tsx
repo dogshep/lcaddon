@@ -43,6 +43,10 @@ function NightList({ nights, next }: { nights: NightSummary[]; next?: boolean })
   );
 }
 
+/** Loot-only records are on the Loot page. */
+const loadNights = async () =>
+  (await api<NightSummary[]>('GET', 'nights')).filter((n) => !n.lootOnly);
+
 function Nights({ nights }: { nights: NightSummary[] }) {
   const [all, setAll] = useState(false);
   const { coming, unfinished, finished } = sortNights(nights, Date.now());
@@ -85,13 +89,13 @@ export function RaidToolsPage() {
 
   useEffect(() => {
     if (!officerKey()) return;
-    api<NightSummary[]>('GET', 'nights').then(
+    loadNights().then(
       async (list) => {
         setNights(list);
         api<OfficersView>('GET', 'officers').then(setOfficers, () => {});
         // The weekly raids page shows what went wrong, so this page stays quiet.
         if (await catchUp().catch(() => false)) {
-          await api<NightSummary[]>('GET', 'nights').then(setNights, () => {});
+          await loadNights().then(setNights, () => {});
         }
       },
       (problem) => {

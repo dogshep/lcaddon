@@ -1,4 +1,14 @@
-import type { ActivityView, Award, LootView, NewAward, NightView, Rosters } from '@raid/shared';
+import type {
+  ActivityView,
+  Award,
+  ConsumeNights,
+  HomeView,
+  LootView,
+  NewAward,
+  NightSummary,
+  NightView,
+  Rosters,
+} from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { listChanges, tabNumber } from '../src/google-sheet.ts';
 import { handle } from '../src/router.ts';
@@ -218,6 +228,73 @@ describe('afterwards', () => {
       [aldo]: { name: 'Aldo', player: aldo },
       [alt]: { name: 'Aldomage', player: aldo },
     });
+  });
+});
+
+describe('loot without a raid night', () => {
+  const record = (typeId = 'onyxias-lair', date = '2027-01-04', key: string | null = KEY) =>
+    call('POST', 'loot', { typeId, date }, key);
+
+  it('has one record for a raid and a day', async () => {
+    const { id } = (await record()).body;
+    const { night } = await see(id);
+    expect(night).toMatchObject({ title: "Onyxia's Lair", status: 'finished', lootOnly: true });
+    expect(night.startTime).toBe('2027-01-05T01:00:00.000Z');
+    expect(await newest()).toContain('started a loot-only record for Mon Jan 4');
+    expect((await record()).body.id).toBe(id);
+    expect((await record('hyjal-summit')).body.id).not.toBe(id);
+    expect((await record('onyxias-lair', '2027-01-03')).body.id).not.toBe(id);
+  });
+
+  it('is for officers, a known raid and a day that has come', async () => {
+    expect((await record('onyxias-lair', '2027-01-04', null)).status).toBe(401);
+    expect((await record('made-up-raid')).status).toBe(400);
+    expect((await record('onyxias-lair', '2027-01-05')).status).toBe(200);
+    expect((await record('onyxias-lair', '2027-01-06')).status).toBe(400);
+  });
+
+  it('saves loot for people from other nights, and shows it to everyone', async () => {
+    const { id } = (await record()).body;
+    const only = await see(id);
+    const raidId = only.night.raids[0]?.id ?? '';
+    await saved(only, [award({ personId: aldo, raidId }), award({ character: 'Zed Farrow' })]);
+    const { body } = await call('GET', 'loot', undefined, null);
+    expect(body.awards).toMatchObject([
+      { character: 'Aldo Tankard', raid: "Onyxia's Lair", night: { id: null } },
+      { character: 'Zed Farrow' },
+    ]);
+    expect(body.people[aldo]?.name).toBe('Aldo');
+    await ok('DELETE', `nights/${id}`);
+    expect((await ok<LootView>('GET', 'loot')).awards).toEqual([]);
+  });
+
+  it('is not a raid night anywhere else', async () => {
+    const { version } = await ok<{ version: string }>('GET', 'settings');
+    await ok('PATCH', 'settings', { version, googleLink: 'made-up-id'.repeat(4) });
+    const { id } = (await record('hyjal-summit')).body;
+    const only = await saved(await see(id), [award()]);
+    await ok('POST', `nights/${id}/google-sheet`);
+    expect(w.tabs.has('loot')).toBe(true);
+    expect(w.tabs.has(id)).toBe(false);
+
+    const home = await ok<HomeView>('GET', 'home');
+    expect(home.nights.map((n) => n.id)).not.toContain(id);
+    const consumes = await ok<ConsumeNights>('GET', 'consumes');
+    expect(consumes.nights.map((n) => n.id)).toEqual([view.night.id]);
+    expect(await ok('GET', 'attendance')).toMatchObject({ nights: [], raidTypes: [] });
+    // A week with only loot must not count as a week people could have raided.
+    expect((await see(view.night.id)).officer?.missing?.weeks).toBe(0);
+    const list = await ok<NightSummary[]>('GET', 'nights');
+    expect(list.filter((n) => n.lootOnly).map((n) => n.id)).toEqual([id]);
+
+    for (const [method, path, body] of [
+      ['PATCH', '', { version: only.nightVersion, status: 'open' }],
+      ['POST', '/finish', { version: only.nightVersion, raided: {} }],
+      ['POST', '/signups', { name: 'Bo', className: 'Mage', spec: 'Fire' }],
+      ['PUT', '/rosters', { version: null, rosters: { slots: {}, benched: [] } }],
+    ] as const) {
+      expect([path, (await call(method, `nights/${id}${path}`, body)).status]).toEqual([path, 409]);
+    }
   });
 });
 

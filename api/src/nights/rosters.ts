@@ -15,7 +15,7 @@ import { writeTab } from './google-tab.ts';
 import {
   type AnchorsRecord,
   currentSignups,
-  getNight,
+  getRaidNight,
   NO_ROSTERS,
   NO_SIGNUPS,
   type RostersRecord,
@@ -57,7 +57,7 @@ export async function split(s: Services, id: string, body: unknown): Promise<Ros
 
 export async function saveRosters(s: Job, id: string, body: unknown) {
   const { version, rosters } = check(RostersShape, body);
-  const { value: night } = await getNight(s, id);
+  const { value: night } = await getRaidNight(s, id);
   if (night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const current = await s.store.get<RostersRecord>('rosters', id);
   if ((current?.version ?? null) !== version) throw new VersionConflict();

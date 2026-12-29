@@ -164,12 +164,13 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
   };
 }
 
-const summary = ({ id, title, startTime, status, raids }: Night): NightSummary => ({
+const summary = ({ id, title, startTime, status, raids, lootOnly }: Night): NightSummary => ({
   id,
   title,
   startTime,
   status,
   raids: raids.map(({ typeId, sheetId }) => ({ typeId, sheetId })),
+  ...(lootOnly ? { lootOnly } : {}),
 });
 
 /** Saves from the other nights of this raid week. */

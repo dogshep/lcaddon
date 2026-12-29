@@ -73,7 +73,8 @@ async function look(s: Services, raids: WeeklyRaid[]): Promise<World> {
   return {
     now: s.now(),
     raids,
-    nights: nights.map((x) => x.value),
+    // Loot from a pug run must not stand in for the guild's own raid.
+    nights: nights.map((x) => x.value).filter((n) => !n.lootOnly),
     postings: new Map(postings.map((x) => [x.id, x.value])),
   };
 }

@@ -137,6 +137,7 @@ const ROUTES: Route[] = [
     await loot.saveLoot(s, id, r.body);
     return nights.view(s, id, true);
   }),
+  officer('POST', 'loot', (s, r) => loot.recordLootOnly(s, r.body)),
   anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null)),
   officer('PUT', 'consumes/{id}', (s, r, [id = '']) => consumes.saveLogs(s, id, r.body)),
   officer('POST', 'consumes', (s, r) => consumes.saveOwn(s, r.body)),
