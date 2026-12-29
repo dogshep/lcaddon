@@ -20,6 +20,7 @@ import {
   NO_SIGNUPS,
   type RostersRecord,
   type SignupsRecord,
+  shownNames,
 } from './records.ts';
 import { view } from './view.ts';
 
@@ -66,6 +67,7 @@ export async function saveRosters(s: Job, id: string, body: unknown) {
   const people = new Map(
     [...(current?.value.known ?? []), ...signups].map((x) => [x.id, x] as const),
   );
+  const names = await shownNames(s, night, [...people.values()]);
   const busy = new Map<string, Set<string>>();
   for (const [raidId, slots] of Object.entries(rosters.slots)) {
     const raid = night.raids.find((r) => r.id === raidId);
@@ -77,7 +79,7 @@ export async function saveRosters(s: Job, id: string, body: unknown) {
       const person = people.get(slot.id);
       if (!person) throw new UserError(400, 'Someone on the roster is not signed up');
       if (taken.has(playerOf(person))) {
-        throw new UserError(400, `${person.name} would be in two places at the same time`);
+        throw new UserError(400, `${names.get(person.id)} would be in two places at the same time`);
       }
       taken.add(playerOf(person));
     }
@@ -95,7 +97,7 @@ export async function saveRosters(s: Job, id: string, body: unknown) {
     current?.value.rosters ?? NO_ROSTERS,
     rosters,
     night.raids,
-    (person) => people.get(person)?.name ?? 'someone',
+    (person) => names.get(person) ?? 'someone',
   );
   if (changes) s.did(changes, night);
   await writeTab(s, id);

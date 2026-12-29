@@ -115,6 +115,7 @@ export function PersonDetails(props: {
           Close
         </button>
       </div>
+      {person.addedAs && <p className="muted">Added by hand as {person.addedAs}</p>}
       <NoteForm
         key={picked.id}
         name={person.name}

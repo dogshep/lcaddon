@@ -3,10 +3,12 @@ import {
   attendance,
   type CharacterNames,
   type KnownPerson,
+  type Matches,
   type Night,
   type NightRecord,
   RAID_TYPES,
   type Signup,
+  withMatchedNames,
 } from '@raid/shared';
 import type { Services } from '../services.ts';
 import {
@@ -40,22 +42,25 @@ export async function knownPeople(s: Services): Promise<KnownPerson[]> {
 /** What is saved about these nights, for counting who raided. */
 export async function nightRecords(s: Services, nights: Night[]): Promise<NightRecord[]> {
   if (nights.length === 0) return [];
-  const [signups, rosters] = await Promise.all([
+  const [signups, rosters, matches] = await Promise.all([
     s.store.list<SignupsRecord>('signups'),
     s.store.list<RostersRecord>('rosters'),
+    s.store.get<Matches>('matches', 'guild'),
   ]);
   const signupsOf = new Map(signups.map((x) => [x.id, x.value]));
   const rostersOf = new Map(rosters.map((x) => [x.id, x.value]));
   return nights.map((night) => {
     const saved = rostersOf.get(night.id);
+    const sheets = saved?.finalSheets ?? [];
+    const named = (people: Signup[] = []) => withMatchedNames(people, sheets, matches?.value ?? {});
     return {
       night,
-      signups: currentSignups(signupsOf.get(night.id) ?? NO_SIGNUPS),
+      signups: named(currentSignups(signupsOf.get(night.id) ?? NO_SIGNUPS)),
       rosters: saved?.rosters ?? NO_ROSTERS,
-      known: saved?.known ?? [],
-      filledIn: saved?.filledIn ?? [],
-      lockedSignups: saved?.lockedSignups ?? [],
-      sheets: saved?.finalSheets ?? [],
+      known: named(saved?.known),
+      filledIn: named(saved?.filledIn),
+      lockedSignups: named(saved?.lockedSignups ?? []),
+      sheets,
     };
   });
 }

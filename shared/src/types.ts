@@ -13,6 +13,8 @@ export interface Signup {
   status: SignupStatus;
   order: number;
   manual?: boolean;
+  /** What an officer typed, when the matched character's name is shown instead. Never saved. */
+  addedAs?: string;
   /** Mains get spots before alts. */
   alt?: boolean;
   /** The main signup of the same player, for an alt added by an officer. */

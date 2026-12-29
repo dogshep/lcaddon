@@ -1,11 +1,13 @@
 import {
   ALL_SPECS,
   type Award,
+  type Matches,
   type Night,
   type Rosters,
   type Sheet,
   type SignedUpAs,
   type Signup,
+  withMatchedNames,
 } from '@raid/shared';
 import { UserError } from '../errors.ts';
 import type { Services } from '../services.ts';
@@ -97,4 +99,17 @@ export async function loadSheets(s: Services, night: Night): Promise<Sheet[]> {
       async (id) => (await s.store.get<Sheet>('sheet', id))?.value ?? emptySheet(id),
     ),
   );
+}
+
+/** What the page calls these people, for the activity log and messages. */
+export async function shownNames(
+  s: Services,
+  night: Night,
+  people: Signup[],
+): Promise<Map<string, string>> {
+  const [sheets, matches] = await Promise.all([
+    loadSheets(s, night),
+    s.store.get<Matches>('matches', 'guild'),
+  ]);
+  return new Map(withMatchedNames(people, sheets, matches?.value ?? {}).map((x) => [x.id, x.name]));
 }

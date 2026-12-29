@@ -32,7 +32,7 @@ export function search(
   if (!wanted) return null;
   const { signups, rows, placed } = night;
   const people = signups
-    .filter((p) => has(p.name, wanted) || has(p.character, wanted))
+    .filter((p) => has(p.name, wanted) || has(p.character, wanted) || has(p.addedAs, wanted))
     .sort((a, b) => Number(placed.has(b.id)) - Number(placed.has(a.id)));
   const named = new Set(people.map((p) => p.id));
   const items = new Set(findReserves(rows, wanted).map((row) => row.itemId));
