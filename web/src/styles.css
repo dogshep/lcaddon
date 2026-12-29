@@ -1966,6 +1966,48 @@ main.tools.narrow > :not(.tools-head) {
   margin: 0.75rem 0;
 }
 
+/* Consumes */
+
+.consumes .gaps,
+.consumes .bosses {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consumes .gaps strong {
+  display: block;
+}
+
+.consumes .short {
+  color: var(--warn);
+}
+
+.consumes dl {
+  margin: 0.2rem 0 0;
+}
+
+.consumes dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.consumes dd {
+  margin: 0;
+}
+
+.consumes .reasons,
+.consumes .reasons td {
+  text-align: left;
+}
+
+.consumes .pick-spec {
+  max-width: 16rem;
+}
+
 /* Last, so it wins over how these are laid out while they show. */
 [hidden] {
   display: none;

@@ -76,6 +76,12 @@ officer. Characters below level 10 aren't on the armory either.
 On the raid page, type part of the item's name under **Find** and select **Reserves**. It shows who
 reserved it in each raid. To sort the list, select **Item name** or **Number of reserves** under **Sort by**.
 
+### How do I see which consumes I was missing?
+
+Open **Consumes** on the home page and pick the raid night. Select your name to see each boss, what you
+had and what your spec should bring. It shows a night once an officer has added its Warcraft Logs report.
+**Not in log** means the log can't tell, so it isn't held against you. Everyone can see this page.
+
 ### Where can I see who won what?
 
 On the raid page, select **Loot**, once an officer has added it after the raid. **All loot** there

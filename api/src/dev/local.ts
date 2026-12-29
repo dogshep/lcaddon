@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { connectGoogle, type GoogleSheets } from '../google-sheet.ts';
 import { fetchText } from '../imports/fetch.ts';
+import { connectWarcraftLogs } from '../imports/warcraft-logs.ts';
 import { handle } from '../router.ts';
 import type { Services } from '../services.ts';
 import { connectDiscordWebhook } from '../setup/discord-webhook.ts';
@@ -8,7 +9,7 @@ import { connectRaidHelper } from '../setup/raid-helper-api.ts';
 import { connectIcons } from '../setup/roster-picture.ts';
 import { AzureStore } from '../storage/azure.ts';
 import { MemoryStore } from '../storage/memory.ts';
-import { readSample, sampleDiscord, sampleRaidHelper } from './sample.ts';
+import { readSample, sampleDiscord, sampleRaidHelper, sampleWarcraftLogs } from './sample.ts';
 
 const { STORAGE_CONNECTION, OFFICER_KEY = 'local', SAMPLE, GOOGLE_KEY } = process.env;
 
@@ -28,6 +29,9 @@ const services: Services = {
   discord: SAMPLE ? sampleDiscord : connectDiscordWebhook(process.env.DISCORD_WEBHOOK),
   icons: SAMPLE ? async () => null : connectIcons(),
   google: SAMPLE ? pretendGoogle : connectGoogle(GOOGLE_KEY, () => new Date()),
+  warcraftLogs: SAMPLE
+    ? sampleWarcraftLogs
+    : connectWarcraftLogs(process.env.WARCRAFT_LOGS_ID, process.env.WARCRAFT_LOGS_SECRET),
   scheduleKey: process.env.SCHEDULE_KEY,
   now: () => new Date(),
   firstOfficerKey: OFFICER_KEY,

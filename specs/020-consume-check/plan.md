@@ -4,13 +4,13 @@
 
 ## Summary
 
-An officer page beside Attendance. The server reads a Warcraft Logs report, keeps only which consumes each raider had on each boss, and compares that with [the consume lists](./contracts/consume-lists.md).
+A page everyone can open, where officers add the reports. The server reads a Warcraft Logs report, keeps only which consumes each raider had on each boss, and compares that with [the consume lists](./contracts/consume-lists.md).
 
 ## Technical Context
 
 **Language and tools**: TypeScript on Node.js 22 and React, tested with Vitest and Playwright. Nothing is added.
 
-**Storage**: one new record per night, `logs`, with the report codes and what was found. The labels and results are worked out when the page opens, so a corrected list is right at once for old nights too.
+**Storage**: one new record per night, `logs`, with the report codes, and one per report, `found`, with what was in it. The labels and results are worked out when the page opens, so a corrected list is right at once for old nights too.
 
 **New setting in Azure**: `WARCRAFT_LOGS_ID` and `WARCRAFT_LOGS_SECRET`, from a free Warcraft Logs client.
 
@@ -32,10 +32,10 @@ One key serves every officer, and raiders and officers never see it.
 | --- | --- |
 | I. Simple First | Pass. Its own page, and nothing on the raid page. |
 | II. Keep the Tools People Know | Pass. The guild keeps logging as it does today. |
-| III. No Accounts for Raiders | Pass. Raiders do nothing. |
+| III. No Accounts for Raiders | Pass. Raiders do nothing, and see the results without a login. |
 | IV. Officers Decide | Pass. It only informs. It changes no split, spot or loot. |
 | V. Raid Night Must Not Break | Pass once User Story 3 is built. Until then a saved result stays with its age, but a new report can't be read while Warcraft Logs is down. |
-| VI. Public Code, Private Guild Data | Pass. The key stays in Azure, results go only to officers, and tests use made-up people. |
+| VI. Public Code, Private Guild Data | Pass. The key stays in Azure, report links and links to raid nights go only to officers, and tests use made-up people. |
 | VII. Game Content Is Data | Pass. The lists and labels are game data. |
 
 ## How it works
@@ -45,7 +45,7 @@ One key serves every officer, and raiders and officers never see it.
 3. **Reading a report**: `api/src/imports/warcraft-logs.ts` asks for the fights with their players and specs, then for three kinds of events, limited to the spells on the lists: what each player had at the pull, buffs that came and went, and casts such as potions. Replies come in pages and are followed to the end.
 4. **Had it at the pull**: the log's own list of buffs at the pull decides. Where a log has no such list, a buff that ends during the fight without starting in it was there before. If neither can tell, the result is "Not in this log".
 5. **Weapon oils and stones**: these are not buffs, so they are only known if the log records the weapon's temporary enchant. T001 finds out. If it doesn't, the column says "Not in this log" for everyone and is left out of the lists at the top.
-6. **The calls**: `GET consumes` lists nights with their state. `GET nights/{id}/consumes` returns one night's results. `PUT nights/{id}/logs` saves the links and reads them. All three are for officers. Only report codes from `warcraftlogs.com` links are accepted, and the server builds the address itself.
+6. **The calls**: `GET consumes` lists nights and `GET consumes/{id}` returns one night's results, both for anyone. Raiders open a night's results by a separate ID, so they never get the link to its page. `PUT nights/{id}/logs` saves the links and reads them, and is for officers. Only report codes from `warcraftlogs.com` links are accepted, and the server builds the address itself.
 7. **The page**: `web/src/pages/Consumes.tsx`. What stands out comes first, then the table on a computer. A phone shows a list of raiders that open.
 
 ## Project Structure
@@ -56,8 +56,10 @@ shared/src/consumes.ts               # the rules
 api/src/imports/warcraft-logs.ts     # reads a report
 api/src/nights/consumes.ts           # the links, the saved record and the view
 api/src/services.ts                  # the Warcraft Logs client, null without a key
-api/src/router.ts                    # three calls, officers only
+api/src/router.ts                    # two calls to look, one for officers to save
 web/src/pages/Consumes.tsx           # the page
+web/src/parts/ConsumeLinks.tsx       # the report links, for officers
+web/src/parts/ConsumeResults.tsx     # what is missing, and the table
 web/src/parts/ToolsHeader.tsx        # the menu
 ```
 
@@ -65,7 +67,7 @@ web/src/parts/ToolsHeader.tsx        # the menu
 
 | Risk | Plan |
 | --- | --- |
-| No WoW Forever report has been read yet, so what it records at the pull is unknown | T001 checks a real report before anything else is built. |
+| No WoW Forever report has been read yet, so what it records at the pull is unknown | T001 checks a real report before anything is released. |
 | Someone is wrongly called missing | "Not in this log" is separate from missing, and SC-002 checks five raiders by hand. |
 | Wowhead's lists change often | Each list carries its date. Updating one is a data change. |
 | A long raid needs many pages of events | Only the listed spells are asked for. T001 measures the time and points. |

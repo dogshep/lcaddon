@@ -7,6 +7,7 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update, VersionConflict } from '../storage/store.ts';
 import { everyoneSeen } from './attendance.ts';
+import { removeLogs } from './consumes.ts';
 import { writeTab } from './google-tab.ts';
 import { writeLootTab } from './loot.ts';
 import { buildRaids, newNightId, RaidInput } from './raids.ts';
@@ -246,6 +247,7 @@ export async function remove(s: Job, id: string) {
   await s.store.remove('roster-post', id);
   const hadLoot = (await s.store.get('loot', id)) !== null;
   await s.store.remove('loot', id);
+  await removeLogs(s, id);
   await s.store.remove('night', id);
   s.did('deleted this night', night);
   if (hadLoot) await writeLootTab(s);

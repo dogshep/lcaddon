@@ -4,7 +4,7 @@
 
 **Tests**: included.
 
-`[US1]` names the user story. **Not approved yet.** Nothing below starts before Shep approves it.
+`[US1]` names the user story. Approved by Shep on 2026-12-29, with the results open to everyone.
 
 ## Phase 1: Check first
 
@@ -12,23 +12,23 @@
 
 ## Phase 2: The rules (US1, US2)
 
-- [ ] T002 [P] [US2] Write `shared/src/game-data/consumes.ts` from the consume lists, with a test that every spec in the planner has one and that every item has a spell
-- [ ] T003 [US1] Write tests for the rules: each label, cheaper versions, different flask, Natural flasks in Onyxia's Lair, added after the pull, wipes, a changed spec, no spec, and not in this log. Then build `shared/src/consumes.ts`
+- [x] T002 [P] [US2] Write `shared/src/game-data/consumes.ts` from the consume lists, with a test that every spec in the planner has one and that every item has a spell
+- [x] T003 [US1] Write tests for the rules: each label, cheaper versions, different flask, Natural flasks in Onyxia's Lair, added after the pull, wipes, a changed spec, no spec, and not in this log. Then build `shared/src/consumes.ts`
 
 ## Phase 3: Reading reports (US1)
 
-- [ ] T004 [US1] Write tests with a made-up report: several pages, private, deleted, still uploading, wrong date, no key, and a site that is down. Then build `api/src/imports/warcraft-logs.ts`
-- [ ] T005 [US1] Write tests for saving, changing and removing links, two officers at once, the activity log, and refusing raiders. Then build `api/src/nights/consumes.ts` and its calls
-- [ ] T006 [US1] Add a sample report to `api/src/dev/sample.ts`, so the page works on a computer without a key
+- [x] T004 [US1] Write tests with a made-up report: several pages, private, deleted, still uploading, wrong date, no key, and a site that is down. Then build `api/src/imports/warcraft-logs.ts`
+- [x] T005 [US1] Write tests for saving, changing and removing links, two officers at once, the activity log, and what raiders can and can't get. Then build `api/src/nights/consumes.ts` and its calls
+- [x] T006 [US1] Add a sample report to `api/src/dev/sample.ts`, so the page works on a computer without a key
 
 ## Phase 4: The page (US1, US2)
 
-- [ ] T007 [US1] Build `web/src/pages/Consumes.tsx` for a computer and a phone, and add it to the menu
+- [x] T007 [US1] Build `web/src/pages/Consumes.tsx` for a computer and a phone, and add it to the menu
 
 ## Phase 5: Release
 
-- [ ] T008 Add a browser test that saves a link, reads who had no flask and opens a raider, on a computer and a phone
-- [ ] T009 Update `docs/officer-guide.md`, `docs/azure-setup.md` and `docs/roadmap.md`
+- [x] T008 Add a browser test that saves a link, reads who had no flask and opens a raider, on a computer and a phone
+- [x] T009 Update `docs/officer-guide.md`, `docs/raider-guide.md`, `docs/azure-setup.md` and `docs/roadmap.md`
 - [ ] T010 After release, check five raiders by hand against Warcraft Logs with an officer
 
 ## Phase 6: The combat log file (US3)
@@ -37,5 +37,5 @@
 
 ## Order
 
-- T001 comes first. If logs don't record something, its column is dropped and Shep is told before Phase 2.
+- T001 was planned first. It needs Shep's key, so Phases 2 to 5 were built meanwhile from made-up reports. Nothing is released before T001. If logs don't record something, its column is dropped and Shep is told.
 - Phases 2 to 5 are released together. Phase 6 is a separate release.

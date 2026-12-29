@@ -1,5 +1,13 @@
-import { RAID_HELPER_SPECS } from '@raid/shared';
+import {
+  type Consume,
+  consumesFor,
+  RAID_HELPER_SPECS,
+  spellOf,
+  WEAPON_ENCHANTS,
+  WELL_FED_NAME,
+} from '@raid/shared';
 import type { Fetcher } from '../imports/fetch.ts';
+import type { WarcraftLogs } from '../imports/warcraft-logs.ts';
 import type { DiscordWebhook } from '../setup/discord-webhook.ts';
 import type { RaidHelper } from '../setup/raid-helper-api.ts';
 
@@ -90,4 +98,83 @@ export const sampleDiscord: DiscordWebhook = {
         : { id: '730000000000000001', channel_id: '710000000000000009' },
     ),
   }),
+};
+
+const BOSSES = ['First Test Boss', 'Second Test Boss', 'Third Test Boss'];
+/** The third try at the second boss was the kill. */
+const PULLS = [0, 1, 1, 1, 2].map((boss, i, all) => ({ boss, kill: all[i + 1] !== boss }));
+const RAIDERS = NAMES.slice(0, 20).map((name, i) => {
+  const info = RAID_HELPER_SPECS[SPECS[i] ?? ''];
+  return { id: i + 1, name, className: info?.className ?? '', spec: info?.spec ?? '' };
+});
+
+/** What each made-up raider brought. A few forgot something. */
+function brought({ id, className, spec }: (typeof RAIDERS)[number], pull: number) {
+  const list = consumesFor(className, spec);
+  const firsts = (list?.elixirs ?? []).flatMap((g) => g.any.slice(0, 1));
+  const flask: Consume[] = id === 13 ? [] : id === 15 ? ['Flask of Chromatic Resistance'] : [];
+  if (flask.length === 0 && id !== 13) flask.push(list?.flask[0] ?? 'Flask of the Titans');
+  const lostFlask = id === 9 && pull > 1;
+  const oil = Object.entries(WEAPON_ENCHANTS).find(([, name]) => name === list?.weapon[0])?.[0];
+  return {
+    auras: [
+      ...[...(lostFlask ? [] : flask), ...(id === 14 ? [] : firsts)].map((name) => ({
+        ability: spellOf(name),
+        name,
+      })),
+      ...(id === 7 ? [] : [{ ability: 990001, name: WELL_FED_NAME }]),
+      { ability: 990002, name: 'A class buff' },
+    ],
+    gear: [{ temporaryEnchant: id % 4 === 0 ? 0 : Number(oil ?? 0) }],
+    potion: id % 5 === 0 ? null : (list?.potion[0] ?? null),
+  };
+}
+
+/** A made-up report of the first of the sample nights, in the form Warcraft Logs answers. */
+export const sampleWarcraftLogs: WarcraftLogs = async (_site, query) => {
+  const span = 300_000;
+  const events = (each: (r: (typeof RAIDERS)[number], pull: number) => object | null) =>
+    PULLS.flatMap((_, pull) =>
+      RAIDERS.flatMap((r) => {
+        const event = each(r, pull);
+        return event ? [{ timestamp: pull * span, fight: pull + 1, sourceID: r.id, ...event }] : [];
+      }),
+    );
+  const eventsOf = () => {
+    if (query.includes('dataType: CombatantInfo')) {
+      return events((r, pull) => {
+        const { auras, gear } = brought(r, pull);
+        return { type: 'combatantinfo', auras, gear };
+      });
+    }
+    if (query.includes('dataType: Buffs')) return [];
+    return events((r, pull) => {
+      const { potion } = brought(r, pull);
+      return potion && { type: 'cast', abilityGameID: spellOf(potion) };
+    });
+  };
+  const report = query.includes('events(')
+    ? { events: { data: eventsOf(), nextPageTimestamp: null } }
+    : {
+        title: 'Hyjal Summit (made-up report)',
+        startTime: Date.UTC(2027, 0, 6, 1),
+        endTime: Date.UTC(2027, 0, 6, 1) + PULLS.length * span,
+        zone: { name: 'Hyjal Summit' },
+        fights: PULLS.map(({ boss, kill }, i) => ({
+          id: i + 1,
+          encounterID: 100 + boss,
+          name: BOSSES[boss],
+          kill,
+          inProgress: false,
+          startTime: i * span,
+          endTime: i * span + 200_000,
+          gameZone: { name: 'Hyjal Summit' },
+          friendlyPlayers: RAIDERS.map((r) => r.id),
+          friendlySpecs: RAIDERS.map((r) => r.spec),
+        })),
+        masterData: {
+          actors: RAIDERS.map((r) => ({ id: r.id, name: r.name, subType: r.className })),
+        },
+      };
+  return { status: 200, text: JSON.stringify({ data: { reportData: { report } } }) };
 };

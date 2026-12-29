@@ -1,6 +1,7 @@
 import { loadSettings } from './auth/officer.ts';
 import type { GoogleSheets } from './google-sheet.ts';
 import type { Fetcher } from './imports/fetch.ts';
+import type { WarcraftLogs } from './imports/warcraft-logs.ts';
 import type { DiscordWebhook } from './setup/discord-webhook.ts';
 import type { RaidHelper } from './setup/raid-helper-api.ts';
 import type { IconReader } from './setup/roster-picture.ts';
@@ -16,6 +17,8 @@ export interface Services {
   /** The spec icons for the roster picture. */
   icons: IconReader;
   google: GoogleSheets | null;
+  /** Null until the Warcraft Logs key is saved in Azure. */
+  warcraftLogs: WarcraftLogs | null;
   /** Lets the automatic check run, and nothing else. */
   scheduleKey: string | undefined;
   now: () => Date;

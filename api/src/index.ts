@@ -1,6 +1,7 @@
 import { app } from '@azure/functions';
 import { connectGoogle } from './google-sheet.ts';
 import { fetchText } from './imports/fetch.ts';
+import { connectWarcraftLogs } from './imports/warcraft-logs.ts';
 import { handle } from './router.ts';
 import type { Services } from './services.ts';
 import { connectDiscordWebhook } from './setup/discord-webhook.ts';
@@ -24,6 +25,10 @@ function start(): Services {
     discord: connectDiscordWebhook(process.env.DISCORD_WEBHOOK),
     icons: connectIcons(),
     google: connectGoogle(process.env.GOOGLE_KEY, () => new Date()),
+    warcraftLogs: connectWarcraftLogs(
+      process.env.WARCRAFT_LOGS_ID,
+      process.env.WARCRAFT_LOGS_SECRET,
+    ),
     scheduleKey: process.env.SCHEDULE_KEY,
     now: () => new Date(),
     firstOfficerKey: process.env.OFFICER_KEY,

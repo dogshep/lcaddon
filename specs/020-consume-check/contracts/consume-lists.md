@@ -116,6 +116,10 @@ The log records a buff or a cast, not the item. These are the spells Wowhead's i
 | Great Rage Potion | 6613 | Wizard Oil | 25121 |
 
 Elixir of the Phalanx is 1250920. Winterfall and Distilled Firewater cast the same spell. Food is different: its item casts the eating spell, and the
-buff that follows has its own ID, which Wowhead's item page doesn't give. Task T001 reads it from a real log.
+buff that follows has its own ID, which Wowhead's item page doesn't give. So any buff named "Well Fed" counts as food. Task T001 checks this in a real log.
+
+Weapon oils and stones show in a log as the number of a temporary enchant. The numbers in
+`shared/src/game-data/consumes.ts` are the ones Classic uses and are not checked yet, which T001 also does.
+An unknown number shows as another weapon effect and never as missing.
 
 Eating spells: Clam Linguine 1248398, Savory Turtle Stew 1248398, Bear Bruscitti 1248401, Steaming Stag Steak 1248401, Smoked Desert Dumplings 1248401, Savory Stag Sliders 1248397, Lobster Stew 1249516, Baked Salmon 1249516, Spotted Yellowtail 1249513, Sage's Tea 1249925, Wicked Smoothie 1249919, Soaring Pamplona 1248400, Bat Hachee 1248400, Flank au Poivre 1248399, Swiftstrike Steak 1248399, Poached Sunscale Salmon 1249515, Mightfish Steak 1249515.

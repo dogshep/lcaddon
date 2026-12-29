@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Draft, waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-29, with one change: everyone can see the results, not only officers
 
 **Input**: Shep: "link a Warcraft Logs log for a WoW Forever raid night to it [...] and it should check all of the logs and everything else to see how people are doing in terms of consumes. Use the consume list from Wowhead for each spec for what they recommend, and then point out things. Some consumes should easily be mentioned as super easy or required versus optional. Things like flasks are always required, but something like elixir of force would be optional." Then: "Let's build it straight into the site".
 
@@ -12,7 +12,7 @@
 
 ### User Story 1 - See who was missing what (Priority: P1)
 
-After a raid, an officer opens **Consumes**, picks the night and pastes its Warcraft Logs link. The page lists every raider with what they had on each boss, compared with Wowhead's list for their spec, and starts with what stands out.
+After a raid, an officer opens **Consumes**, picks the night and pastes its Warcraft Logs link. For everyone who opens the page, it lists every raider with what they had on each boss, compared with Wowhead's list for their spec, and starts with what stands out.
 
 **Independent Test**: Read a made-up report with one fully prepared raider, one without a flask, one with the wrong flask and one who used no potion. Each shows the right result.
 
@@ -80,8 +80,8 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: Officers MUST have a **Consumes** page in the raid tools menu. Nothing is added to the raid page.
-- **FR-002**: The page, its results and the report links MUST only be sent to officers.
+- **FR-001**: There MUST be a **Consumes** page, linked from the home page for everyone and from the raid tools menu for officers. Nothing is added to the raid page.
+- **FR-002**: Everyone MUST be able to see the results without a login. The report links and the links to raid nights MUST only be sent to officers, and only officers can add, change or remove a report or pick a spec.
 - **FR-003**: An officer MUST be able to save up to 4 report links on a night, change them and remove them.
 - **FR-004**: Reports MUST be read through Warcraft Logs' own API, on the server. The key MUST stay in Azure.
 - **FR-005**: The consume lists and labels MUST be game data, with the date each Wowhead guide was last updated.
@@ -95,12 +95,12 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 
 - **SC-001**: An officer goes from a report link to a list of who had no flask in under a minute.
 - **SC-002**: On one real raid, checked by hand against Warcraft Logs for five raiders, nobody is wrongly called missing.
-- **SC-003**: Raiders have nothing new to do.
+- **SC-003**: Raiders have nothing new to do, and can look up their own row.
 - **SC-004**: It adds no paid service.
 
 ## Assumptions
 
-- Officers only, like Attendance, because a list of who forgot a flask can read as a judgment of people. It can be opened up later but not taken back.
+- Shep chose to show the results to everyone. The site has no raider login, so that means anyone with the address, like the loot history.
 - Shep makes a free Warcraft Logs key and saves it in Azure, as was done for Raid-Helper.
 - Reports are public or unlisted. Private ones need a personal login and are not read.
 

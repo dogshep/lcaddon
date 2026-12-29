@@ -69,6 +69,7 @@ export function Home() {
           </a>
         ))}
         <a href="/loot">Loot history</a>
+        <a href="/consumes">Consumes</a>
         <a href="/help">How to join</a>
       </nav>
       <section className="panel stack" aria-label="Upcoming raids">

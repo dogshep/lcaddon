@@ -21,6 +21,9 @@ it('opens only these calls to people without an officer link', () => {
     'POST ^nights\\/([A-Za-z0-9_-]{1,64})\\/refresh$',
     // Shep wants everyone to see all loot. It must not give away links to raid nights.
     'GET ^loot$',
+    // Shep wants everyone to see consumes too. Not the report links, or links to raid nights.
+    'GET ^consumes$',
+    'GET ^consumes\\/([A-Za-z0-9_-]{1,64})$',
     // Checks the schedule key itself.
     'POST ^schedule\\/run$',
   ]);

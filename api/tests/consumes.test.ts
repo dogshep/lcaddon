@@ -1,0 +1,151 @@
+import type { ActivityView, ConsumeNight, ConsumeNights, SavedLogs } from '@raid/shared';
+import { checkConsumes } from '@raid/shared';
+import { beforeEach, expect, it } from 'vitest';
+import { sampleWarcraftLogs } from '../src/dev/sample.ts';
+import { handle } from '../src/router.ts';
+import { csv, EVENT, KEY, type World, world } from './samples.ts';
+
+const LINK = 'https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p';
+const OTHER = 'https://www.warcraftlogs.com/reports/zY8xW6vU4tS2rQ0p?fight=3';
+
+let w: World;
+let id: string;
+
+async function call(method: string, path: string, body?: unknown, key: string | null = KEY) {
+  w.clock = new Date(w.clock.getTime() + 1);
+  const reply = await handle(w.services, { method, path, key, body });
+  return { status: reply.status, body: JSON.parse(JSON.stringify(reply.body)) };
+}
+const night = async () => (await call('GET', `consumes/${id}`)).body as ConsumeNight;
+const save = async (links: string[], more: object = {}) =>
+  call('PUT', `nights/${id}/logs`, {
+    version: (await night()).officer?.version ?? null,
+    links,
+    picked: {},
+    again: false,
+    otherDay: false,
+    ...more,
+  });
+const saved = async (links: string[], more: object = {}) => {
+  const reply = await save(links, more);
+  expect(reply).toMatchObject({ status: 200, body: { night: {} } });
+  return (reply.body as Extract<SavedLogs, { night: unknown }>).night;
+};
+const newest = async () => ((await call('GET', 'activity')).body as ActivityView).entries[0]?.text;
+const forRaiders = async () =>
+  (await call('GET', 'consumes', undefined, null)).body as ConsumeNights;
+
+beforeEach(async () => {
+  w = world([{ n: 1, name: 'Aldo', spec: 'Protection' }], csv([{ n: 1, name: 'Aldo Tankard' }]));
+  w.services.warcraftLogs = sampleWarcraftLogs;
+  const raids = [
+    { typeId: 'hyjal-summit', name: 'Raid 1', sheetLink: 'https://softres.it/raid/Ab12Cd34' },
+  ];
+  id = (await call('POST', 'nights', { eventLink: EVENT, raids })).body.id;
+});
+
+it('reads a report, and everyone can see the results without the links', async () => {
+  const officers = await saved([LINK]);
+  expect(officers.officer?.links).toEqual([LINK]);
+  const report = checkConsumes(officers, false);
+  expect(report).toMatchObject({ bosses: 3, wipes: 2 });
+  expect(report.required[0]).toMatchObject({
+    name: 'Flask',
+    people: [
+      { name: 'Iris', bosses: 2 },
+      { name: 'Mona', bosses: 3 },
+    ],
+  });
+
+  const { nights } = await forRaiders();
+  expect(nights).toMatchObject([{ title: 'Test Hyjal', reports: 1 }]);
+  const open = await call('GET', `consumes/${nights[0]?.id}`, undefined, null);
+  expect(open.body).toMatchObject({
+    officer: null,
+    logs: [{ raiders: officers.logs[0]?.raiders }],
+  });
+  // The night's page and the report are for officers to share.
+  for (const text of [JSON.stringify(nights), JSON.stringify(open.body)]) {
+    expect(text).not.toContain(id);
+    expect(text).not.toContain('aB3dE5gH7jK9mN1p');
+  }
+  expect((await call('GET', `consumes/${id}`, undefined, null)).status).toBe(404);
+});
+
+it('lets only officers save links', async () => {
+  const reply = await call('PUT', `nights/${id}/logs`, {}, null);
+  expect(reply.status).toBe(401);
+  expect((await forRaiders()).nights).toEqual([]);
+});
+
+it('adds, reads again and removes reports, and says so in the activity log', async () => {
+  await saved([LINK]);
+  expect(await newest()).toBe('added a Warcraft Logs report');
+  await saved([LINK, OTHER]);
+  expect((await night()).logs).toHaveLength(2);
+  await saved([LINK, OTHER], { again: true });
+  expect(await newest()).toBe('read 2 Warcraft Logs reports again');
+  await saved([OTHER]);
+  expect(await newest()).toBe('removed a Warcraft Logs report');
+  expect(await w.services.store.list('found')).toHaveLength(1);
+  await call('DELETE', `nights/${id}`);
+  expect(await w.services.store.list('found')).toEqual([]);
+  expect(await w.services.store.list('logs')).toEqual([]);
+});
+
+it('keeps what was saved when Warcraft Logs is down', async () => {
+  await saved([LINK]);
+  w.services.warcraftLogs = () => Promise.reject(new Error('down'));
+  expect(await save([LINK], { again: true })).toMatchObject({
+    status: 502,
+    body: { error: expect.stringContaining('did not answer') },
+  });
+  expect((await night()).logs).toHaveLength(1);
+  // Removing one needs no reading.
+  expect((await saved([])).logs).toEqual([]);
+});
+
+it('stops an officer who saved over someone else’s change', async () => {
+  const { officer } = await night();
+  await saved([LINK]);
+  expect((await save([OTHER], { version: officer?.version ?? null })).status).toBe(409);
+  expect(await w.services.store.list('found')).toHaveLength(1);
+});
+
+it('asks before it saves a report from another day', async () => {
+  const later = new Date('2027-01-19T12:00:00Z');
+  w.services.warcraftLogs = async (...asked) => {
+    const reply = await sampleWarcraftLogs(...asked);
+    return { ...reply, text: reply.text.replace(/"startTime":1\d{12}/, `"startTime":${+later}`) };
+  };
+  expect((await save([LINK])).body).toEqual({
+    otherDay: [{ title: 'Hyjal Summit (made-up report)', at: later.toISOString() }],
+  });
+  expect((await night()).logs).toEqual([]);
+  expect((await saved([LINK], { otherDay: true })).logs).toHaveLength(1);
+  // It was right once, so it isn't asked again.
+  expect((await saved([LINK], { again: true })).logs).toHaveLength(1);
+});
+
+it('explains a wrong link, too many links and a missing key', async () => {
+  expect((await save(['https://example.com/x'])).body.error).toMatch(/link of a Warcraft Logs/);
+  expect((await save(Array(5).fill(LINK))).body.error).toMatch(/up to 4 links/);
+  w.services.warcraftLogs = null;
+  expect(await save([LINK])).toMatchObject({ status: 409 });
+  expect((await call('GET', 'consumes')).body.ready).toBe(false);
+});
+
+it('remembers a spec an officer picked, and forgets one that can’t be right', async () => {
+  const picked = { Mona: 'Arms', Nico: 'Holy', Nobody: 'Fury' };
+  expect((await saved([LINK], { picked })).picked).toEqual({ Mona: 'Arms' });
+  expect(await newest()).toContain('set Mona to Arms for consumes');
+  expect((await saved([LINK])).picked).toEqual({});
+});
+
+it('knows the signup’s spec by the in-game name', async () => {
+  w.services.warcraftLogs = async (...asked) => {
+    const reply = await sampleWarcraftLogs(...asked);
+    return { ...reply, text: reply.text.replaceAll('"Aldo"', '"Aldo Tankard"') };
+  };
+  expect((await saved([LINK])).planned).toEqual({ 'Aldo Tankard': 'Protection' });
+});
