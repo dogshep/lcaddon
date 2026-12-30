@@ -1,0 +1,329 @@
+-- Rolling out items, awarding them, and the list of who got what. Talks to the game only through LC.Game.
+local _, LC = ...
+
+local Loot = {}
+LC.Loot = Loot
+
+local ROLL_SECONDS, WARN_AT = 20, 5
+-- After a boss the game blocks chat for a moment.
+local MOST_WAIT = 30
+local GIVE_WAIT = 3
+local KEEP_DAYS = 60
+local HELD_HOURS = 8
+
+local bodyOpen = false
+local cleared = {}
+local bags, bagsChanged = {}, true
+local giving = false
+
+local function say(text)
+  LC.Actions.say(text)
+end
+
+local function saved()
+  return LC.Night.db()
+end
+
+local function me()
+  return LC.Game.nameOf("player") or ""
+end
+
+local function isMe(name)
+  return LC.Text.key(name) == LC.Text.key(me())
+end
+
+function Loot.isLooter()
+  local on, name = LC.Game.masterLooter()
+  return on and name ~= nil and isMe(name)
+end
+
+-- Until somebody chooses, the page stays out of Gargul's way.
+function Loot.opensItself()
+  local choice = saved().loot.open
+  if choice == nil then return not LC.Game.hasGargul() end
+  return choice
+end
+
+function Loot.setOpensItself(on)
+  saved().loot.open = on
+end
+
+-- One code for each login, so two people's awards never get the same id.
+local code
+local function newId()
+  if not code then
+    code = ""
+    for _ = 1, 6 do code = code .. string.char(math.random(97, 122)) end
+  end
+  saved().awardCount = (saved().awardCount or 0) + 1
+  return code .. "-" .. saved().awardCount
+end
+
+-- The awards of the chosen raid, oldest first.
+function Loot.awards()
+  local night, raid, result = LC.Night.current(), LC.Night.raid(), {}
+  for _, a in ipairs(saved().awards) do
+    if night and raid and a.night == night.id and a.raid == raid.number then result[#result + 1] = a end
+  end
+  return result
+end
+
+-- Whether an awarded item is still in the player's bags for all the addon knows. Nothing can be traded for
+-- this long, and next week the same item may drop again.
+local function isHeld(a)
+  return a.held and not a.traded and not a.undone and time() - a.time < HELD_HOURS * 3600
+end
+
+-- What the player still has to trade, from any night.
+function Loot.toTrade(name)
+  local result = {}
+  for _, a in ipairs(saved().awards) do
+    if isHeld(a) and a.winner ~= LC.LootText.DISENCHANTED and not isMe(a.winner)
+      and (not name or LC.Text.key(a.winner) == LC.Text.key(name)) then
+      result[#result + 1] = a
+    end
+  end
+  return result
+end
+
+function Loot.bagItems()
+  if bagsChanged then bags, bagsChanged = LC.Game.tradeableItems(), false end
+  return bags
+end
+
+function Loot.bagsChanged()
+  bagsChanged = true
+end
+
+-- The items in the bags that nobody has got yet. A copy that was awarded waits for its trade, or stays.
+function Loot.freeBagItems()
+  local taken, free = {}, {}
+  for _, a in ipairs(saved().awards) do
+    if isHeld(a) then taken[a.item] = (taken[a.item] or 0) + 1 end
+  end
+  for _, item in ipairs(Loot.bagItems()) do
+    if (taken[item.id] or 0) > 0 then taken[item.id] = taken[item.id] - 1
+    else free[#free + 1] = item end
+  end
+  return free
+end
+
+function Loot.bodyItems()
+  return bodyOpen and LC.Game.lootItems() or {}
+end
+
+function Loot.opened()
+  bodyOpen, cleared = true, {}
+end
+
+function Loot.closed()
+  bodyOpen, bagsChanged = false, true
+end
+
+function Loot.slotCleared(slot)
+  cleared[slot] = true
+end
+
+-- Rolls. session: { item, allowed, rolls, state, left }, where state is waiting, open or closed.
+local session
+
+function Loot.session()
+  return session
+end
+
+local function tell(item, text)
+  if item.practice or LC.Game.chatBlocked() then return end
+  LC.Game.say(text)
+end
+
+local function announcement(item, allowed)
+  if allowed then
+    return ("Roll for %s: only %s. Type /roll, %d seconds."):format(
+      item.link, table.concat(allowed, ", "), ROLL_SECONDS)
+  end
+  return ("Roll for %s: /roll for main spec, /roll 99 for off-spec. %d seconds."):format(
+    item.link, ROLL_SECONDS)
+end
+
+function Loot.members()
+  return LC.Game.members() or {}
+end
+
+-- allowed: names that may roll, for a tie. nil lets the reservers roll, or everyone if there are none.
+function Loot.startRoll(item, allowed)
+  local Game = LC.Game
+  if giving or session and session.state ~= "closed" then return end
+  if not item.practice and not Game.inGroup() then return say("Rolls need a group.") end
+  if not allowed and not item.practice then
+    local names = {}
+    for i, member in ipairs(LC.Night.reservers(item.id, Loot.members())) do names[i] = member.name end
+    allowed = #names > 0 and names or nil
+  end
+  local mine = { item = item, allowed = allowed, rolls = {}, state = "waiting", left = ROLL_SECONDS }
+  session = mine
+  local waited = 0
+  local function turn()
+    if session ~= mine or mine.state == "closed" then return end
+    if mine.state == "waiting" then
+      if not item.practice and Game.chatBlocked() then
+        waited = waited + 1
+        if waited > MOST_WAIT then
+          session = nil
+          return say("The game does not let addons use chat now. Start the roll again in a moment.")
+        end
+        say("Waiting until the game allows chat again…")
+        return Game.after(1, turn)
+      end
+      local lines = LC.Jobs.wrap(announcement(item, allowed))
+      for _, line in ipairs(lines) do tell(item, line) end
+      mine.state = "open"
+      say("")
+      return Game.after(1, turn)
+    end
+    mine.left = mine.left - 1
+    if mine.left == WARN_AT then tell(item, ("%d seconds left."):format(WARN_AT)) end
+    if mine.left <= 0 then
+      mine.state = "closed"
+      tell(item, "Rolls are closed.")
+      return say("Rolls are closed. Pick who gets it.")
+    end
+    say("")
+    Game.after(1, turn)
+  end
+  turn()
+end
+
+-- Ends a roll early and keeps the rolls so far.
+function Loot.stopRoll()
+  if not session then return end
+  if session.state == "waiting" then session = nil
+  else
+    if session.state == "open" then tell(session.item, "Rolls are closed.") end
+    session.state = "closed"
+  end
+  say("")
+end
+
+function Loot.forgetRoll()
+  if session and session.state ~= "closed" then Loot.stopRoll() end
+  session = nil
+end
+
+function Loot.addRoll(roll)
+  if not session or session.state ~= "open" then return end
+  table.insert(session.rolls, roll)
+  LC.onChange()
+end
+
+function Loot.heard(message)
+  if not session or session.state ~= "open" then return end
+  local roll = LC.Game.rollIn(message)
+  if roll then Loot.addRoll(roll) end
+end
+
+function Loot.order()
+  if not session then return {}, {} end
+  local members = Loot.members()
+  if session.item.practice then
+    members = { { name = me() } }
+    for _, r in ipairs(session.rolls) do members[#members + 1] = { name = r.name } end
+  end
+  return LC.LootRules.order(session.rolls, members, session.allowed)
+end
+
+local function forgetOld()
+  local list, oldest = saved().awards, time() - KEEP_DAYS * 24 * 3600
+  for i = #list, 1, -1 do if list[i].time < oldest then table.remove(list, i) end end
+end
+
+local function record(item, winner, roll, held)
+  local night, raid = LC.Night.current(), LC.Night.raid()
+  local nobody = winner == LC.LootText.DISENCHANTED
+  forgetOld()
+  table.insert(saved().awards, {
+    id = newId(), time = time(), item = item.id, link = item.link, name = item.name, winner = winner,
+    off = roll and roll.off or false, roll = roll and roll.roll or nil,
+    night = night and night.id, raid = raid and raid.number, held = held or nil,
+  })
+  session, Loot.chosen, bagsChanged = nil, nil, true
+  if nobody then
+    tell(item, item.link .. " will be disenchanted.")
+    return say(item.name .. " is marked as disenchanted.")
+  end
+  tell(item, ("%s gets %s%s."):format(winner, item.link, roll and (" with " .. roll.roll) or ""))
+  say(("%s gets %s.%s"):format(winner, item.name,
+    held and not isMe(winner) and " Open a trade with them to hand it over." or ""))
+end
+
+-- Hands an item from the open body to someone, and records it only once the body no longer has it.
+local function give(item, slot, winner, roll)
+  local receiver = winner == LC.LootText.DISENCHANTED and me() or winner
+  cleared[slot] = nil
+  if not LC.Game.giveLoot(slot, receiver) then
+    return say(("The game does not let %s have this now. They may be too far away."):format(receiver))
+  end
+  giving = true
+  local waited = 0
+  local function look()
+    if cleared[slot] or bodyOpen and not LC.Game.slotHolds(slot, item.id) then
+      giving = false
+      return record(item, winner, roll, isMe(receiver))
+    end
+    waited = waited + 0.25
+    if waited >= GIVE_WAIT or not bodyOpen then
+      giving = false
+      return say(("The game did not confirm that %s got it, so it is not recorded. Their bags may be full.")
+        :format(receiver))
+    end
+    LC.Game.after(0.25, look)
+  end
+  LC.Game.after(0.25, look)
+end
+
+-- roll: the winning roll, or nil when there was none.
+function Loot.award(item, winner, roll)
+  if giving then return end
+  if item.practice then
+    session, Loot.chosen = nil, nil
+    return say(("Practice: %s would get %s. Nothing was recorded."):format(winner, item.name))
+  end
+  if not Loot.isLooter() then return say("Only the Master Looter hands out loot.") end
+  if session and session.state ~= "closed" then Loot.stopRoll() end
+  for _, x in ipairs(Loot.bodyItems()) do
+    if x.id == item.id then return give(x, x.slot, winner, roll) end
+  end
+  for _, x in ipairs(Loot.freeBagItems()) do
+    if x.id == item.id then return record(x, winner, roll, true) end
+  end
+  say(("%s is not on an open body or in your bags. Open the body again."):format(item.name))
+end
+
+-- The item itself stays where it is, but the award no longer counts.
+function Loot.undo(id)
+  for _, a in ipairs(saved().awards) do
+    if a.id == id then a.undone = true end
+  end
+  say("Taken back. If someone already has the item, ask them to trade it to you.")
+end
+
+function Loot.copy()
+  local awards = Loot.awards()
+  if #awards == 0 then return say("There is no loot to copy for this raid yet.") end
+  LC.Window.showText(LC.LootText.write(awards, LC.Night.current().id, LC.Night.raid().number))
+end
+
+local PRETEND = { "Example Mage", "Example Priest" }
+
+-- A made-up item to try rolling with. It posts nothing and records nothing.
+function Loot.practice()
+  Loot.forgetRoll()
+  Loot.chosen = { id = 0, link = "[Practice Sword]", name = "Practice Sword", practice = true }
+  Loot.startRoll(Loot.chosen)
+  for i, name in ipairs(PRETEND) do
+    LC.Game.after(i * 2, function()
+      if session and session.item.practice then
+        Loot.addRoll({ name = name, roll = math.random(100 - i + 1), low = 1, high = 100 - i + 1 })
+      end
+    end)
+  end
+end

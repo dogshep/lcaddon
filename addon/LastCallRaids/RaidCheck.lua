@@ -161,11 +161,10 @@ function HEARD.CHAT_MSG_SYSTEM(message)
   if LC.Game.isSecret(message) then
     return log("system " .. when, false, "system messages are hidden " .. when)
   end
-  if not RANDOM_ROLL_RESULT then return end
-  local name, roll, low, high = message:match(LC.Check.rollPattern(RANDOM_ROLL_RESULT))
-  if name then
-    log("roll " .. when, name:find(" ") ~= nil,
-      ("read a roll by %s: %s (%s to %s) %s"):format(name, roll, low, high, when))
+  local r = LC.Game.rollIn(message)
+  if r then
+    log("roll " .. when, r.name:find(" ") ~= nil,
+      ("read a roll by %s: %d (%d to %d) %s"):format(r.name, r.roll, r.low, r.high, when))
   end
 end
 

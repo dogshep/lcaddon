@@ -87,6 +87,9 @@ addon/LastCallRaids/Groups.lua # which moves put everyone in place
 addon/LastCallRaids/Jobs.lua # one boss's jobs as chat lines
 addon/LastCallRaids/LootRules.lua # who may roll and who is ahead
 addon/LastCallRaids/LootText.lua # writes the awards
+addon/LastCallRaids/Loot.lua # rolling, awarding, and who got what
+addon/LastCallRaids/Trade.lua # fills the trade window
+addon/LastCallRaids/LootPage.lua # the loot tab
 addon/LastCallRaids/LootShare.lua # keeps copies in the raid the same
 addon/LastCallRaids/Game.lua # every call to the game
 addon/LastCallRaids/Look.lua # colors, buttons and lists in the neon look

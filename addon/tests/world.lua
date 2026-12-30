@@ -104,6 +104,7 @@ function World.new(player, online)
     for _, p in ipairs(world.people) do if p.name == name then return p.group end end
   end
   local function person(unit)
+    if unit == "NPC" then return world.trading and { name = world.trading } end
     if unit == "player" then return world.people[1] end
     local i = tonumber(unit:match("^party(%d)$"))
     if i then return world.people[i + 1] end
@@ -166,17 +167,74 @@ function World.new(player, online)
   world.sent, world.bags, world.trade = {}, {}, {}
   env.C_Container = {
     GetContainerNumSlots = function(bag) return bag == 0 and #world.bags or 0 end,
-    GetContainerItemInfo = function(_, slot) return { hyperlink = world.bags[slot] } end,
+    GetContainerItemInfo = function(_, slot)
+      return world.bags[slot] and { hyperlink = world.bags[slot] } or nil
+    end,
     UseContainerItem = function(_, slot)
       assert(world.trading, "used an item outside a trade")
+      if world.stuck then return end
       table.insert(world.trade, world.bags[slot])
     end,
   }
   env.C_TooltipInfo = {
     GetBagItem = function() return { lines = { { leftText = world.tip } } } end,
   }
-  env.BIND_TRADE_TIME_REMAINING = "You may trade this item for the next %s."
+  env.BIND_TRADE_TIME_REMAINING = "You may trade this item with players that were also eligible to "
+    .. "loot this item for the next %s (including time offline)."
   env.GetTradePlayerItemLink = function(i) return world.trade[i] end
+  -- A body with master loot: items by slot, and what became of them.
+  world.body, world.given = {}, {}
+  env.GetNumLootItems = function() return world.bodySize or 0 end
+  env.GetLootSlotLink = function(slot) return world.body[slot] end
+  env.GetMasterLootCandidate = function(slot, i)
+    if world.body[slot] and world.looter == player then
+      return world.people[i] and world.people[i].name ~= world.far and world.people[i].name or nil
+    end
+  end
+  env.GiveMasterLoot = function(slot, i)
+    if world.stuck then return end
+    local name, link = world.people[i].name, world.body[slot]
+    world.after(0.3, function()
+      world.body[slot] = nil
+      table.insert(world.given, name .. " " .. link:match("%[(.-)%]"))
+      if name == player then table.insert(world.bags, link) end
+      world.fire("LOOT_SLOT_CLEARED", slot)
+    end)
+  end
+  function world.open(...)
+    world.body, world.bodySize = { ... }, select("#", ...)
+    world.fire("LOOT_OPENED")
+  end
+  function world.close()
+    world.body, world.bodySize = {}, 0
+    world.fire("LOOT_CLOSED")
+  end
+  function world.roll(name, roll, high)
+    world.fire("CHAT_MSG_SYSTEM", ("%s rolls %d (1-%d)"):format(name, roll, high or 100))
+  end
+  env.ERR_TRADE_COMPLETE = "Trade complete."
+  env.InitiateTrade = function(unit) world.asked = person(unit).name end
+  function world.startTrade(name)
+    world.trading, world.trade = name, {}
+    world.fire("TRADE_SHOW")
+  end
+  -- worked: both accepted. The items leave the bags, and the game says so.
+  function world.endTrade(worked)
+    if worked then
+      world.fire("TRADE_ACCEPT_UPDATE", 1, 1)
+      for _, link in ipairs(world.trade) do
+        for i, bag in ipairs(world.bags) do
+          if bag == link then
+            table.remove(world.bags, i)
+            break
+          end
+        end
+      end
+    end
+    world.trading, world.trade = nil, {}
+    world.fire("TRADE_CLOSED")
+    if worked then world.fire("UI_INFO_MESSAGE", 1, "Trade complete.") end
+  end
   env.C_ChatInfo = {
     RegisterAddonMessagePrefix = function() end,
     SendAddonMessage = function(_, text, where)

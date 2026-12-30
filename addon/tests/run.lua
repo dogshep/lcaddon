@@ -578,6 +578,7 @@ end)
 
 test("runs the checks", function()
   local w = World.new("Anna Tester")
+  w.env.GiveMasterLoot = nil
   w.command("check")
   has(w.printed, "ok: game version 16002")
   has(w.printed, "FAILED: GiveMasterLoot is missing")
@@ -628,7 +629,8 @@ test("keeps checking by itself during a raid", function()
   w.pass(4)
   has(results(), "ok: 1 other copies of the addon answered after Kathris")
 
-  w.bags, w.tip = { "|h[Old Boot]|h" }, "You may trade this item for the next 1 hour."
+  w.bags, w.tip = { "|h[Old Boot]|h" }, "You may trade this item with players that were also "
+    .. "eligible to loot this item for the next 1 |4hour:hrs; (including time offline)."
   w.fire("LOOT_CLOSED")
   w.pass(3)
   has(results(), "can still be traded")
@@ -664,7 +666,7 @@ test("answers another copy, and fills a trade only when asked", function()
   w.join("Bo Second")
   w.fire("CHAT_MSG_ADDON", "LastCallRaids", "ping;12", "PARTY", "Bo Second")
   same(w.sent[1], "PARTY: pong;12")
-  w.bags, w.trading = { "|h[Ruby]|h", "|h[Old Boot]|h" }, true
+  w.bags, w.trading = { "|h[Ruby]|h", "|h[Old Boot]|h" }, "Kev Stoneward"
   w.fire("TRADE_SHOW")
   w.pass(2)
   same(#w.trade, 0)
@@ -680,6 +682,264 @@ test("answers another copy, and fills a trade only when asked", function()
   w.fire("TRADE_CLOSED")
   w.pass(2)
   same(#w.trade, 1)
+end)
+
+-- Loot
+
+local function item(id, name)
+  return ("|Hitem:%d::|h[%s]|h"):format(id, name)
+end
+local BLADE, ROBE, HELM = item(278932, "Example Blade"), item(278992, "Example Robe"), item(5, "Plain Helm")
+local TRADEABLE = "You may trade this item with players that were also eligible to loot this item for "
+  .. "the next 1 |4hour:hrs; 50 min (including time offline)."
+
+local function everyone(...)
+  local list = {}
+  for i, name in ipairs({ ... }) do list[i] = { name = name } end
+  return list
+end
+
+test("lists the people in the raid who reserved an item", function()
+  local reserves = {
+    { item = 1, name = "Moro Dawnhoof" }, { item = 1, name = "Élan Brightmane" }, { item = 1, name = "Kev" },
+    { item = 1, name = "Moro Dawnhoof" }, { item = 2, name = "Sela Ashwind" },
+  }
+  local members = everyone("Kev Stoneward", "élan brightmane", "Sela Ashwind", "Alt Name")
+  same(names(LC.LootRules.reservers(reserves, 1, members)), "Kev Stoneward, élan brightmane")
+  same(names(LC.LootRules.reservers(reserves, 1, members, { ["alt name"] = "moro dawnhoof" })),
+    "Alt Name, Kev Stoneward, élan brightmane")
+  same(#LC.LootRules.reservers(reserves, 3, members), 0)
+end)
+
+test("puts main spec before off-spec and counts only good first rolls", function()
+  local members = everyone("Anna Tester", "Bo Second", "Cy Third", "Di Fourth")
+  local function roll(name, n, high, low)
+    return { name = name, roll = n, low = low or 1, high = high or 100 }
+  end
+  local rolls = {
+    roll("Anna Tester", 99, 99), roll("Bo Second", 12), roll("Bo Second", 90), roll("Cy Third", 50, 50),
+    roll("Cy Third", 40), roll("Pug Gone", 100), roll("Di Fourth", 100, 100, 99),
+  }
+  local good, ignored = LC.LootRules.order(rolls, members)
+  same(names(good), "Anna Tester, Bo Second, Cy Third")
+  same(good[1].name .. good[2].name .. good[3].name, "Cy ThirdBo SecondAnna Tester")
+  same(good[3].off, true)
+  same(LC.LootRules.tied(good), nil)
+  local why = {}
+  for i, r in ipairs(ignored) do why[i] = r.name .. ": " .. r.why end
+  same(table.concat(why, ", "), "Bo Second: rolled again, Cy Third: rolled 1 to 50, "
+    .. "Pug Gone: not in the raid, Di Fourth: rolled 99 to 100")
+
+  good, ignored = LC.LootRules.order(
+    { roll("Anna Tester", 7), roll("Bo Second", 7), roll("Cy Third", 9) },
+    members, { "Anna Tester", "Bo Second" })
+  same(ignored[1].why, "may not roll")
+  same(table.concat(LC.LootRules.tied(good), ", "), "Anna Tester, Bo Second")
+end)
+
+test("writes the loot text that the planner's sample shows", function()
+  local text = LC.LootText.write({
+    { id = "k3f9a1-1", time = 1799201100, item = 278932, name = "Example; Blade",
+      winner = "Moro Dawnhoof" },
+    { id = "k3f9a1-2", time = 1799201160, item = 278992, name = "Example Robe", winner = "*disenchanted" },
+    {
+      id = "k3f9a1-3", time = 1799201200, item = 5, name = "Plain Helm", winner = "Kev Stone",
+      undone = true,
+    },
+  }, "n-123", 1)
+  local sample = assert(io.open("../shared/tests/loot-sample.txt"))
+  same(text .. "\n", sample:read("*a"))
+  sample:close()
+  has(LC.LootText.write({}), "for;;\n")
+end)
+
+-- Dana is the Master Looter of Raid 1, where Moro and Tarn reserved the blade and Tarn is in the other raid.
+local function lootWorld()
+  local w = World.new("Dana Reed")
+  w.raid, w.looter = true, "Dana Reed"
+  w.join("Moro Dawnhoof")
+  w.join("Sela Ashwind")
+  w.command("")
+  w.paste(SAMPLE)
+  w.button("Raid 1"):Click()
+  w.pass(1)
+  return w
+end
+
+test("opens at a body, suggests the only reserver, and records an award the game confirms", function()
+  local w = lootWorld()
+  w.open(nil, BLADE, HELM)
+  has(w.rows(), "On this body (2)")
+  has(w.rows(), BLADE .. ": reserved by Moro")
+  has(w.rows(), HELM .. ": not reserved")
+  w.row(BLADE):Click()
+  has(w.rows(), "Moro Dawnhoof: the only one")
+  w.button("Award"):Click()
+  same(#w.LC.Loot.awards(), 0)
+  w.pass(1)
+  same(w.given[1], "Moro Dawnhoof Example Blade")
+  local award = w.LC.Loot.awards()[1]
+  same(award.winner .. award.item .. award.night .. award.raid, "Moro Dawnhoof278932n-1231")
+  has(w.said[1], "RAID: Moro Dawnhoof gets")
+  has(w.rows(), "Handed out (1)")
+  -- Nothing waits for a trade, because the body gave it.
+  same(#w.LC.Loot.toTrade(), 0)
+
+  w.button("Undo"):Click()
+  w.button("Copy loot"):Click()
+  has(w.LC.Window.copy.box:GetText(), "for;n-123;1\nundone;" .. award.id .. "\nend;3")
+end)
+
+test("rolls an item out, reads the rolls and lets tied people roll again", function()
+  local w = lootWorld()
+  w.open(HELM)
+  w.row(HELM):Click()
+  has(w.rows(), "Nobody here reserved it")
+  w.locked = true
+  w.button("Start roll"):Click()
+  w.roll("Sela Ashwind", 100)
+  w.pass(3)
+  same(#w.said, 0)
+  has(w.LC.Actions.notice, "Waiting until the game allows chat")
+  w.locked = false
+  w.pass(1)
+  has(w.said[1], "/roll 99 for off-spec. 20 seconds.")
+  w.roll("Sela Ashwind", 98, 99)
+  w.roll("Moro Dawnhoof", 31)
+  w.roll("Dana Reed", 31)
+  w.roll("Moro Dawnhoof", 90)
+  w.pass(1)
+  has(w.rows(), "Rolls (3)\nMoro Dawnhoof: 31, tie\nDana Reed: 31, tie\nSela Ashwind: off-spec 98")
+  has(w.rows(), "Moro Dawnhoof: 90, rolled again")
+  w.pass(20)
+  same(w.said[2], "RAID: 5 seconds left.")
+  same(w.said[3], "RAID: Rolls are closed.")
+  w.roll("Sela Ashwind", 99)
+  w.button("Reroll the tie"):Click()
+  has(w.said[4], "only Moro Dawnhoof, Dana Reed.")
+  w.roll("Sela Ashwind", 99)
+  w.roll("Dana Reed", 60)
+  w.button("Stop roll"):Click()
+  same(w.said[5], "RAID: Rolls are closed.")
+  has(w.rows(), "Dana Reed: 60")
+  has(w.rows(), "Sela Ashwind: 99, may not roll")
+  same(#w.LC.Loot.awards(), 0)
+  w.button("Award"):Click()
+  w.pass(1)
+  same(w.given[1], "Dana Reed Plain Helm")
+  same(w.LC.Loot.awards()[1].roll, 60)
+end)
+
+test("records nothing when the game does not hand it out", function()
+  local w = lootWorld()
+  w.open(BLADE)
+  w.far = "Moro Dawnhoof"
+  w.row(BLADE):Click()
+  w.button("Award"):Click()
+  has(w.LC.Actions.notice, "too far away")
+  w.far, w.stuck = nil, true
+  w.button("Award"):Click()
+  w.pass(5)
+  has(w.LC.Actions.notice, "did not confirm")
+  same(#w.LC.Loot.awards(), 0)
+  w.close()
+  w.stuck = false
+  w.button("Award"):Click()
+  has(w.LC.Actions.notice, "not on an open body or in your bags")
+  w.looter = "Moro Dawnhoof"
+  w.button("Award"):Click()
+  has(w.LC.Actions.notice, "Only the Master Looter")
+end)
+
+test("keeps a trade list, fills the window and marks what was traded", function()
+  local w = lootWorld()
+  w.bags, w.tip = { BLADE, BLADE, ROBE }, TRADEABLE
+  w.fire("BAG_UPDATE")
+  w.button("Loot"):Click()
+  has(w.rows(), "In your bags (3)")
+  has(w.rows(), ROBE .. ": 1 hour 50 min")
+  for _ = 1, 2 do
+    w.row(BLADE):Click()
+    w.button("Award"):Click()
+  end
+  w.row(ROBE):Click()
+  w.button("Disenchant"):Click()
+  has(w.rows(), "To trade (2)\n" .. BLADE .. ": to Moro, 1 hour 50 min")
+  has(w.rows(), ROBE .. ": disenchanted")
+  assert(not w.rows():find("In your bags"), "everything has an owner")
+
+  w.button("Trade"):Click()
+  same(w.asked, "Moro Dawnhoof")
+  -- Somebody else opens a trade first, and gets nothing.
+  w.startTrade("Sela Ashwind")
+  w.pass(3)
+  same(#w.trade, 0)
+  w.endTrade(false)
+  -- A window that closes at once must not make the addon use the item.
+  w.startTrade("Moro Dawnhoof")
+  w.endTrade(false)
+  w.pass(3)
+  w.startTrade("Moro Dawnhoof")
+  w.pass(3)
+  same(#w.trade, 2)
+  has(w.LC.Actions.notice, "Check the items for Moro Dawnhoof")
+  w.endTrade(false)
+  same(#w.LC.Loot.toTrade(), 2)
+  w.startTrade("Moro Dawnhoof")
+  w.pass(3)
+  w.endTrade(true)
+  w.pass(1)
+  same(#w.LC.Loot.toTrade(), 0)
+  same(#w.LC.Loot.awards(), 3)
+  assert(not w.rows():find("To trade"), "nothing is left to trade")
+end)
+
+test("puts at most six items in a trade, and none when that is off", function()
+  local w = lootWorld()
+  w.tip = TRADEABLE
+  for i = 1, 8 do w.bags[i] = HELM end
+  w.fire("BAG_UPDATE")
+  local thing = { id = 5, name = "Plain Helm", link = HELM }
+  for _ = 1, 8 do w.LC.Loot.award(thing, "Sela Ashwind") end
+  w.LC.Trade.setFills(false)
+  w.startTrade("Sela Ashwind")
+  w.pass(5)
+  same(#w.trade, 0)
+  w.endTrade(false)
+  w.LC.Trade.setFills(true)
+  w.startTrade("Sela Ashwind")
+  w.pass(5)
+  same(#w.trade, 6)
+  w.endTrade(true)
+  same(#w.LC.Loot.toTrade(), 2)
+  w.stuck = true
+  w.startTrade("Sela Ashwind")
+  w.pass(5)
+  has(w.LC.Actions.notice, "Add the rest yourself")
+end)
+
+test("practises without posting or recording, and stays closed when told to", function()
+  local w = lootWorld()
+  w.command("loot test")
+  w.pass(5)
+  w.roll("Dana Reed", 100)
+  has(w.rows(), "Rolls (3)")
+  w.button("Award"):Click()
+  has(w.LC.Actions.notice, "Nothing was recorded")
+  same(#w.said + #w.LC.Loot.awards(), 0)
+
+  w.button("Raid"):Click()
+  w.LC.Loot.setOpensItself(false)
+  w.open(BLADE)
+  w.pass(1)
+  assert(not w.rows():find("On this body"), "the page opened by itself")
+  -- Someone who is not the Master Looter only sees the list.
+  w.looter = "Sela Ashwind"
+  w.LC.Loot.setOpensItself(true)
+  w.open(BLADE)
+  w.button("Loot"):Click()
+  has(w.rows(), "The Master Looter hands out loot here.")
+  assert(not w.rows():find("On this body"), "only the Master Looter hands out")
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

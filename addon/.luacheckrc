@@ -3,9 +3,9 @@ max_line_length = 110
 allow_defined_top = false
 globals = { "LastCallRaidsDB", "SLASH_LASTCALLRAIDS1", "SLASH_LASTCALLRAIDS2", "SlashCmdList" }
 read_globals = {
-  "BIND_TRADE_TIME_REMAINING", "C_ChatInfo", "C_Container", "C_PartyInfo", "C_TooltipInfo", "C_Timer", "ChatFontNormal", "CreateFont", "CreateFrame", "GameTooltip", "GameFontHighlight", "GameFontNormal",
+  "BIND_TRADE_TIME_REMAINING", "C_AddOns", "C_ChatInfo", "C_Container", "C_PartyInfo", "C_TooltipInfo", "C_Timer", "ChatFontNormal", "CreateFont", "CreateFrame", "GameTooltip", "GameFontHighlight", "GameFontNormal", "ERR_TRADE_COMPLETE",
   "GetBuildInfo", "GetLootSlotLink", "GetMasterLootCandidate", "GetNumGroupMembers",
-  "GetNumLootItems", "GetRaidRosterInfo", "GetTradePlayerItemLink", "GetUnitName", "GiveMasterLoot", "InCombatLockdown",
+  "GetNumLootItems", "GetRaidRosterInfo", "GetTradePlayerItemLink", "GetUnitName", "GiveMasterLoot", "InCombatLockdown", "InitiateTrade",
   "IsInGroup", "IsInInstance", "IsInRaid", "RAID_CLASS_COLORS", "RANDOM_ROLL_RESULT", "SetRaidSubgroup",
   "SwapRaidSubgroup", "UIParent", "UISpecialFrames", "UnitClass", "UnitExists", "UnitGroupRolesAssigned",
   "UnitIsConnected", "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitSetRole", "date", "issecretvalue", "time",

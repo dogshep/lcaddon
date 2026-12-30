@@ -155,7 +155,7 @@ const byIndex = <T,>(old: Record<number, T>, index: number, value: T) => ({
   [index]: value,
 });
 
-/** Reads a Gargul export and lets the officer check it. Only the chosen awards are sent. */
+/** Reads loot copied from the game and lets the officer check it. Only the chosen awards are sent. */
 export function PasteLoot(props: { view: NightView; send: Send; onClose: () => void }) {
   const { view, send, onClose } = props;
   const [text, setText] = useState('');
@@ -166,6 +166,8 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
   const [picks, setPicks] = useState<Record<string, string | null>>({});
   const [selected, setSelected] = useState<Record<number, boolean>>({});
   const [raids, setRaids] = useState<Record<number, string | null>>({});
+  /** Awards taken back in the game that the officer keeps anyway. */
+  const [kept, setKept] = useState<Record<string, boolean>>({});
 
   async function look() {
     setBusy(true);
@@ -183,6 +185,7 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
       setPicks({});
       setSelected({});
       setRaids({});
+      setKept({});
       setRead(next);
     } catch (error) {
       setProblem(messageOf(error));
@@ -203,10 +206,11 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
         <p>
           In the game, the loot master types <strong>/gl export</strong>, picks{' '}
           <strong>Detailed (JSON)</strong> and copies all of the text. That format says whether each
-          item was an MS or OS roll. Nothing is saved until you have checked it.
+          item was an MS or OS roll. If you handed out loot with the guild’s own addon, select{' '}
+          <strong>Copy loot</strong> there instead. Nothing is saved until you have checked it.
         </p>
         <label>
-          Gargul export
+          Loot from the game
           <textarea required rows={6} value={text} onChange={(e) => setText(e.target.value)} />
         </label>
         {problem && (
@@ -243,13 +247,15 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
   });
   const chosen = rows.filter((x) => x.on).map((x) => x.award);
 
+  const removed = new Set(checked.undone.filter((a) => !kept[a.id]).map((a) => a.id));
   const rolls = new Map(checked.rolls.map(({ id, ...roll }) => [id, roll]));
+  const changes = chosen.length + rolls.size + removed.size;
 
   return (
     <div className="stack">
       {rows.length === 0 && rolls.size > 0 ? (
         <p role="status">All of this loot is saved. The export also says how it was rolled for.</p>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && checked.undone.length > 0 ? null : rows.length === 0 ? (
         <p role="status">There is nothing new for this night in this export.</p>
       ) : (
         <ul className="loot-check">
@@ -271,6 +277,21 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
           })}
         </ul>
       )}
+      {checked.undone.length > 0 && (
+        <fieldset>
+          <legend>Taken back in the game. Remove them here too?</legend>
+          {checked.undone.map((a) => (
+            <label key={a.id} className="check">
+              <input
+                type="checkbox"
+                checked={!kept[a.id]}
+                onChange={(e) => setKept((old) => ({ ...old, [a.id]: !e.target.checked }))}
+              />{' '}
+              Remove {nameOf(a, view.items)}, {a.character || 'disenchanted'}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <ul className="muted">
         {checked.saved > 0 && <li>Already saved: {checked.saved}</li>}
         {rolls.size > 0 && <li>Already saved, and gets its MS or OS mark: {rolls.size}</li>}
@@ -291,14 +312,16 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
         </div>
       )}
       <div className="row">
-        {(rows.length > 0 || rolls.size > 0) && (
+        {(rows.length > 0 || rolls.size > 0 || checked.undone.length > 0) && (
           <button
             type="button"
             className="main"
-            disabled={busy || chosen.length + rolls.size === 0}
+            disabled={busy || changes === 0}
             onClick={async () => {
               setBusy(true);
-              const old = (view.loot?.awards ?? []).map((a) => ({ ...a, ...rolls.get(a.id) }));
+              const old = (view.loot?.awards ?? [])
+                .filter((a) => !removed.has(a.id))
+                .map((a) => ({ ...a, ...rolls.get(a.id) }));
               const awards = [...old, ...chosen];
               const body = { version: view.loot?.version ?? null, awards };
               if (await send('PUT', `nights/${view.night.id}/loot`, body)) onClose();
@@ -309,7 +332,9 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
               ? 'Saving…'
               : chosen.length > 0
                 ? `Save ${plural(chosen.length, 'item')}`
-                : `Add ${plural(rolls.size, 'mark')}`}
+                : removed.size > 0
+                  ? `Remove ${plural(removed.size, 'item')}`
+                  : `Add ${plural(rolls.size, 'mark')}`}
           </button>
         )}
         <button type="button" onClick={() => setRead(null)}>

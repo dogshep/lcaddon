@@ -33,7 +33,7 @@ const loot = (page: Page) => page.getByRole('region', { name: 'Loot' });
 
 async function paste(page: Page, ...lines: string[]) {
   await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
-  await page.getByLabel('Gargul export').fill([HEAD, ...lines].join('\n'));
+  await page.getByLabel('Loot from the game').fill([HEAD, ...lines].join('\n'));
   await page.getByRole('button', { name: 'Check loot' }).click();
 }
 
@@ -53,10 +53,10 @@ test('an officer records loot from Gargul, and raiders see it', async ({
   await expect(loot(page)).toContainText('not recorded yet');
 
   await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
-  await page.getByLabel('Gargul export').fill('not an export');
+  await page.getByLabel('Loot from the game').fill('not an export');
   await page.getByRole('button', { name: 'Check loot' }).click();
   await expect(loot(page).getByRole('alert')).toContainText('type /gl export');
-  await expect(page.getByLabel('Gargul export')).toHaveValue('not an export');
+  await expect(page.getByLabel('Loot from the game')).toHaveValue('not an export');
   await loot(page).getByRole('button', { name: 'Cancel' }).click();
 
   const lines = [
@@ -76,6 +76,19 @@ test('an officer records loot from Gargul, and raiders see it', async ({
   await paste(page, ...lines);
   await expect(loot(page)).toContainText('There is nothing new for this night');
   await loot(page).getByRole('button', { name: 'Close' }).click();
+
+  const pasteFromAddon = async (...rows: string[]) => {
+    await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
+    const text = ['LASTCALL-LOOT;1', `for;${page.url().split('/').pop()};1`, ...rows];
+    await page.getByLabel('Loot from the game').fill([...text, `end;${text.length}`].join('\n'));
+    await page.getByRole('button', { name: 'Check loot' }).click();
+  };
+  await pasteFromAddon('award;a1-1;1799201100;906;Borrowed Hat;Aldo;0');
+  await loot(page).getByRole('button', { name: 'Save 1 item' }).click();
+  await expect(loot(page)).toContainText('Demo Leggings');
+  await pasteFromAddon('undone;a1-1');
+  await loot(page).getByRole('button', { name: 'Remove 1 item' }).click();
+  await expect(loot(page)).not.toContainText('Demo Leggings');
 
   const url = page.url();
   const visitor = await asRaider(browser, url);
@@ -131,7 +144,7 @@ test('the Detailed export shows icons, names and rolls', async ({ page, isMobile
     award(913, 'Cato', 'MS'),
   ]);
   await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
-  await page.getByLabel('Gargul export').fill(text);
+  await page.getByLabel('Loot from the game').fill(text);
   await page.getByRole('button', { name: 'Check loot' }).click();
   await expect(loot(page)).toContainText('gets its MS or OS mark: 2');
   await loot(page).getByRole('button', { name: 'Save 1 item' }).click();

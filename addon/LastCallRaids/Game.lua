@@ -149,3 +149,137 @@ function Game.inviteAnswer(message, name)
     if pattern and message == pattern:format(name) then return meaning, global end
   end
 end
+
+-- "%s rolls %d (%d-%d)" as a pattern, in whatever language the game runs.
+function Game.rollPattern(format)
+  local pattern = format:gsub("%%%d?%$?s", "\1"):gsub("%%%d?%$?d", "\2")
+  pattern = pattern:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+  return "^" .. pattern:gsub("\1", "(.+)"):gsub("\2", "(%%d+)") .. "$"
+end
+
+-- Who rolled what, from a system message, or nil when it is about something else or hidden.
+function Game.rollIn(message)
+  if Game.isSecret(message) or not message or not RANDOM_ROLL_RESULT then return end
+  local name, roll, low, high = message:match(Game.rollPattern(RANDOM_ROLL_RESULT))
+  if name then return { name = name, roll = tonumber(roll), low = tonumber(low), high = tonumber(high) } end
+end
+
+local MOST_IN_RAID = 40
+
+local function itemOf(link)
+  local id = link and not Game.isSecret(link) and tonumber(link:match("item:(%d+)"))
+  if id then return { id = id, link = link, name = link:match("%[(.-)%]") or "" } end
+end
+
+-- The items on the open body that the Master Looter can hand out, each with its slot.
+function Game.lootItems()
+  local items = {}
+  for slot = 1, GetNumLootItems() or 0 do
+    local item = itemOf(GetLootSlotLink(slot))
+    if item then
+      for i = 1, MOST_IN_RAID do
+        if GetMasterLootCandidate(slot, i) then
+          item.slot = slot
+          items[#items + 1] = item
+          break
+        end
+      end
+    end
+  end
+  return items
+end
+
+function Game.slotHolds(slot, id)
+  local item = itemOf(GetLootSlotLink(slot))
+  return item ~= nil and item.id == id
+end
+
+-- Returns false when the game does not list this person for the item, such as when they are too far away.
+function Game.giveLoot(slot, name)
+  local key, byFirst, sameFirst = LC.Text.key, nil, 0
+  for i = 1, MOST_IN_RAID do
+    local candidate = GetMasterLootCandidate(slot, i)
+    if candidate and not Game.isSecret(candidate) then
+      if key(candidate) == key(name) then
+        GiveMasterLoot(slot, i)
+        return true
+      end
+      if key(candidate) == key(LC.Text.firstName(name)) then byFirst, sameFirst = i, sameFirst + 1 end
+    end
+  end
+  if sameFirst ~= 1 then return false end
+  GiveMasterLoot(slot, byFirst)
+  return true
+end
+
+local LAST_BAG = 4
+
+-- "1 |4hour:hrs; 50 min" is how the game writes one or many.
+local function plainTime(text)
+  return (text:gsub("(%d+) |4([^:;]*):([^;]*);", function(n, one, many)
+    return n .. " " .. (n == "1" and one or many)
+  end))
+end
+
+local function timeLeft(bag, slot)
+  local before, after = (BIND_TRADE_TIME_REMAINING or ""):match("^(.-)%%s(.*)$")
+  local tip = before and C_TooltipInfo.GetBagItem(bag, slot)
+  for _, line in ipairs(tip and tip.lines or {}) do
+    local text = line.leftText
+    if text and not Game.isSecret(text) and text:sub(1, #before) == before then
+      local rest = text:sub(#before + 1)
+      if after ~= "" and rest:sub(-#after) == after then rest = rest:sub(1, -#after - 1) end
+      return LC.Text.tidy((plainTime(rest):gsub("%s*%(.-%)%.?$", "")))
+    end
+  end
+end
+
+-- The items in the player's bags that can still be traded to people who were at the kill.
+function Game.tradeableItems()
+  local items = {}
+  for bag = 0, LAST_BAG do
+    for slot = 1, C_Container.GetContainerNumSlots(bag) do
+      local info = C_Container.GetContainerItemInfo(bag, slot)
+      local item = info and itemOf(info.hyperlink)
+      local left = item and timeLeft(bag, slot)
+      if left then
+        item.bag, item.bagSlot, item.left = bag, slot, left
+        items[#items + 1] = item
+      end
+    end
+  end
+  return items
+end
+
+-- Only call this while a trade is open. Otherwise the game would use or equip the item.
+function Game.putInTrade(item)
+  C_Container.UseContainerItem(item.bag, item.bagSlot)
+end
+
+Game.TRADE_SLOTS = 6
+
+-- How many of each item number the player has put in the trade window.
+function Game.itemsInTrade()
+  local count = {}
+  for i = 1, Game.TRADE_SLOTS do
+    local item = itemOf(GetTradePlayerItemLink(i))
+    if item then count[item.id] = (count[item.id] or 0) + 1 end
+  end
+  return count
+end
+
+function Game.tradePartner()
+  return Game.nameOf("NPC")
+end
+
+function Game.openTrade(member)
+  InitiateTrade(unitOf(member))
+end
+
+function Game.tradeWorked(message)
+  return ERR_TRADE_COMPLETE ~= nil and not Game.isSecret(message) and message == ERR_TRADE_COMPLETE
+end
+
+function Game.hasGargul()
+  return C_AddOns ~= nil and C_AddOns.IsAddOnLoaded("Gargul") and true or false
+end

@@ -13,6 +13,9 @@ local function db()
   -- By member name. set: the role each person had when the addon last looked after it. picked: the role an
   -- officer chose in the window instead of the planned one.
   saved.roles = saved.roles or { set = {}, picked = {} }
+  -- Everything awarded in the last weeks, and what the officer chose on the loot page.
+  saved.awards = saved.awards or {}
+  saved.loot = saved.loot or {}
   return saved
 end
 Night.db = db
@@ -149,4 +152,15 @@ function Night.watchLeavers()
     if not here[key] then db().roles.set[key] = nil end
   end
   wasHere = here
+end
+
+-- The reserves of the sheet this raid uses, pugs included.
+function Night.reserves()
+  local raid = Night.raid()
+  local sheet = raid and Night.current().sheets[raid.sheet]
+  return sheet and sheet.reserves or {}
+end
+
+function Night.reservers(item, members)
+  return LC.LootRules.reservers(Night.reserves(), item, members, db().standIns)
 end

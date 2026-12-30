@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   type Award,
@@ -8,6 +9,7 @@ import {
   type Raid,
   type ReadAward,
   type Reserve,
+  readLoot,
   rollOf,
   wasReserved,
 } from '../src/index.ts';
@@ -333,4 +335,59 @@ it('knows whether the winner reserved the item', () => {
   expect(by('moro', { itemId: 6 })).toBe(false);
   expect(by(null, { itemId: 6, character: 'pugsy', raidId: null })).toBe(true);
   expect(by(null, { itemId: 6, character: '' })).toBe(false);
+});
+
+describe("loot from the guild's own addon", () => {
+  const sample = readFileSync(new URL('./loot-sample.txt', import.meta.url), 'utf8');
+  const view = () => {
+    const v = night(twoHyjals(), { r1: ['Moro Dawnhoof'], r2: ['Tarn Oxblood'] });
+    v.night.id = 'n-123';
+    return v;
+  };
+  const checkText = async (text: string, v: LootContext['view']) =>
+    checkLoot(await readLoot(text), { view: v, others: [], names: {}, past: [], picks: {} });
+
+  it('reads the sample that the addon writes, whatever the date', async () => {
+    const result = await checkText(sample.replaceAll('\n', '\r\n'), view());
+    expect(result.leftOut).toBe(0);
+    expect(result.awards.map((x) => x.award)).toMatchObject([
+      { itemId: 278932, character: 'Moro Dawnhoof', raidId: 'r1', offspec: false, source: 'addon' },
+      { itemId: 278992, character: '', raidId: 'r1', offspec: null, sourceId: 'k3f9a1-2' },
+    ]);
+    expect(result.awards.every((x) => x.selected)).toBe(true);
+  });
+
+  it('leaves out another night, and does not put a winner in a raid they were not in', async () => {
+    expect((await checkText(sample.replace('n-123', 'n-9'), view())).leftOut).toBe(2);
+    const text = sample.replace('Moro Dawnhoof', 'Tarn Oxblood');
+    expect((await checkText(text, view())).awards[0]?.award.raidId).toBe('r2');
+  });
+
+  it('adds nothing twice, and offers to remove what was taken back', async () => {
+    const v = view();
+    const award = { itemId: 278932, personId: null, source: 'addon' as const };
+    v.loot = {
+      version: '1',
+      awards: [
+        // An officer corrected the winner of the first one.
+        { ...award, id: 'a', character: 'Sela Ashwind', sourceId: 'k3f9a1-1' },
+        { ...award, id: 'b', character: 'Moro Dawnhoof', sourceId: 'k3f9a1-3' },
+      ] as Award[],
+    };
+    const result = await checkText(sample, v);
+    expect(result.awards.map((x) => x.award.itemId)).toEqual([278992]);
+    expect(result.undone.map((a) => a.id)).toEqual(['b']);
+    // The same item twice for one person is two awards.
+    const twice = sample.replace('278992;Example Robe;*disenchanted', '278932;Blade;Moro Dawnhoof');
+    v.loot.awards = [
+      { ...award, id: 'a', character: 'Moro Dawnhoof', sourceId: 'k3f9a1-1' },
+    ] as Award[];
+    expect((await checkText(twice, v)).awards).toHaveLength(1);
+  });
+
+  it('refuses text that is cut off or newer', async () => {
+    await expect(readLoot(sample.replace('undone;k3f9a1-3\n', ''))).rejects.toThrow('missing');
+    await expect(readLoot('LASTCALL-LOOT;1')).rejects.toThrow('missing');
+    await expect(readLoot(sample.replace('LOOT;1', 'LOOT;2'))).rejects.toThrow('Reload');
+  });
 });

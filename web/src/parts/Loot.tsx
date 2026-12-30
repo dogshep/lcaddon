@@ -229,7 +229,7 @@ export function Loot(props: {
   view: NightView;
   now: number;
   send: Send;
-  /** The form for a Gargul export is open. */
+  /** The form for pasted loot is open. */
   pasting: boolean;
   onPasting: (open: boolean) => void;
 }) {
