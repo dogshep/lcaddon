@@ -188,6 +188,7 @@ function World.new(player, online)
       assert(not world.locked, "posted while the game blocks it")
       assert(#text <= 255, "posted a line that is too long")
       table.insert(world.said, where .. ": " .. text)
+      world.after(0.2, function() world.fire("CHAT_MSG_" .. where, text) end)
     end,
   }
   env.C_PartyInfo = {

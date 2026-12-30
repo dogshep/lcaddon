@@ -51,7 +51,14 @@ about the note. Select a missing person to invite only them.
 | No note | In place, nothing to do |
 | Bench | Signed up without a spot. **Invite** asks one of them |
 
-The addon never removes anyone from the raid, and posts in chat only when you select **Post these jobs to raid chat**.
+The addon never removes anyone from the raid, and posts in chat only when you select **Post these jobs to raid chat**
+or someone asks `!ml`.
+
+## Who is the Master Looter?
+
+Anyone can type `!ml` in raid or party chat, also without the addon. The addon answers there with the Master
+Looter's name. One person in the group needs version 0.4.6 or later. If several have it, only one answers, and
+at most once every ten seconds. It can't answer during a boss fight, because the game blocks addon chat then.
 
 ## Boss jobs
 

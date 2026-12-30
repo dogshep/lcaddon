@@ -39,8 +39,8 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T043 [US8] Let the leader or an assistant pick a role for one person in the window, with tests
 - [x] T044 [P] [US8] Add roles to `docs/addon.md` and the changelog
 - [x] T045 [US8] Shep tries it with one other person before using it on a raid
-- [ ] T046 [US9] Write tests for one answer from several copies, repeated questions, Master Looter off and blocked chat, then answer `!ml`
-- [ ] T047 [P] [US9] Add `!ml` to `docs/addon.md`, `docs/raider-guide.md` and the changelog
+- [x] T046 [US9] Write tests for one answer from several copies, repeated questions, Master Looter off and blocked chat, then answer `!ml`
+- [x] T047 [P] [US9] Add `!ml` to `docs/addon.md`, `docs/raider-guide.md` and the changelog
 - [ ] T018 An officer does the Release 1 checks, then uses it on a real raid night
 
 ## Phase 4: Loot page (US4, US5) Release 2

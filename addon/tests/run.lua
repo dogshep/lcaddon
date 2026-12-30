@@ -482,6 +482,59 @@ test("sets roles in a party, and for a stand-in, who can still be undone", funct
   has(w.rows(), "Moro: missing")
 end)
 
+test("answers !ml once, whoever asks and however many copies there are", function()
+  local w = World.new("Dana Reed")
+  w.join("Anna Tester")
+  w.raid = true
+  w.fire("CHAT_MSG_RAID", " !ML ")
+  w.fire("CHAT_MSG_RAID", "!ml")
+  w.pass(1)
+  same(table.concat(w.said, "\n"), "RAID: Master Looter: nobody, it is off")
+  w.looter = "Anna Tester"
+  w.fire("CHAT_MSG_RAID_LEADER", "!ml")
+  w.pass(5)
+  same(#w.said, 1)
+  w.pass(10)
+  w.fire("CHAT_MSG_RAID", "who has !ml")
+  w.pass(5)
+  same(#w.said, 1)
+  w.fire("CHAT_MSG_RAID_LEADER", "!ml")
+  w.pass(1)
+  same(w.said[2], "RAID: Master Looter: Anna Tester")
+  w.pass(20)
+
+  -- Not the leader: another copy may answer first, and answers only if none does.
+  w.leader = "Anna Tester"
+  w.fire("CHAT_MSG_RAID", "!ml")
+  w.pass(0.5)
+  same(#w.said, 2)
+  w.fire("CHAT_MSG_RAID", "Master Looter: Anna Tester")
+  w.pass(20)
+  same(#w.said, 2)
+  w.fire("CHAT_MSG_RAID", "!ml")
+  w.pass(20)
+  same(#w.said, 3)
+end)
+
+test("stays silent on !ml while the game blocks chat, also afterwards", function()
+  local w = World.new("Dana Reed")
+  w.join("Anna Tester")
+  w.locked = true
+  w.fire("CHAT_MSG_PARTY", "!ml")
+  w.pass(5)
+  w.locked = false
+  w.pass(20)
+  same(#w.said, 0)
+  w.hidden = true
+  w.fire("CHAT_MSG_PARTY", "!ml")
+  w.hidden = false
+  w.pass(20)
+  same(#w.said, 0)
+  w.fire("CHAT_MSG_PARTY", "!ml")
+  w.pass(5)
+  same(w.said[1], "PARTY: Master Looter: nobody, it is off")
+end)
+
 test("shows boss jobs and posts one boss to raid chat", function()
   local w = World.new("Moro Dawnhoof")
   w.command("")
