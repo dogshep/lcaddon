@@ -183,10 +183,13 @@ function LootPage.draw(canvas, members)
   local function choosable(note)
     return function(item)
       local reservers = LC.Night.reservers(item.id, members)
-      local who = #reservers > 0 and ("reserved by " .. names(reservers)) or note(item)
+      local reserved = #reservers > 0 and "reserved by " .. names(reservers) or nil
+      -- In the bags the time left matters most, so it is there for reserved items too, and first.
+      local shown = item.left and reserved and item.left .. ", " .. reserved or reserved or note(item)
       return {
-        text = item.link, note = who, noteColor = #reservers > 0 and "beer" or nil,
-        tip = { item.name, who }, onClick = function() LootPage.choose(item) end,
+        text = item.link, note = shown, noteColor = reserved and "beer" or nil,
+        tip = { item.name, reserved or "not reserved", item.left and "Time left to trade: " .. item.left },
+        onClick = function() LootPage.choose(item) end,
       }
     end
   end

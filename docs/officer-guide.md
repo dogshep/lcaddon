@@ -30,7 +30,8 @@ above them stays where it is.
 ## Before the raid
 
 1. On **Raid nights**, use **Plan a raid night**, or the **Plan a night** tab on a phone. Choose the kind of night and **Create the signup and sheet**. Check the
-   preview, then select **Post to Discord**. Tuesday and Thursday share a sheet
+   preview, then select **Post to Discord**. Every raid starts when the signup says, unless you change
+   its time under **More options**. Tuesday and Thursday share a sheet
    unless you pick another. Any other day starts with a new one. If you made the signup and sheet
    yourself, choose **Paste links I already have**.
 2. Under **Signups**, look for **Reserved but not signed up** and tell the page who anyone it couldn't match is. It
@@ -132,6 +133,11 @@ Select **Finish night** and clear anyone who did not kill a boss. If someone fil
 list, first use **More > Add a person or an alt by hand**. This keeps each Tuesday group in the same
 raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
 on Thursday continues Raid 1 from Tuesday.
+
+Nights on other days are separate, so you can plan and post several 10-player raids in one week, such as
+Sunday and Monday, and none waits for another. Only nights that use the same softres.it sheet continue
+each other. A character still gets one run of a raid a week: once Sunday is finished, **Split into raids**
+leaves the characters who raided there out of Monday. Players can bring an alt.
 
 To fix a mistake later, select **More > Correct who raided** on the finished night. Its rosters,
 reserves and loot stay as they were.

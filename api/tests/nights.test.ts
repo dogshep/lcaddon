@@ -625,6 +625,57 @@ describe('who really raided', () => {
     return newNight();
   }
 
+  describe('two 10-player nights in one week', () => {
+    const plan = (day: number, sheet: string) =>
+      ok<{ id: string }>('POST', 'nights', {
+        title: 'Barrow Deeps',
+        startTime: `2027-01-0${day + 1}T01:00:00.000Z`,
+        raids: [
+          {
+            typeId: 'barrow-deeps',
+            name: 'Group 1',
+            sheetLink: `https://softres.it/raid/${sheet}`,
+          },
+        ],
+      });
+    const aldo = { name: 'Aldo', className: 'Mage', spec: 'Fire' };
+
+    /** Aldo raids on Sunday and signs up for Monday too. */
+    async function sundayThenMonday(mondaySheet: string) {
+      const sunday = (await plan(3, 'Sunday12')).id;
+      const monday = (await plan(4, mondaySheet)).id;
+      const reminded = (await see(monday)).officer?.unfinished.map((n) => n.id);
+      const { signups, night } = await ok<NightView>('POST', `nights/${sunday}/signups`, aldo);
+      await ok('POST', `nights/${monday}/signups`, aldo);
+      const { nightVersion: version } = await see(sunday);
+      await ok('PATCH', `nights/${sunday}`, { version, status: 'locked' });
+      const raided = { [night.raids[0]?.id ?? '']: [signups[0]?.id] };
+      expect((await send(sunday, raided)).status).toBe(200);
+      const split = await ok<Rosters>('POST', `nights/${monday}/split`);
+      return {
+        reminded: reminded?.includes(sunday),
+        saves: (await see(monday)).saves.map((x) => x.raid),
+        placed: Object.values(split.slots).flat().filter(Boolean).length,
+      };
+    }
+
+    it('are separate, and a character gets one of them', async () => {
+      expect(await sundayThenMonday('Monday12')).toEqual({
+        reminded: false,
+        saves: ['Group 1, Sun Jan 3'],
+        placed: 0,
+      });
+    });
+
+    it('are one raid when they share a sheet', async () => {
+      expect(await sundayThenMonday('Sunday12')).toEqual({
+        reminded: true,
+        saves: ['Group 1'],
+        placed: 1,
+      });
+    });
+  });
+
   it('takes someone from an earlier night, but nobody unknown or in two raids at once', async () => {
     const earlier = await newNight();
     const dora = { name: 'Dora', className: 'Mage', spec: 'Fire' };

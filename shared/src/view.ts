@@ -55,7 +55,7 @@ export interface NightView {
     anchors: string[];
     /** What people signed up as whose class or spec an officer changed for tonight. */
     signedUpAs: Record<string, SignedUpAs>;
-    /** Earlier nights this week that share a raid with this one and are not finished. */
+    /** Earlier nights this week that this one continues and that are not finished. */
     unfinished: NightSummary[];
     /** Whether an earlier night has rosters to compare with. */
     hasEarlier: boolean;
