@@ -5,6 +5,7 @@ import {
   clearRosters,
   diffRosters,
   fitRosters,
+  howManyReserved,
   jobsOf,
   matchPeople,
   type NightView,
@@ -416,7 +417,7 @@ export function NightPage({ id }: { id: string }) {
     {
       id: 'reserves',
       label: 'Reserves',
-      count: rows.length,
+      count: howManyReserved(view.sheets),
       content: (
         <ReservesTable
           rows={rows}

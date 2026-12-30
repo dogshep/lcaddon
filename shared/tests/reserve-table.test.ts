@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   findReserves,
+  howManyReserved,
   type MatchResult,
   type Person,
   type Raid,
@@ -146,4 +147,13 @@ it('sorts and searches', () => {
   expect(items('Raid 2', true)).toEqual(['Moon Axe', 'Cloak', 'Moon Bands', 'Axe']);
   expect(findReserves(rows, ' moon ').map((r) => r.item)).toEqual(['Moon Bands', 'Moon Axe']);
   expect(findReserves(rows, '')).toHaveLength(4);
+});
+
+it('counts people as softres.it does, not items', () => {
+  const by = (character: string, itemId: number) => ({ ...reserve(itemId), character });
+  const week = { reserves: [by('Aldo', 1), by('Aldo', 2), by('Bryn', 1)] };
+  expect(howManyReserved([])).toBe(0);
+  expect(howManyReserved([week])).toBe(2);
+  // The same person on a second sheet is still one person.
+  expect(howManyReserved([week, { reserves: [by('Aldo', 3), by('Cato', 3)] }])).toBe(3);
 });
