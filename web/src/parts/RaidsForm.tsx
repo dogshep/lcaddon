@@ -67,7 +67,8 @@ export function RaidsForm(props: {
   return (
     <div className="stack">
       <p className="muted">
-        A raid with the same name later in the week continues the same raid, with the same people.
+        Thursday continues Tuesday’s raid of the same name, with the same people. Other nights are
+        separate, unless they use the same softres.it sheet.
       </p>
       {raids.map((raid) => {
         const targets = raid.targets;

@@ -1,5 +1,5 @@
 import { easternDate, weekdayOf } from './schedule.ts';
-import type { Person, Raid, SaveEntry, Signup } from './types.ts';
+import type { Night, Person, Raid, SaveEntry, Signup } from './types.ts';
 
 const RESET_ZONE = 'America/Los_Angeles';
 const RESET_HOUR = 7;
@@ -37,11 +37,24 @@ const isRaidNight = (iso: string) => [TUESDAY, THURSDAY].includes(weekdayOf(east
 export const sharesSheet = (a: string, b: string) =>
   weekOf(a) === weekOf(b) && isRaidNight(a) && isRaidNight(b);
 
+/**
+ * Whether two nights are one run of a kind of raid, with the same groups. Thursday continues
+ * Tuesday. Any other day is its own run, unless officers gave both nights the same sheet.
+ */
+export function continuesRaid(a: Night, b: Night, typeId: string): boolean {
+  const sheets = (night: Night) =>
+    night.raids.flatMap((r) => (r.typeId === typeId && r.sheetId ? [r.sheetId] : []));
+  const runs = (night: Night) => night.raids.some((r) => r.typeId === typeId);
+  if (!runs(a) || !runs(b) || weekOf(a.startTime) !== weekOf(b.startTime)) return false;
+  return sharesSheet(a.startTime, b.startTime) || sheets(a).some((x) => sheets(b).includes(x));
+}
+
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Finds where a character is saved this week, or null. The class tells apart a player's
- * characters. Raids of one type with the same name are the same save.
+ * characters. Raids of one type with the same name are the same save, so the caller renames the
+ * raids of separate runs first.
  */
 export function savedRaid(saves: SaveEntry[], person: Signup, raid: Raid): string | null {
   const own = saves.filter(
