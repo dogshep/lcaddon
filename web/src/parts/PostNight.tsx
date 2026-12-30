@@ -221,7 +221,7 @@ export function PostNight(props: {
               </div>
             </>
           )}
-          <RaidsForm raids={raids} onChange={setRaids} noSheets />
+          <RaidsForm raids={raids} onChange={setRaids} noSheets startTime={startTime} />
         </div>
       </details>
       {alert}

@@ -30,7 +30,8 @@ above them stays where it is.
 ## Before the raid
 
 1. On **Raid nights**, use **Plan a raid night**, or the **Plan a night** tab on a phone. Choose the kind of night and **Create the signup and sheet**. Check the
-   preview, then select **Post to Discord**. Tuesday and Thursday share a sheet
+   preview, then select **Post to Discord**. Every raid starts when the signup says, unless you change
+   its time under **More options**. Tuesday and Thursday share a sheet
    unless you pick another. Any other day starts with a new one. If you made the signup and sheet
    yourself, choose **Paste links I already have**.
 2. Under **Signups**, look for **Reserved but not signed up** and tell the page who anyone it couldn't match is. It

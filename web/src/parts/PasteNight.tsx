@@ -10,6 +10,8 @@ export function PasteNight(props: { raids: RaidDraft[]; setRaids: (raids: RaidDr
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // A Raid-Helper event brings its own time, which isn't known until it is read.
+  const startTime = eventLink.trim() ? undefined : raids[0]?.startTime || undefined;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -19,7 +21,7 @@ export function PasteNight(props: { raids: RaidDraft[]; setRaids: (raids: RaidDr
       const { id } = await api<{ id: string }>('POST', 'nights', {
         eventLink,
         title: title || undefined,
-        startTime: eventLink.trim() ? undefined : raids[0]?.startTime,
+        startTime,
         raids: raids.map((r) => toRaidInput({ ...r, sheetLink: r.sheetLink || sheetLink })),
       });
       location.href = `/night/${id}`;
@@ -58,7 +60,7 @@ export function PasteNight(props: { raids: RaidDraft[]; setRaids: (raids: RaidDr
             Title
             <input maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
           </label>
-          <RaidsForm raids={raids} onChange={setRaids} />
+          <RaidsForm raids={raids} onChange={setRaids} startTime={startTime} />
         </div>
       </details>
       {error && (
