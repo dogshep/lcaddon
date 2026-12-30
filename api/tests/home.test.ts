@@ -1,5 +1,6 @@
 import type { ActivityView, HomeView, NightView, SettingsView, TrophiesView } from '@raid/shared';
 import { beforeEach, expect, it } from 'vitest';
+import type { SignupsRecord } from '../src/nights/records.ts';
 import { handle } from '../src/router.ts';
 import { EVENT, KEY, type World, world } from './samples.ts';
 
@@ -51,6 +52,7 @@ it('sends anyone these fields of a night and nothing else', async () => {
         title: night.title,
         startTime: night.startTime,
         eventId: EVENT,
+        signedUp: 1,
         sheets: [
           { id: 'Ab12Cd34', raids: ['Raid 1', 'Raid 2'] },
           { id: 'Zz98Yy76', raids: ['Raid 3'] },
@@ -60,6 +62,40 @@ it('sends anyone these fields of a night and nothing else', async () => {
     links: [],
     trophies: [],
   });
+});
+
+it('counts who is coming, with people added by hand and without absences', async () => {
+  w = world([
+    { n: 1, name: 'Aldo', spec: 'Protection' },
+    { n: 2, name: 'Bree', spec: 'Holy1' },
+  ]);
+  const { id } = await ok<{ id: string }>('POST', 'nights', {
+    eventLink: EVENT,
+    raids: [{ typeId: 'hyjal-summit', name: 'Raid 1' }],
+  });
+  const { night } = await ok<NightView>('GET', `nights/${id}`);
+  w.clock = new Date(night.startTime);
+  await ok('POST', `nights/${id}/signups`, { name: 'Bo', className: 'Mage', spec: 'Fire' });
+  expect((await home()).nights[0]?.signedUp).toBe(3);
+
+  const saved = await w.services.store.get<SignupsRecord>('signups', id);
+  if (!saved) throw new Error('No signups were saved');
+  const [first, ...rest] = saved.value.imported;
+  if (!first) throw new Error('Nobody was imported');
+  const imported = [{ ...first, status: 'absent' as const }, ...rest];
+  await w.services.store.put('signups', id, { ...saved.value, imported }, saved.version);
+  expect((await home()).nights[0]?.signedUp).toBe(2);
+});
+
+it('does not say nobody signed up when the signups were never read', async () => {
+  const { id } = await ok<{ id: string }>('POST', 'nights', {
+    eventLink: EVENT,
+    raids: [{ typeId: 'hyjal-summit', name: 'Raid 1' }],
+  });
+  const { night } = await ok<NightView>('GET', `nights/${id}`);
+  w.clock = new Date(night.startTime);
+  await w.services.store.remove('signups', id);
+  expect((await home()).nights[0]?.signedUp).toBeNull();
 });
 
 it('saves links in order and says what changed', async () => {

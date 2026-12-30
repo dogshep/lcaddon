@@ -2,7 +2,8 @@
 
 You don't need an account here, and you never link your Discord to this site.
 
-The site's home page lists the upcoming raids, with links to sign up and reserve loot.
+The site's home page lists the upcoming raids and how many signed up, with links to sign up and
+reserve loot.
 
 1. **Sign up in Discord.** Find the raid's Raid-Helper post and pick your class and spec.
 2. **Reserve your loot.** Open the softres.it link in the same post and pick your items.

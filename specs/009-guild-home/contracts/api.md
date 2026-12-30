@@ -21,6 +21,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
       "title": "Hyjal Summit",
       "startTime": "2027-01-06T01:00:00.000Z",
       "eventId": "900000000000000001",
+      "signedUp": 23,
       "sheets": [{ "id": "Ab12Cd34", "raids": ["Raid 1", "Raid 2"] }]
     }
   ],
@@ -38,6 +39,7 @@ This adds to the [first feature's API](../../001-raid-night-planner/contracts/ap
 }
 ```
 
+- `signedUp` leaves out absences and is null if the signups were never read. The page asks for a refresh of each night, then reads this again.
 - `eventId` is null for a night without a signup, and `sheets` is empty for a night without one.
 - Raids that share a sheet share one entry.
 
