@@ -67,9 +67,11 @@ Under **Not in a raid**, a small tag tells officers who has another chance.
 - **FR-006**: There MUST be no new button, setting or question for raiders.
 - **FR-007**: The rule MUST work for any raid with separate nights in one week, not only Barrow Deeps.
 
+- **FR-008** (added 2026-12-30): A split MUST NOT put more than two healers in a 10-player raid, unless the extra ones can also play damage. Shep: "10 man should never have more than 2 healers unless a healer can also do dps as an alt spec". Officers mark that under **Can also play**, and the raid's card then offers to switch the spare healer to damage. An officer can still pin or drag in any healer. The limit is the most healers set for that raid. 20-player raids and Onyxia have no such limit.
+
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the 200 trial weeks, everyone who can have a spot with 2 tanks and 2 healers in each raid gets one.
+- **SC-001**: In the 200 trial weeks, everyone who can have a spot with 2 tanks and 2 healers in each raid gets one. A third healer who can only come one night has none.
 - **SC-002**: Splitting takes one press per night, as today.
 - **SC-003**: Tuesday and Thursday splits give exactly the same result as before.
 

@@ -103,7 +103,12 @@ describe('sharing people over the nights of a week', () => {
       const sunday = split(people, 'S');
       const taken = { S: people.filter((p) => sunday.includes(p.id)) };
       const monday = split(people, 'M', { taken });
-      expect(new Set([...sunday, ...monday]).size).toBe(20);
+      // A raid takes two healers, so a third who can only come that night has no spot to get.
+      const spare = ['S', 'M'].map(
+        (n) => people.filter((p) => p.role === 'healer' && p.nights === n).length - 2,
+      );
+      const possible = 20 - spare.reduce((sum, extra) => sum + Math.max(0, extra), 0);
+      expect(new Set([...sunday, ...monday]).size).toBe(possible);
       // Without saving Sunday first, Monday comes out the same size.
       expect(split(people, 'M').filter((id) => sunday.includes(id))).toEqual([]);
       for (const [role, name] of [
@@ -202,6 +207,21 @@ describe('sharing people over the nights of a week', () => {
     const done = raid('barrow-deeps', 'Group 1, Sat Jan 2');
     const saves = first ? [saveFor(first, done, 'saturday')] : [];
     expect(split(people, 'S', { saves })).toHaveLength(9);
+  });
+
+  it('sends spare healers to the night that needs them, and never takes three', () => {
+    const people = group(
+      ['SM', { healer: 5 }],
+      ['S', { tank: 2, melee: 6 }],
+      ['M', { tank: 2, ranged: 5 }],
+    );
+    const nights = ['S', 'M'].map((l) => split(people, l));
+    expect(nights.map((ids) => roles(people, ids).healers)).toEqual([2, 2]);
+    expect(new Set(nights.flat()).size).toBe(19);
+    const marked = people.map((p) =>
+      p.id === 'SM0-healer-4' ? { ...p, damageToo: true as const } : p,
+    );
+    expect(new Set(['S', 'M'].flatMap((l) => split(marked, l))).size).toBe(20);
   });
 
   it('is quick for a busy week', () => {

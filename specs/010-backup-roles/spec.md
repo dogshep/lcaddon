@@ -69,11 +69,12 @@ Another tank signs up, so the backup can play what they signed up as.
 ## Requirements *(mandatory)*
 
 - **FR-001**: Officers MUST be able to tick the tank and healer specs a person can also play, from the bar that opens when they select the person. Only specs of the person's class in a role they did not sign up for are offered.
+- **FR-001a** (added 2026-12-30): Healers MUST also be offered the damage specs of their class.
 - **FR-002**: What a person can also play MUST be remembered for the whole guild, across nights.
 - **FR-003**: It MUST only be sent to officers.
 - **FR-004**: When a raid has fewer tanks or healers than it needs, its card MUST list who could switch: people in that raid first, then people without a raid, then people in another raid at the same time. In each group, those who cost the raid no needed buff come first, then those who signed up as sure to come, then the earliest signup.
 - **FR-005**: The tool MUST NOT suggest a switch that leaves a person's own raid short of the role they leave.
-- **FR-006**: The tool MUST NOT change anyone's role by itself. Splitting ignores what people can also play.
+- **FR-006**: The tool MUST NOT change anyone's role by itself. Splitting ignores what people can also play, except for spare healers in a 10-player raid (see 024, FR-008).
 - **FR-007**: A switch MUST count for that night only, take one press and keep the person's spot, reserves and pin.
 - **FR-008**: Officers MUST see what a switched person signed up as, and be able to undo the switch in one press.
 - **FR-009**: Changes to what a person can also play, switches and undone switches MUST be in the activity log.

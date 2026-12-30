@@ -1,4 +1,5 @@
 import {
+  type Backups,
   matchPeople,
   placedIds,
   playerOf,
@@ -6,6 +7,7 @@ import {
   type Rosters,
   rosterChanges,
   splitNight,
+  withDamageToo,
 } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
@@ -38,18 +40,20 @@ const RostersShape = z.object({ version: z.string().nullable(), rosters: RosterI
 /** Suggests rosters without saving. Pins come from the officer's page, saved or not. */
 export async function split(s: Services, id: string, body: unknown): Promise<Rosters> {
   const sent = check(z.object({ rosters: RosterInput }).optional(), body);
-  const [data, settings, anchors] = await Promise.all([
+  const [data, settings, anchors, saved] = await Promise.all([
     view(s, id, false),
     settingsOf(s),
     s.store.get<AnchorsRecord>('anchors', 'guild'),
+    s.store.get<Backups>('backups', 'guild'),
   ]);
+  const backups = saved?.value ?? {};
   if (data.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const peopleFor = (raid: Raid) => {
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
-    return matchPeople(data.signups, reserves, data.matches).people;
+    return withDamageToo(matchPeople(data.signups, reserves, data.matches).people, backups);
   };
   const current = sent?.rosters ?? data.rosters;
-  const { saves, days } = await keptForOtherNights(s, data, current);
+  const { saves, days } = await keptForOtherNights(s, data, current, backups);
   const rosters = splitNight(
     data.night.raids,
     peopleFor,

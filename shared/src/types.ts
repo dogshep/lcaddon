@@ -17,6 +17,8 @@ export interface Signup {
   addedAs?: string;
   /** Mains get spots before alts. */
   alt?: boolean;
+  /** A healer who can also play damage. Only known while a night is split, never saved or sent. */
+  damageToo?: true;
   /** The main signup of the same player, for an alt added by an officer. */
   altOf?: string;
 }

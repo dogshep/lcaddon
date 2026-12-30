@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Person,
   pugNeeds,
+  type Raid,
   type Rosters,
   raidNotes,
   type SaveEntry,
@@ -269,6 +270,71 @@ describe('other raids', () => {
     const raids = ['a', 'b', 'c', 'd'].map((id) => raid('barrow-deeps', id));
     const result = splitNight(raids, () => people, EMPTY, NO_RULES);
     expect(raids.map((r) => ids(result, r.id).length)).toEqual([10, 9, 9, 0]);
+  });
+
+  describe('healers in a 10-player raid', () => {
+    const healers = (list: Person[], ids: (string | undefined)[]) =>
+      list.filter((p) => p.role === 'healer' && ids.includes(p.id));
+    const damageToo = (list: Person[], n: number) => {
+      const marked = new Set(
+        list
+          .filter((p) => p.role === 'healer')
+          .slice(-n)
+          .map((p) => p.id),
+      );
+      return list.map((p) => (marked.has(p.id) ? { ...p, damageToo: true as const } : p));
+    };
+    const inside = (list: Person[], raids: Raid[], current = EMPTY) => {
+      const { slots } = splitNight(raids, () => list, current, NO_RULES);
+      return raids.map((r) =>
+        healers(
+          list,
+          (slots[r.id] ?? []).map((s) => s?.id),
+        ),
+      );
+    };
+    const one = [raid('barrow-deeps', 'a')];
+
+    it('are never more than two, even with spots open', () => {
+      expect(inside(crowd({ tank: 2, healer: 4, melee: 2 }), one)[0]).toHaveLength(2);
+      expect(inside(crowd({ healer: 5, tank: 2, melee: 9 }), one)[0]).toHaveLength(2);
+    });
+
+    it('can be three when one can also play damage', () => {
+      const list = damageToo(crowd({ tank: 2, healer: 4, melee: 3 }), 1);
+      const [found = []] = inside(list, one);
+      expect(found).toHaveLength(3);
+      expect(found.filter((p) => !p.damageToo)).toHaveLength(2);
+    });
+
+    it('are shared so that no raid has three who can only heal', () => {
+      const list = damageToo(crowd({ tank: 4, healer: 7, melee: 5, ranged: 4 }), 3);
+      const found = inside(list, [raid('barrow-deeps', 'a'), raid('barrow-deeps', 'b')]);
+      expect(found.flat()).toHaveLength(7);
+      expect(found.map((x) => x.filter((p) => !p.damageToo).length)).toEqual([2, 2]);
+    });
+
+    it('do not open a second raid just for themselves', () => {
+      const list = crowd({ tank: 2, healer: 5, melee: 5 });
+      const found = inside(list, [raid('barrow-deeps', 'a'), raid('barrow-deeps', 'b')]);
+      expect(found.map((x) => x.length)).toEqual([2, 0]);
+    });
+
+    it('stay when an officer pinned them', () => {
+      const list = crowd({ tank: 2, healer: 3, melee: 5 });
+      const slots = {
+        a: healers(
+          list,
+          list.map((p) => p.id),
+        ).map(({ id }) => ({ id, pinned: true })),
+      };
+      expect(inside(list, one, { slots, benched: [] })[0]).toHaveLength(3);
+    });
+
+    it('can be more in a 20-player raid', () => {
+      const list = crowd({ tank: 2, healer: 7, melee: 5 });
+      expect(inside(list, [raid('hyjal-summit', 'a')])[0]).toHaveLength(7);
+    });
   });
 
   it('lets people join a raid at another time on the same night', () => {

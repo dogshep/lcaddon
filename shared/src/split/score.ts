@@ -1,6 +1,6 @@
 import { BUFFS } from '../game-data/buffs.ts';
 import type { Person, Raid, Role, SplitRules } from '../types.ts';
-import { bringsBuff, isImportant } from './notes.ts';
+import { bringsBuff, healerSpots, isImportant, onlyHeals } from './notes.ts';
 
 const ROLES: Role[] = ['tank', 'healer', 'melee', 'ranged'];
 
@@ -68,6 +68,8 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       roles += 3 * (Math.max(0, tanks.min - t) + Math.max(0, healers.min - h));
       roles += Math.max(0, t - (tanks.max ?? raid.size));
       roles += Math.max(0, h - (healers.max ?? raid.size));
+      // Two spare healers who can also play damage are better than one who can't.
+      roles += people.length * Math.max(0, members.filter(onlyHeals).length - healerSpots(raid));
       missing += (buffs[r] ?? []).filter((b) => !members.some((m) => bringsBuff(m, b))).length;
       const wanted = new Map<number, number>();
       people.forEach((_, i) => {

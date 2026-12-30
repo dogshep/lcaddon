@@ -10,4 +10,5 @@
 - [x] T004 [US2] Show the tag under **Not in a raid**, and the warning for a character in both nights
 - [x] T005 Add a browser test that splits Sunday and then Monday, on a computer and a phone
 - [x] T006 Update `docs/officer-guide.md` and `docs/roadmap.md`
+- [x] T008 Take at most two healers in a 10-player raid, let officers mark healers who can also play damage, and offer the switch, with tests
 - [ ] T007 After release, check the split on the first week with two real 10-player nights

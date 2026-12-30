@@ -1,4 +1,5 @@
 import {
+  type Backups,
   continuesRaid,
   keptOutTonight,
   type Night,
@@ -13,6 +14,7 @@ import {
   shortDate,
   type WeekNight,
   weekOf,
+  withDamageToo,
 } from '@raid/shared';
 import type { Services } from '../services.ts';
 import {
@@ -101,6 +103,7 @@ export async function keptForOtherNights(
   s: Services,
   data: NightView,
   current: Rosters,
+  backups: Backups,
 ): Promise<{ saves: SaveEntry[]; days: string[] }> {
   const { night } = data;
   const nights = (await s.store.list<Night>('night')).map((x) => x.value);
@@ -115,6 +118,7 @@ export async function keptForOtherNights(
       .filter((n) => n.startTime > now)
       .map((n) => refresh(s, n.id).catch((error) => s.log(error))),
   );
+  const marked = (people: Signup[]) => withDamageToo(people, backups);
   const saves: SaveEntry[] = [];
   for (const { typeId, others } of byType) {
     const raids = night.raids.filter((r) => r.typeId === typeId);
@@ -128,11 +132,15 @@ export async function keptForOtherNights(
         id: night.id,
         startTime: night.startTime,
         raids,
-        people: data.signups.filter((x) => !current.benched.includes(x.id)),
+        people: marked(data.signups.filter((x) => !current.benched.includes(x.id))),
         pinned,
         saves: data.saves,
       },
-      await weekNights(s, others, typeId),
+      (await weekNights(s, others, typeId)).map((n) => ({
+        ...n,
+        people: marked(n.people),
+        taken: marked(n.taken),
+      })),
     );
     // No raid is called this, so the split reads it as a run that isn't tonight.
     saves.push(...kept.map((x) => saveFor(x, { ...raid, name: '' }, '')));

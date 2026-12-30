@@ -215,7 +215,7 @@ export async function saveCharacter(s: Job, body: unknown) {
   );
 }
 
-/** Replaces the tank and healer specs a person can also play as one class. */
+/** Replaces the specs a person can also play as one class. */
 export async function saveBackups(s: Job, body: unknown) {
   const input = check(
     z.object({
@@ -227,7 +227,10 @@ export async function saveBackups(s: Job, body: unknown) {
   );
   const specs = backupSpecs(input.className).filter((x) => input.specs.includes(x.spec));
   if (specs.length !== new Set(input.specs).size) {
-    throw new UserError(400, 'Pick tank or healer specs of their class');
+    throw new UserError(
+      400,
+      'Pick tank or healer specs of their class, or damage specs if it can heal',
+    );
   }
   const who = (await namesOf(s))(input.person);
   await update<Backups>(s.store, 'backups', 'guild', {}, (saved) => {
