@@ -7,6 +7,7 @@ export interface RaidDraft {
   typeId: string;
   name: string;
   sheetLink: string;
+  /** Missing follows the night's start. Empty means the field was cleared, or is half typed. */
   startTime?: string;
   targets?: Targets;
 }
@@ -60,8 +61,10 @@ export function RaidsForm(props: {
   onChange: (raids: RaidDraft[]) => void;
   /** Hides the sheet links when the planner makes the sheet. */
   noSheets?: boolean;
+  /** When the night starts, if known. Raids start then unless an officer says otherwise. */
+  startTime?: string;
 }) {
-  const { raids, onChange, noSheets } = props;
+  const { raids, onChange, noSheets, startTime } = props;
   const change = (key: string, patch: Partial<RaidDraft>) =>
     onChange(raids.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   return (
@@ -111,8 +114,10 @@ export function RaidsForm(props: {
               Starts (your time)
               <input
                 type="datetime-local"
-                value={toLocalInput(raid.startTime)}
-                onChange={(e) => change(raid.key, { startTime: fromLocalInput(e.target.value) })}
+                value={toLocalInput(raid.startTime ?? startTime)}
+                onChange={(e) =>
+                  change(raid.key, { startTime: fromLocalInput(e.target.value) ?? '' })
+                }
               />
             </label>
             {targets && (
@@ -150,7 +155,11 @@ export function RaidsForm(props: {
             const raid = newRaid(last?.typeId ?? 'hyjal-summit', `Raid ${raids.length + 1}`);
             onChange([
               ...raids,
-              { ...raid, sheetLink: last?.sheetLink ?? '', startTime: last?.startTime },
+              {
+                ...raid,
+                sheetLink: last?.sheetLink ?? '',
+                startTime: startTime ? undefined : last?.startTime,
+              },
             ]);
           }}
         >
@@ -161,4 +170,7 @@ export function RaidsForm(props: {
   );
 }
 
-export const toRaidInput = ({ key: _, ...raid }: RaidDraft) => raid;
+export const toRaidInput = ({ key: _, startTime, ...raid }: RaidDraft) => ({
+  ...raid,
+  startTime: startTime || undefined,
+});
