@@ -32,6 +32,8 @@ export interface HomeView {
     title: string;
     startTime: string;
     eventId: string | null;
+    /** How many are coming, counted as on the raid page, or null if the signups were never read. */
+    signedUp: number | null;
     /** Raids that share a softres.it sheet are listed together. */
     sheets: { id: string; raids: string[] }[];
   }[];

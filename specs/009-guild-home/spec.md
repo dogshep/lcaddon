@@ -95,8 +95,8 @@ Anyone sees a trophy case on the home page with Last Call's speed runs in every 
 
 - **FR-001**: The site's address MUST open a page for the whole guild, without a login or an officer link.
 - **FR-002**: The page MUST list every planned night that is not finished and started less than six hours ago, soonest first.
-- **FR-003**: Each night MUST show its title, day and Eastern time, and link to its raid page, its signup and its softres.it sheets when it has them.
-- **FR-004**: The page MUST NOT send or show names, signups, notes or anything else only officers see.
+- **FR-003**: Each night MUST show its title, day, Eastern time and how many people signed up (added at Shep's ask on 2026-12-30), counted as on its raid page, and link to its raid page, its signup and its softres.it sheets when it has them.
+- **FR-004**: The page MUST NOT send or show names, who signed up, notes or anything else only officers see.
 - **FR-005**: The page MUST link to the loot history and the raider guide.
 - **FR-006**: The page MUST say how to get a Discord invite: whisper an officer in the game, or ask the raid leader when in a pug the guild is running.
 - **FR-007**: The page MUST use the guild's logo, colors and lettering, and work on a phone.

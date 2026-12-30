@@ -1,7 +1,7 @@
 import { byGame, type HomeView, type Trophy } from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { api, messageOf, officerKey } from '../api.ts';
-import { monthName, raidDate, raidTime } from '../format.ts';
+import { monthName, plural, raidDate, raidTime } from '../format.ts';
 
 function Night({ night }: { night: HomeView['nights'][number] }) {
   return (
@@ -12,6 +12,9 @@ function Night({ night }: { night: HomeView['nights'][number] }) {
       <span>
         {raidDate(night.startTime)}, {raidTime(night.startTime)}
       </span>
+      {night.signedUp !== null && (
+        <span>{plural(night.signedUp, 'person', 'people')} signed up</span>
+      )}
       <span className="links">
         {night.eventId && (
           <a
@@ -54,13 +57,27 @@ function TrophyLine({ trophy }: { trophy: Trophy }) {
   );
 }
 
+/** Reads the signups again, because nobody may have had a raid page open for a while. */
+async function withFreshCounts(view: HomeView): Promise<HomeView> {
+  const nights = view.nights.filter((n) => n.eventId);
+  if (nights.length === 0) return view;
+  await Promise.allSettled(nights.map((n) => api('POST', `nights/${n.id}/refresh`)));
+  return api<HomeView>('GET', 'home');
+}
+
 /** The guild's front door, for anyone. */
 export function Home() {
   const [view, setView] = useState<HomeView | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api<HomeView>('GET', 'home').then(setView, (problem) => setError(messageOf(problem)));
+    api<HomeView>('GET', 'home').then(
+      (saved) => {
+        setView(saved);
+        withFreshCounts(saved).then(setView, () => {});
+      },
+      (problem) => setError(messageOf(problem)),
+    );
   }, []);
 
   const games = byGame(view?.trophies ?? []);

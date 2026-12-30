@@ -61,6 +61,7 @@ test('an upcoming night is on the home page with its signup and sheet', async ({
   const night = new URL(page.url()).pathname;
   await page.goto('/');
   const listed = page.getByRole('listitem').filter({ has: page.locator(`a[href="${night}"]`) });
+  await expect(listed).toContainText('28 people signed up');
   const signup = listed.getByRole('link', { name: 'Sign up' });
   await expect(signup).toHaveAttribute('href', 'https://raid-helper.xyz/event/900000000000000000');
   await expect(signup).toHaveAttribute('target', '_blank');
