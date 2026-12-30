@@ -87,6 +87,36 @@ out or type `/reload`, so a crash can lose them.
 
 Use either Gargul or this tab for each item, not both.
 
+### Handing out everything at the end
+
+At the bottom of the tab, the Master Looter can turn on **Keep all loot for the end**. From then on, everything on
+a body goes to their bags when they open it, and nothing is recorded yet. It stays on until they turn it off, and
+only works while they are the Master Looter and a night is pasted. If something doesn't fit in their bags, a line
+in chat says so.
+
+Without that switch, take the items with the game's own loot menu, not with **Award**, because that records you as
+the winner. At the end, while everyone is still in the raid and Master Looter is still on, roll and award from
+**In your bags**, then trade with each winner. What dropped first is at the top, and the list
+shows how long each item can still be traded.
+
+### Anyone can copy the loot
+
+Copies of the addon in the raid share what was handed out, so any officer who has it can select **Copy loot**.
+It needs no button. Someone who joins late or reloads gets what they missed, even if the Master Looter has left.
+Nothing is sent during a boss fight, so it can take a moment afterwards. Only loot from the Master Looter, the
+raid leader and assistants counts, so make officers assistants. Two people can paste the same loot, and the
+planner lists it once.
+
+If you leave the raid and nobody has copied the loot, a line in chat reminds you. `/lc loot copy` copies it, also
+after you pasted another night.
+
+### Send unreserved loot to one person
+
+At the bottom of the tab, the Master Looter can select **Send unreserved loot by itself** and pick a person.
+From then on, opening a body hands them everything that nobody on the reserve sheet reserved. It starts with
+uncommon and rare items, and you can add epic ones. Legendary items are never sent. The items aren't recorded as
+loot. It is off until you turn it on, and turns off when you leave the group.
+
 ## Boss jobs
 
 If the raid has saved boss jobs in the planner, they come along with **Copy night**. Open the

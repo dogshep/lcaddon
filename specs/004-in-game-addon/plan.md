@@ -90,6 +90,7 @@ addon/LastCallRaids/LootText.lua # writes the awards
 addon/LastCallRaids/Loot.lua # rolling, awarding, and who got what
 addon/LastCallRaids/Trade.lua # fills the trade window
 addon/LastCallRaids/LootPage.lua # the loot tab
+addon/LastCallRaids/AutoLoot.lua # sends unreserved loot to one person
 addon/LastCallRaids/LootShare.lua # keeps copies in the raid the same
 addon/LastCallRaids/Game.lua # every call to the game
 addon/LastCallRaids/Look.lua # colors, buttons and lists in the neon look

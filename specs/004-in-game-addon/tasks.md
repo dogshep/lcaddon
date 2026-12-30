@@ -53,11 +53,12 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T037 [US4] Write tests for a closed window, two of the same item, more than six items and a cancelled trade, then put a winner's items in the trade window when it opens, with a **Trade** button on the list and a switch to turn it off (Shep, 2026-12-27)
 - [x] T024 [US4] Add **Disenchant**, the practice roll, the Gargul warning, and a switch to turn the loot page off
 - [x] T032 [US4] Let the leader make anyone the Master Looter, from the raid page and `/lc ml`, and add it to `/lc check groups` (officer feedback, 2026-12-27)
-- [ ] T033 [US4] Write tests, then send unreserved items of chosen qualities to a chosen person when the loot master opens a body (officer feedback, 2026-12-27)
+- [x] T033 [US4] Write tests, then send unreserved items of chosen qualities to a chosen person when the loot master opens a body (officer feedback, 2026-12-27)
+- [x] T048 [US4] Write tests, then **Keep all loot for the end**, and list looted items that never bind (Shep, 2026-12-30)
 - [x] T025 [US5] Write tests, then `addon/LastCallRaids/LootText.lua` and **Copy loot**. Its sample file is shared with 002's reader
-- [ ] T034 [US7] Write tests with two pretend addons for lost messages, late joiners, undone awards and a loot master who left, then `addon/LastCallRaids/LootShare.lua`
-- [ ] T035 [US7] Send and receive through `Game.lua`, waiting during boss fights, `/lc check share` already tests sending
-- [ ] T036 [US7] Remind people who hold loot nobody copied, and stop once someone has
+- [x] T034 [US7] Write tests with two pretend addons for lost messages, late joiners, undone awards and a loot master who left, then `addon/LastCallRaids/LootShare.lua`
+- [x] T035 [US7] Send and receive through `Game.lua`, waiting during boss fights, `/lc check share` already tests sending
+- [x] T036 [US7] Remind people who hold loot nobody copied, and stop once someone has
 - [x] T026 [P] Add loot to `docs/addon.md`, with the reminder to copy before leaving
 - [ ] T027 An officer does the Release 2 checks, then uses it on a real raid with Gargul ready
 

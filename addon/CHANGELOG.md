@@ -2,6 +2,16 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.6.0
+
+- Officers' copies of the addon share the loot that was handed out, so any of them can copy it for the planner.
+- A reminder when nobody has copied the loot. `/lc loot copy` copies the last raid's loot at any time.
+- The Master Looter can send loot that nobody reserved to one person by itself. It is off until you turn it on.
+- **Keep all loot for the end:** the Master Looter gets everything from each body and hands it out later. It is
+  off until you turn it on.
+- Looted items that don't bind now show under **In your bags** too.
+- This version has new files, so restart the game after updating.
+
 ## 0.5.0
 
 - New **Loot** tab for the Master Looter: see who reserved an item, roll it out, and award it from the body.

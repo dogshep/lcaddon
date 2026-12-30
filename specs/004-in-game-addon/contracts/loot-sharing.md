@@ -17,8 +17,8 @@ Every message starts with its kind, the planner's night id and the raid number, 
 | --- | --- | --- |
 | `award` | Award id, time, item number, winner or `*disenchanted`, off-spec | The loot master awards something |
 | `undone` | Award id | An award is taken back |
-| `have` | For each loot master's code, how many `award` and `undone` facts this copy holds | Someone joins the raid, logs in or reloads, and after each boss fight |
-| `copied` | None | Someone copies the loot |
+| `have` | For each loot master's code, how many `award` and `undone` facts this copy holds | Someone joins the raid, after each loading screen, and after each boss fight |
+| `copied` | None | Someone copies the loot, and after answering a `have` if this copy knows that the loot was copied |
 
 ## Rules
 

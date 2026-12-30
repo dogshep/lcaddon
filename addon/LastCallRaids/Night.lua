@@ -16,6 +16,12 @@ local function db()
   -- Everything awarded in the last weeks, and what the officer chose on the loot page.
   saved.awards = saved.awards or {}
   saved.loot = saved.loot or {}
+  -- By item number: when it was first on a body that this Master Looter opened.
+  saved.dropped = saved.dropped or {}
+  -- By award id: awards that were taken back before this copy heard of them.
+  saved.undone = saved.undone or {}
+  -- By night and raid: when loot was last awarded that nobody has copied since.
+  saved.uncopied = saved.uncopied or {}
   return saved
 end
 Night.db = db
