@@ -220,12 +220,17 @@ items, and the labels are our choice. Nothing here changes a split, loot or atte
 
 The planner records who won what. It never changes how raids are split.
 
-1. In the game, the loot master types **/gl export** and copies all of the text.
+1. In the game, the loot master types **/gl export**, picks **Detailed (JSON)** as the format and
+   copies all of the text.
 2. Finish the night, then select **Paste loot from Gargul** at the top. Before that, the same button
    is under **Loot**. Paste the text and select **Check loot**. Nothing is saved yet.
 3. Tell the page who anyone it doesn't know is, or leave them as a pug. It remembers them. Pick the
    raid if it asks.
 4. Select **Save items**.
+
+Names and icons come from Wowhead by themselves. **MS** and **OS** say how the winner rolled. Items
+handed out without a roll have no mark. Gargul's **Thatsmybis TMB** format works too, but it only knows
+off-spec. To add the marks to loot you already saved, paste the Detailed export for the same night.
 
 If the loot master forgot to export, someone else can. Gargul shares each award with everyone in the
 raid who runs Gargul, so anyone who had it on all night can do these steps instead. Two people can

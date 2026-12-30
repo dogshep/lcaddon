@@ -2,6 +2,8 @@ import {
   type CheckedAward,
   characterKey,
   checkLoot,
+  type Items,
+  itemIcon,
   itemLink,
   type LootNight,
   type LootView,
@@ -11,6 +13,7 @@ import {
   type ReadLoot,
   raidsOf,
   readLoot,
+  rollOf,
 } from '@raid/shared';
 import { useState } from 'react';
 import { api, messageOf } from '../api.ts';
@@ -38,16 +41,43 @@ async function lookAround(view: NightView): Promise<Elsewhere> {
   return { past: loot.awards, others };
 }
 
+export const ROLLS: Record<string, string> = { MS: 'Main spec', OS: 'Off-spec' };
+
 const WHY = {
   'day-after': 'From the day after. Select it if you raided past midnight.',
   'other-night': 'May be from another raid night that day.',
 };
 
-export function ItemName({ award }: { award: Pick<NewAward, 'item' | 'itemId'> }) {
+type Named = Pick<NewAward, 'item' | 'itemId'>;
+
+export const nameOf = (award: Named, items: Items) =>
+  award.item || items[award.itemId]?.name || `Item ${award.itemId}`;
+
+export function ItemName({ award, items }: { award: Named; items: Items }) {
+  const info = items[award.itemId];
   return (
-    <a href={itemLink(award.itemId)} target="_blank" rel="noreferrer">
-      {award.item || `Item ${award.itemId}`}
+    <a
+      className={info ? `item q${info.quality}` : 'item'}
+      href={itemLink(award.itemId)}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {info && <img src={itemIcon(info.icon)} alt="" width="28" height="28" loading="lazy" />}
+      <span>{nameOf(award, items)}</span>
     </a>
+  );
+}
+
+export function RollMark({ award }: { award: Pick<NewAward, 'roll' | 'offspec'> }) {
+  const roll = rollOf(award);
+  if (!roll) return null;
+  return (
+    <>
+      {' '}
+      <span className={roll === 'MS' ? 'roll ms' : 'roll'} title={ROLLS[roll]}>
+        {roll}
+      </span>
+    </>
   );
 }
 
@@ -66,7 +96,7 @@ function CheckedRow(props: {
   const people = byName([...view.signups, ...view.gone, ...(view.filledIn ?? [])]);
   const person = people.find((p) => p.id === award.personId);
   const raids = raidsOf(view, award.personId);
-  const item = award.item || `Item ${award.itemId}`;
+  const item = nameOf(award, view.items);
   return (
     <li>
       <input
@@ -76,8 +106,8 @@ function CheckedRow(props: {
         onChange={(e) => props.onSelect(e.target.checked)}
       />
       <span>
-        <ItemName award={award} />
-        {award.offspec && <span className="muted"> Off-spec</span>}
+        <ItemName award={award} items={view.items} />
+        <RollMark award={award} />
         {row.why && <span className="note">{WHY[row.why]}</span>}
       </span>
       <span>
@@ -171,8 +201,9 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
         }}
       >
         <p>
-          In the game, the loot master types <strong>/gl export</strong> and copies all of the text.
-          Nothing is saved until you have checked it.
+          In the game, the loot master types <strong>/gl export</strong>, picks{' '}
+          <strong>Detailed (JSON)</strong> and copies all of the text. That format says whether each
+          item was an MS or OS roll. Nothing is saved until you have checked it.
         </p>
         <label>
           Gargul export
@@ -212,9 +243,13 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
   });
   const chosen = rows.filter((x) => x.on).map((x) => x.award);
 
+  const rolls = new Map(checked.rolls.map(({ id, ...roll }) => [id, roll]));
+
   return (
     <div className="stack">
-      {rows.length === 0 ? (
+      {rows.length === 0 && rolls.size > 0 ? (
+        <p role="status">All of this loot is saved. The export also says how it was rolled for.</p>
+      ) : rows.length === 0 ? (
         <p role="status">There is nothing new for this night in this export.</p>
       ) : (
         <ul className="loot-check">
@@ -238,6 +273,7 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
       )}
       <ul className="muted">
         {checked.saved > 0 && <li>Already saved: {checked.saved}</li>}
+        {rolls.size > 0 && <li>Already saved, and gets its MS or OS mark: {rolls.size}</li>}
         {checked.leftOut > 0 && <li>Left out, from other nights: {checked.leftOut}</li>}
         {read.ignored > 0 && <li>Lines that are not loot: {read.ignored}</li>}
       </ul>
@@ -255,20 +291,25 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
         </div>
       )}
       <div className="row">
-        {rows.length > 0 && (
+        {(rows.length > 0 || rolls.size > 0) && (
           <button
             type="button"
             className="main"
-            disabled={busy || chosen.length === 0}
+            disabled={busy || chosen.length + rolls.size === 0}
             onClick={async () => {
               setBusy(true);
-              const awards = [...(view.loot?.awards ?? []), ...chosen];
+              const old = (view.loot?.awards ?? []).map((a) => ({ ...a, ...rolls.get(a.id) }));
+              const awards = [...old, ...chosen];
               const body = { version: view.loot?.version ?? null, awards };
               if (await send('PUT', `nights/${view.night.id}/loot`, body)) onClose();
               else setBusy(false);
             }}
           >
-            {busy ? 'Saving…' : `Save ${plural(chosen.length, 'item')}`}
+            {busy
+              ? 'Saving…'
+              : chosen.length > 0
+                ? `Save ${plural(chosen.length, 'item')}`
+                : `Add ${plural(rolls.size, 'mark')}`}
           </button>
         )}
         <button type="button" onClick={() => setRead(null)}>

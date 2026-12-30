@@ -23,6 +23,8 @@ export interface Award {
   reserved: boolean;
   /** Null if the export does not say. */
   offspec: boolean | null;
+  /** What the winning roll was, such as MS. Missing or null if nobody said. */
+  roll?: string | null;
   source: 'gargul' | 'addon' | 'hand';
   /** The award's id in the guild's own addon. */
   sourceId: string | null;
@@ -30,6 +32,18 @@ export interface Award {
 
 /** An award before the server has given it an id and checked it against the reserves. */
 export type NewAward = Omit<Award, 'id' | 'reserved'>;
+
+/** What Wowhead says about an item. */
+export interface ItemInfo {
+  name: string;
+  /** The name of its picture on Wowhead's image site. */
+  icon: string;
+  /** 0 is poor and 5 is legendary. */
+  quality: number;
+}
+
+/** By item number. Items nobody could look up are left out. */
+export type Items = Record<number, ItemInfo>;
 
 export interface NightLoot {
   awards: Award[];
@@ -48,6 +62,7 @@ export interface LootView {
   awards: PastAward[];
   /** Everyone who won something. `player` is the main's id, for an alt. */
   people: Record<string, { name: string; player: string }>;
+  items: Items;
 }
 
 export const MAX_AWARDS = 300;
@@ -63,6 +78,12 @@ const BEFORE = 2 * HOUR_MS;
 const AFTER = 10 * HOUR_MS;
 
 export const itemLink = (itemId: number) => `https://www.wowhead.com/forever/item=${itemId}`;
+
+export const itemIcon = (icon: string) =>
+  `https://wow.zamimg.com/images/wow/icons/medium/${icon}.jpg`;
+
+/** What to show as the roll. An award is only MS if the export or an officer said so. */
+export const rollOf = (a: Pick<Award, 'roll' | 'offspec'>) => a.roll || (a.offspec ? 'OS' : null);
 
 const isTime = (at: string) => at.length > 10;
 export const awardDay = (at: string) => (isTime(at) ? easternDate(at) : at);
@@ -144,6 +165,8 @@ export interface CheckedLoot {
   leftOut: number;
   /** Awards this night already has. */
   saved: number;
+  /** Rolls the export knows, for awards that were saved without one. */
+  rolls: (Pick<Award, 'id' | 'offspec'> & { roll: string })[];
 }
 
 type Lookup = (character: string) => string | null | undefined;
@@ -237,7 +260,7 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
   const { view, others } = context;
   const who = lookup(context);
   const sheets = [view, ...others].flatMap((n) => n.sheets);
-  const result: CheckedLoot = { awards: [], leftOut: 0, saved: 0 };
+  const result: CheckedLoot = { awards: [], leftOut: 0, saved: 0, rolls: [] };
 
   const place = (x: ReadAward, index: number): CheckedAward | null => {
     const when = fits(view, others, x.at);
@@ -257,12 +280,13 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
       why,
       award: {
         itemId: x.itemId,
-        item: nameOfItem(x.itemId, sheets),
+        item: nameOfItem(x.itemId, sheets) || (x.item ?? ''),
         character: tidyName(x.character),
         personId: person ?? null,
         raidId: findRaid(view, person ?? null, x.itemId)?.id ?? null,
         at: x.at,
         offspec: x.offspec,
+        roll: x.roll ?? null,
         source: 'gargul',
         sourceId: null,
       },
@@ -281,8 +305,13 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
   for (const row of [...found].sort((a, b) => Number(b.selected) - Number(a.selected))) {
     const i = saved.findIndex((a) => a.itemId === row.award.itemId && sameWinner(a, row.award));
     if (i < 0) continue;
-    saved.splice(i, 1);
+    const [was] = saved.splice(i, 1);
     known.add(row);
+    const { roll, offspec } = row.award;
+    // An officer may have marked it off-spec, and that stays.
+    if (was && roll && !was.roll && !(was.offspec && !offspec)) {
+      result.rolls.push({ id: was.id, roll, offspec });
+    }
   }
   result.saved = known.size;
   result.awards = found.filter((row) => !known.has(row));
@@ -293,7 +322,18 @@ const YES_NO = (x: boolean | null) => (x === null ? '' : x ? 'Yes' : 'No');
 
 /** The Loot tab of the guild's Google Sheet, with the headings first. */
 export const lootRows = ({ awards, people }: LootView): (string | number)[][] => [
-  ['Date', 'Raid night', 'Raid', 'Item', 'Item number', 'Winner', 'Person', 'Reserved', 'Off-spec'],
+  [
+    'Date',
+    'Raid night',
+    'Raid',
+    'Item',
+    'Item number',
+    'Winner',
+    'Person',
+    'Reserved',
+    'Off-spec',
+    'Roll',
+  ],
   ...awards.map((a) => [
     awardDay(a.at),
     a.night.title,
@@ -304,5 +344,6 @@ export const lootRows = ({ awards, people }: LootView): (string | number)[][] =>
     (a.personId && people[people[a.personId]?.player ?? '']?.name) || '',
     a.character ? YES_NO(a.reserved) : '',
     a.character ? YES_NO(a.offspec) : '',
+    (a.character && rollOf(a)) || '',
   ]),
 ];

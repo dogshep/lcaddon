@@ -17,6 +17,7 @@ import type { Services } from '../services.ts';
 import { postState } from '../setup/roster-message.ts';
 import { earlierNights } from './earlier.ts';
 import type { TabRecord } from './google-tab.ts';
+import { itemsFor } from './items.ts';
 import { jobsFor } from './jobs.ts';
 import { missingFrom } from './missing.ts';
 import {
@@ -123,6 +124,10 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
     loot: loot ? { awards: loot.value.awards, version: loot.version } : null,
+    items: await itemsFor(
+      s,
+      (loot?.value.awards ?? []).map((a) => a.itemId),
+    ),
     jobs: jobs.saved,
     jobsFailed: jobs.failed,
     officer: null,

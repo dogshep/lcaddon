@@ -25,6 +25,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 019 | [Missing signups](../specs/019-missing-signups/spec.md) | Shows officers which regulars haven't signed up and who has no reserves, with a message to copy that tags them. Attendance gets a list of everyone who ever raided | Built. Needs its first night after a finished raid, and a first real ping |
 | 020 | [Consume check](../specs/020-consume-check/spec.md) | Reads a raid's Warcraft Logs report and shows everyone who was missing flasks, food and other consumes, by Wowhead's list for each spec | Built, and read its first real report. Five raiders still have to be checked by hand |
 | 021 | [Record loot only](../specs/021-loot-only/spec.md) | Records loot from a raid nobody planned, such as a pug Onyxia, without a raid night | Built. Needs its first real use |
+| 022 | [Loot names, icons and rolls](../specs/022-loot-details/spec.md) | Shows each item's name and icon from Wowhead, and whether it was won with an MS or OS roll | Built. Needs its first real Detailed export |
 
 ## Known unknowns
 

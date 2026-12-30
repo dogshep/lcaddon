@@ -10,8 +10,9 @@ A new raid needs one new entry in [`shared/src/game-data/raids.ts`](../shared/sr
 - `targets`: the usual tanks and healers. Officers can change these in **Settings**.
 
 Then list what drops there in [`shared/src/game-data/items.ts`](../shared/src/game-data/items.ts), under
-the same `id`: the item number from its Wowhead link, and its name. Loot history uses the list to name
-items and to tell raids apart. It may be incomplete, because softres.it sheets fill the gaps.
+the same `id`: the item number from its Wowhead link, and its name. Loot history uses the list to
+tell raids apart and to suggest items when one is added by hand. It may be incomplete, because names
+come from Wowhead.
 
 After the change is merged and online:
 

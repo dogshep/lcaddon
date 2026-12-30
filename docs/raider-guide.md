@@ -85,4 +85,5 @@ had and what your spec should bring. It shows a night once an officer has added 
 ### Where can I see who won what?
 
 On the raid page, select **Loot**, once an officer has added it after the raid. **All loot** there
-shows every raid night, by person or item. Past loot doesn't change which raid you're put in.
+shows every raid night, by person or item. **MS** and **OS** say whether
+the winner rolled main spec or off-spec. Past loot doesn't change which raid you're put in.

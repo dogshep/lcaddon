@@ -1,6 +1,7 @@
 import {
   type Consume,
   consumesFor,
+  itemName,
   RAID_HELPER_SPECS,
   spellOf,
   WEAPON_ENCHANTS,
@@ -74,8 +75,20 @@ const sheet = () => {
   ].join('\n');
 };
 
+/** Items from 910 on are in no list, so only Wowhead knows their names. */
+const item = (id: number) =>
+  JSON.stringify({
+    name: ITEMS[id - 900] ?? (itemName(id) || `Looked-up Item ${id}`),
+    quality: id % 2 === 0 ? 4 : 3,
+    icon: 'inv_misc_questionmark',
+  });
+
 export const readSample: Fetcher = async (url) =>
-  url.includes('raid-helper') ? event(url) : sheet();
+  url.includes('raid-helper')
+    ? event(url)
+    : url.startsWith('https://nether.wowhead.com/')
+      ? item(Number(url.split('/').at(-1)))
+      : sheet();
 
 /** Pretends to post a signup. Nothing leaves your computer. */
 export const sampleRaidHelper: RaidHelper = async (method) => ({

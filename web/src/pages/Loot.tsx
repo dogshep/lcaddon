@@ -117,7 +117,7 @@ export function LootPage() {
               const name = people[people[a.personId ?? '']?.player ?? '']?.name;
               return (
                 <li key={a.id}>
-                  <ItemName award={a} />
+                  <ItemName award={a} items={view?.items ?? {}} />
                   <span>
                     {a.character ? (
                       <ArmoryLink href={armoryLink(a.character)}>{a.character}</ArmoryLink>

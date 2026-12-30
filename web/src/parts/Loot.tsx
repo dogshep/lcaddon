@@ -8,11 +8,12 @@ import {
   type NightView,
   RAID_ITEMS,
   raidsOf,
+  rollOf,
   tidyName,
 } from '@raid/shared';
 import { useState } from 'react';
 import { ArmoryLink } from './ArmoryLink.tsx';
-import { ItemName, PasteLoot } from './PasteLoot.tsx';
+import { ItemName, nameOf, PasteLoot, ROLLS, RollMark } from './PasteLoot.tsx';
 import type { Send } from './Tools.tsx';
 
 const EARLY_MS = 2 * 3_600_000;
@@ -73,7 +74,8 @@ function AwardForm(props: {
   const [winner, setWinner] = useState(first);
   const [name, setName] = useState(first === PUG ? (award?.character ?? '') : '');
   const [raidId, setRaidId] = useState(award?.raidId ?? '');
-  const [offspec, setOffspec] = useState(award?.offspec === true);
+  const firstRoll = (award && rollOf(award)) ?? '';
+  const [roll, setRoll] = useState(firstRoll);
   const [problem, setProblem] = useState('');
   const personId = [PUG, NOBODY, ''].includes(winner) ? null : winner;
   const raids = raidsOf(view, personId);
@@ -107,7 +109,9 @@ function AwardForm(props: {
           personId,
           raidId: raid?.id ?? null,
           at: award?.at ?? easternDate(view.night.startTime),
-          offspec: award && offspec === (award.offspec === true) ? award.offspec : offspec,
+          ...(award && roll === firstRoll
+            ? { offspec: award.offspec, roll: award.roll ?? null }
+            : { offspec: roll ? roll === 'OS' : null, roll: roll || null }),
           source: award?.source ?? 'hand',
           sourceId: award?.sourceId ?? null,
         });
@@ -176,9 +180,17 @@ function AwardForm(props: {
         </label>
       )}
       {winner !== NOBODY && (
-        <label className="check">
-          <input type="checkbox" checked={offspec} onChange={(e) => setOffspec(e.target.checked)} />
-          Off-spec
+        <label>
+          Roll
+          <select value={roll} onChange={(e) => setRoll(e.target.value)}>
+            <option value="">Not known</option>
+            {Object.entries(ROLLS).map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+            {firstRoll && !ROLLS[firstRoll] && <option value={firstRoll}>{firstRoll}</option>}
+          </select>
         </label>
       )}
       {problem && (
@@ -207,8 +219,8 @@ function AwardForm(props: {
 
 export const AwardMarks = ({ award }: { award: Award }) => (
   <>
+    <RollMark award={award} />
     {award.reserved && <span className="tag"> Reserved</span>}
-    {award.offspec && <span className="muted"> Off-spec</span>}
   </>
 );
 
@@ -247,7 +259,7 @@ export function Loot(props: {
     const person = names.get(a.personId ?? '');
     return (
       <>
-        <ItemName award={a} />
+        <ItemName award={a} items={view.items} />
         <span>
           <span className={person ? `name ${person.className?.toLowerCase() ?? ''}` : undefined}>
             {a.character ? (
@@ -309,7 +321,7 @@ export function Loot(props: {
                     <button
                       type="button"
                       className="link"
-                      aria-label={`Change ${a.item || `Item ${a.itemId}`}, ${a.character || 'disenchanted'}`}
+                      aria-label={`Change ${nameOf(a, view.items)}, ${a.character || 'disenchanted'}`}
                       onClick={() => setChanging(a.id)}
                     >
                       Change
