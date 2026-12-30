@@ -12,7 +12,9 @@ local BUTTON, BUTTON_GAP = 93, 6
 
 local frame, status, notice, canvas, scroll, paste, tabs, raidButtons
 local titleButton, looterButton, inviteButton, sortButton, rolesButton, pasteButton, postButton, count
-local showingJobs, choosingRaid = false, false
+local copyButton, rollButton
+-- page: raid, loot or jobs.
+local page, choosingRaid = "raid", false
 
 -- "2027-01-05T23:15:00Z" as local time, because raiders do not think in UTC.
 local function localTime(at)
@@ -38,6 +40,7 @@ local function drawRaids(night)
     b:SetScript("OnClick", function()
       LC.RaidPage.reset()
       LC.JobsPage.reset()
+      LC.LootPage.reset()
       choosingRaid = false
       LC.Night.chooseRaid(raid.number)
       Window.refresh()
@@ -56,9 +59,26 @@ end
 
 local function drawLooter()
   local on, name = LC.Game.masterLooter()
-  looterButton:SetShown(LC.Game.inGroup() and not showingJobs)
+  looterButton:SetShown(LC.Game.inGroup() and page ~= "jobs")
   looterButton:SetText("Looter: " .. (on and (name and LC.Text.firstName(name) or "on") or "off"))
   looterButton:SetEnabled(LC.Game.isLeader() and true or false)
+end
+
+-- What the button does next: start, stop, roll again, or let the tied people roll.
+local function rollStep()
+  local item, session = LC.Loot.chosen, LC.Loot.session()
+  if session and session.state ~= "closed" then return "Stop roll", LC.Loot.stopRoll end
+  local tied = session and LC.LootRules.tied((LC.Loot.order()))
+  if tied then return "Reroll the tie", function() LC.Loot.startRoll(item, tied) end end
+  return session and "Roll again" or "Start roll", function()
+    LC.Loot.startRoll(item, session and session.allowed)
+  end
+end
+
+local function drawRollButton(onLoot)
+  local shown = onLoot and LC.Loot.chosen ~= nil
+  rollButton:SetShown(shown)
+  if shown then rollButton:SetText((rollStep())) end
 end
 
 function Window.refresh()
@@ -67,24 +87,26 @@ function Window.refresh()
   local night, raid = LC.Night.current(), LC.Night.raid()
   local busy = LC.Actions.busy()
   local ready = not pasting and raid ~= nil and not choosingRaid
-  local onRaid, onJobs = ready and not showingJobs, ready and showingJobs
+  local onRaid, onJobs, onLoot = ready and page == "raid", ready and page == "jobs", ready and page == "loot"
 
   notice:SetText(LC.Actions.notice)
   drawHeader(night, raid)
-  tabs.raid.choose(not showingJobs)
-  tabs.jobs.choose(showingJobs)
-  tabs.raid:SetShown(ready)
-  tabs.jobs:SetShown(ready)
+  for name, tab in pairs(tabs) do
+    tab.choose(name == page)
+    tab:SetShown(ready)
+  end
   scroll:SetShown(not pasting)
   pasteButton:SetText(pasting and "Read night" or "Paste night")
   pasteButton.setKind((pasting or not night) and "main" or "side")
-  pasteButton:SetShown(not onJobs)
+  pasteButton:SetShown(not onJobs and not onLoot)
   sortButton:SetShown(onRaid)
   sortButton:SetEnabled(not busy)
   rolesButton:SetShown(onRaid)
   rolesButton:SetEnabled(not busy)
   inviteButton:SetShown(onRaid)
   postButton:SetShown(onJobs and #LC.Night.jobs() > 0)
+  copyButton:SetShown(onLoot)
+  drawRollButton(onLoot)
   count:SetShown(ready)
   looterButton:Hide()
 
@@ -119,7 +141,11 @@ function Window.refresh()
   drawLooter()
   drawRaids(nil)
   canvas.clear()
-  if showingJobs then
+  if page == "loot" then
+    LC.JobsPage.hide(canvas)
+    return canvas.finish(LC.LootPage.draw(canvas, members))
+  end
+  if page == "jobs" then
     return canvas.finish(LC.JobsPage.draw(canvas, LC.Night.whoIs(members), INSIDE))
   end
   LC.JobsPage.hide(canvas)
@@ -148,14 +174,14 @@ local function readPaste()
   Window.refresh()
 end
 
-local function makeTab(text, x, jobs)
-  local tab = Look.button(frame, text, INSIDE / 2, function()
-    showingJobs = jobs
+local function makeTab(text, place, name)
+  local tab = Look.button(frame, text, INSIDE / 3, function()
+    page = name
     LC.RaidPage.reset()
     scroll:SetVerticalScroll(0)
     Window.refresh()
   end, "text")
-  tab:SetPoint("TOPLEFT", EDGE + x, -52)
+  tab:SetPoint("TOPLEFT", EDGE + (place - 1) * INSIDE / 3, -52)
   local line = tab:CreateTexture(nil, "ARTWORK")
   line:SetPoint("BOTTOMLEFT", 0, -3)
   line:SetPoint("BOTTOMRIGHT", 0, -3)
@@ -237,7 +263,10 @@ local function build()
   paste.scroll:SetPoint("TOPLEFT", EDGE, -124)
   paste.scroll:SetPoint("BOTTOMRIGHT", -EDGE, 78)
   paste.scroll:Hide()
-  tabs = { raid = makeTab("Raid", 0, false), jobs = makeTab("Boss jobs", INSIDE / 2, true) }
+  tabs = {
+    raid = makeTab("Raid", 1, "raid"), loot = makeTab("Loot", 2, "loot"),
+    jobs = makeTab("Boss jobs", 3, "jobs"),
+  }
 
   pasteButton = Look.button(frame, "Paste night", BUTTON, readPaste)
   pasteButton:SetPoint("BOTTOMLEFT", EDGE, 13)
@@ -255,6 +284,10 @@ local function build()
     if members then LC.Actions.post(LC.Jobs.lines(LC.JobsPage.boss(), LC.Night.whoIs(members))) end
   end, "main")
   postButton:SetPoint("BOTTOMLEFT", EDGE, 13)
+  copyButton = Look.button(frame, "Copy loot", BUTTON, function() LC.Loot.copy() end)
+  copyButton:SetPoint("BOTTOMLEFT", EDGE, 13)
+  rollButton = Look.button(frame, "Start roll", 130, function() select(2, rollStep())() end, "main")
+  rollButton:SetPoint("BOTTOMRIGHT", -EDGE, 13)
   frame:SetScript("OnShow", function() Window.refresh() end)
   frame:Hide()
 end
@@ -268,6 +301,11 @@ function Window.show()
   if not frame then build() end
   frame:Show()
   Window.refresh()
+end
+
+function Window.showPage(name)
+  page = name
+  Window.show()
 end
 
 -- Shows text to copy with Ctrl+C.

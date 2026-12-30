@@ -60,10 +60,12 @@ and the addon compares it with the people in your group.
   first person joins.
 - **Groups:** move everyone to their planned group with one button.
 - **Master Looter:** make anyone in the raid the Master Looter, not only the leader.
+- **Loot:** see who reserved an item, roll it out in raid chat, award it, and get reminded of trades.
 - **Boss jobs:** see who does what on each boss, and post it to raid chat with one button.
 
 The addon never removes anyone from the raid, and only posts in chat when you select
-**Post these jobs to raid chat** or someone types `!ml` to ask who the Master Looter is.
+**Post these jobs to raid chat** someone types
+`!ml` to ask who the Master Looter is, or the Master Looter rolls out or awards an item.
 
 ### Who it is for
 

@@ -1,0 +1,189 @@
+-- The loot page: the items to hand out, one item with its rolls, and who got what.
+local _, LC = ...
+
+local LootPage = {}
+LC.LootPage = LootPage
+
+local ROW, GAP = 24, 3
+local choosingAnyone = false
+
+function LootPage.reset()
+  choosingAnyone = false
+end
+
+local function refresh()
+  LC.Window.refresh()
+end
+
+function LootPage.choose(item)
+  LC.Loot.forgetRoll()
+  LC.Loot.chosen, choosingAnyone = item, false
+  LC.Actions.say("")
+end
+
+local function names(members)
+  local list = {}
+  for i, m in ipairs(members) do list[i] = LC.Text.firstName(m.name) end
+  return table.concat(list, ", ")
+end
+
+-- Draws rows below each other. Returns a function that adds one, and one that tells how far down it is.
+local function column(canvas)
+  local y = 0
+  local function add(line)
+    line.y, line.height = y, line.header and 20 or ROW
+    canvas.add(line)
+    y = y + line.height + GAP
+  end
+  return add, function(space) y = y + (space or 0) return y end
+end
+
+local function headed(add, down, title, some, each)
+  if #some == 0 then return end
+  add({ header = true, text = ("%s (%d)"):format(title, #some) })
+  for _, x in ipairs(some) do
+    local line = each(x)
+    line.ground = "plain"
+    add(line)
+  end
+  down(6)
+end
+
+local function drawItem(canvas, members)
+  local Loot = LC.Loot
+  local item, session = Loot.chosen, Loot.session()
+  local add, down = column(canvas)
+  add({
+    ground = "move", text = item.link, button = "Back", onButton = function() LootPage.choose(nil) end,
+  })
+  if session and session.state == "open" then
+    add({ header = true, text = ("Rolling, %d seconds left"):format(session.left) })
+  end
+
+  local won = {}
+  for _, a in ipairs(Loot.awards()) do
+    if a.item == item.id and not a.undone then won[LC.Text.key(a.winner)] = true end
+  end
+  local function award(name, roll)
+    return function() Loot.award(item, name, roll) end
+  end
+  if choosingAnyone then
+    headed(add, down, "Who gets it?", members, function(m)
+      return { text = m.name, class = m.class, button = "Award", onButton = award(m.name) }
+    end)
+    return down()
+  end
+
+  local good, ignored = Loot.order()
+  local reservers = item.practice and {} or LC.Night.reservers(item.id, members)
+  local class = {}
+  for _, m in ipairs(members) do class[LC.Text.key(m.name)] = m.class end
+  headed(add, down, "Rolls", good, function(r)
+    local key = LC.Text.key(r.name)
+    local notes = { (r.off and "off-spec " or "") .. r.roll }
+    if r.tie then notes[#notes + 1] = "tie" end
+    if won[key] then notes[#notes + 1] = "already won one" end
+    return {
+      text = r.name, class = class[key], note = table.concat(notes, ", "),
+      noteColor = r == good[1] and "beer" or nil, button = "Award", onButton = award(r.name, r),
+    }
+  end)
+  headed(add, down, "Do not count", ignored, function(r)
+    return { text = r.name, note = ("%d, %s"):format(r.roll, r.why) }
+  end)
+  if #good == 0 then
+    headed(add, down, "Reserved by", reservers, function(m)
+      return {
+        text = m.name, class = m.class, button = "Award", onButton = award(m.name),
+        note = won[LC.Text.key(m.name)] and "already won one" or #reservers == 1 and "the only one" or nil,
+      }
+    end)
+    if #reservers == 0 and not item.practice then
+      add({ header = true, text = "Nobody here reserved it, so everyone may roll." })
+    end
+  end
+  add({
+    ground = "plain", text = "Someone else",
+    onClick = function()
+      choosingAnyone = true
+      refresh()
+    end,
+  })
+  if not item.practice then
+    add({
+      ground = "plain", text = "Nobody wants it", button = "Disenchant",
+      onButton = award(LC.LootText.DISENCHANTED),
+    })
+  end
+  return down()
+end
+
+local function choice(text, on, set)
+  return {
+    ground = "plain", text = text, note = on and "on" or "off", noteColor = on and "beer" or nil,
+    onClick = function()
+      set(not on)
+      refresh()
+    end,
+  }
+end
+
+-- Returns how far down it drew.
+function LootPage.draw(canvas, members)
+  local Loot = LC.Loot
+  if Loot.chosen then return drawItem(canvas, members) end
+  local add, down = column(canvas)
+  local looter = Loot.isLooter()
+  if LC.Game.hasGargul() then
+    add({ header = true, text = "Gargul is on too. Hand out each item with only one of them." })
+  end
+  if not looter then
+    add({ header = true, text = "The Master Looter hands out loot here." })
+  end
+  local function choosable(note)
+    return function(item)
+      local reservers = LC.Night.reservers(item.id, members)
+      local who = #reservers > 0 and ("reserved by " .. names(reservers)) or note(item)
+      return {
+        text = item.link, note = who, noteColor = #reservers > 0 and "beer" or nil,
+        tip = { item.name, who }, onClick = function() LootPage.choose(item) end,
+      }
+    end
+  end
+  local onBody = looter and Loot.bodyItems() or {}
+  local inBags = looter and Loot.freeBagItems() or {}
+  headed(add, down, "On this body", onBody, choosable(function() return "not reserved" end))
+  headed(add, down, "In your bags", inBags, choosable(function(item) return item.left end))
+  if looter and #onBody + #inBags == 0 then
+    add({ header = true, text = "Open a body to see its loot." })
+  end
+
+  local left = {}
+  for _, item in ipairs(Loot.bagItems()) do left[item.id] = item.left end
+  headed(add, down, "To trade", Loot.toTrade(), function(a)
+    return {
+      text = a.link,
+      note = ("to %s, %s"):format(LC.Text.firstName(a.winner), left[a.item] or "not in your bags"),
+      tip = { a.name, "For " .. a.winner, left[a.item] and "Can be traded for " .. left[a.item] },
+      button = "Trade", onButton = function() LC.Trade.start(a.winner) end,
+    }
+  end)
+
+  local tonight = {}
+  for _, a in ipairs(Loot.awards()) do
+    if not a.undone then table.insert(tonight, 1, a) end
+  end
+  headed(add, down, "Handed out", tonight, function(a)
+    local nobody = a.winner == LC.LootText.DISENCHANTED
+    local winner = LC.Text.firstName(a.winner) .. (a.off and ", off-spec" or "")
+    return {
+      text = a.link, note = nobody and "disenchanted" or winner,
+      tip = { a.name, nobody and "Disenchanted" or a.winner, a.roll and "Rolled " .. a.roll or nil },
+      button = "Undo", onButton = function() Loot.undo(a.id) end,
+    }
+  end)
+  down(6)
+  add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
+  add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
+  return down()
+end

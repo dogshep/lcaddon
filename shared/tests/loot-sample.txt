@@ -1,0 +1,6 @@
+LASTCALL-LOOT;1
+for;n-123;1
+award;k3f9a1-1;1799201100;278932;Example Blade;Moro Dawnhoof;0
+award;k3f9a1-2;1799201160;278992;Example Robe;*disenchanted;0
+undone;k3f9a1-3
+end;5

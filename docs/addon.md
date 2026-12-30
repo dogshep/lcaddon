@@ -1,8 +1,8 @@
 # The Last Call Raids addon
 
 The addon shows a raid leader who is missing, invites them, sorts the groups and sets everyone's role.
-It also shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
-Loot comes later, so keep using Gargul for that.
+It also hands out loot, and shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
+The loot part is new. Keep Gargul as the backup until it has worked on a raid night.
 
 ## Install
 
@@ -52,13 +52,40 @@ about the note. Select a missing person to invite only them.
 | Bench | Signed up without a spot. **Invite** asks one of them |
 
 The addon never removes anyone from the raid, and posts in chat only when you select **Post these jobs to raid chat**
-or someone asks `!ml`.
+someone asks `!ml`, or you roll out or award loot.
 
 ## Who is the Master Looter?
 
 Anyone can type `!ml` in raid or party chat, also without the addon. The addon answers there with the Master
 Looter's name. One person in the group needs version 0.4.6 or later. If several have it, only one answers, and
 at most once every ten seconds. It can't answer during a boss fight, because the game blocks addon chat then.
+
+## Loot
+
+Only the Master Looter hands out loot, on the **Loot** tab. Paste the night first, because the reserves come
+with it. To see how it works, type `/lc loot test`. That rolls out a made-up item, and posts and records nothing.
+
+1. Open the body. The tab opens by itself and lists what you can hand out, with who in the raid reserved it.
+   While Gargul is on, it doesn't open by itself. You can change that at the bottom of the tab.
+2. Select an item. If one person reserved it, select **Award** beside them.
+3. Otherwise select **Start roll**. The addon posts the item to raid chat, and people have 20 seconds. If
+   somebody reserved it, only they can roll. If nobody did, `/roll` is main spec and `/roll 99` is off-spec.
+   Main spec always wins from off-spec, and only someone's first roll counts.
+4. Select **Award** beside the winner. **Reroll the tie** appears when the best rolls are equal. **Someone else**
+   gives it to anyone in the raid. **Disenchant** gives it to the Master Looter and records that nobody wanted it.
+
+From an open body, the item goes straight to the winner. If you looted it first, it goes on the **To trade** list
+with the time that is left. When you and the winner open a trade, the addon puts their items in the window.
+Check them, then accept. The addon never accepts a trade.
+
+**Undo** takes an award back, but not the item. Right after a boss the game blocks chat for a moment, and the
+addon waits for that.
+
+When the raid is over, select **Copy loot**, copy the text, and paste it on the night's page in the planner
+under **Paste loot from Gargul**. Do it before you leave the game. Awards are saved in the game only when you log
+out or type `/reload`, so a crash can lose them.
+
+Use either Gargul or this tab for each item, not both.
 
 ## Boss jobs
 

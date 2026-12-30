@@ -1,4 +1,5 @@
 import { easternTime } from '../schedule.ts';
+import { isAddonLoot, readAddonLoot } from './addon.ts';
 
 /** One award as an export says it. */
 export interface ReadAward {
@@ -12,6 +13,8 @@ export interface ReadAward {
   roll?: string | null;
   /** The item's name, if the export has it. */
   item?: string;
+  /** The award's id, if the export is from the guild's own addon. */
+  sourceId?: string;
 }
 
 export interface ReadLoot {
@@ -22,6 +25,10 @@ export interface ReadLoot {
   ignored: number;
   /** Lines that look like awards but could not be read. */
   unread: string[];
+  /** The night and raid that the guild's own addon says it is for. */
+  from?: { nightId: string | null; raid: number | null };
+  /** Ids of awards that the loot master took back in the game. */
+  undone?: string[];
 }
 
 /** Says what is wrong with pasted text, in words an officer can act on. */
@@ -185,10 +192,11 @@ function readDetailed(text: string): ReadLoot {
   return read;
 }
 
-/** Reads what a loot master copied from Gargul. */
+/** Reads what a loot master copied from Gargul or from the guild's own addon. */
 export async function readLoot(pasted: string): Promise<ReadLoot> {
   const text = pasted.trim();
   if (text.length > MAX_TEXT) throw new LootTextError(TOO_LONG);
+  if (isAddonLoot(text)) return readAddonLoot(text);
   if (text.startsWith('[')) return readDetailed(text);
   const oneWord = text.replace(/\s+/g, '');
   const packed = oneWord.length >= 20 && /^[A-Za-z0-9+/]+={0,2}$/.test(oneWord);

@@ -198,11 +198,11 @@ test('each stage has one next step, and every other tool is under More', async (
   expect(after).toEqual(expect.arrayContaining([...always, 'Reopen night']));
   expect(after).not.toEqual(expect.arrayContaining(['Spread anchors across raids']));
   await yellow(page).click();
-  await page.getByLabel('Gargul export').fill('half an export');
+  await page.getByLabel('Loot from the game').fill('half an export');
   await showList(page, 'Signups');
-  await expect(page.getByLabel('Gargul export')).toBeHidden();
+  await expect(page.getByLabel('Loot from the game')).toBeHidden();
   await showList(page, 'Loot');
-  await expect(page.getByLabel('Gargul export')).toHaveValue('half an export');
+  await expect(page.getByLabel('Loot from the game')).toHaveValue('half an export');
 });
 
 test('one tool is open at a time, and it can be closed', async ({ page, isMobile }) => {

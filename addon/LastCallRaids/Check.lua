@@ -1,5 +1,4 @@
 -- /lc check: tries out what the addon needs from this version of the game and prints ok or FAILED.
--- Loot is not in the addon yet. These checks show whether it can be built the planned way.
 -- What it learns by itself during a raid is in RaidCheck.lua.
 local _, LC = ...
 
@@ -36,12 +35,13 @@ local NEEDED = {
   "C_ChatInfo.SendChatMessage", "C_ChatInfo.InChatMessagingLockdown",
   "C_PartyInfo.GetLootMethod", "SetRaidSubgroup", "SwapRaidSubgroup",
   "UnitSetRole", "UnitGroupRolesAssigned",
-  "GetRaidRosterInfo", "GetUnitName", "GiveMasterLoot", "GetMasterLootCandidate", "GetLootSlotInfo",
+  "GetRaidRosterInfo", "GetUnitName", "GiveMasterLoot", "GetMasterLootCandidate", "InitiateTrade",
   "GetNumLootItems", "GetLootSlotLink", "RANDOM_ROLL_RESULT", "ERR_BAD_PLAYER_NAME_S",
   "ERR_DECLINE_GROUP_S",
-  "ERR_ALREADY_IN_GROUP_S", "C_ChatInfo.SendAddonMessage", "C_ChatInfo.RegisterAddonMessagePrefix",
+  "ERR_ALREADY_IN_GROUP_S", "ERR_TRADE_COMPLETE", "C_ChatInfo.SendAddonMessage",
+  "C_ChatInfo.RegisterAddonMessagePrefix",
   "C_Container.UseContainerItem", "C_Container.GetContainerItemInfo", "C_Container.GetContainerNumSlots",
-  "C_TooltipInfo.GetBagItem", "BIND_TRADE_TIME_REMAINING", "GetTradePlayerItemLink", "InitiateTrade",
+  "C_TooltipInfo.GetBagItem", "BIND_TRADE_TIME_REMAINING", "GetTradePlayerItemLink",
 }
 
 local function find(path)
@@ -63,13 +63,6 @@ end
 
 function Check.chat(when)
   return not LC.Game.chatBlocked(), "addons may use chat " .. when
-end
-
--- "%s rolls %d (%d-%d)" as a pattern, in whatever language the game runs.
-function Check.rollPattern(format)
-  local pattern = format:gsub("%%%d?%$?s", "\1"):gsub("%%%d?%$?d", "\2")
-  pattern = pattern:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
-  return "^" .. pattern:gsub("\1", "(.+)"):gsub("\2", "(%%d+)") .. "$"
 end
 
 local function start()

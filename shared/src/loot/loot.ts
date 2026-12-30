@@ -167,6 +167,8 @@ export interface CheckedLoot {
   saved: number;
   /** Rolls the export knows, for awards that were saved without one. */
   rolls: (Pick<Award, 'id' | 'offspec'> & { roll: string })[];
+  /** Saved awards that were taken back in the game since. */
+  undone: Award[];
 }
 
 type Lookup = (character: string) => string | null | undefined;
@@ -260,18 +262,24 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
   const { view, others } = context;
   const who = lookup(context);
   const sheets = [view, ...others].flatMap((n) => n.sheets);
-  const result: CheckedLoot = { awards: [], leftOut: 0, saved: 0, rolls: [] };
+  const result: CheckedLoot = { awards: [], leftOut: 0, saved: 0, rolls: [], undone: [] };
+  // The guild's own addon says which night and raid it is, so nothing has to be guessed.
+  const told = read.from?.nightId ? read.from : null;
+  const toldRaid = view.night.raids[(told?.raid ?? 0) - 1];
 
   const place = (x: ReadAward, index: number): CheckedAward | null => {
-    const when = fits(view, others, x.at);
+    if (told && told.nightId !== view.night.id) return null;
+    const when = told ? 'yes' : fits(view, others, x.at);
     if (when === 'no') return null;
     const person = x.character ? who(x.character) : null;
-    const rivals = others.filter((n) => {
+    const rivals = (told ? [] : others).filter((n) => {
       const rest = [view, ...others].filter((o) => o !== n);
       return fits(n, rest, x.at) === 'yes';
     });
     const night = when === 'yes' ? whichNight(view, rivals, person, x.itemId) : 'this';
     if (night === 'other') return null;
+    // The server takes only a raid the winner can have been in.
+    const inToldRaid = toldRaid && raidsOf(view, person ?? null).includes(toldRaid);
     const why = when === 'day-after' ? when : night === 'unsure' ? 'other-night' : null;
     return {
       index,
@@ -283,12 +291,12 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
         item: nameOfItem(x.itemId, sheets) || (x.item ?? ''),
         character: tidyName(x.character),
         personId: person ?? null,
-        raidId: findRaid(view, person ?? null, x.itemId)?.id ?? null,
+        raidId: (inToldRaid ? toldRaid : findRaid(view, person ?? null, x.itemId))?.id ?? null,
         at: x.at,
         offspec: x.offspec,
         roll: x.roll ?? null,
-        source: 'gargul',
-        sourceId: null,
+        source: x.sourceId ? 'addon' : 'gargul',
+        sourceId: x.sourceId ?? null,
       },
     };
   };
@@ -302,8 +310,25 @@ export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
   // Awards from the night itself go first, because the ones from the day after are less certain.
   const saved = [...(view.loot?.awards ?? [])];
   const known = new Set<CheckedAward>();
+  // An id is certain, also after an officer corrected the winner, so ids go before everything else.
+  for (const row of found) {
+    const id = row.award.sourceId;
+    const i = id ? saved.findIndex((a) => a.sourceId === id) : -1;
+    if (i < 0) continue;
+    saved.splice(i, 1);
+    known.add(row);
+  }
+  const takenBack = new Set(read.undone);
+  result.undone = saved.filter((a) => a.sourceId && takenBack.has(a.sourceId));
   for (const row of [...found].sort((a, b) => Number(b.selected) - Number(a.selected))) {
-    const i = saved.findIndex((a) => a.itemId === row.award.itemId && sameWinner(a, row.award));
+    if (known.has(row)) continue;
+    // Two ids from the addon are two awards, even of the same item to the same person.
+    const i = saved.findIndex(
+      (a) =>
+        a.itemId === row.award.itemId &&
+        sameWinner(a, row.award) &&
+        !(a.sourceId && row.award.sourceId),
+    );
     if (i < 0) continue;
     const [was] = saved.splice(i, 1);
     known.add(row);

@@ -34,7 +34,7 @@
 - [x] T013 [US4] Write the Loot tab, with a test that a Google problem doesn't stop saving
 - [x] T014 Add browser tests that follow [quickstart.md](./quickstart.md)
 - [x] T015 Update `docs/officer-guide.md`, `docs/raider-guide.md` and `docs/roadmap.md`
-- [ ] T016 Once 004 can export loot, read its format in `shared/src/loot/addon.ts`, with tests for cut-off text, undone awards and pasting twice
+- [x] T016 Once 004 can export loot, read its format in `shared/src/loot/addon.ts`, with tests for cut-off text, undone awards and pasting twice
 - [ ] T017 After a real raid, paste its export and check every award with the loot master
 
 ## Order

@@ -24,6 +24,7 @@ local function say(text)
   Actions.notice = text
   if LC.onChange then LC.onChange() end
 end
+Actions.say = say
 
 function Actions.busy()
   return running ~= nil

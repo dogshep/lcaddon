@@ -2,6 +2,14 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.5.0
+
+- New **Loot** tab for the Master Looter: see who reserved an item, roll it out, and award it from the body.
+- Items you looted yourself go on a list to trade, and the addon puts them in the trade window.
+- **Copy loot** gives the text for the raid planner.
+- Try it with `/lc loot test`, which posts and records nothing.
+- This version has new files, so restart the game after updating.
+
 ## 0.4.6
 
 - Anyone can type `!ml` in raid or party chat, and the addon answers with the Master Looter's name.

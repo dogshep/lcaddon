@@ -31,7 +31,7 @@ test('an officer records loot from a raid nobody planned', async ({ page, browse
   await start(page, date);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Onyxia's Lair, ${shown}`);
   await page
-    .getByLabel('Gargul export')
+    .getByLabel('Loot from the game')
     .fill(
       [
         'dateTime,character,itemID,offspec,id',
