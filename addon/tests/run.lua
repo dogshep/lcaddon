@@ -942,5 +942,192 @@ test("practises without posting or recording, and stays closed when told to", fu
   assert(not w.rows():find("On this body"), "only the Master Looter hands out")
 end)
 
+-- Copies of the addon in one raid. Dana leads, Moro is the Master Looter, Sela and Tarn are assistants.
+local OFFICERS = { "Dana Reed", "Moro Dawnhoof", "Sela Ashwind" }
+local function copies()
+  local all = {}
+  for i, name in ipairs(OFFICERS) do
+    local w = World.new(name)
+    w.raid, w.looter, w.leader, w.assistant = true, "Moro Dawnhoof", "Dana Reed", "Sela Ashwind"
+    for _, other in ipairs(OFFICERS) do if other ~= name then w.join(other) end end
+    w.command("")
+    w.paste(SAMPLE)
+    w.button("Raid 1"):Click()
+    w.radio = function(text)
+      for _, to in ipairs(all) do
+        if to ~= w and not to.gone then
+          to.fire("CHAT_MSG_ADDON", "LCRLoot", text, "RAID", name .. "-Realm")
+        end
+      end
+    end
+    all[i] = w
+  end
+  function all.pass(seconds)
+    for _ = 1, seconds * 2 do for _, w in ipairs(all) do w.pass(0.5) end end
+  end
+  all.pass(20)
+  return all, unpack(all)
+end
+local function lootOf(w)
+  local list = {}
+  for i, a in ipairs(w.LC.Loot.awards()) do
+    list[i] = a.winner .. " " .. a.item .. (a.undone and " undone" or "")
+  end
+  return table.concat(list, ", ")
+end
+local function giveOut(w, link, name)
+  w.open(link)
+  w.LC.Loot.award(w.LC.Loot.bodyItems()[1], name)
+end
+
+test("shares awards, also those someone missed, and also when the loot master is gone", function()
+  local all, dana, moro, sela = copies()
+  sela.gone = true
+  giveOut(moro, BLADE, "Sela Ashwind")
+  all.pass(3)
+  giveOut(moro, HELM, "Dana Reed")
+  all.pass(3)
+  same(lootOf(dana), "Sela Ashwind 278932, Dana Reed 5")
+  same(lootOf(sela), "")
+  has(dana.rows() .. dana.LC.Loot.awards()[1].name, "Example Blade")
+  -- Only the one who gave it out has it to trade, and only the Master Looter takes it back.
+  same(#dana.LC.Loot.toTrade(), 0)
+  dana.LC.Loot.undo(dana.LC.Loot.awards()[1].id)
+  same(lootOf(dana), "Sela Ashwind 278932, Dana Reed 5")
+
+  moro.LC.Loot.undo(moro.LC.Loot.awards()[1].id)
+  all.pass(3)
+  same(lootOf(dana), "Sela Ashwind 278932 undone, Dana Reed 5")
+  moro.gone, sela.gone = true, false
+  moro.radio = nil
+  sela.fire("PLAYER_ENTERING_WORLD")
+  all.pass(40)
+  same(lootOf(sela), "Sela Ashwind 278932 undone, Dana Reed 5")
+  sela.button("Loot"):Click()
+  sela.button("Copy loot"):Click()
+  dana.LC.Loot.copy()
+  same(sela.LC.Window.copy.box:GetText(), (dana.LC.Window.copy.box:GetText():gsub("Plain Helm", "")))
+end)
+
+test("waits with sharing until a boss fight is over", function()
+  local all, dana, moro = copies()
+  moro.locked = true
+  giveOut(moro, BLADE, "Sela Ashwind")
+  all.pass(60)
+  same(lootOf(dana), "")
+  moro.locked = false
+  all.pass(5)
+  same(lootOf(dana), "Sela Ashwind 278932")
+end)
+
+test("sends missed loot once, however many copies hold it, and then goes quiet", function()
+  local all, _, _, sela = copies()
+  sela.gone = true
+  for _ = 1, 3 do
+    giveOut(all[2], BLADE, "Dana Reed")
+    all.pass(3)
+  end
+  sela.gone = false
+  local heard = 0
+  for i = 1, 2 do
+    local radio = all[i].radio
+    all[i].radio = function(text)
+      if text:find("^award") then heard = heard + 1 end
+      radio(text)
+    end
+  end
+  for _, w in ipairs(all) do if w.fire then w.fire("ENCOUNTER_END") end end
+  all.pass(60)
+  same(lootOf(sela), "Dana Reed 278932, Dana Reed 278932, Dana Reed 278932")
+  assert(heard <= 5, "sent the same awards " .. heard .. " times")
+  local before = heard
+  all.pass(120)
+  same(heard, before)
+end)
+
+test("ignores loot from raiders, broken messages and an award that was taken back earlier", function()
+  local _, dana = copies()
+  local function hear(text, from) dana.fire("CHAT_MSG_ADDON", "LCRLoot", text, "RAID", from) end
+  hear("award;n-123;1;abc-1;1799201100;5;Dana Reed;0", "Kev Stone")
+  dana.join("Kev Stone")
+  hear("award;n-123;1;abc-1;1799201100;5;Dana Reed;0", "Kev Stone")
+  for _, bad in ipairs({ "", "award", "award;;;;", "award;n-123;1;abc;x;5;;", "undone;n-123;1",
+    "have;n-123;1", "news;n-123;1;x", "award;n-123;1;abc-1;1799201100;5" }) do
+    hear(bad, "Moro Dawnhoof")
+  end
+  same(lootOf(dana), "")
+  hear("undone;n-123;1;abc-1", "Moro Dawnhoof")
+  hear("award;n-123;1;abc-1;1799201100;5;Dana Reed;0", "Moro Dawnhoof")
+  same(lootOf(dana), "Dana Reed 5 undone")
+end)
+
+test("reminds people of loot that nobody copied, until someone did", function()
+  local all, dana, moro, sela = copies()
+  giveOut(moro, BLADE, "Dana Reed")
+  all.pass(3)
+  local function leave(w)
+    w.raid, w.people = false, { w.people[1] }
+    w.fire("GROUP_ROSTER_UPDATE")
+    w.pass(20)
+  end
+  leave(dana)
+  has(dana.printed, "/lc loot copy")
+  -- Another night was pasted since, and the loot can still be copied.
+  assert(dana.LC.Night.load(nightOf(crowd(5), "n-9")))
+  dana.command("loot copy")
+  has(dana.LC.Window.copy.box:GetText(), "for;n-123;1\naward;")
+  dana.printed = ""
+  dana.LC.LootShare.remind()
+  same(dana.printed, "")
+
+  sela.LC.Loot.copy()
+  all.pass(3)
+  leave(moro)
+  assert(not (moro.printed or ""):find("loot copy", 1, true), "reminded although it was copied")
+end)
+
+local function colored(color, id, name)
+  return ("|cff%s|Hitem:%d::|h[%s]|h|r"):format(color, id, name)
+end
+
+test("sends only unreserved loot of the chosen qualities to the chosen person", function()
+  local w = lootWorld()
+  local green, epic = colored("1eff00", 11, "Green Belt"), colored("a335ee", 12, "Epic Ring")
+  local reserved, legendary = colored("0070dd", 278932, "Example Blade"), colored("ff8000", 13, "Legend")
+  local plain, newer = colored("ffffff", 14, "Cloth"), "|cnIQ3:|Hitem:15::|h[Blue Hat]|h|r"
+  w.open(green)
+  w.pass(5)
+  same(#w.given, 0)
+  w.row("Send unreserved loot by itself"):Click()
+  has(w.rows(), "Sela Ashwind")
+  for _, b in ipairs(w.widgets) do
+    if b.kind == "Button" and b.text == "Choose" and b.parent.name.text == "Sela Ashwind" then b:Click() end
+  end
+  has(w.rows(), "Send unreserved loot by itself: to Sela")
+  has(w.rows(), "Epic items: off")
+  w.open(green, reserved, epic, legendary, plain, newer)
+  w.pass(5)
+  same(table.concat(w.given, ", "), "Sela Ashwind Green Belt, Sela Ashwind Blue Hat")
+  has(w.LC.Actions.notice, "2 items went to Sela Ashwind.")
+  same(#w.LC.Loot.awards(), 0)
+
+  w.LC.AutoLoot.setSends(4, true)
+  w.far = "Sela Ashwind"
+  w.open(epic, legendary)
+  w.pass(5)
+  same(#w.given, 2)
+  has(w.LC.Actions.notice, "1 did not")
+  w.far = nil
+  -- A night without reserves can't tell what is reserved.
+  w.LC.Night.current().sheets = {}
+  w.open(epic)
+  w.pass(5)
+  same(#w.given, 2)
+  w.raid, w.people = false, { w.people[1] }
+  w.fire("GROUP_ROSTER_UPDATE")
+  w.pass(15)
+  same(w.LC.AutoLoot.person(), nil)
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

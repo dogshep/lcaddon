@@ -113,6 +113,19 @@ function Game.say(text)
   C_ChatInfo.SendChatMessage(text, IsInRaid() and "RAID" or "PARTY")
 end
 
+-- Messages between copies of the addon. Nobody sees them in chat.
+function Game.listenHidden(prefix)
+  C_ChatInfo.RegisterAddonMessagePrefix(prefix)
+end
+
+-- Returns whether the game took it. During boss fights it refuses.
+function Game.sendHidden(prefix, text)
+  if Game.chatBlocked() then return false end
+  local sent = C_ChatInfo.SendAddonMessage(prefix, text, IsInRaid() and "RAID" or "PARTY")
+  -- 0 means sent. Older versions of the game answer true or nothing.
+  return sent == 0 or sent == true or sent == nil
+end
+
 local MASTER_LOOTER = 2
 
 -- True when Master Looter is on, and the full name of the person who has it.
@@ -128,6 +141,24 @@ function Game.masterLooter()
     return true
   end
   return true, partyIndex and Game.nameOf(partyIndex == 0 and "player" or "party" .. partyIndex)
+end
+
+-- The full name of who sent a hidden message, and whether loot from them counts: only the Master Looter,
+-- the leader and assistants. The game may add the realm to the name.
+function Game.lootSender(sender)
+  local key = LC.Text.key
+  local plain = key((sender:gsub("%-.*$", "")))
+  local found
+  for _, m in ipairs(Game.members() or {}) do
+    if key(m.name) == key(sender) then found = m break end
+    if key((m.name:gsub("%-.*$", ""))) == plain then found = m end
+  end
+  if not found then return sender, false end
+  local unit = unitOf(found)
+  local on, looter = Game.masterLooter()
+  local trusted = UnitIsGroupLeader(unit) or UnitIsGroupAssistant(unit)
+    or on and looter ~= nil and key(looter) == key(found.name)
+  return found.name, trusted and true or false
 end
 
 -- The game's menus only offer Master Looter to the leader, but this call takes anyone in the group.
@@ -166,9 +197,25 @@ end
 
 local MOST_IN_RAID = 40
 
+local QUALITY = { ["1eff00"] = 2, ["0070dd"] = 3, a335ee = 4, ff8000 = 5 }
+
+-- The color of a link tells the quality: "|cffa335ee" or, in newer versions, "|cnIQ4:". nil if neither.
+local function qualityOf(link)
+  return tonumber(link:match("|cnIQ(%d)")) or QUALITY[(link:match("|c%x%x(%x%x%x%x%x%x)") or ""):lower()]
+end
+
 local function itemOf(link)
   local id = link and not Game.isSecret(link) and tonumber(link:match("item:(%d+)"))
-  if id then return { id = id, link = link, name = link:match("%[(.-)%]") or "" } end
+  if id then
+    return { id = id, link = link, name = link:match("%[(.-)%]") or "", quality = qualityOf(link) }
+  end
+end
+
+-- Name and link of an item number. The game may need a moment before it knows them, and answers nil first.
+function Game.itemInfo(id)
+  if not C_Item or not C_Item.GetItemInfo then return end
+  local name, link = C_Item.GetItemInfo(id)
+  if name and not Game.isSecret(name) then return name, link end
 end
 
 -- The items on the open body that the Master Looter can hand out, each with its slot.

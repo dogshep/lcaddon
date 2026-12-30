@@ -138,7 +138,17 @@ function World.new(player, online)
   env.UnitIsGroupLeader = function(unit)
     return env.IsInGroup() and person(unit).name == world.leader
   end
-  env.UnitIsGroupAssistant = function() return world.assistant == true end
+  -- assistant: true for the player, or the name of someone else.
+  env.UnitIsGroupAssistant = function(unit)
+    local a = world.assistant
+    return a == true and (unit == nil or unit == "player" or person(unit).name == player)
+      or a ~= nil and person(unit) ~= nil and person(unit).name == a
+  end
+  env.C_Item = {
+    GetItemInfo = function(id)
+      if id == 278932 then return "Example Blade", "|Hitem:278932::|h[Example Blade]|h" end
+    end,
+  }
   env.UnitGroupRolesAssigned = function(unit) return person(unit).role or "DAMAGER" end
   env.UnitSetRole = function(unit, role)
     assert(not world.combat, "set a role during a fight")
@@ -237,7 +247,12 @@ function World.new(player, online)
   end
   env.C_ChatInfo = {
     RegisterAddonMessagePrefix = function() end,
-    SendAddonMessage = function(_, text, where)
+    SendAddonMessage = function(prefix, text, where)
+      if prefix == "LCRLoot" and not world.locked then
+        assert(#text <= 255, "sent a hidden message that is too long")
+        if world.radio then world.radio(text) end
+        return 0
+      end
       table.insert(world.sent, where .. ": " .. text)
       return world.locked and 11 or 0
     end,

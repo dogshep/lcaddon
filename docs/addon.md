@@ -87,6 +87,24 @@ out or type `/reload`, so a crash can lose them.
 
 Use either Gargul or this tab for each item, not both.
 
+### Anyone can copy the loot
+
+Copies of the addon in the raid share what was handed out, so any officer who has it can select **Copy loot**.
+It needs no button. Someone who joins late or reloads gets what they missed, even if the Master Looter has left.
+Nothing is sent during a boss fight, so it can take a moment afterwards. Only loot from the Master Looter, the
+raid leader and assistants counts, so make officers assistants. Two people can paste the same loot, and the
+planner lists it once.
+
+If you leave the raid and nobody has copied the loot, a line in chat reminds you. `/lc loot copy` copies it, also
+after you pasted another night.
+
+### Send unreserved loot to one person
+
+At the bottom of the tab, the Master Looter can select **Send unreserved loot by itself** and pick a person.
+From then on, opening a body hands them everything that nobody on the reserve sheet reserved. It starts with
+uncommon and rare items, and you can add epic ones. Legendary items are never sent. The items aren't recorded as
+loot. It is off until you turn it on, and turns off when you leave the group.
+
 ## Boss jobs
 
 If the raid has saved boss jobs in the planner, they come along with **Copy night**. Open the

@@ -5,10 +5,10 @@ local LootPage = {}
 LC.LootPage = LootPage
 
 local ROW, GAP = 24, 3
-local choosingAnyone = false
+local choosingAnyone, choosingReceiver = false, false
 
 function LootPage.reset()
-  choosingAnyone = false
+  choosingAnyone, choosingReceiver = false, false
 end
 
 local function refresh()
@@ -128,10 +128,50 @@ local function choice(text, on, set)
   }
 end
 
+local function drawReceivers(canvas, members)
+  local add, down = column(canvas)
+  local function pick(name)
+    return function()
+      LC.AutoLoot.sendTo(name)
+      choosingReceiver = false
+      refresh()
+    end
+  end
+  add({ ground = "move", text = "Send unreserved loot to", button = "Nobody", onButton = pick(nil) })
+  for _, m in ipairs(members) do
+    add({ ground = "plain", text = m.name, class = m.class, button = "Choose", onButton = pick(m.name) })
+  end
+  return down()
+end
+
+local function drawAuto(add)
+  local Auto = LC.AutoLoot
+  local name = Auto.person()
+  add({
+    ground = "plain", text = "Send unreserved loot by itself", noteColor = name and "beer" or nil,
+    note = name and "to " .. LC.Text.firstName(name) or "off",
+    tip = {
+      "Unreserved loot", "Goes to one person when you open a body.",
+      "Reserved and legendary items never do.", "It turns off when you leave the group.",
+    },
+    onClick = function()
+      choosingReceiver = true
+      refresh()
+    end,
+  })
+  if not name then return end
+  for _, q in ipairs(Auto.QUALITIES) do
+    add(choice("   " .. q.name .. " items", Auto.sends(q.number), function(on)
+      Auto.setSends(q.number, on)
+    end))
+  end
+end
+
 -- Returns how far down it drew.
 function LootPage.draw(canvas, members)
   local Loot = LC.Loot
   if Loot.chosen then return drawItem(canvas, members) end
+  if choosingReceiver and Loot.isLooter() then return drawReceivers(canvas, members) end
   local add, down = column(canvas)
   local looter = Loot.isLooter()
   if LC.Game.hasGargul() then
@@ -173,17 +213,22 @@ function LootPage.draw(canvas, members)
   for _, a in ipairs(Loot.awards()) do
     if not a.undone then table.insert(tonight, 1, a) end
   end
+  local night, raid = LC.Night.current(), LC.Night.raid()
+  if #tonight > 0 and not LC.LootShare.isCopied(night.id, raid.number) then
+    add({ header = true, text = "Nobody has copied this loot for the planner yet." })
+  end
   headed(add, down, "Handed out", tonight, function(a)
     local nobody = a.winner == LC.LootText.DISENCHANTED
     local winner = LC.Text.firstName(a.winner) .. (a.off and ", off-spec" or "")
     return {
       text = a.link, note = nobody and "disenchanted" or winner,
       tip = { a.name, nobody and "Disenchanted" or a.winner, a.roll and "Rolled " .. a.roll or nil },
-      button = "Undo", onButton = function() Loot.undo(a.id) end,
+      button = Loot.canUndo(a) and "Undo" or nil, onButton = function() Loot.undo(a.id) end,
     }
   end)
   down(6)
   add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
   add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
+  if looter then drawAuto(add) end
   return down()
 end

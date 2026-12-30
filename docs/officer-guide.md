@@ -233,7 +233,7 @@ handed out without a roll have no mark. Gargul's **Thatsmybis TMB** format works
 off-spec. To add the marks to loot you already saved, paste the Detailed export for the same night.
 
 If the loot master used the **Loot** tab of the guild's own addon, select **Copy loot** there and paste that
-text here instead. It says which raid it was, and an award that was taken back can be removed here too.
+text here instead. It says which raid it was, and an award that was taken back can be removed here too. Any officer who had the addon in the raid can do this.
 
 If the loot master forgot to export, someone else can. Gargul shares each award with everyone in the
 raid who runs Gargul, so anyone who had it on all night can do these steps instead. Two people can

@@ -59,11 +59,24 @@ local function newId()
   return code .. "-" .. saved().awardCount
 end
 
+-- Awards from other copies only carry the item's number, because every game knows the name.
+local function named(a)
+  if not a.link then
+    a.name, a.link = LC.Game.itemInfo(a.item)
+    if not a.link then
+      return setmetatable({ name = "", link = "Item " .. a.item }, { __index = a })
+    end
+  end
+  return a
+end
+
 -- The awards of the chosen raid, oldest first.
 function Loot.awards()
   local night, raid, result = LC.Night.current(), LC.Night.raid(), {}
   for _, a in ipairs(saved().awards) do
-    if night and raid and a.night == night.id and a.raid == raid.number then result[#result + 1] = a end
+    if night and raid and a.night == night.id and a.raid == raid.number then
+      result[#result + 1] = named(a)
+    end
   end
   return result
 end
@@ -106,6 +119,10 @@ function Loot.freeBagItems()
     else free[#free + 1] = item end
   end
   return free
+end
+
+function Loot.isOpen()
+  return bodyOpen
 end
 
 function Loot.bodyItems()
@@ -234,17 +251,21 @@ end
 local function forgetOld()
   local list, oldest = saved().awards, time() - KEEP_DAYS * 24 * 3600
   for i = #list, 1, -1 do if list[i].time < oldest then table.remove(list, i) end end
+  for id, u in pairs(saved().undone) do if u.time < oldest then saved().undone[id] = nil end end
+  for key, at in pairs(saved().uncopied) do if at < oldest then saved().uncopied[key] = nil end end
 end
 
 local function record(item, winner, roll, held)
   local night, raid = LC.Night.current(), LC.Night.raid()
   local nobody = winner == LC.LootText.DISENCHANTED
   forgetOld()
-  table.insert(saved().awards, {
+  local award = {
     id = newId(), time = time(), item = item.id, link = item.link, name = item.name, winner = winner,
     off = roll and roll.off or false, roll = roll and roll.roll or nil,
     night = night and night.id, raid = raid and raid.number, held = held or nil,
-  })
+  }
+  table.insert(saved().awards, award)
+  if raid then LC.LootShare.awarded(award) end
   session, Loot.chosen, bagsChanged = nil, nil, true
   if nobody then
     tell(item, item.link .. " will be disenchanted.")
@@ -255,29 +276,39 @@ local function record(item, winner, roll, held)
     held and not isMe(winner) and " Open a trade with them to hand it over." or ""))
 end
 
--- Hands an item from the open body to someone, and records it only once the body no longer has it.
-local function give(item, slot, winner, roll)
-  local receiver = winner == LC.LootText.DISENCHANTED and me() or winner
+-- Hands an item from the open body to someone. done hears true once the body no longer has it, or false
+-- and why. One item at a time.
+function Loot.hand(item, slot, receiver, done)
+  if giving then return done(false, "Another item is being handed out.") end
   cleared[slot] = nil
-  if not LC.Game.giveLoot(slot, receiver) then
-    return say(("The game does not let %s have this now. They may be too far away."):format(receiver))
+  if not LC.Game.slotHolds(slot, item.id) or not LC.Game.giveLoot(slot, receiver) then
+    return done(false, ("The game does not let %s have this now. They may be too far away."):format(receiver))
   end
   giving = true
   local waited = 0
   local function look()
     if cleared[slot] or bodyOpen and not LC.Game.slotHolds(slot, item.id) then
       giving = false
-      return record(item, winner, roll, isMe(receiver))
+      return done(true)
     end
     waited = waited + 0.25
     if waited >= GIVE_WAIT or not bodyOpen then
       giving = false
-      return say(("The game did not confirm that %s got it, so it is not recorded. Their bags may be full.")
+      return done(false,
+        ("The game did not confirm that %s got it, so it is not recorded. Their bags may be full.")
         :format(receiver))
     end
     LC.Game.after(0.25, look)
   end
   LC.Game.after(0.25, look)
+end
+
+local function give(item, slot, winner, roll)
+  local receiver = winner == LC.LootText.DISENCHANTED and me() or winner
+  Loot.hand(item, slot, receiver, function(worked, problem)
+    if worked then return record(item, winner, roll, isMe(receiver)) end
+    say(problem)
+  end)
 end
 
 -- roll: the winning roll, or nil when there was none.
@@ -298,18 +329,42 @@ function Loot.award(item, winner, roll)
   say(("%s is not on an open body or in your bags. Open the body again."):format(item.name))
 end
 
+-- Whoever made an award, or is the Master Looter now, can take it back.
+function Loot.canUndo(a)
+  return a.from == nil or Loot.isLooter()
+end
+
 -- The item itself stays where it is, but the award no longer counts.
 function Loot.undo(id)
   for _, a in ipairs(saved().awards) do
-    if a.id == id then a.undone = true end
+    if a.id == id and Loot.canUndo(a) then
+      a.undone = true
+      LC.LootShare.takenBack(a)
+    end
   end
   say("Taken back. If someone already has the item, ask them to trade it to you.")
+end
+
+local function show(awards, night, raid)
+  LC.Window.showText(LC.LootText.write(awards, night, raid))
+  LC.LootShare.copied(night, raid)
+  LC.onChange()
 end
 
 function Loot.copy()
   local awards = Loot.awards()
   if #awards == 0 then return say("There is no loot to copy for this raid yet.") end
-  LC.Window.showText(LC.LootText.write(awards, LC.Night.current().id, LC.Night.raid().number))
+  show(awards, LC.Night.current().id, LC.Night.raid().number)
+end
+
+-- The newest raid that nobody copied, also when another night was pasted since.
+function Loot.copyLast()
+  local last, awards = LC.LootShare.uncopied(), {}
+  if not last then return Loot.copy() end
+  for _, a in ipairs(saved().awards) do
+    if a.night == last.night and a.raid == last.raid then awards[#awards + 1] = named(a) end
+  end
+  show(awards, last.night, last.raid)
 end
 
 local PRETEND = { "Example Mage", "Example Priest" }

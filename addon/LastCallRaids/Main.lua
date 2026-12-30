@@ -10,6 +10,8 @@ local function refreshSoon()
   LC.Game.after(0.5, function()
     queued = false
     LC.Night.watchLeavers()
+    LC.LootShare.watch()
+    LC.AutoLoot.watch()
     LC.Window.refresh()
   end)
 end
@@ -39,9 +41,13 @@ local LOOT = {}
 
 function LOOT.LOOT_OPENED()
   LC.Loot.opened()
-  if LC.Loot.isLooter() and LC.Loot.opensItself() and LC.Night.raid() and #LC.Loot.bodyItems() > 0 then
-    LC.Window.showPage("loot")
+  if not LC.Loot.isLooter() or not LC.Night.raid() then return end
+  local left = 0
+  for _, item in ipairs(LC.Loot.bodyItems()) do
+    if not LC.AutoLoot.takes(item) then left = left + 1 end
   end
+  if left > 0 and LC.Loot.opensItself() then LC.Window.showPage("loot") end
+  LC.AutoLoot.run()
 end
 function LOOT.LOOT_SLOT_CLEARED(slot) LC.Loot.slotCleared(slot) end
 function LOOT.LOOT_CLOSED() LC.Loot.closed() end
@@ -60,6 +66,17 @@ lootEvents:SetScript("OnEvent", function(_, event, ...)
   if event ~= "UI_INFO_MESSAGE" then refreshSoon() end
 end)
 
+local SHARED = {}
+
+function SHARED.CHAT_MSG_ADDON(prefix, text, _, sender) LC.LootShare.heard(prefix, text, sender) end
+function SHARED.PLAYER_ENTERING_WORLD() LC.LootShare.entered() end
+function SHARED.ENCOUNTER_END() LC.LootShare.fightEnded() end
+
+local sharedEvents = CreateFrame("Frame")
+for event in pairs(SHARED) do sharedEvents:RegisterEvent(event) end
+sharedEvents:SetScript("OnEvent", function(_, event, ...) SHARED[event](...) end)
+LC.LootShare.start()
+
 SLASH_LASTCALLRAIDS1 = "/lc"
 SLASH_LASTCALLRAIDS2 = "/lcr"
 SlashCmdList.LASTCALLRAIDS = function(text)
@@ -70,6 +87,7 @@ SlashCmdList.LASTCALLRAIDS = function(text)
     return LC.Window.show()
   end
   if command:lower() == "loot" then
+    if rest:lower() == "copy" then return LC.Loot.copyLast() end
     if rest:lower() == "test" then LC.Loot.practice() end
     return LC.Window.showPage("loot")
   end
