@@ -86,7 +86,7 @@ const item = (id: number) =>
 export const readSample: Fetcher = async (url) =>
   url.includes('raid-helper')
     ? event(url)
-    : url.includes('nether.wowhead.com')
+    : url.startsWith('https://nether.wowhead.com/')
       ? item(Number(url.split('/').at(-1)))
       : sheet();
 
