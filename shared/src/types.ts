@@ -60,6 +60,8 @@ export interface Raid {
   size: number;
   startTime: string;
   sheetId: string | null;
+  /** The sheet it had before the night went to MS > OS, for switching back. */
+  sheetAside?: string;
   targets: Targets;
 }
 
@@ -76,6 +78,10 @@ export interface Night {
   raided?: Record<string, string[]>;
   /** The signup was posted, but its softres.it sheet was not made. */
   sheetMissing?: boolean;
+  /** Loot goes by main spec over off-spec rolls. Without it, soft reserves decide. */
+  msOs?: true;
+  /** The signup in Discord may still name the loot rule from before. */
+  signupBehind?: true;
   /** Not a raid night: it only holds the loot of a raid nobody planned. */
   lootOnly?: true;
 }

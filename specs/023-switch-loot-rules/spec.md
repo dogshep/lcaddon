@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-30. Built
 
 **Input**: Shep: "I also want the ability to swap loot between SR and MS>OS after posting"
 

@@ -340,16 +340,24 @@ export async function updatePosts(s: Job) {
   }
 }
 
+/** Brings the night's post up to date, if there is one that says something else. */
+export async function updateSent(s: Job, id: string) {
+  const { discord } = s;
+  const sent = (await s.store.get<PostRecord>('roster-post', id))?.value.sent;
+  if (!discord || sent?.webhookId !== discord.id) return;
+  const data = await view(s, id, false);
+  if (placedIds(data.rosters).size > 0 && (await postState(s, data)).sent?.changed) {
+    await publish(s, discord, data, sent.siteUrl, true);
+  }
+}
+
 async function updatePost(s: Job, discord: DiscordWebhook, id: string, time: string) {
   const record = (await s.store.get<PostRecord>('roster-post', id))?.value;
   const sent = record?.sent;
   if (!sent || sent.webhookId !== discord.id) return;
   if (sent.at >= time || (record.checkedAt ?? '') >= time) return;
   await refresh(s, id, true);
-  const data = await view(s, id, false);
-  if (placedIds(data.rosters).size > 0 && (await postState(s, data)).sent?.changed) {
-    await publish(s, discord, data, sent.siteUrl, true);
-  }
+  await updateSent(s, id);
   const checkedAt = s.now().toISOString();
   await update<PostRecord>(s.store, 'roster-post', id, { sent, busyUntil: null }, (r) => ({
     ...r,

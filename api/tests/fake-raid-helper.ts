@@ -14,6 +14,8 @@ export class FakeRaidHelper {
   posted: Posted[] = [];
   /** Every request to post one. */
   sent: { path: string; body: Record<string, unknown> }[] = [];
+  /** Every change to a posted one. */
+  edits: Record<string, unknown>[] = [];
   mode: 'fine' | 'lost reply' | 'down' | 'refuses' | 'no sheet' = 'fine';
   /** Whether it can list its signups. */
   listing = true;
@@ -24,6 +26,17 @@ export class FakeRaidHelper {
       return { status: 200, text: JSON.stringify({ postedEvents: this.posted }) };
     }
     const body = options?.body as Record<string, unknown>;
+    if (method === 'PATCH') {
+      this.edits.push(body);
+      if (this.mode === 'down') throw new Error('down');
+      if (this.mode === 'refuses') return { status: 403, text: '{"reason":"missing permission"}' };
+      const event = this.posted.find((e) => path === `events/${e.id}`);
+      if (!event) return { status: 404, text: '{}' };
+      if (typeof body.description === 'string') event.description = body.description;
+      if (body.softres && this.mode !== 'no sheet') event.softresId = `New00${this.edits.length}`;
+      if (this.mode === 'lost reply') throw new Error('cut off');
+      return { status: 200, text: JSON.stringify({ status: 'success', event }) };
+    }
     this.sent.push({ path, body });
     if (this.mode === 'down') throw new Error('down');
     if (this.mode === 'refuses') return { status: 403, text: '{"reason":"missing permission"}' };

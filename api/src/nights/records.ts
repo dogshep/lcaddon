@@ -100,11 +100,18 @@ export const sheetIds = (night: Night) => [
   ...new Set(night.raids.flatMap((r) => (r.sheetId ? [r.sheetId] : []))),
 ];
 
-export async function loadSheets(s: Services, night: Night): Promise<Sheet[]> {
+/** The sheets a night had before it went to MS > OS. They still know people's characters. */
+const asideIds = (night: Night) => [
+  ...new Set(night.raids.flatMap((r) => (r.sheetAside ? [r.sheetAside] : []))),
+];
+
+export const loadSheetsAside = (s: Services, night: Night) => readSheets(s, asideIds(night));
+
+export const loadSheets = (s: Services, night: Night) => readSheets(s, sheetIds(night));
+
+async function readSheets(s: Services, ids: string[]): Promise<Sheet[]> {
   return Promise.all(
-    sheetIds(night).map(
-      async (id) => (await s.store.get<Sheet>('sheet', id))?.value ?? emptySheet(id),
-    ),
+    ids.map(async (id) => (await s.store.get<Sheet>('sheet', id))?.value ?? emptySheet(id)),
   );
 }
 
@@ -114,9 +121,15 @@ export async function shownNames(
   night: Night,
   people: Signup[],
 ): Promise<Map<string, string>> {
-  const [sheets, matches] = await Promise.all([
+  const [sheets, aside, matches] = await Promise.all([
     loadSheets(s, night),
+    loadSheetsAside(s, night),
     s.store.get<Matches>('matches', 'guild'),
   ]);
-  return new Map(withMatchedNames(people, sheets, matches?.value ?? {}).map((x) => [x.id, x.name]));
+  return new Map(
+    withMatchedNames(people, [...sheets, ...aside], matches?.value ?? {}).map((x) => [
+      x.id,
+      x.name,
+    ]),
+  );
 }

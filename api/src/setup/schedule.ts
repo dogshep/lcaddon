@@ -284,7 +284,7 @@ async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
     .filter(
       (n) =>
         sharesSheet(n.startTime, day.startTime) &&
-        n.raids.some((r) => r.typeId === raid.typeId && r.sheetId),
+        n.raids.some((r) => r.typeId === raid.typeId && (r.sheetId ?? r.sheetAside)),
     )
     .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
   const names = Array.from({ length: raid.raidCount }, (_, i) => `Raid ${i + 1}`);

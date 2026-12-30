@@ -76,6 +76,7 @@ const plain = (text: string) => text.replace(/\s+/g, ' ').replace(/[\\*_~|`[\]<>
 /** Everything in the message but the picture itself. */
 export function messageFor(post: RosterPost, link: string) {
   const links = [
+    ...(post.loot ? [post.loot] : []),
     ...post.sheets.map(
       ({ url, raids }) =>
         `[Pick or change your soft reserves${raids ? ` (${plain(raids)})` : ''}](<${url}>)`,

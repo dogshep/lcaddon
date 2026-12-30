@@ -24,6 +24,8 @@ export interface RosterPost {
   status: string;
   /** Where people reserve loot. */
   sheets: SheetLink[];
+  /** Only set for MS > OS, so posts from before stay up to date. */
+  loot?: string;
   raids: {
     name: string;
     about: string;
@@ -44,13 +46,22 @@ const posted = ({ name, spec, className }: Signup): PostedPerson => ({
 export const nightLabel = ({ title, startTime }: Pick<Night, 'title' | 'startTime'>) =>
   title.includes(shortDate(startTime)) ? title : `${title}, ${shortDate(startTime)}`;
 
+/** What the page and Discord call a night's loot rule when it isn't soft reserves. */
+export const MS_OS_LINE = 'Loot: MS > OS';
+
 export interface SheetLink {
   url: string;
   /** The raids it is for, or null if the night has only one sheet. */
   raids: string | null;
 }
 
-export function sheetLinks({ night, sheets }: Pick<NightView, 'night' | 'sheets'>): SheetLink[] {
+export function sheetLinks({
+  night,
+  sheets,
+}: {
+  night: Pick<Night, 'raids'>;
+  sheets: Pick<Sheet, 'id'>[];
+}): SheetLink[] {
   return sheets.map(({ id }) => ({
     url: `https://softres.it/raid/${id}`,
     raids:
@@ -87,6 +98,7 @@ export function rosterPost(view: RosterView): RosterPost {
     title: nightLabel(night),
     status: night.status === 'open' ? 'Rosters may still change.' : 'Rosters are final.',
     sheets: sheetLinks(view),
+    ...(night.msOs && { loot: MS_OS_LINE }),
     raids: night.raids.map((raid) => {
       const spots = Array.from({ length: raid.size }, (_, i) =>
         people.get(rosters.slots[raid.id]?.[i]?.id ?? ''),

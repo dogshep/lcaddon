@@ -121,8 +121,16 @@ it('has an entry for every call that changes something', async () => {
     siteUrl: 'https://example.com',
   });
   await change('POST', `nights/${id}/google-sheet`);
+  // The first try can't change the signup, so there is something to try again.
+  const raidHelper = w.services.raidHelper;
+  w.services.raidHelper = null;
+  w.event = JSON.stringify({ ...JSON.parse(w.event), description: `See /night/${id}` });
+  const { nightVersion: version }: NightView = await call('GET', `nights/${id}`);
+  await change('PUT', `nights/${id}/loot-rule`, { version, rule: 'ms-os' });
+  w.services.raidHelper = raidHelper;
+  await change('POST', `nights/${id}/loot-rule/signup`);
   const locked: NightView = await change('PATCH', `nights/${id}`, {
-    version: view.nightVersion,
+    version: (await call('GET', `nights/${id}`)).nightVersion,
     status: 'locked',
   });
   await change('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided: {} });

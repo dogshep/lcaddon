@@ -1,4 +1,4 @@
-import type { Person, Raid, Reserve } from '@raid/shared';
+import { MS_OS_LINE, type Person, type Raid, type Reserve } from '@raid/shared';
 import type { ReactNode } from 'react';
 
 /** One raid a person is in, or null when they have no spot. */
@@ -18,6 +18,8 @@ export function YourRaid(props: {
   person: Person;
   where: string;
   raids: TheirRaid[];
+  /** Loot goes by rolls, so nobody has reserves. */
+  msOs: boolean;
   /** How many people want an item, in one raid or on the whole night. */
   wantedBy: (itemId: number, raid: Raid | null) => number;
   /** Other people the search fits. */
@@ -29,7 +31,7 @@ export function YourRaid(props: {
   onClose: () => void;
   age: ReactNode;
 }) {
-  const { person, where, raids, wantedBy, others, onOther, you, onYou, onClose, age } = props;
+  const { person, where, raids, msOs, wantedBy, others, onOther, you, onYou, onClose, age } = props;
   return (
     <section className="panel stack" aria-label={you ? 'Your raid' : `Raid of ${person.name}`}>
       <div className="top">
@@ -61,8 +63,12 @@ export function YourRaid(props: {
       )}
       {raids.map(({ raid, reserves, jobs }) => (
         <div key={raid?.id ?? ''}>
-          <h3>{raids.length > 1 && raid ? `Reserves in ${raid.name}` : 'Reserves'}</h3>
-          {reserves.length === 0 && <p className="muted">No reserves.</p>}
+          {msOs ? (
+            <p>{MS_OS_LINE}.</p>
+          ) : (
+            <h3>{raids.length > 1 && raid ? `Reserves in ${raid.name}` : 'Reserves'}</h3>
+          )}
+          {!msOs && reserves.length === 0 && <p className="muted">No reserves.</p>}
           <ul>
             {reserves.map((r) => (
               <li key={r.itemId}>

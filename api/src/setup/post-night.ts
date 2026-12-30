@@ -1,4 +1,4 @@
-import { easternDate, type Night, RAID_TYPES } from '@raid/shared';
+import { easternDate, MS_OS_LINE, type Night, RAID_TYPES } from '@raid/shared';
 import { z } from 'zod';
 import { hash } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
@@ -8,6 +8,7 @@ import { refresh } from '../nights/refresh.ts';
 import { type Job, type Services, settingsOf } from '../services.ts';
 import { check, parse, SheetId } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
+import { RESERVE } from './loot-line.ts';
 import { createEvent, findEvent, type MadeEvent, Refused, Unsure } from './raid-helper-api.ts';
 
 /** Saved before Raid-Helper is called, so one raid night can never be posted twice. */
@@ -60,7 +61,10 @@ async function sharedSheet(s: Services, input: Input): Promise<string | null> {
   if (input.sheet.kind !== 'night') return null;
   const typeId = raidTypeOf(input)?.id;
   const other = (await s.store.get<Night>('night', input.sheet.nightId))?.value;
-  const sheetId = other?.raids.find((r) => r.typeId === typeId && r.sheetId)?.sheetId;
+  const sheetId = other?.raids
+    .filter((r) => r.typeId === typeId)
+    .map((r) => r.sheetId ?? r.sheetAside)
+    .find(Boolean);
   if (!sheetId) throw new UserError(400, 'That raid night has no sheet for this raid');
   return sheetId;
 }
@@ -180,6 +184,7 @@ export async function postOnce(
       eventId: null,
       status: 'open',
       raids,
+      ...(input.sheet.kind === 'none' && { msOs: true }),
     },
     wantsSheet: newSheet !== null,
     triedAt: s.now().toISOString(),
@@ -204,12 +209,9 @@ export async function postOnce(
     throw busy();
   }
 
-  const reserves = shared ? `https://softres.it/raid/${shared}` : sheetName ? '{softres}' : null;
-  const description = [
-    input.text,
-    reserves && `Reserve your loot: ${reserves}`,
-    `See the raids: ${discord.siteUrl}/night/${nightId}`,
-  ]
+  const sheetLink = shared ? `https://softres.it/raid/${shared}` : sheetName ? '{softres}' : null;
+  const loot = sheetLink ? `${RESERVE}${sheetLink}` : posting.night.msOs ? MS_OS_LINE : null;
+  const description = [input.text, loot, `See the raids: ${discord.siteUrl}/night/${nightId}`]
     .filter(Boolean)
     .join('\n');
   let made: MadeEvent;

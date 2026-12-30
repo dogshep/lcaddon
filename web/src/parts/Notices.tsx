@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import type { Notice } from '../night-line.ts';
 
+type Retry = (what: NonNullable<Notice['retry']>) => void;
+
 /** One notice as a sentence, with its links. */
-export function NoticeText(props: { notice: Notice; busy: boolean; onRetry: () => void }) {
+export function NoticeText(props: { notice: Notice; busy: boolean; onRetry: Retry }) {
   const { lead, text, link, retry } = props.notice;
   return (
     <>
@@ -13,7 +15,12 @@ export function NoticeText(props: { notice: Notice; busy: boolean; onRetry: () =
         </a>
       )}
       {retry && (
-        <button type="button" className="link" disabled={props.busy} onClick={props.onRetry}>
+        <button
+          type="button"
+          className="link"
+          disabled={props.busy}
+          onClick={() => props.onRetry(retry)}
+        >
           Try again
         </button>
       )}
@@ -25,7 +32,7 @@ export function NoticeText(props: { notice: Notice; busy: boolean; onRetry: () =
 export function Notices(props: {
   notices: Notice[];
   busy: boolean;
-  onRetry: () => void;
+  onRetry: Retry;
   onClose: () => void;
   /** How old the data is, which a notice takes off the line. */
   age: ReactNode;

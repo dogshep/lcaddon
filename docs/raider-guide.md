@@ -6,7 +6,8 @@ The site's home page lists the upcoming raids, with links to sign up and reserve
 
 1. **Sign up in Discord.** Find the raid's Raid-Helper post and pick your class and spec.
 2. **Reserve your loot.** Open the softres.it link in the same post and pick your items.
-   It's usually two per character each week.
+   It's usually two per character each week. If the post says **Loot: MS > OS**, there is nothing to
+   reserve. Everyone rolls in the game, and main spec goes before off-spec.
 3. **Find your raid.** Open the raid page, also linked in the post, and type your name under **Find**.
    Once the raids are split, the line under the title shows your raid, your group and your start time.
    **See more** adds how many people in your raid want the items you reserved, and your boss jobs.
@@ -49,6 +50,11 @@ reserve once. If you raid on Tuesday, you stay in the same raid on Thursday.
 If you just reserved, give it two minutes with the page open. Otherwise the site couldn't tell which character is
 yours. Signing in with Discord on softres.it lets it match you. If you'd rather not, ask an officer
 to match you. They only have to do it once per character.
+
+### What if the loot rule changes?
+
+Officers can switch a night between soft reserves and MS > OS. The Raid-Helper post and the raid page
+then show the new rule. Your reserves stay on the softres.it sheet in case they switch back.
 
 ### Why am I under "Not in a raid"?
 

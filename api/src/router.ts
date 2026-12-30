@@ -11,6 +11,7 @@ import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
 import * as loot from './nights/loot.ts';
+import * as lootRule from './nights/loot-rule.ts';
 import { saveUnlisted, tagsFor } from './nights/missing.ts';
 import * as people from './nights/people.ts';
 import { pasteSheet, refresh, refreshUpcoming } from './nights/refresh.ts';
@@ -95,6 +96,15 @@ const ROUTES: Route[] = [
   officer('DELETE', 'nights/{id}', (s, _r, [id = '']) => lifecycle.remove(s, id)),
   officer('POST', 'nights/{id}/finish', async (s, r, [id = '']) => {
     await lifecycle.finish(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('GET', 'nights/{id}/loot-rule', (s, _r, [id = '']) => lootRule.options(s, id)),
+  officer('PUT', 'nights/{id}/loot-rule', async (s, r, [id = '']) => {
+    await lootRule.switchRule(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('POST', 'nights/{id}/loot-rule/signup', async (s, _r, [id = '']) => {
+    await lootRule.retrySignup(s, id);
     return nights.view(s, id, true);
   }),
   officer('POST', 'nights/{id}/google-sheet', async (s, _r, [id = '']) => {
