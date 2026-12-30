@@ -96,6 +96,24 @@ The raid leader or an assistant presses **Set roles**, and everyone in the raid 
 
 ---
 
+### User Story 9 - Ask who the Master Looter is (Priority: P3)
+
+Anyone types `!ml` in raid or party chat, and one copy of the addon answers there with the Master Looter's name (Shep, 2026-12-29).
+
+**Why this priority**: the game shows nobody who the Master Looter is. Officers see it in the addon's window, but raiders have no addon.
+
+**Independent Test**: in a group with two copies of the addon, someone without it types `!ml`.
+
+**Acceptance Scenarios**:
+
+1. **Given** someone is Master Looter, **When** anyone types `!ml` or `!ML`, **Then** the chat gets one line, such as "Master Looter: Anna Tester".
+2. **Given** Master Looter is off, **When** someone asks, **Then** the answer says so.
+3. **Given** several people have the addon, **When** someone asks, **Then** only one copy answers, also when the raid leader has no addon.
+4. **Given** people ask again within ten seconds, **When** it was just answered, **Then** nothing more is posted.
+5. **Given** a boss fight in which the game blocks addon chat, **When** someone asks, **Then** nothing happens, also not afterwards.
+
+---
+
 ### User Story 4 - Hand out loot (Priority: P2)
 
 A boss dies. The loot master opens the body and sees each item with the people in the raid who reserved
@@ -204,6 +222,7 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 - **FR-007**: The addon MUST invite missing people and sort groups only when the leader presses the button, and MUST NOT remove anyone from a raid.
 - **FR-023**: The addon MUST set roles only when the leader or an assistant presses a button, never by itself, and never during a fight.
 - **FR-024**: The leader and assistants MUST be able to pick another role for anyone in the group, and **Set roles** MUST keep every role that was changed since the addon set it.
+- **FR-025**: The addon MUST answer `!ml` in raid and party chat with the Master Looter's name, with one answer per question however many copies there are, and at most one every ten seconds.
 
 **Loot**
 
