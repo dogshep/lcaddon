@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft. Merging it approves story 1. Story 2 is built only if Shep says raiders may add their own links
+**Status**: Draft. Merging it approves building
 
-**Input**: Shep wants to add YouTube links to raids so people can link their VODs to the raids. Only officers would see them. This came through another project, so it is retold here and not quoted.
+**Input**: Shep wants to add YouTube links to raids so people can link their VODs to the raids. Only officers would see them. This came through another project, so it is retold here and not quoted. Asked who may add links, raiders or only officers, Shep said: "Only officers".
 
 ## What is wrong today
 
@@ -30,22 +30,6 @@ An officer opens **More > VODs** on the raid page, picks whose VOD it is, pastes
 6. **Given** a link to anything but a YouTube video, **When** an officer saves it, **Then** the page says which links work, and saves nothing.
 7. **Given** someone without an officer link, **When** they open the raid page or read what the site sends to it, **Then** there are no VODs, no names of who recorded, and no count.
 
----
-
-### User Story 2 - Raiders send in their own (Priority: P2, waiting for Shep's answer)
-
-A raider opens **Your raid** on the raid page, selects **Add your VOD** and pastes the link.
-
-**Why it needs a yes**: it saves officers from collecting links. It would also be the first thing anyone can save on this site without an officer link, so anyone who has the page's address could send one, under any name on the signup.
-
-**Acceptance Scenarios**:
-
-1. **Given** the raid has started and a raider has selected **This is me**, **When** they open **Your raid**, **Then** they can paste a link without an account.
-2. **Given** they sent one, **When** it is saved, **Then** the page says "Sent. Only officers can see it", and the link is not shown again.
-3. **Given** a VOD a raider sent, **When** an officer looks at the list, **Then** it says **sent from the raid page**, because the site can't prove who sent it.
-4. **Given** someone sends rude or wrong links, **When** an officer removes them, **Then** that is one press each, and a night never holds more than the limits in FR-008.
-5. **Given** a link that is already on the raid, **When** it is sent again, **Then** the answer is the same as for a new one, so nobody can find out what is on the list.
-
 ### Edge Cases
 
 - The video is private on YouTube: officers can't watch it. The form asks for **Unlisted**.
@@ -66,7 +50,7 @@ A raider opens **Your raid** on the raid page, selects **Add your VOD** and past
 - **FR-005**: Adding and removing MUST be in the activity log, without the link.
 - **FR-006**: The form MUST say that **Unlisted** works and **Private** doesn't.
 - **FR-007**: Nothing already on the raid page may move.
-- **FR-008** (story 2): Without an officer link, only sending is possible: only for someone signed up for that night, only once the raid has started, and up to 3 VODs a person and 60 a night. Officers can always add more.
+- **FR-008**: Only officers may add or remove VODs. Raiders send their link to an officer, such as in Discord.
 
 ## Success Criteria *(mandatory)*
 
@@ -79,6 +63,7 @@ A raider opens **Your raid** on the raid page, selects **Add your VOD** and past
 
 ## Not included
 
+- Raiders adding their own links.
 - Playing videos on the raid page, or showing their titles and pictures. That would load YouTube on the page.
 - Twitch or other sites, playlists, and uploading video files.
 - Links that jump to a boss, comments on VODs, or matching them to Warcraft Logs.
