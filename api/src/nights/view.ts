@@ -3,11 +3,14 @@ import {
   type CharacterNames,
   continuesRaid,
   type Flag,
+  inGameName,
   type Matches,
+  matchPeople,
   type Night,
   type NightSummary,
   type NightView,
   type SaveEntry,
+  type Sheet,
   type Signup,
   shortDate,
   weekOf,
@@ -28,6 +31,7 @@ import {
   getNight,
   type LootRecord,
   loadSheets,
+  loadSheetsAside,
   NO_ROSTERS,
   NO_SIGNUPS,
   type NotesRecord,
@@ -64,6 +68,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     signupsRecord,
     rostersRecord,
     sheets,
+    aside,
     matches,
     saves,
     tab,
@@ -79,6 +84,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     s.store.get<SignupsRecord>('signups', id),
     s.store.get<RostersRecord>('rosters', id),
     loadSheets(s, night.value),
+    loadSheetsAside(s, night.value),
     s.store.get<Matches>('matches', 'guild'),
     savesFor(s, night.value),
     s.store.get<TabRecord>('tab', id),
@@ -93,7 +99,8 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const shownSheets =
     (night.value.status === 'finished' && rostersRecord?.value.finalSheets) || sheets;
-  const named = (people: Signup[]) => withMatchedNames(people, shownSheets, matches?.value ?? {});
+  const named = (people: Signup[]) =>
+    withMatchedNames(people, [...shownSheets, ...aside], matches?.value ?? {});
   const signups = named(currentSignups(record));
   const here = new Set(signups.map((x) => x.id));
   const gone = named((rostersRecord?.value.known ?? []).filter((x) => !here.has(x.id)));
@@ -120,9 +127,12 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     matches: Object.fromEntries(
       Object.entries(matches?.value ?? {}).filter(([person]) => here.has(person)),
     ),
-    characters: Object.fromEntries(
-      Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
-    ),
+    characters: {
+      ...namesOn(aside, [...signups, ...gone], matches?.value ?? {}),
+      ...Object.fromEntries(
+        Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
+      ),
+    },
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
     loot: loot ? { awards: loot.value.awards, version: loot.version } : null,
@@ -171,7 +181,26 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
   };
 }
 
-const summary = ({ id, title, startTime, status, raids, lootOnly }: Night): NightSummary => ({
+/** Full in-game names from sheets set aside, which the addon still needs for invites. */
+function namesOn(sheets: Sheet[], people: Signup[], matches: Matches): CharacterNames {
+  return Object.fromEntries(
+    sheets.flatMap(({ reserves }) =>
+      matchPeople(people, reserves, matches).people.flatMap((p) => {
+        const name = inGameName(p, {});
+        return name ? [[p.id, name]] : [];
+      }),
+    ),
+  );
+}
+
+export const summary = ({
+  id,
+  title,
+  startTime,
+  status,
+  raids,
+  lootOnly,
+}: Night): NightSummary => ({
   id,
   title,
   startTime,

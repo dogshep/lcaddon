@@ -32,7 +32,8 @@ above them stays where it is.
 1. On **Raid nights**, use **Plan a raid night**, or the **Plan a night** tab on a phone. Choose the kind of night and **Create the signup and sheet**. Check the
    preview, then select **Post to Discord**. Every raid starts when the signup says, unless you change
    its time under **More options**. Tuesday and Thursday share a sheet
-   unless you pick another. Any other day starts with a new one. If you made the signup and sheet
+   unless you pick another. Any other day starts with a new one. **No sheet, MS > OS** is for a night
+   without soft reserves. If you made the signup and sheet
    yourself, choose **Paste links I already have**.
 2. Under **Signups**, look for **Reserved but not signed up** and tell the page who anyone it couldn't match is. It
    remembers them.
@@ -65,6 +66,21 @@ above them stays where it is.
 8. Raid leaders with the Last Call Raids addon select **More > Copy for addon**, add any in-game names it asks
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps.
+
+## Switch between soft reserves and MS > OS
+
+You can change a night's loot rule until it is finished, also after posting. Open **More** and select
+**Switch to MS > OS** or **Switch to soft reserves**. The form says what will change before you confirm.
+
+- The loot line of the signup in Discord changes, and so does the roster post if there is one. Everyone
+  stays signed up, and nobody is pinged, so tell people in the thread.
+- Switching to MS > OS keeps the softres.it sheet. Switching back uses it again, with every reserve on it.
+  Another night that shares the sheet isn't affected.
+- A night that never had a sheet asks for one: a new one, the sheet of another night that week, or a link.
+- The loot master selects **More > Copy for addon** again and pastes the night in the game. With Gargul, they
+  clear its soft reserves, or import the sheet again.
+- If you made the signup in Discord yourself, change its text there yourself too.
+- If the page says the signup may still show the old loot rule, select **Try again**.
 
 ## Compare with the last rosters
 

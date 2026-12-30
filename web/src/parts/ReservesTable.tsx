@@ -43,6 +43,8 @@ export function ReservesTable(props: {
   /** The rows that fit the search, or null when nobody is searching. */
   found: ReserveRow[] | null;
   raids: Raid[];
+  /** Loot goes by rolls, so there is nothing to reserve. */
+  msOs: boolean;
   /** Someone is on the rosters on screen. */
   split: boolean;
   /** When the sheets were last read, or null if one never was. */
@@ -53,7 +55,8 @@ export function ReservesTable(props: {
   now: number;
   armoryOf: (person: Reserver) => string;
 }) {
-  const { rows, found, raids, split, readAt, finished, importantItems, now, armoryOf } = props;
+  const { rows, found, raids, msOs, split, readAt, finished, importantItems, now, armoryOf } =
+    props;
   const [chosen, setChosen] = useState<ReserveSort>({ by: 'total', down: true });
   const [all, setAll] = useState(false);
 
@@ -96,13 +99,15 @@ export function ReservesTable(props: {
         <div>
           <h2>Soft reserves</h2>
           <p className="muted">
-            {!raids.some((raid) => raid.sheetId)
-              ? 'This night has no softres.it sheet.'
-              : finished
-                ? 'As they were when this night was finished.'
-                : !readAt
-                  ? 'The softres.it sheet has not been read yet.'
-                  : `${rows.length === 0 ? 'Nobody has reserved anything yet. ' : ''}Reserves read ${ago(readAt, now)}.`}
+            {msOs
+              ? 'Loot goes by MS > OS on this night, so there are no reserves.'
+              : !raids.some((raid) => raid.sheetId)
+                ? 'This night has no softres.it sheet.'
+                : finished
+                  ? 'As they were when this night was finished.'
+                  : !readAt
+                    ? 'The softres.it sheet has not been read yet.'
+                    : `${rows.length === 0 ? 'Nobody has reserved anything yet. ' : ''}Reserves read ${ago(readAt, now)}.`}
           </p>
         </div>
       </div>

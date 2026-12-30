@@ -11,7 +11,7 @@ export interface Reply {
 
 /** Calls Raid-Helper with the server's key. Throws if no reply came back. */
 export type RaidHelper = (
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PATCH',
   path: string,
   options?: { headers?: Record<string, string>; body?: unknown },
 ) => Promise<Reply>;
@@ -48,6 +48,12 @@ export function connectRaidHelper(
 export const channelLink = (at: { serverId: string; channelId: string }) =>
   `https://discord.com/channels/${at.serverId}/${at.channelId}`;
 
+export interface NewSheet {
+  raid: string;
+  reserveLimit: number;
+  discordLogin: boolean;
+}
+
 export interface NewEvent {
   serverId: string;
   channelId: string;
@@ -56,7 +62,7 @@ export interface NewEvent {
   title: string;
   description: string;
   startTime: string;
-  sheet: { raid: string; reserveLimit: number; discordLogin: boolean } | null;
+  sheet: NewSheet | null;
 }
 
 export interface MadeEvent {
@@ -83,36 +89,59 @@ function whyRefused({ status, text }: Reply): string {
 
 const Created = z.object({ event: z.object({ id: DiscordId, softresId: SheetId }) });
 
+const softres = (sheet: NewSheet) => ({
+  instance: sheet.raid,
+  faction: 'Horde',
+  resLimitPerCharacter: sheet.reserveLimit,
+  discordProtection: sheet.discordLogin,
+  hideReserves: false,
+  botBehaviour: 'none',
+});
+
+/** Throws `Refused` or `Unsure`, which say whether anything can have changed. */
+async function send(
+  call: RaidHelper,
+  method: 'POST' | 'PATCH',
+  path: string,
+  body: object,
+): Promise<Reply> {
+  const reply = await call(method, path, { body }).catch(() => {
+    throw new Unsure('Raid-Helper did not answer');
+  });
+  if (reply.status >= 400 && reply.status < 500) throw new Refused(whyRefused(reply));
+  if (reply.status >= 300) throw new Unsure(whyRefused(reply));
+  return reply;
+}
+
+/** Changes only what `change` names. Sending the same text twice is harmless, but a sheet is not. */
+export async function editEvent(
+  call: RaidHelper,
+  eventId: string,
+  change: { description: string } | { sheet: NewSheet },
+): Promise<{ sheetId: string | null }> {
+  const body = 'sheet' in change ? { softres: softres(change.sheet) } : change;
+  const reply = await send(call, 'PATCH', `events/${eventId}`, body);
+  return { sheetId: parse(Created, reply.text)?.event.softresId ?? null };
+}
+
 /** Posts one signup, together with its softres.it sheet if asked. Never call this twice for one night. */
 export async function createEvent(call: RaidHelper, event: NewEvent): Promise<MadeEvent> {
   const start = String(seconds(event.startTime));
-  let reply: Reply;
-  try {
-    reply = await call('POST', `servers/${event.serverId}/channels/${event.channelId}/event`, {
-      body: {
-        leaderId: event.leaderId,
-        templateId: event.templateId,
-        date: start,
-        time: start,
-        title: event.title,
-        description: event.description,
-        ...(event.sheet && {
-          softres: {
-            instance: event.sheet.raid,
-            faction: 'Horde',
-            resLimitPerCharacter: event.sheet.reserveLimit,
-            discordProtection: event.sheet.discordLogin,
-            hideReserves: false,
-            botBehaviour: 'none',
-          },
-        }),
-      },
-    });
-  } catch {
-    throw new Unsure('Raid-Helper did not answer');
-  }
-  if (reply.status >= 400 && reply.status < 500) throw new Refused(whyRefused(reply));
-  const made = reply.status < 300 ? parse(Created, reply.text) : null;
+  const reply = await send(
+    call,
+    'POST',
+    `servers/${event.serverId}/channels/${event.channelId}/event`,
+    {
+      leaderId: event.leaderId,
+      templateId: event.templateId,
+      date: start,
+      time: start,
+      title: event.title,
+      description: event.description,
+      ...(event.sheet && { softres: softres(event.sheet) }),
+    },
+  );
+  const made = parse(Created, reply.text);
   if (!made) throw new Unsure(whyRefused(reply));
   return { eventId: made.event.id, sheetId: made.event.softresId ?? null };
 }

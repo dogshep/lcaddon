@@ -63,9 +63,9 @@ test('only officers read about their own work', () => {
     discordPost: { sent: { at: '', link: 'https://example.com', changed: true } },
     google: { link: '', writtenAt: null, error: 'It said no' },
   };
-  const open = { night: { status: 'open', sheetMissing: true } };
+  const open = { night: { status: 'open', sheetMissing: true, signupBehind: true } };
   const ids = nightNotices(night(open, work), true).map((n) => n.id);
-  expect(ids).toEqual(['sheet', 'n1', 'discord', 'google']);
+  expect(ids).toEqual(['sheet', 'signup', 'n1', 'discord', 'google']);
   expect(nightNotices(night(open), true).map((n) => n.id)).toEqual(['link']);
   expect(nightNotices(night(open), false)).toEqual([]);
 });

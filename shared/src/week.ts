@@ -43,7 +43,7 @@ export const sharesSheet = (a: string, b: string) =>
  */
 export function continuesRaid(a: Night, b: Night, typeId: string): boolean {
   const sheets = (night: Night) =>
-    night.raids.flatMap((r) => (r.typeId === typeId && r.sheetId ? [r.sheetId] : []));
+    night.raids.flatMap((r) => (r.typeId === typeId ? (r.sheetId ?? r.sheetAside ?? []) : []));
   const runs = (night: Night) => night.raids.some((r) => r.typeId === typeId);
   if (!runs(a) || !runs(b) || weekOf(a.startTime) !== weekOf(b.startTime)) return false;
   return sharesSheet(a.startTime, b.startTime) || sheets(a).some((x) => sheets(b).includes(x));

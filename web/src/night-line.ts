@@ -35,8 +35,8 @@ export interface Notice {
   text: string;
   /** Opens another site. */
   link?: { href: string; label: string };
-  /** The Google Sheet can be written again. */
-  retry?: boolean;
+  /** What can be tried again. */
+  retry?: 'google' | 'signup';
 }
 
 /** Everything about a night that needs attention, most important first. */
@@ -65,6 +65,9 @@ export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
       'The signup was posted, but its softres.it sheet was not made. Make one on softres.it, then add its link to each raid under More, Change raids, links and role numbers.',
     );
   }
+  if (officer && night.signupBehind && night.status !== 'finished') {
+    say('signup', 'The signup in Discord may still show the old loot rule.', { retry: 'signup' });
+  }
   for (const n of officer?.unfinished ?? []) {
     say(
       n.id,
@@ -92,7 +95,7 @@ export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
   }
   if (officer?.google?.error) {
     say('google', `This night is not up to date in the Google Sheet. ${officer.google.error}.`, {
-      retry: true,
+      retry: 'google',
     });
   }
   return notices;

@@ -47,6 +47,7 @@ import { ReservesTable } from '../parts/ReservesTable.tsx';
 import { Signups } from '../parts/Signups.tsx';
 import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { StatusLine } from '../parts/StatusLine.tsx';
+import { SwitchLoot } from '../parts/SwitchLoot.tsx';
 import { Tabs } from '../parts/Tabs.tsx';
 import { type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 import { YourRaid } from '../parts/YourRaid.tsx';
@@ -407,6 +408,8 @@ export function NightPage({ id }: { id: string }) {
     pairs: editor,
     anchors: editor,
     raids: editor,
+    'to-ms-os': editor && !night.msOs,
+    'to-reserves': editor && view.sheets.length === 0,
     delete: officer,
   };
   const toMatch = everyone.sheets.reduce((n, s) => n + s.result.unmatched.length, 0);
@@ -417,12 +420,13 @@ export function NightPage({ id }: { id: string }) {
     {
       id: 'reserves',
       label: 'Reserves',
-      count: howManyReserved(view.sheets),
+      count: night.msOs ? undefined : howManyReserved(view.sheets),
       content: (
         <ReservesTable
           rows={rows}
           found={result?.rows ?? null}
           raids={night.raids}
+          msOs={night.msOs === true}
           split={hasRosters}
           readAt={oldestRead(view.sheets)}
           finished={finished}
@@ -548,7 +552,12 @@ export function NightPage({ id }: { id: string }) {
   }
 
   const notices = nightNotices(view, officerKey() !== null);
-  const retrySheet = () => send('POST', `nights/${night.id}/google-sheet`, {});
+  const retry = (what: 'google' | 'signup') =>
+    send(
+      'POST',
+      `nights/${night.id}/${what === 'google' ? 'google-sheet' : 'loot-rule/signup'}`,
+      {},
+    );
   const closeSide = () => setSide(null);
   const sent = view.officer?.discordPost.sent;
   const age = (
@@ -723,7 +732,7 @@ export function NightPage({ id }: { id: string }) {
             ];
       case 'notice':
         return [
-          notices[0] && <NoticeText notice={notices[0]} busy={busy !== ''} onRetry={retrySheet} />,
+          notices[0] && <NoticeText notice={notices[0]} busy={busy !== ''} onRetry={retry} />,
           null,
         ];
       case 'quiet':
@@ -954,6 +963,7 @@ export function NightPage({ id }: { id: string }) {
             )}
             {openSide === 'theirs' && found && (
               <YourRaid
+                msOs={night.msOs === true}
                 person={found}
                 where={whereIs(found, night, rosters)}
                 raids={theirRaids(found)}
@@ -998,11 +1008,20 @@ export function NightPage({ id }: { id: string }) {
                 <Notices
                   notices={notices}
                   busy={busy !== ''}
-                  onRetry={retrySheet}
+                  onRetry={retry}
                   onClose={closeSide}
                   age={age}
                 />
               </>
+            )}
+            {(openSide === 'to-ms-os' || openSide === 'to-reserves') && (
+              <SwitchLoot
+                key={openSide}
+                view={view}
+                toMsOs={openSide === 'to-ms-os'}
+                send={send}
+                onClose={closeSide}
+              />
             )}
             {openSide in TOOLS && (
               <Tool

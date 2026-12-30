@@ -244,7 +244,12 @@ function EditRaids(props: { view: NightView; send: Send; onDone: () => void }) {
         Title
         <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
-      <RaidsForm raids={raids} onChange={setRaids} startTime={view.night.startTime} />
+      <RaidsForm
+        raids={raids}
+        onChange={setRaids}
+        startTime={view.night.startTime}
+        noSheets={view.night.msOs}
+      />
       <button type="submit" className="start">
         Save raids
       </button>

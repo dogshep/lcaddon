@@ -123,7 +123,7 @@ export function PostNight(props: {
             {sheetNight
               ? `Same as ${nightLabel(sheetNight)}`
               : sheet === 'none'
-                ? 'None'
+                ? 'None. Loot goes by MS > OS'
                 : `New, ${reserveLimit} per character${discordLogin ? ', Discord sign-in required' : ''}`}
           </dd>
           {text.trim() && (
@@ -181,7 +181,7 @@ export function PostNight(props: {
             </option>
           ))}
           <option value="new">Make a new sheet</option>
-          <option value="none">No sheet</option>
+          <option value="none">{'No sheet, MS > OS'}</option>
         </select>
       </label>
       <details>

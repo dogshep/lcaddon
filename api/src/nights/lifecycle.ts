@@ -112,6 +112,14 @@ export async function change(s: Job, id: string, body: unknown) {
     status: input.status ?? night.status,
     raids: input.raids ? buildRaids(input.raids, night.startTime, settings) : night.raids,
   };
+  if (input.raids && night.msOs) {
+    // Such a night has no sheets, but keeps the ones it can go back to.
+    const aside = new Map(night.raids.map((r) => [r.id, r.sheetAside]));
+    next.raids = next.raids.map((r) => {
+      const sheetAside = aside.get(r.id);
+      return { ...r, sheetId: null, ...(sheetAside && { sheetAside }) };
+    });
+  }
   if (next.status !== 'finished') delete next.raided;
   if (next.raids.every((r) => r.sheetId)) delete next.sheetMissing;
   await s.store.put('night', id, next, version);
@@ -248,6 +256,7 @@ export async function remove(s: Job, id: string) {
   await s.store.remove('notes', id);
   await s.store.remove('assignments', id);
   await s.store.remove('roster-post', id);
+  await s.store.remove('new-sheet', id);
   const hadLoot = (await s.store.get('loot', id)) !== null;
   await s.store.remove('loot', id);
   await removeLogs(s, id);

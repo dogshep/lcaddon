@@ -174,7 +174,12 @@ export function PasteLoot(props: { view: NightView; send: Send; onClose: () => v
     setProblem('');
     try {
       const next = await readLoot(text);
-      if (next.sheetId && !view.sheets.some((s) => s.id === next.sheetId)) {
+      const sheets = [
+        ...view.sheets.map((s) => s.id),
+        // The loot master's addon may still hold a sheet the night no longer uses.
+        ...view.night.raids.map((r) => r.sheetAside),
+      ];
+      if (next.sheetId && !sheets.includes(next.sheetId)) {
         setProblem(
           `This loot is for the softres.it sheet ${next.sheetId}, which this night does not use. ` +
             'Open the right night, or paste the text from /gl export.',

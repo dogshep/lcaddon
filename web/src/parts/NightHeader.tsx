@@ -1,4 +1,4 @@
-import { type NightView, placedIds, sheetLinks } from '@raid/shared';
+import { MS_OS_LINE, type NightView, placedIds, sheetLinks } from '@raid/shared';
 import { useState } from 'react';
 import { raidDate, raidTime } from '../format.ts';
 import { nextStep, type Step } from '../next-step.ts';
@@ -8,7 +8,8 @@ import { TOOLS, type ToolName } from './Tools.tsx';
 /** What can open beside the rosters. Only one is open at a time. */
 export const signupLink = (eventId: string) => `https://raid-helper.xyz/event/${eventId}`;
 
-export type FormName = ToolName | 'post' | 'copy' | 'finish' | 'compare';
+export type FormName =
+  ToolName | 'post' | 'copy' | 'finish' | 'compare' | 'to-ms-os' | 'to-reserves';
 
 /** The logo, which leads to the home page. */
 export const HomeLink = () => (
@@ -159,6 +160,16 @@ export function NightHeader(props: {
           disabled: busy !== '',
           onSelect: () => props.onStatus('locked'),
         },
+        !finished &&
+          !night.msOs && {
+            label: 'Switch to MS > OS',
+            onSelect: () => props.onForm('to-ms-os'),
+          },
+        !finished &&
+          view.sheets.length === 0 && {
+            label: 'Switch to soft reserves',
+            onSelect: () => props.onForm('to-reserves'),
+          },
         ...(finished ? [] : (['person', 'pairs', 'anchors', 'raids', 'paste'] as const).map(tool)),
       ),
     },
@@ -198,6 +209,7 @@ export function NightHeader(props: {
               Signup<span className="where"> on Raid-Helper</span>
             </a>
           )}
+          {night.msOs && <span>{MS_OS_LINE}</span>}
           {!finished &&
             sheetLinks(view).map(({ url, raids }) => (
               <a key={url} href={url} target="_blank" rel="noreferrer">

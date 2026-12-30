@@ -28,6 +28,7 @@ export type Kind =
   | 'settings'
   | 'saves'
   | 'posting'
+  | 'new-sheet'
   | 'schedule'
   | 'officers'
   | 'trophies'

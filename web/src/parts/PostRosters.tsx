@@ -125,6 +125,12 @@ export function PostRosters(props: {
           <strong>{post.title}</strong>
           <br />
           {post.status}
+          {post.loot && (
+            <>
+              <br />
+              {post.loot}
+            </>
+          )}
           {post.sheets.map(({ url, raids }) => (
             <Fragment key={url}>
               <br />

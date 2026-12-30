@@ -78,6 +78,16 @@ export interface RosterPostState {
   sent: { at: string; link: string; changed: boolean } | null;
 }
 
+/** What an officer needs to know before switching a night's loot rule. */
+export interface LootRuleOptions {
+  /** `other` was not posted by the planner, and `unread` could not be read just now. */
+  signup: 'none' | 'planner' | 'other' | 'unread';
+  /** Raid-Helper can make this night a sheet. */
+  canMakeSheet: boolean;
+  /** Other nights that week with a sheet for the same raid. */
+  nights: NightSummary[];
+}
+
 export interface NightSummary {
   id: string;
   title: string;

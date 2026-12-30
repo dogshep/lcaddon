@@ -34,9 +34,13 @@ const ROLE_CLASS = { tank: 'Tank', healer: 'Healer', melee: 'Melee', ranged: 'Ra
 
 const discordId = (i: number) => String(800000000000000000n + BigInt(i));
 
+/** What pretend signups say in Discord, by event. */
+const posted = new Map<string, { description: string; softresId?: string }>();
+
 /** The last digits of the event ID add days, so `…03` is three days after `…00`. */
 const event = (url: string) =>
   JSON.stringify({
+    ...posted.get(url.split('/').at(-1) ?? ''),
     title: 'Hyjal Summit (made-up people)',
     channelId: '710000000000000009',
     serverId: '700000000000000001',
@@ -91,14 +95,24 @@ export const readSample: Fetcher = async (url) =>
       : sheet();
 
 /** Pretends to post a signup. Nothing leaves your computer. */
-export const sampleRaidHelper: RaidHelper = async (method) => ({
-  status: 200,
-  text: JSON.stringify(
-    method === 'POST'
-      ? { status: 'success', event: { id: '900000000000000000', softresId: 'Ab12Cd34' } }
-      : { postedEvents: [] },
-  ),
-});
+export const sampleRaidHelper: RaidHelper = async (method, path, options) => {
+  if (method === 'GET') return { status: 200, text: '{"postedEvents":[]}' };
+  const id =
+    method === 'PATCH'
+      ? (path.split('/').at(-1) ?? '')
+      : String(900000000000001000n + BigInt(posted.size * 100));
+  const { description, softres } = (options?.body ?? {}) as {
+    description?: string;
+    softres?: object;
+  };
+  const event = {
+    ...(posted.get(id) ?? { description: '' }),
+    ...(description !== undefined && { description }),
+    ...(softres && { softresId: 'Ab12Cd34' }),
+  };
+  posted.set(id, event);
+  return { status: 200, text: JSON.stringify({ status: 'success', event: { id, ...event } }) };
+};
 
 /** Pretends to post rosters. Nothing leaves your computer. */
 export const sampleDiscord: DiscordWebhook = {
