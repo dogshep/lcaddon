@@ -134,6 +134,12 @@ it('has an entry for every call that changes something', async () => {
     status: 'locked',
   });
   await change('POST', `nights/${id}/finish`, { version: locked.nightVersion, raided: {} });
+  await change('POST', `nights/${id}/vods`, {
+    link: 'https://youtu.be/aB3dE5gH7jK',
+    person: null,
+    name: 'Bo',
+  });
+  await change('DELETE', `nights/${id}/vods/aB3dE5gH7jK`);
   await change('PUT', `nights/${id}/loot`, { version: null, awards: [] });
   await change('PUT', `consumes/${id}`, {
     version: null,

@@ -6,6 +6,7 @@ import type { Items, NightLoot } from './loot/loot.ts';
 import type { Matches } from './matching.ts';
 import type { MissingView } from './regulars.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
+import type { Vod } from './vods.ts';
 
 export interface Flag {
   id: string;
@@ -79,6 +80,8 @@ export interface NightView {
     jobLists: Record<string, Job[]>;
     /** Who had each job in the same raid's last night, by raid. */
     jobsBefore: Record<string, JobsBefore>;
+    /** Recordings of this night on YouTube. */
+    vods: Vod[];
   } | null;
 }
 

@@ -39,6 +39,7 @@ import {
   type SignupsRecord,
   signedUpAs,
 } from './records.ts';
+import type { VodsRecord } from './vods.ts';
 import { otherNightsOf } from './week.ts';
 
 function flagsSince(before: Signup[] | null, now: Signup[]): Flag[] {
@@ -80,6 +81,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     loot,
     lootTab,
     jobs,
+    vods,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
@@ -96,6 +98,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     s.store.get<LootRecord>('loot', id),
     officer ? s.store.get<TabRecord>('tab', 'loot') : null,
     jobsFor(s, night.value, officer),
+    officer ? s.store.get<VodsRecord>('vods', id) : null,
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const shownSheets =
@@ -179,6 +182,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
       missing: await missingFrom(s, data, nights, characters?.value ?? {}),
       jobLists: jobs.lists,
       jobsBefore: jobs.before,
+      vods: vods?.value.vods ?? [],
     },
   };
 }

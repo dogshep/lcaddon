@@ -304,6 +304,17 @@ For a raid without a signup, such as a pug Onyxia, you don't need a raid night.
 It doesn't count for attendance and isn't listed with the raid nights. To correct or delete it, select
 its heading on **Loot**. The same raid and date always open the same record.
 
+## VODs
+
+**More > VODs** on a raid night's page keeps YouTube recordings of the raid. Pick whose VOD it is, paste the
+link and select **Add VOD**. This also works after the night is finished. Only officers see VODs, or that
+there are any, so raiders send you their link, such as in Discord.
+
+Ask for videos that are **Unlisted** on YouTube. Officers can't open a **Private** one. Anyone who has an Unlisted link can
+watch and share it.
+
+**Remove** takes a VOD off the raid. The video stays on YouTube. Deleting the night removes its VODs too.
+
 ## Weekly raids
 
 **Weekly raids**, in the menu at the top, posts the usual signups for you. Pausing stops them,
