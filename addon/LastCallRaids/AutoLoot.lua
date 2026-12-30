@@ -1,4 +1,5 @@
--- Sends loot that nobody reserved to one person by itself, if the Master Looter turned that on.
+-- What happens to loot by itself when the Master Looter opens a body, if they turned it on: they keep all of
+-- it to hand out later, or what nobody reserved goes to one person.
 local _, LC = ...
 
 local AutoLoot = {}
@@ -21,6 +22,17 @@ end
 -- Epic starts off, because people usually want to roll for those.
 function AutoLoot.sendTo(name)
   LC.Night.db().loot.auto = name and { name = name, qualities = { [2] = true, [3] = true } } or nil
+  if name then LC.Night.db().loot.keep = nil end
+end
+
+-- Keeping everything gives nothing away, so it stays on until the Master Looter turns it off.
+function AutoLoot.keepsAll()
+  return LC.Night.db().loot.keep == true
+end
+
+function AutoLoot.setKeepsAll(on)
+  LC.Night.db().loot.keep = on or nil
+  if on then AutoLoot.sendTo(nil) end
 end
 
 function AutoLoot.sends(quality)
@@ -40,6 +52,7 @@ end
 
 -- Without any reserves the addon can't know what is reserved, so it leaves everything alone.
 function AutoLoot.takes(item)
+  if AutoLoot.keepsAll() then return true end
   local offered = false
   for _, q in ipairs(AutoLoot.QUALITIES) do offered = offered or q.number == item.quality end
   return offered and AutoLoot.sends(item.quality) and #LC.Night.reserves() > 0
@@ -48,8 +61,9 @@ end
 
 -- Called when a body opens.
 function AutoLoot.run()
-  if not choice() or not LC.Loot.isLooter() then return end
-  if #LC.Night.reserves() == 0 then
+  local keeps = AutoLoot.keepsAll()
+  if not keeps and not choice() or not LC.Loot.isLooter() then return end
+  if not keeps and #LC.Night.reserves() == 0 then
     return LC.Actions.say("Nothing was sent by itself, because this night has no reserves. Paste it again.")
   end
   local queue, sent, failed = {}, 0, 0
@@ -58,15 +72,20 @@ function AutoLoot.run()
   end
   local function step(worked)
     if worked then sent = sent + 1 elseif worked == false then failed = failed + 1 end
-    local item, name = table.remove(queue, 1), AutoLoot.person()
+    local item = table.remove(queue, 1)
+    local name = AutoLoot.keepsAll() and LC.Game.nameOf("player") or AutoLoot.person()
     -- One by one, and never after it was turned off or the body was closed.
     if item and name and LC.Loot.isOpen() and AutoLoot.takes(item) then
       return LC.Loot.hand(item, item.slot, name, step)
     end
     if sent + failed == 0 then return end
-    local text = ("%d %s went to %s."):format(sent, sent == 1 and "item" or "items", name or "them")
+    local text = ("%d %s went to %s."):format(sent, sent == 1 and "item" or "items",
+      keeps and "your bags" or name or "them")
     if failed > 0 then
-      text = text .. (" %d did not. They may be too far away or have full bags."):format(failed)
+      text = text .. (" %d did not, and may still be on the body. %s"):format(failed,
+        keeps and "Your bags may be full." or "They may be too far away or have full bags.")
+      -- The window may be closed, and leaving the body would lose the item.
+      print("|cffe8b04aLast Call Raids|r " .. text)
     end
     LC.Actions.say(text)
   end

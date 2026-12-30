@@ -87,6 +87,18 @@ out or type `/reload`, so a crash can lose them.
 
 Use either Gargul or this tab for each item, not both.
 
+### Handing out everything at the end
+
+At the bottom of the tab, the Master Looter can turn on **Keep all loot for the end**. From then on, everything on
+a body goes to their bags when they open it, and nothing is recorded yet. It stays on until they turn it off, and
+only works while they are the Master Looter and a night is pasted. If something doesn't fit in their bags, a line
+in chat says so.
+
+Without that switch, take the items with the game's own loot menu, not with **Award**, because that records you as
+the winner. At the end, while everyone is still in the raid and Master Looter is still on, roll and award from
+**In your bags**, then trade with each winner. What dropped first is at the top, and the list
+shows how long each item can still be traded.
+
 ### Anyone can copy the loot
 
 Copies of the addon in the raid share what was handed out, so any officer who has it can select **Copy loot**.

@@ -204,7 +204,7 @@ function LootPage.draw(canvas, members)
     return {
       text = a.link,
       note = ("to %s, %s"):format(LC.Text.firstName(a.winner), left[a.item] or "not in your bags"),
-      tip = { a.name, "For " .. a.winner, left[a.item] and "Can be traded for " .. left[a.item] },
+      tip = { a.name, "For " .. a.winner, left[a.item] and "Time left to trade: " .. left[a.item] },
       button = "Trade", onButton = function() LC.Trade.start(a.winner) end,
     }
   end)
@@ -229,6 +229,9 @@ function LootPage.draw(canvas, members)
   down(6)
   add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
   add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
-  if looter then drawAuto(add) end
+  if looter then
+    add(choice("Keep all loot for the end", LC.AutoLoot.keepsAll(), LC.AutoLoot.setKeepsAll))
+    drawAuto(add)
+  end
   return down()
 end

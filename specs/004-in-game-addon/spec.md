@@ -228,11 +228,12 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 
 - **FR-008**: The addon MUST show who in the raid reserved an item, and MUST count only their rolls when anyone did.
 - **FR-009**: The addon MUST keep main spec and off-spec rolls apart and count each person's first roll only.
-- **FR-010**: The addon MUST NOT award, trade or disenchant anything until the loot master presses a button. The exceptions are FR-018, and putting items in a trade window that is already open (FR-022). The addon MUST NOT accept a trade.
+- **FR-010**: The addon MUST NOT award, trade or disenchant anything until the loot master presses a button. The exceptions are FR-018, FR-026, and putting items in a trade window that is already open (FR-022). The addon MUST NOT accept a trade.
 - **FR-011**: The loot master MUST be able to award to someone other than the suggested winner, and to take an award back.
 - **FR-012**: The addon MUST keep a list of awarded items that still have to be traded.
 - **FR-022**: When a trade opens with someone who has items on that list, the addon MUST put those items in the window, up to the six it holds. It MUST only do so while the trade window is open, MUST only use the awarded items, and the loot master MUST be able to turn it off. A **Trade** button on the list MUST open the trade with a winner who is close enough.
 - **FR-018**: The loot master MUST be able to choose a person who automatically receives unreserved items of the qualities the loot master picks. It MUST be off until they turn it on, MUST skip reserved and legendary items, and MUST turn off when the group ends.
+- **FR-026**: The Master Looter MUST be able to turn on keeping all loot, which moves everything on a body they open to their own bags without recording a winner, reserved and legendary items included. It MUST be off until they turn it on (Shep, 2026-12-30: the guild hands out loot at the end of the raid).
 - **FR-019**: The raid leader MUST be able to make anyone in the group the Master Looter.
 - **FR-020**: The addon MUST share awards with others in the raid who have it, as the [loot sharing contract](./contracts/loot-sharing.md) says, and anyone who holds a raid's awards MUST be able to copy them.
 - **FR-021**: The addon MUST remind people who hold loot that nobody has copied yet.

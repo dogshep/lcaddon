@@ -281,14 +281,16 @@ local function timeLeft(bag, slot)
   end
 end
 
--- The items in the player's bags that can still be traded to people who were at the kill.
-function Game.tradeableItems()
+-- The items in the player's bags that can still be traded to people who were at the kill. dropped: item
+-- numbers that were on a body, because items that don't bind when looted have no time limit to know them by.
+function Game.tradeableItems(dropped)
   local items = {}
   for bag = 0, LAST_BAG do
     for slot = 1, C_Container.GetContainerNumSlots(bag) do
       local info = C_Container.GetContainerItemInfo(bag, slot)
       local item = info and itemOf(info.hyperlink)
       local left = item and timeLeft(bag, slot)
+      if item and not left and dropped[item.id] and not info.isBound then left = "no time limit" end
       if left then
         item.bag, item.bagSlot, item.left = bag, slot, left
         items[#items + 1] = item

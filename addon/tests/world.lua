@@ -178,7 +178,7 @@ function World.new(player, online)
   env.C_Container = {
     GetContainerNumSlots = function(bag) return bag == 0 and #world.bags or 0 end,
     GetContainerItemInfo = function(_, slot)
-      return world.bags[slot] and { hyperlink = world.bags[slot] } or nil
+      return world.bags[slot] and { hyperlink = world.bags[slot], isBound = world.bound == true } or nil
     end,
     UseContainerItem = function(_, slot)
       assert(world.trading, "used an item outside a trade")

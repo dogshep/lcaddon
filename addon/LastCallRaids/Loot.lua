@@ -100,7 +100,19 @@ function Loot.toTrade(name)
 end
 
 function Loot.bagItems()
-  if bagsChanged then bags, bagsChanged = LC.Game.tradeableItems(), false end
+  if bagsChanged then
+    for id, at in pairs(saved().dropped) do
+      if time() - at > HELD_HOURS * 3600 then saved().dropped[id] = nil end
+    end
+    bags, bagsChanged = LC.Game.tradeableItems(saved().dropped), false
+    -- What dropped first runs out first.
+    for i, item in ipairs(bags) do item.place = i end
+    table.sort(bags, function(a, b)
+      local x, y = saved().dropped[a.id] or math.huge, saved().dropped[b.id] or math.huge
+      if x ~= y then return x < y end
+      return a.place < b.place
+    end)
+  end
   return bags
 end
 
@@ -131,6 +143,10 @@ end
 
 function Loot.opened()
   bodyOpen, cleared = true, {}
+  if not Loot.isLooter() then return end
+  for _, item in ipairs(LC.Game.lootItems()) do
+    saved().dropped[item.id] = saved().dropped[item.id] or time()
+  end
 end
 
 function Loot.closed()

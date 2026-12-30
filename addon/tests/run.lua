@@ -942,6 +942,50 @@ test("practises without posting or recording, and stays closed when told to", fu
   assert(not w.rows():find("On this body"), "only the Master Looter hands out")
 end)
 
+test("lists looted items that never bind, but not the looter's own things", function()
+  local w = lootWorld()
+  w.open(ROBE)
+  w.close()
+  w.bags = { ROBE, HELM }
+  w.fire("BAG_UPDATE")
+  w.button("Loot"):Click()
+  has(w.rows(), "In your bags (1)")
+  has(w.rows(), ROBE)
+  w.LC.Loot.award(w.LC.Loot.freeBagItems()[1], "Sela Ashwind")
+  has(w.rows(), "to Sela, no time limit")
+  w.bound = true
+  w.LC.Loot.bagsChanged()
+  same(#w.LC.Loot.bagItems(), 0)
+end)
+
+test("keeps all loot for the end when that is on, and records nothing yet", function()
+  local w = lootWorld()
+  w.tip = TRADEABLE
+  w.LC.AutoLoot.sendTo("Sela Ashwind")
+  w.button("Loot"):Click()
+  w.row("Keep all loot for the end"):Click()
+  same(w.LC.AutoLoot.person(), nil)
+  w.button("Raid"):Click()
+  w.open(BLADE, HELM)
+  w.pass(3)
+  w.close()
+  same(table.concat(w.given, ", "), "Dana Reed Example Blade, Dana Reed Plain Helm")
+  same(#w.LC.Loot.awards(), 0)
+  assert(not w.rows():find("On this body"), "the page opened by itself")
+  w.button("Loot"):Click()
+  has(w.rows(), "In your bags (2)")
+  -- The game does not hand it over, such as with full bags.
+  w.stuck, w.printed = true, ""
+  w.open(ROBE)
+  w.pass(5)
+  has(w.printed, "Your bags may be full")
+  -- Someone else is the Master Looter now.
+  w.stuck, w.looter = false, "Sela Ashwind"
+  w.open(ROBE)
+  w.pass(5)
+  same(#w.given, 2)
+end)
+
 -- Copies of the addon in one raid. Dana leads, Moro is the Master Looter, Sela and Tarn are assistants.
 local OFFICERS = { "Dana Reed", "Moro Dawnhoof", "Sela Ashwind" }
 local function copies()
