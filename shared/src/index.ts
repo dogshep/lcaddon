@@ -34,4 +34,5 @@ export * from './split/share-week.ts';
 export * from './split/split.ts';
 export * from './types.ts';
 export * from './view.ts';
+export * from './vods.ts';
 export * from './week.ts';

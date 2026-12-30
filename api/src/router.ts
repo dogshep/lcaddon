@@ -17,6 +17,7 @@ import * as people from './nights/people.ts';
 import { pasteSheet, refresh, refreshUpcoming } from './nights/refresh.ts';
 import * as rosters from './nights/rosters.ts';
 import * as nights from './nights/view.ts';
+import { addVod, removeVod } from './nights/vods.ts';
 import type { Job, Services } from './services.ts';
 import * as settings from './settings.ts';
 import { saveDiscord } from './setup/discord.ts';
@@ -145,6 +146,14 @@ const ROUTES: Route[] = [
   }),
   officer('PUT', 'nights/{id}/loot', async (s, r, [id = '']) => {
     await loot.saveLoot(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('POST', 'nights/{id}/vods', async (s, r, [id = '']) => {
+    await addVod(s, id, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('DELETE', 'nights/{id}/vods/{id}', async (s, _r, [id = '', video = '']) => {
+    await removeVod(s, id, video);
     return nights.view(s, id, true);
   }),
   officer('POST', 'loot', (s, r) => loot.recordLootOnly(s, r.body)),

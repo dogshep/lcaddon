@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft. Merging it approves building
+**Status**: Approved by Shep on 2026-12-30. Built
 
 **Input**: Shep wants to add YouTube links to raids so people can link their VODs to the raids. Only officers would see them. This came through another project, so it is retold here and not quoted. Asked who may add links, raiders or only officers, Shep said: "Only officers".
 

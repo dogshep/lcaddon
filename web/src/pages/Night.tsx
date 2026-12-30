@@ -50,6 +50,7 @@ import { StatusLine } from '../parts/StatusLine.tsx';
 import { SwitchLoot } from '../parts/SwitchLoot.tsx';
 import { Tabs } from '../parts/Tabs.tsx';
 import { type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
+import { Vods } from '../parts/Vods.tsx';
 import { YourRaid } from '../parts/YourRaid.tsx';
 import { raidsOf, search, whereIs } from '../search.ts';
 import { findYou, readYou, saveYou } from '../you.ts';
@@ -266,6 +267,15 @@ export function NightPage({ id }: { id: string }) {
     const jobs = view.jobs[raid.id];
     return jobs && savedPlaces[raid.id]?.some((s) => s?.id === id) ? jobsOf(jobs, id) : [];
   };
+  /** Once a night is finished, who raided counts and not who was planned. */
+  const wasIn = (person: string) =>
+    night.raids
+      .filter((r) =>
+        night.raided
+          ? night.raided[r.id]?.includes(person)
+          : savedPlaces[r.id]?.some((slot) => slot?.id === person),
+      )
+      .map((r) => r.name);
   const wantedBy = (itemId: number, raid: Raid | null) => {
     const row = rows.find((r) => r.itemId === itemId);
     return (raid ? row?.raids[raid.id]?.length : row?.total) ?? 0;
@@ -365,7 +375,8 @@ export function NightPage({ id }: { id: string }) {
     await run('send', async () => {
       await api(method, path, body);
       worked = true;
-      if (method !== 'DELETE') await load(false);
+      // Nothing is left to read once the night itself is deleted.
+      if (method !== 'DELETE' || path !== `nights/${id}`) await load(false);
     });
     return worked;
   };
@@ -410,6 +421,7 @@ export function NightPage({ id }: { id: string }) {
     raids: editor,
     'to-ms-os': editor && !night.msOs,
     'to-reserves': editor && view.sheets.length === 0,
+    vods: officer,
     delete: officer,
   };
   const toMatch = everyone.sheets.reduce((n, s) => n + s.result.unmatched.length, 0);
@@ -1021,6 +1033,15 @@ export function NightPage({ id }: { id: string }) {
                 key={openSide}
                 view={view}
                 toMsOs={openSide === 'to-ms-os'}
+                send={send}
+                onClose={closeSide}
+              />
+            )}
+            {openSide === 'vods' && (
+              <Vods
+                view={view}
+                people={new Map([...(view.filledIn ?? []), ...everyone.list].map((p) => [p.id, p]))}
+                raidsOf={wasIn}
                 send={send}
                 onClose={closeSide}
               />

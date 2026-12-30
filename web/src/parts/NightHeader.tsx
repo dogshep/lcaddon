@@ -9,7 +9,7 @@ import { TOOLS, type ToolName } from './Tools.tsx';
 export const signupLink = (eventId: string) => `https://raid-helper.xyz/event/${eventId}`;
 
 export type FormName =
-  ToolName | 'post' | 'copy' | 'finish' | 'compare' | 'to-ms-os' | 'to-reserves';
+  ToolName | 'post' | 'copy' | 'finish' | 'compare' | 'to-ms-os' | 'to-reserves' | 'vods';
 
 /** The logo, which leads to the home page. */
 export const HomeLink = () => (
@@ -43,6 +43,7 @@ export function NightHeader(props: {
   const { night } = view;
   const officer = view.officer !== null;
   const discordPost = view.officer?.discordPost;
+  const vods = view.officer?.vods.length ?? 0;
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const signedUp = view.signups.length > 0;
@@ -177,6 +178,10 @@ export function NightHeader(props: {
       title: 'History',
       items: items(
         !shown.has('compare') && steps.compare,
+        {
+          label: vods > 0 ? `VODs (${vods})` : 'VODs',
+          onSelect: () => props.onForm('vods'),
+        },
         { label: 'Activity', href: `/activity?night=${night.id}` },
         { label: 'All raid nights', href: '/raids' },
       ),

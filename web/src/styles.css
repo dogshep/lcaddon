@@ -563,7 +563,8 @@ fieldset.panel legend {
   border-radius: 8px;
 }
 
-.backups li {
+.backups li,
+.vods li {
   display: flex;
   align-items: center;
   justify-content: space-between;

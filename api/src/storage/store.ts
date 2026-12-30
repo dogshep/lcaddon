@@ -22,6 +22,7 @@ export type Kind =
   | 'anchors'
   | 'unlisted'
   | 'loot'
+  | 'vods'
   | 'items'
   | 'logs'
   | 'found'

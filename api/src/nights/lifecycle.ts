@@ -257,6 +257,7 @@ export async function remove(s: Job, id: string) {
   await s.store.remove('assignments', id);
   await s.store.remove('roster-post', id);
   await s.store.remove('new-sheet', id);
+  await s.store.remove('vods', id);
   const hadLoot = (await s.store.get('loot', id)) !== null;
   await s.store.remove('loot', id);
   await removeLogs(s, id);
