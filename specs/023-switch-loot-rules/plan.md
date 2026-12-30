@@ -12,9 +12,9 @@ A night remembers that it uses MS > OS, and sets its sheet links aside. Everythi
 
 **Storage**: `Night` gets `msOs?: true` and `signupBehind?: true`. `Raid` gets `sheetAside?: string`. Saved nights stay as they are.
 
-**Checked on 2026-12-30**: [Raid-Helper's API](https://raid-helper.xyz/documentation/api) has "Edit an event", `PATCH /api/v4/events/{id}`, and takes the changes as JSON.
+**Checked on 2026-12-30**: [Raid-Helper's API](https://raid-helper.xyz/documentation/api) has "Edit an event", `PATCH /api/v4/events/{id}`, with the server's key. It takes a `description`, and a `softres` object "that you want to be created".
 
-**Not proven**: whether that edit can also make a softres.it sheet, as creating an event can, and which exact names it takes. T001 finds out. If it can't, story 2 offers another night's sheet or a pasted link, and the form links to softres.it to make one.
+**Not proven**: neither edit has been tried on a real signup, because the key is only on the live site. If a new sheet is refused, story 2 still offers another night's sheet or a pasted link.
 
 ## Constitution Check
 
@@ -43,7 +43,7 @@ A night remembers that it uses MS > OS, and sets its sheet links aside. Everythi
 
 | Risk | Plan |
 | --- | --- |
-| Raid-Helper's edit drops something from the signup | T001 tries it on a test night first and compares everything before and after. |
+| Raid-Helper's edit drops something from the signup | The server sends only the text and the sheet. T011 tries it on a test night before a real one. |
 | Raiders miss the change | The form reminds the officer to tell people in the thread. |
 | The loot master's addon still has the old reserves | The form says to copy the night to the addon again, and to clear Gargul's reserves. |
 
