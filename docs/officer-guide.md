@@ -133,6 +133,11 @@ list, first use **More > Add a person or an alt by hand**. This keeps each Tuesd
 raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
 on Thursday continues Raid 1 from Tuesday.
 
+Nights on other days are separate, so you can plan and post several 10-player raids in one week, such as
+Sunday and Monday, and none waits for another. Only nights that use the same softres.it sheet continue
+each other. A character still gets one run of a raid a week: once Sunday is finished, **Split into raids**
+leaves the characters who raided there out of Monday. Players can bring an alt.
+
 To fix a mistake later, select **More > Correct who raided** on the finished night. Its rosters,
 reserves and loot stay as they were.
 

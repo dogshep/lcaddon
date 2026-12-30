@@ -1,6 +1,7 @@
 import {
   type Backups,
   type CharacterNames,
+  continuesRaid,
   type Flag,
   type Matches,
   type Night,
@@ -8,6 +9,7 @@ import {
   type NightView,
   type SaveEntry,
   type Signup,
+  shortDate,
   weekOf,
   withMatchedNames,
 } from '@raid/shared';
@@ -178,10 +180,25 @@ const summary = ({ id, title, startTime, status, raids, lootOnly }: Night): Nigh
   ...(lootOnly ? { lootOnly } : {}),
 });
 
-/** Saves from the other nights of this raid week. */
+/**
+ * Saves from the other nights of this raid week. Two separate 10-player nights often both have a
+ * Group 1, so a save from a separate run also says its date. Then it never counts as this raid.
+ */
 async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
   const week = await s.store.get<SaveEntry[]>('saves', weekOf(night.startTime));
-  return (week?.value ?? []).filter((x) => x.nightId !== night.id);
+  const saves = (week?.value ?? []).filter((x) => x.nightId !== night.id);
+  const ids = [...new Set(saves.map((x) => x.nightId))];
+  const others = new Map(
+    (await Promise.all(ids.map((id) => s.store.get<Night>('night', id)))).flatMap((x) =>
+      x ? [[x.value.id, x.value]] : [],
+    ),
+  );
+  return saves.map((x) => {
+    const other = others.get(x.nightId);
+    return !other || continuesRaid(other, night, x.typeId)
+      ? x
+      : { ...x, raid: `${x.raid}, ${shortDate(other.startTime)}` };
+  });
 }
 
 /** What people without an officer link get. Who raided and who didn't is for officers. */
@@ -191,16 +208,15 @@ export async function publicView(s: Services, id: string): Promise<NightView> {
   return { ...data, night: shown };
 }
 
+/** Earlier nights that this one continues. Separate runs don't wait for each other. */
 function unfinishedBefore(night: Night, nights: Night[]): NightSummary[] {
-  const types = new Set(night.raids.map((r) => r.typeId));
   return nights
     .filter(
       (other) =>
         other.id !== night.id &&
         other.status !== 'finished' &&
         other.startTime < night.startTime &&
-        weekOf(other.startTime) === weekOf(night.startTime) &&
-        other.raids.some((r) => types.has(r.typeId)),
+        night.raids.some((r) => continuesRaid(other, night, r.typeId)),
     )
     .map(summary);
 }

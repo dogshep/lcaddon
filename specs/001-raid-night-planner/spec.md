@@ -175,7 +175,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 **Sheets and groups across the week**
 
 - **FR-024**: Officers MUST be able to give each raid its own softres.it sheet or share one across raids and nights. The Tuesday and Thursday 20-player raids share one sheet for the week, so reserves carry over.
-- **FR-025**: On Thursday, each raid MUST continue Tuesday's raid with the same group. New people MAY fill its open spots.
+- **FR-025**: On Thursday, each raid MUST continue Tuesday's raid with the same group. New people MAY fill its open spots. Nights on other days are separate runs with their own people, even when their raids have the same names, unless officers give them the same softres.it sheet. A separate night never waits for another to be finished.
 
 ### Key Entities
 
