@@ -13,6 +13,15 @@ export interface Flag {
   kind: 'new' | 'cancelled' | 'changed';
 }
 
+/** Another separate night this week for the same raid, as it matters to one person. */
+export interface OtherNight {
+  id: string;
+  startTime: string;
+  typeId: string;
+  /** This character is in its saved rosters. Otherwise the person signed up for it. */
+  placed: boolean;
+}
+
 /** Everything the raid night page needs. */
 export interface NightView {
   night: Night;
@@ -57,6 +66,8 @@ export interface NightView {
     signedUpAs: Record<string, SignedUpAs>;
     /** Earlier nights this week that this one continues and that are not finished. */
     unfinished: NightSummary[];
+    /** Where else people on this night can raid this week, by person. */
+    otherNights: Record<string, OtherNight[]>;
     /** Whether an earlier night has rosters to compare with. */
     hasEarlier: boolean;
     /** The guild's Google Sheet, or null while it is not set up. */

@@ -6,6 +6,10 @@ export { raidTime } from '@raid/shared';
 export const byName = <T extends { name: string }>(people: T[]): T[] =>
   [...people].sort((a, b) => a.name.localeCompare(b.name));
 
+/** A day such as "Mon", for nights of the same week. */
+export const shortDay = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short' });
+
 export const raidDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', {
     timeZone: ZONE,

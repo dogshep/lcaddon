@@ -1,5 +1,6 @@
 import {
   type CharacterNames,
+  type OtherNight,
   type Person,
   personArmory,
   pugNeeds,
@@ -11,7 +12,7 @@ import {
   type Slots,
 } from '@raid/shared';
 import type { DragEvent, ReactNode } from 'react';
-import { raidTime } from '../format.ts';
+import { raidTime, shortDay } from '../format.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 
 export interface Picked {
@@ -62,6 +63,8 @@ export function PersonLine(props: {
   person: Person;
   gone?: boolean;
   saved?: string | null;
+  /** Where else they can raid this week. Only officers get this. */
+  others?: OtherNight[];
   note?: string;
   /** Set when an officer changed what they play tonight. */
   was?: SignedUpAs;
@@ -70,7 +73,7 @@ export function PersonLine(props: {
   /** In the rosters, the color of the name already shows the class. */
   short?: boolean;
 }) {
-  const { person, gone, saved, note, was, armory, short } = props;
+  const { person, gone, saved, others = [], note, was, armory, short } = props;
   const other =
     person.character && person.character.toLowerCase() !== person.name.toLowerCase()
       ? person.character
@@ -101,6 +104,11 @@ export function PersonLine(props: {
       )}
       {person.alt && <span className="tag">Alt</span>}
       {saved && <span className="tag bad">Saved to {saved}</span>}
+      {others.map(({ id, startTime, placed }) => (
+        <span key={id} className="tag">
+          {placed ? `In ${shortDay(startTime)}’s raid` : `Also ${shortDay(startTime)}`}
+        </span>
+      ))}
       {status && <span className={status === 'Not coming' ? 'tag bad' : 'tag'}>{status}</span>}
       {note && <span className="note">{note}</span>}
     </>

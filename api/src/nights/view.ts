@@ -39,6 +39,7 @@ import {
   type SignupsRecord,
   signedUpAs,
 } from './records.ts';
+import { otherNightsOf } from './week.ts';
 
 function flagsSince(before: Signup[] | null, now: Signup[]): Flag[] {
   if (!before) return [];
@@ -165,6 +166,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
       anchors: Object.keys(anchors?.value ?? {}).filter((person) => known.has(person)),
       signedUpAs: signedUpAs(record),
       unfinished: unfinishedBefore(night.value, nights),
+      otherNights: await otherNightsOf(s, data, nights),
       hasEarlier: (await earlierNights(s, night.value, nights, 1)).length > 0,
       google: settings.spreadsheetId
         ? {
@@ -213,7 +215,7 @@ export const summary = ({
  * Saves from the other nights of this raid week. Two separate 10-player nights often both have a
  * Group 1, so a save from a separate run also says its date. Then it never counts as this raid.
  */
-async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
+export async function savesFor(s: Services, night: Night): Promise<SaveEntry[]> {
   const week = await s.store.get<SaveEntry[]>('saves', weekOf(night.startTime));
   const saves = (week?.value ?? []).filter((x) => x.nightId !== night.id);
   const ids = [...new Set(saves.map((x) => x.nightId))];

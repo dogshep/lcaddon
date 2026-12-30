@@ -152,8 +152,23 @@ on Thursday continues Raid 1 from Tuesday.
 
 Nights on other days are separate, so you can plan and post several 10-player raids in one week, such as
 Sunday and Monday, and none waits for another. Only nights that use the same softres.it sheet continue
-each other. A character still gets one run of a raid a week: once Sunday is finished, **Split into raids**
-leaves the characters who raided there out of Monday. Players can bring an alt.
+each other.
+
+### Several 10-player nights in one week
+
+Post all of the week's signups before you split the first one. **Split into raids** then looks at all of
+them, to get as many people into a raid as it can:
+
+- Each raid gets its tanks and healers first.
+- People who signed up for only one night get their spot before people who can also come on another.
+- People who can come on either night fill whichever one needs them, so both have about the same
+  number of open spots. If one raid is enough for everyone, only one is filled.
+- A character gets one run of a raid a week, so anyone in another night's saved rosters is left out.
+  Alts and other characters get spots nobody else needs.
+
+Under **Not in a raid**, "Also Mon" means the person signed up for Monday too, and "In Mon's raid" means
+Monday's saved rosters have them. Splitting never changes another night. Pin someone to keep them on this
+one. If a night is cancelled, delete it and select **Split again** on the others.
 
 To fix a mistake later, select **More > Correct who raided** on the finished night. Its rosters,
 reserves and loot stay as they were.

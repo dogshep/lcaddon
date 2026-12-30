@@ -33,7 +33,7 @@ export const canRaid = (p: Signup) =>
 const statusRank = { going: 0, late: 1, tentative: 2, bench: 3, absent: 4 } as const;
 
 /** Who gets a spot first when they compete for one. */
-const byTurn = (a: Person, b: Person) =>
+export const byTurn = (a: Signup, b: Signup) =>
   Number(a.alt ?? false) - Number(b.alt ?? false) ||
   statusRank[a.status] - statusRank[b.status] ||
   a.order - b.order ||

@@ -864,6 +864,7 @@ export function NightPage({ id }: { id: string }) {
                           person={p}
                           short
                           saved={savedAnywhere(p)}
+                          others={view.officer?.otherNights[p.id]}
                           note={notes[p.id]}
                           was={signedUpAs[p.id]}
                           armory={selectable ? undefined : armory}

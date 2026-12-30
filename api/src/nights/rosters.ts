@@ -1,5 +1,6 @@
 import {
   matchPeople,
+  placedIds,
   playerOf,
   type Raid,
   type Rosters,
@@ -23,6 +24,7 @@ import {
   shownNames,
 } from './records.ts';
 import { view } from './view.ts';
+import { keptForOtherNights } from './week.ts';
 
 const RosterInput = z.object({
   slots: z.record(
@@ -46,13 +48,22 @@ export async function split(s: Services, id: string, body: unknown): Promise<Ros
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
     return matchPeople(data.signups, reserves, data.matches).people;
   };
-  return splitNight(
+  const current = sent?.rosters ?? data.rosters;
+  const { saves, days } = await keptForOtherNights(s, data, current);
+  const rosters = splitNight(
     data.night.raids,
     peopleFor,
-    sent?.rosters ?? data.rosters,
+    current,
     { ...settings, anchors: Object.keys(anchors?.value ?? {}) },
-    data.saves,
+    [...data.saves, ...saves],
   );
+  if (saves.length > 0 && placedIds(rosters).size === 0) {
+    throw new UserError(
+      400,
+      `Everyone who can come tonight fits on another night this week: ${days.join(', ')}. Drag people in to run this night too`,
+    );
+  }
+  return rosters;
 }
 
 export async function saveRosters(s: Job, id: string, body: unknown) {
