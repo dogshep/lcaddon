@@ -32,7 +32,7 @@ The server asks Wowhead what an item is, once, and remembers it. The page shows 
 2. **When**: when loot is shown, on **Loot** and on a raid's page. That also covers loot that is already saved.
 3. **Showing**: the view carries the icon and quality beside the awards. `ItemName` shows them. The site's security header allows images from `wow.zamimg.com`, and nothing else from there.
 4. **Reading**: `shared/src/loot/gargul.ts` reads the Detailed format. The item's name in its link is used if Wowhead has none.
-5. **Rolls**: `roll` is Gargul's `winningRollType`. The existing off-spec mark is kept for older loot.
+5. **Rolls**: `roll` is Gargul's `winningRollType`. Only the loot master's own export has it. Others list every roll, so there it is the type of the winner's own roll that agrees with the off-spec mark. If that isn't clear, it stays empty. The existing off-spec mark is kept for older loot.
 6. **Loot that is already saved**: the check finds it as today and offers to add the roll types that are missing.
 
 ## Risks

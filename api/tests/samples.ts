@@ -61,6 +61,8 @@ export interface World {
   event: string;
   sheet: string;
   down: boolean;
+  /** What the pretend Wowhead says about an item, by number. */
+  items: Record<string, string>;
   reads: string[];
   clock: Date;
   /** What the pretend Google Sheet holds, by tab owner. */
@@ -72,6 +74,7 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
     event: eventJson(signups),
     sheet,
     down: false,
+    items: {},
     reads: [],
     clock: new Date('2027-01-05T12:00:00Z'),
     tabs: new Map(),
@@ -86,6 +89,11 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
     get: async (url) => {
       w.reads.push(url);
       if (w.down) throw new UserError(502, 'the site did not answer');
+      if (url.includes('wowhead')) {
+        const item = w.items[url.split('/').at(-1) ?? ''];
+        if (!item) throw new UserError(404, 'Wowhead has nothing at that link');
+        return item;
+      }
       return url.includes('raid-helper') ? w.event : w.sheet;
     },
     google: {

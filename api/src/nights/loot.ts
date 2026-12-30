@@ -16,6 +16,7 @@ import {
   type PastAward,
   RAID_TYPES,
   raidsOf,
+  rollOf,
   shortDate,
   tidyName,
   UNSAFE_IN_NAMES,
@@ -28,6 +29,7 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update, VersionConflict } from '../storage/store.ts';
 import { type TabRecord, writeOnce, writeTab } from './google-tab.ts';
+import { itemsFor } from './items.ts';
 import { buildRaids, newNightId } from './raids.ts';
 import { getNight, type LootRecord, type SignupsRecord } from './records.ts';
 import { view } from './view.ts';
@@ -47,6 +49,7 @@ const AwardShape = z.object({
   raidId: z.string().max(40).nullable(),
   at: z.union([z.iso.date(), z.iso.datetime()]),
   offspec: z.boolean().nullable(),
+  roll: z.string().trim().max(20).nullish(),
   source: z.enum(['gargul', 'addon', 'hand']),
   sourceId: z.string().max(60).nullable(),
 });
@@ -76,7 +79,8 @@ const sameAward = (a: NewAward, b: NewAward) =>
   a.personId === b.personId &&
   a.raidId === b.raidId &&
   a.at === b.at &&
-  a.offspec === b.offspec;
+  a.offspec === b.offspec &&
+  (a.roll || null) === (b.roll || null);
 
 const itemOf = (a: NewAward) => a.item || `item ${a.itemId}`;
 
@@ -102,6 +106,9 @@ function lootChanges(night: Night, before: Award[] | null, after: Award[]): stri
         ? `the winner from ${winner(was)} to ${winner(a)}`
         : '',
       was.raidId !== a.raidId ? `the raid from ${raidName(was)} to ${raidName(a)}` : '',
+      rollOf(was) !== rollOf(a)
+        ? `the roll from ${rollOf(was) ?? 'not known'} to ${rollOf(a) ?? 'not known'}`
+        : '',
     ].filter(Boolean);
     return [`changed ${parts.join(' and ') || 'details'} of ${itemOf(a)}`];
   });
@@ -256,6 +263,10 @@ export async function lootView(s: Services, officer: boolean): Promise<LootView>
       }));
     })
     .sort((a, b) => b.night.startTime.localeCompare(a.night.startTime));
+  const items = await itemsFor(
+    s,
+    awards.map((a) => a.itemId),
+  );
   const winners = new Set(awards.flatMap((a) => (a.personId ? [a.personId] : [])));
   const people: LootView['people'] = {};
   for (const id of winners) {
@@ -265,7 +276,11 @@ export async function lootView(s: Services, officer: boolean): Promise<LootView>
     const main = names[person.player];
     if (main) people[person.player] = main;
   }
-  return { awards, people };
+  return {
+    awards: awards.map((a) => ({ ...a, item: a.item || (items[a.itemId]?.name ?? '') })),
+    people,
+    items,
+  };
 }
 
 /** Its record sits beside the nights' tabs, whose ids are longer. */

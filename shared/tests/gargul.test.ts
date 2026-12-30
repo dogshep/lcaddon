@@ -57,6 +57,62 @@ describe('the award history', () => {
   });
 });
 
+describe('the Detailed format', () => {
+  const detailed = (...awards: object[]) => readLoot(JSON.stringify(awards));
+  const roll = (player: string, classification: string) => ({ player, classification, amount: 50 });
+  const award = {
+    itemID: 5,
+    itemLink: '|cffa335ee|Hitem:5::::|h[Practice Sword]|h|r',
+    awardedTo: 'Moro Ashfall-Test Realm',
+    timestamp: 1799200000,
+    OS: false,
+    Rolls: [roll('Moro Ashfall', 'MS'), roll('Sela Ash', 'OS')],
+  };
+
+  it('reads the item, winner, time and winning roll, sorted by time', async () => {
+    const early = { ...award, itemID: 18423, itemLink: 5, timestamp: 1799100000, OS: true };
+    const read = await detailed({ ...award, winningRollType: 'Upgrade' }, early);
+    expect(read.awards).toEqual([
+      expect.objectContaining({ itemId: 18422, item: '', offspec: true }),
+      {
+        itemId: 5,
+        item: 'Practice Sword',
+        character: 'Moro Ashfall',
+        at: '2027-01-06T01:46:40.000Z',
+        offspec: false,
+        roll: 'Upgrade',
+      },
+    ]);
+    // Who else rolled is never kept.
+    expect(JSON.stringify(read)).not.toContain('Sela');
+  });
+
+  it("finds the winner's roll when the export is not the loot master's", async () => {
+    const both = [roll('moro ashfall-Test Realm', 'MS'), roll('Moro Ashfall', 'OS')];
+    const rolls = async (more: object) => (await detailed({ ...award, ...more })).awards[0]?.roll;
+    expect(await rolls({})).toBe('MS');
+    expect(await rolls({ Rolls: both })).toBe('MS');
+    expect(await rolls({ Rolls: both, OS: true })).toBe('OS');
+    expect(await rolls({ winningRollType: '-' })).toBe('MS');
+    // Handed out without a roll, or marked as something else than the roll says.
+    for (const more of [{ Rolls: [] }, { Rolls: undefined }, { awardedTo: 'Tarn' }, { OS: true }]) {
+      expect(await rolls(more)).toBeNull();
+    }
+  });
+
+  it('knows disenchanted items, and lists what it cannot read', async () => {
+    const read = await detailed(
+      { ...award, awardedTo: '||de||' },
+      { ...award, itemID: 7, timestamp: null },
+      { ...award, itemID: undefined },
+    );
+    expect(read.awards).toMatchObject([{ character: '' }]);
+    expect(read.unread).toEqual(['Item 7', 'Item without a number']);
+    expect((await readLoot('[]')).awards).toEqual([]);
+    await expect(readLoot('[{"itemID":5')).rejects.toThrow('Part of that export is missing');
+  });
+});
+
 describe('the softres.it result', () => {
   const award = { itemID: 5, awardedTo: 'Moro Ashfall', timestamp: 1799200000, rolls: [] };
 

@@ -732,6 +732,57 @@ fieldset.panel legend {
   grid-template-columns: minmax(0, 18rem) minmax(0, 1fr) auto;
 }
 
+.item:has(img) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.item img {
+  flex: none;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  background: var(--raised);
+}
+
+/* The game's colors for how good an item is. Epic and rare are lighter, to be readable on black. */
+.item.q0 {
+  color: #9d9d9d;
+}
+
+.item.q1 {
+  color: var(--text);
+}
+
+.item.q2 {
+  color: #1eff00;
+}
+
+.item.q3 {
+  color: #4d9bff;
+}
+
+.item.q4 {
+  color: #c07bf5;
+}
+
+.item.q5 {
+  color: #ff8000;
+}
+
+.roll {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.roll.ms {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .loot .changing > form {
   grid-column: 1 / -1;
 }

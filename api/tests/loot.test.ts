@@ -158,6 +158,42 @@ describe('saving loot', () => {
   });
 });
 
+describe('names and icons', () => {
+  const thing = JSON.stringify({ name: 'Looked-up Thing', quality: 4, icon: 'inv_misc_01' });
+  const info = { name: 'Looked-up Thing', quality: 4, icon: 'inv_misc_01' };
+  const asked = () => w.reads.filter((url) => url.includes('wowhead'));
+
+  it('are looked up once, for old loot too, with nothing but the number', async () => {
+    w.items = { 900001: thing };
+    const { items } = await saved(view, [award({ itemId: 900001 }), award({ itemId: 900001 })]);
+    expect(items).toEqual({ 900001: info });
+    const loot = await ok<LootView>('GET', 'loot');
+    expect(loot.items).toEqual({ 900001: info });
+    expect(loot.awards[0]?.item).toBe('Looked-up Thing');
+    expect(asked()).toEqual(['https://nether.wowhead.com/forever/tooltip/item/900001']);
+  });
+
+  it('never stop loot, and are tried again after an hour', async () => {
+    w.items = { 900002: '{"name":"Bad","quality":4,"icon":"../evil"}' };
+    const now = await saved(view, [award({ itemId: 900001 }), award({ itemId: 900002 })]);
+    expect(now.items).toEqual({});
+    expect(now.loot?.awards).toHaveLength(2);
+    w.items = { 900001: thing };
+    await see(view.night.id);
+    expect(asked()).toHaveLength(2);
+    w.clock = new Date(w.clock.getTime() + 3_600_000);
+    expect((await see(view.night.id)).items).toEqual({ 900001: info });
+  });
+
+  it('keep the roll, and log a change to it', async () => {
+    const one = await saved(view, [award({ roll: 'MS' })]);
+    const [first] = one.loot?.awards ?? [];
+    expect(first?.roll).toBe('MS');
+    await saved(one, [{ ...first, roll: 'OS', offspec: true }]);
+    expect((await newest())[0]).toBe('changed the roll from MS to OS of Test Blade');
+  });
+});
+
 describe('afterwards', () => {
   it('stays when the night is finished, reopened or changed, and goes when it is deleted', async () => {
     const path = `nights/${view.night.id}`;
@@ -307,10 +343,10 @@ describe('the Loot tab', () => {
 
   it('follows every change, and a Google problem does not stop saving', async () => {
     await connect();
-    const one = await saved(view, [award({ personId: aldo, raidId: raids[0] })]);
+    const one = await saved(view, [award({ personId: aldo, raidId: raids[0], roll: 'MS' })]);
     const rows = () => w.tabs.get('loot')?.rows.slice(1);
     const row = ['2027-01-05', 'Test Hyjal', 'Raid 1', 'Test Blade', 101, 'Aldo Tankard', 'Aldo'];
-    expect(rows()).toEqual([[...row, 'Yes', 'No']]);
+    expect(rows()).toEqual([[...row, 'Yes', 'No', 'MS']]);
 
     w.down = true;
     const two = await saved(one, []);

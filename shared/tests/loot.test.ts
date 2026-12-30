@@ -8,6 +8,7 @@ import {
   type Raid,
   type ReadAward,
   type Reserve,
+  rollOf,
   wasReserved,
 } from '../src/index.ts';
 import { raid, reserve } from './people.ts';
@@ -276,6 +277,30 @@ describe('pasting more than once', () => {
     const loot = saved([{ itemId: 1, character: 'moro', personId: 'moro' }]);
     const awards = [won('moro', 1, '2027-01-06'), won('moro', 1)];
     expect(check({ ...view, loot }, awards).awards).toMatchObject([{ why: 'day-after' }]);
+  });
+});
+
+describe('rolls for loot that is already saved', () => {
+  const view = night(twoHyjals(), { r1: ['moro'] });
+  const old = { id: 'a', itemId: 1, character: 'moro', personId: 'moro', offspec: false };
+  const again = (was: object, now: Partial<ReadAward>) => {
+    const loot = { version: '1', awards: [{ ...old, ...was } as Award] };
+    return check({ ...view, loot }, [{ ...won('moro', 1), ...now }]);
+  };
+
+  it('are added once, and never against what an officer said', () => {
+    const result = again({}, { roll: 'MS' });
+    expect(result).toMatchObject({ awards: [], saved: 1 });
+    expect(result.rolls).toEqual([{ id: 'a', roll: 'MS', offspec: false }]);
+    expect(again({ roll: 'MS' }, { roll: 'MS' }).rolls).toEqual([]);
+    expect(again({ offspec: true }, { roll: 'MS' }).rolls).toEqual([]);
+    expect(again({}, {}).rolls).toEqual([]);
+  });
+
+  it('are only MS if something says so', () => {
+    expect(rollOf({ offspec: false })).toBeNull();
+    expect(rollOf({ offspec: true })).toBe('OS');
+    expect(rollOf({ offspec: false, roll: 'MS' })).toBe('MS');
   });
 });
 

@@ -8,6 +8,10 @@ export interface ReadAward {
   /** A date, or a full time if the export has one. */
   at: string;
   offspec: boolean | null;
+  /** What Gargul calls the winning roll, such as MS. Only the Detailed format says it. */
+  roll?: string | null;
+  /** The item's name, if the export has it. */
+  item?: string;
 }
 
 export interface ReadLoot {
@@ -28,8 +32,14 @@ const TOO_LONG = 'That text is too long. Paste the loot of one night at a time';
 const UNKNOWN =
   'That is not a Gargul export. In the game, type /gl export, copy all of the text and paste it here';
 
+const CUT_OFF =
+  'Part of that export is missing. In the game, type /gl export, copy all of the text and paste it here';
+
 const HEADING = /^datetime,character,itemid,offspec,id$/i;
-const DISENCHANTED = /^_?disenchanted$/i;
+const DISENCHANTED = /^(?:_?disenchanted|\|+de\|+)$/i;
+/** Gargul's other formats write the first number for the second. */
+const SAME_ITEM: Record<number, number> = { 18423: 18422 };
+const MAX_ROLL = 20;
 
 /** A character name has no hyphen, so what follows one is the realm. */
 function characterOf(name: string): string {
@@ -124,10 +134,62 @@ async function readSheetResult(text: string): Promise<ReadLoot> {
   return read;
 }
 
+const textOf = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
+
+/**
+ * What the winner rolled as. Only the loot master's own Gargul keeps the winning roll's type, but
+ * everyone's keeps the rolls. A winner who rolled in two ways is told apart by the off-spec flag.
+ */
+function rollType(award: { winningRollType?: unknown; Rolls?: unknown; OS?: unknown }, by: string) {
+  const known = textOf(award.winningRollType);
+  if (known && known !== '-') return known.slice(0, MAX_ROLL);
+  const rolls = Array.isArray(award.Rolls) ? award.Rolls : [];
+  const types = new Set(
+    rolls
+      .filter((r) => characterOf(textOf(r?.player)).toLowerCase() === by.toLowerCase())
+      .map((r) => textOf(r?.classification))
+      .filter((type) => type && (type === 'OS') === (award.OS === true)),
+  );
+  return types.size === 1 ? ([...types][0]?.slice(0, MAX_ROLL) ?? null) : null;
+}
+
+/** The Detailed format: a list with everything Gargul knows. Who else rolled is not kept. */
+function readDetailed(text: string): ReadLoot {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new LootTextError(CUT_OFF);
+  }
+  if (!Array.isArray(data)) throw new LootTextError(UNKNOWN);
+  const read: ReadLoot = { sheetId: null, awards: [], ignored: 0, unread: [] };
+  for (const x of data) {
+    const itemId = Number(x?.itemID);
+    const time = new Date(Number(x?.timestamp) * 1000);
+    const winner = textOf(x?.awardedTo);
+    if (!Number.isSafeInteger(itemId) || itemId <= 0 || !winner || !(time.getTime() > 0)) {
+      read.unread.push(`Item ${x?.itemID ?? 'without a number'}`);
+      continue;
+    }
+    read.awards.push({
+      itemId: SAME_ITEM[itemId] ?? itemId,
+      item: textOf(x.itemLink).match(/\[(.{1,100}?)\]/)?.[1] ?? '',
+      character: characterOf(winner),
+      at: time.toISOString(),
+      offspec: typeof x.OS === 'boolean' ? x.OS : null,
+      roll: rollType(x, characterOf(winner)),
+    });
+  }
+  // Gargul writes them in no order.
+  read.awards.sort((a, b) => a.at.localeCompare(b.at));
+  return read;
+}
+
 /** Reads what a loot master copied from Gargul. */
 export async function readLoot(pasted: string): Promise<ReadLoot> {
   const text = pasted.trim();
   if (text.length > MAX_TEXT) throw new LootTextError(TOO_LONG);
+  if (text.startsWith('[')) return readDetailed(text);
   const oneWord = text.replace(/\s+/g, '');
   const packed = oneWord.length >= 20 && /^[A-Za-z0-9+/]+={0,2}$/.test(oneWord);
   return packed ? readSheetResult(oneWord) : readHistory(text);

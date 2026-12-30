@@ -103,6 +103,48 @@ test('an officer records loot from Gargul, and raiders see it', async ({
   await expect(page.getByRole('main')).toContainText('Aldo');
 });
 
+test('the Detailed export shows icons, names and rolls', async ({ page, isMobile }) => {
+  await page.route('https://wow.zamimg.com/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }),
+  );
+  await finishedNight(page, isMobile ? '16' : '14');
+  const date = isMobile ? '2027-01-21' : '2027-01-19';
+  await paste(page, `${date},Aldo,911,0,1`, `${date},Bree,912,1,2`);
+  await loot(page).getByRole('button', { name: 'Save 2 items' }).click();
+  await expect(loot(page).getByRole('link', { name: 'Looked-up Item 911' })).toBeVisible();
+  await expect(loot(page).locator('.loot img')).toHaveCount(2);
+  await expect(loot(page).locator('.roll')).toHaveText(['OS']);
+
+  const award = (itemID: number, awardedTo: string, type: string) => ({
+    itemID,
+    awardedTo,
+    timestamp: Date.parse(`${date}T21:00:00-05:00`) / 1000,
+    OS: type === 'OS',
+    Rolls: [{ player: awardedTo, classification: type }],
+  });
+  const text = JSON.stringify([
+    award(911, 'Aldo', 'MS'),
+    award(912, 'Bree', 'OS'),
+    award(913, 'Cato', 'MS'),
+  ]);
+  await loot(page).getByRole('button', { name: 'Paste loot from Gargul' }).click();
+  await page.getByLabel('Gargul export').fill(text);
+  await page.getByRole('button', { name: 'Check loot' }).click();
+  await expect(loot(page)).toContainText('gets its MS or OS mark: 2');
+  await loot(page).getByRole('button', { name: 'Save 1 item' }).click();
+  for (const [name, roll] of [
+    ['Aldo', 'MS'],
+    ['Bree', 'OS'],
+    ['Cato', 'MS'],
+  ]) {
+    const row = loot(page).locator('.loot li', { hasText: name });
+    await expect(row.locator('.roll')).toHaveText(roll ?? '');
+  }
+});
+
 test('an officer corrects loot by hand', async ({ page, isMobile }) => {
   await finishedNight(page, isMobile ? '49' : '42');
   await loot(page).getByRole('button', { name: 'No loot tonight' }).click();
@@ -114,7 +156,7 @@ test('an officer corrects loot by hand', async ({ page, isMobile }) => {
   await loot(page).getByLabel('Winner').selectOption('Bree');
   // No box may cover the next one.
   const boxes = await Promise.all(
-    ['Item', 'Winner', 'Off-spec'].map((x) => loot(page).getByLabel(x).boundingBox()),
+    ['Item', 'Winner', 'Roll'].map((x) => loot(page).getByLabel(x).boundingBox()),
   );
   for (const [i, box] of boxes.slice(0, -1).entries()) {
     const next = boxes[i + 1];

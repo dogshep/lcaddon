@@ -2,7 +2,7 @@ import type { Backups, SignedUpAs } from './backups.ts';
 import type { CharacterNames } from './characters.ts';
 import type { GuildLink } from './home.ts';
 import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
-import type { NightLoot } from './loot/loot.ts';
+import type { Items, NightLoot } from './loot/loot.ts';
 import type { Matches } from './matching.ts';
 import type { MissingView } from './regulars.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
@@ -37,6 +37,8 @@ export interface NightView {
   importantItems: string[];
   /** Who won what, or null if nobody has entered it yet. An empty list means there was none. */
   loot: NightLoot | null;
+  /** Names and icons of that loot. */
+  items: Items;
   /** Saved boss jobs by raid. Raids whose jobs are off are left out. */
   jobs: Record<string, SavedJobs>;
   /** The jobs could not be read. The rosters still can. */

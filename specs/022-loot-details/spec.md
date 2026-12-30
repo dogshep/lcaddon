@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Waiting for Shep's approval.
+**Status**: Approved by Shep on 2026-12-29. Built.
 
 **Input**: Shep, with a picture of imported loot listed as "Item 279488": "I'd like to see the item icon from wowhead, and the name of the loot. Also if it can show if it was a MS or OS roll".
 
@@ -34,7 +34,7 @@ An officer pastes Gargul's **Detailed (JSON)** export. Each item shows **MS** or
 
 **Acceptance Scenarios**:
 
-1. **Given** a Detailed export, **When** it is checked and saved, **Then** each award shows the roll type Gargul saved for it.
+1. **Given** a Detailed export, **When** it is checked and saved, **Then** each award shows what the winner rolled as, also when someone other than the loot master made the export.
 2. **Given** an award without a roll type, such as one handed out directly, **When** it is shown, **Then** it has no MS mark. It shows **OS** if Gargul marked it off-spec.
 3. **Given** loot that was saved from the older export, **When** the Detailed export for the same day is pasted, **Then** the roll types are added to that loot and nothing is saved twice.
 4. **Given** an officer corrects an award or adds one by hand, **When** they pick **Roll**, **Then** they can choose main spec, off-spec or not known.
