@@ -39,6 +39,23 @@ export interface Notice {
   retry?: 'google' | 'signup';
 }
 
+/** Characters in the saved rosters of tonight and of another night this week, by that day. */
+function inBothNights({ officer, night, rosters, signups, gone }: NightView) {
+  const days = new Map<string, string[]>();
+  for (const person of officer ? [...signups, ...gone] : []) {
+    for (const other of officer?.otherNights[person.id] ?? []) {
+      const here = night.raids.some(
+        (r) =>
+          r.typeId === other.typeId && rosters.slots[r.id]?.some((slot) => slot?.id === person.id),
+      );
+      if (!other.placed || !here) continue;
+      const day = raidDate(other.startTime);
+      days.set(day, [...(days.get(day) ?? []), person.name]);
+    }
+  }
+  return days;
+}
+
 /** Everything about a night that needs attention, most important first. */
 export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
   const { night, officer } = view;
@@ -73,6 +90,12 @@ export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
       n.id,
       'is not finished. Finish it first, so everyone stays in the raid they started this week.',
       { lead: { href: `/night/${n.id}`, label: `${n.title}, ${raidDate(n.startTime)}` } },
+    );
+  }
+  for (const [day, names] of inBothNights(view)) {
+    say(
+      `both-${day}`,
+      `Also in the raid on ${day}: ${names.join(', ')}. A character gets one run of a raid a week, so take them out of one night.`,
     );
   }
   const problems = [

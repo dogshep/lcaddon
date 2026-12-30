@@ -1,5 +1,6 @@
 import { BUFFS, type Buff } from '../game-data/buffs.ts';
-import type { Person, Raid, Role } from '../types.ts';
+import { RAID_TYPES } from '../game-data/raids.ts';
+import type { Person, Raid, Role, Signup } from '../types.ts';
 
 export interface RaidNotes {
   counts: Record<Role, number>;
@@ -11,6 +12,14 @@ export interface RaidNotes {
   healersOver: number;
   missingBuffs: Buff[];
 }
+
+/** The most people a raid takes who can only heal, or infinity where spare healers are fine. */
+export const healerSpots = (raid: Raid) =>
+  RAID_TYPES.find((t) => t.id === raid.typeId)?.noSpareHealers
+    ? (raid.targets.healers.max ?? Number.POSITIVE_INFINITY)
+    : Number.POSITIVE_INFINITY;
+
+export const onlyHeals = (person: Signup) => person.role === 'healer' && !person.damageToo;
 
 export const isImportant = (item: string, patterns: string[]) =>
   patterns.some((p) => p.trim() !== '' && item.toLowerCase().includes(p.trim().toLowerCase()));

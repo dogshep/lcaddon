@@ -828,7 +828,8 @@ export function NightPage({ id }: { id: string }) {
                   backups={(shortages[raid.id] ?? []).map(({ role }) => (
                     <Fragment key={role}>
                       <button type="button" className="link" onClick={() => open('backups')}>
-                        Who could {role === 'tank' ? 'tank' : 'heal'}?
+                        Who could{' '}
+                        {role === 'tank' ? 'tank' : role === 'healer' ? 'heal' : 'play damage'}?
                       </button>{' '}
                     </Fragment>
                   ))}
@@ -864,6 +865,7 @@ export function NightPage({ id }: { id: string }) {
                           person={p}
                           short
                           saved={savedAnywhere(p)}
+                          others={view.officer?.otherNights[p.id]}
                           note={notes[p.id]}
                           was={signedUpAs[p.id]}
                           armory={selectable ? undefined : armory}
@@ -988,7 +990,7 @@ export function NightPage({ id }: { id: string }) {
                   </button>
                 </div>
                 {night.raids.every((raid) => !shortages[raid.id]?.length) && (
-                  <p>No raid is short of a tank or healer.</p>
+                  <p>No raid is short of a tank or healer, or has a healer to spare.</p>
                 )}
                 {night.raids.map((raid) => (
                   <BackupList

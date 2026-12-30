@@ -10,6 +10,7 @@ import {
   type SplitRules,
 } from '../types.ts';
 import { saveFor, saveState } from '../week.ts';
+import { healerSpots, onlyHeals } from './notes.ts';
 import { compareScores, makeScorer, type Score } from './score.ts';
 
 const RESTARTS = 6;
@@ -33,11 +34,27 @@ export const canRaid = (p: Signup) =>
 const statusRank = { going: 0, late: 1, tentative: 2, bench: 3, absent: 4 } as const;
 
 /** Who gets a spot first when they compete for one. */
-const byTurn = (a: Person, b: Person) =>
+export const byTurn = (a: Signup, b: Signup) =>
   Number(a.alt ?? false) - Number(b.alt ?? false) ||
   statusRank[a.status] - statusRank[b.status] ||
   a.order - b.order ||
   a.id.localeCompare(b.id);
+
+/**
+ * How many of these raids the signups call for: 20 people make one 20-player raid. Healers a raid
+ * has no use for don't call for another one.
+ */
+export function raidsNeeded(people: Signup[], raids: Raid[]): number {
+  const healers = people.filter(onlyHeals).length;
+  let room = 0;
+  let healing = 0;
+  for (const [i, raid] of raids.entries()) {
+    room += raid.size;
+    healing += healerSpots(raid);
+    if (people.length - healers + Math.min(healers, healing) <= room) return i + 1;
+  }
+  return raids.length;
+}
 
 /** Picks who plays when there are more people than spots, keeping roles covered. */
 function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person[] {
@@ -45,25 +62,30 @@ function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person
   const queue = [...people].sort(
     (a, b) => Number(keep.has(b.id)) - Number(keep.has(a.id)) || byTurn(a, b),
   );
-  if (queue.length <= spots) return queue;
   const need = (role: Role) =>
     role === 'tank' || role === 'healer'
       ? raids.reduce((n, r) => n + r.targets[role === 'tank' ? 'tanks' : 'healers'].min, 0)
       : 0;
   const picked = new Set(queue.filter((p) => keep.has(p.id)).map((p) => p.id));
+  // Someone who can only heal waits while the raids have the healers they take.
+  let healing = queue.filter((p) => picked.has(p.id) && onlyHeals(p)).length;
+  const most = raids.reduce((sum, r) => sum + healerSpots(r), 0);
+  const add = (p: Person) => {
+    if (picked.has(p.id) || (onlyHeals(p) && healing >= most)) return false;
+    if (onlyHeals(p)) healing += 1;
+    picked.add(p.id);
+    return true;
+  };
   for (const role of ['tank', 'healer'] as const) {
     let have = queue.filter((p) => picked.has(p.id) && p.role === role).length;
     for (const p of queue) {
       if (have >= need(role) || picked.size >= spots) break;
-      if (p.role === role && !picked.has(p.id)) {
-        picked.add(p.id);
-        have += 1;
-      }
+      if (p.role === role && add(p)) have += 1;
     }
   }
   for (const p of queue) {
     if (picked.size >= spots) break;
-    picked.add(p.id);
+    add(p);
   }
   return queue.filter((p) => picked.has(p.id));
 }
@@ -179,13 +201,10 @@ function tiePeople({ raids, peopleFor, current, saves }: GroupInput) {
 function splitGroup(input: GroupInput): Record<string, Slots> {
   const { raids, rules } = input;
   const { available, tied, keep, pinned } = tiePeople(input);
-  const firm = available.filter((p) => p.status !== 'tentative').length;
-
-  // Only open as many raids as the signups call for: 20 people make one 20-player raid.
-  let wanted = 0;
-  for (let room = 0; wanted < raids.length && (wanted === 0 || room < firm); wanted++) {
-    room += raids[wanted]?.size ?? 0;
-  }
+  const wanted = raidsNeeded(
+    available.filter((p) => p.status !== 'tentative'),
+    raids,
+  );
   const lastTie = Math.max(-1, ...available.map((p) => tied.get(p.id) ?? -1));
   const open = raids.slice(0, Math.max(wanted, lastTie + 1));
 

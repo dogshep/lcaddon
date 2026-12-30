@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft. Merging this plan approves it
+**Status**: Approved by Shep on 2026-12-30. Built
 
 **Input**: Shep: "We often have people sign up for multiple 10 mans and some people can only go to one specific date. We want to prioritize people who can only go to a single raid vs people who can go to others, to get as many people into raids as possible."
 
@@ -28,12 +28,12 @@ An officer selects **Split into raids** on Sunday, as today. The planner also lo
 **Acceptance Scenarios**:
 
 1. **Given** more people than spots on Sunday, **When** it is split, **Then** someone who can also go on Monday gives up their spot to someone who can't, if Monday has room for them.
-2. **Given** Monday has no room, **When** Sunday is split, **Then** the person who signed up for fewer nights goes first, then the usual order: mains, then Going before Late before Tentative, then who signed up first.
+2. **Given** Monday has no room, **When** Sunday is split, **Then** the person who signed up for fewer nights goes first, then the usual order: mains, then Going before Late, then who signed up first. As today, someone who is Tentative only gets a spot nobody else needs.
 3. **Given** a raid would miss a tank or healer, **When** nights are split, **Then** the nights share the tanks and healers there are, even if a damage dealer who can only come that night sits out. A balanced raid comes first.
 4. **Given** Sunday's rosters are saved, **When** Monday is split, **Then** the characters in them are left out, without waiting for Sunday to be finished.
 5. **Given** a person is pinned on this night, **When** it is split, **Then** they stay, whatever else they signed up for.
 6. **Given** enough people for both nights but not enough to fill them, **When** Sunday is split, **Then** both nights end up with about the same number of open spots, as the 20-player raids do.
-7. **Given** 10 people or fewer who can all come on Sunday, **When** it is split, **Then** they fill Sunday, and Monday isn't kept alive for them.
+7. **Given** 10 people or fewer who can all come on Sunday, **When** it is split, **Then** they fill Sunday, and Monday isn't kept alive for them. Splitting Monday then says that everyone fits on Sunday.
 
 ---
 
@@ -67,9 +67,11 @@ Under **Not in a raid**, a small tag tells officers who has another chance.
 - **FR-006**: There MUST be no new button, setting or question for raiders.
 - **FR-007**: The rule MUST work for any raid with separate nights in one week, not only Barrow Deeps.
 
+- **FR-008** (added 2026-12-30): A split MUST NOT put more than two healers in a 10-player raid, unless the extra ones can also play damage. Shep: "10 man should never have more than 2 healers unless a healer can also do dps as an alt spec". Officers mark that under **Can also play**, and the raid's card then offers to switch the spare healer to damage. An officer can still pin or drag in any healer. The limit is the most healers set for that raid. 20-player raids and Onyxia have no such limit.
+
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the 200 trial weeks, everyone who can have a spot with 2 tanks and 2 healers in each raid gets one.
+- **SC-001**: In the 200 trial weeks, everyone who can have a spot with 2 tanks and 2 healers in each raid gets one. A third healer who can only come one night has none.
 - **SC-002**: Splitting takes one press per night, as today.
 - **SC-003**: Tuesday and Thursday splits give exactly the same result as before.
 

@@ -30,6 +30,7 @@ export * from './rosters.ts';
 export * from './schedule.ts';
 export * from './split/notes.ts';
 export * from './split/score.ts';
+export * from './split/share-week.ts';
 export * from './split/split.ts';
 export * from './types.ts';
 export * from './view.ts';

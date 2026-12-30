@@ -3,6 +3,7 @@ import {
   type Backups,
   backupChoices,
   type Person,
+  type Raid,
   type Rosters,
   type SaveEntry,
   whoCouldSwitch,
@@ -49,7 +50,7 @@ function look(
   spots: Record<string, string[]>,
   backups: Backups,
   more: {
-    raids?: ReturnType<typeof small>[];
+    raids?: Raid[];
     benched?: string[];
     away?: string[];
     saves?: SaveEntry[];
@@ -72,10 +73,11 @@ const listed = (result: ReturnType<typeof look>, id = 'r1', role = 'tank') =>
 
 describe('what officers can tick', () => {
   const specs = (plays: keyof typeof PLAYS) => backupChoices(person('a', plays)).map((s) => s.spec);
-  it('is every tank or healer spec of the class in another role', () => {
+  it('is every spec in another role that a raid may need from them', () => {
     expect(specs('fury')).toEqual(['Protection']);
     expect(specs('ret')).toEqual(['Holy', 'Protection']);
-    expect(specs('tree')).toEqual(['Guardian']);
+    expect(specs('tree')).toEqual(['Balance', 'Feral', 'Guardian']);
+    expect(specs('bear')).toEqual(['Restoration']);
     expect(specs('hunter')).toEqual([]);
     expect(backupChoices({ className: null, spec: null, role: null })).toEqual([]);
   });
@@ -193,5 +195,24 @@ describe('who could switch', () => {
       look(people, { r1: ['h'], r2 }, {}).r1?.[0]?.ready.map((x) => x.person.id);
     expect(ready(['switched', 't', 'h2'])).toEqual(['switched', 't', 'free']);
     expect(ready(['t', 'h2'])).toEqual(['switched', 'free']);
+  });
+});
+
+describe('spare healers in a 10-player raid', () => {
+  const people = ['a', 'b', 'c'].map((id) => person(id, 'tree'));
+  const backups = { c: [{ className: 'Druid' as const, spec: 'Balance' }] };
+  const at = (typeId: string, who = people) =>
+    look(who, { x: ['a', 'b', 'c'] }, backups, { raids: [raid(typeId, 'x')] }).x?.find(
+      (s) => s.role === 'damage',
+    );
+
+  it('names who could play damage', () => {
+    expect(at('barrow-deeps')).toMatchObject({ short: 1 });
+    expect(at('barrow-deeps')?.switches.map((s) => [s.person.id, s.to.spec])).toEqual([
+      ['c', 'Balance'],
+    ]);
+    const switched = people.map((p) => (p.id === 'c' ? { ...p, role: 'ranged' as const } : p));
+    expect(at('barrow-deeps', switched)).toBeUndefined();
+    expect(at('hyjal-summit')).toBeUndefined();
   });
 });

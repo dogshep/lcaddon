@@ -3,7 +3,7 @@ import type { Send } from './Tools.tsx';
 
 const names = (list: string[]) => list.join(', ');
 
-/** Who could fill the tanks and healers a raid is missing. An officer picks, or ignores it. */
+/** Who could fill the tanks and healers a raid is missing, or play damage where it has too many. An officer picks, or ignores it. */
 export function BackupList(props: {
   nightId: string;
   raid: Raid;
@@ -15,7 +15,8 @@ export function BackupList(props: {
   return shortages.map(({ role, short, away, ready, switches }) => (
     <section key={role} className="backups" aria-label={`Who could ${verb(role)} in ${raid.name}`}>
       <h3>
-        {raid.name}: who could {verb(role)} ({short} needed)
+        {raid.name}: who could {verb(role)} ({short}{' '}
+        {role === 'damage' ? `spare healer${short === 1 ? '' : 's'}` : 'needed'})
       </h3>
       {away.length > 0 && <p className="muted">Not coming: {names(away)}</p>}
       {ready.length > 0 && (
@@ -75,4 +76,5 @@ export function BackupList(props: {
   ));
 }
 
-const verb = (role: Shortage['role']) => (role === 'tank' ? 'tank' : 'heal');
+const verb = (role: Shortage['role']) =>
+  role === 'tank' ? 'tank' : role === 'healer' ? 'heal' : 'play damage';

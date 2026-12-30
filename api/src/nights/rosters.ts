@@ -1,10 +1,13 @@
 import {
+  type Backups,
   matchPeople,
+  placedIds,
   playerOf,
   type Raid,
   type Rosters,
   rosterChanges,
   splitNight,
+  withDamageToo,
 } from '@raid/shared';
 import { z } from 'zod';
 import { UserError } from '../errors.ts';
@@ -23,6 +26,7 @@ import {
   shownNames,
 } from './records.ts';
 import { view } from './view.ts';
+import { keptForOtherNights } from './week.ts';
 
 const RosterInput = z.object({
   slots: z.record(
@@ -36,23 +40,34 @@ const RostersShape = z.object({ version: z.string().nullable(), rosters: RosterI
 /** Suggests rosters without saving. Pins come from the officer's page, saved or not. */
 export async function split(s: Services, id: string, body: unknown): Promise<Rosters> {
   const sent = check(z.object({ rosters: RosterInput }).optional(), body);
-  const [data, settings, anchors] = await Promise.all([
+  const [data, settings, anchors, saved] = await Promise.all([
     view(s, id, false),
     settingsOf(s),
     s.store.get<AnchorsRecord>('anchors', 'guild'),
+    s.store.get<Backups>('backups', 'guild'),
   ]);
+  const backups = saved?.value ?? {};
   if (data.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
   const peopleFor = (raid: Raid) => {
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
-    return matchPeople(data.signups, reserves, data.matches).people;
+    return withDamageToo(matchPeople(data.signups, reserves, data.matches).people, backups);
   };
-  return splitNight(
+  const current = sent?.rosters ?? data.rosters;
+  const { saves, days } = await keptForOtherNights(s, data, current, backups);
+  const rosters = splitNight(
     data.night.raids,
     peopleFor,
-    sent?.rosters ?? data.rosters,
+    current,
     { ...settings, anchors: Object.keys(anchors?.value ?? {}) },
-    data.saves,
+    [...data.saves, ...saves],
   );
+  if (saves.length > 0 && placedIds(rosters).size === 0) {
+    throw new UserError(
+      400,
+      `Everyone who can come tonight fits on another night this week: ${days.join(', ')}. Drag people in to run this night too`,
+    );
+  }
+  return rosters;
 }
 
 export async function saveRosters(s: Job, id: string, body: unknown) {

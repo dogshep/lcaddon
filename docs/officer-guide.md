@@ -121,6 +121,11 @@ Some people sign up as damage but can also tank or heal. Tell the planner once, 
    them afterward.
 3. **Undo it:** select the person, open **Details**, then select **Back to** the spec they signed up as.
 
+**Spare healers:** a 10-player raid takes two healers. For a healer who can also play damage, tick that spec
+under **Can also play**. **Split into raids** may then give them a damage spot as a third healer. Select
+**Who could play damage?** on the raid's card, then **Switch**, so the raid counts them as damage. You can
+still drag any healer in yourself.
+
 A switch counts for that night only and shows on the page at once, even before you save the rosters.
 The person keeps their spot and their soft reserves. The planner never switches anyone by itself. If
 the rosters are already in Discord, update the post.
@@ -152,8 +157,24 @@ on Thursday continues Raid 1 from Tuesday.
 
 Nights on other days are separate, so you can plan and post several 10-player raids in one week, such as
 Sunday and Monday, and none waits for another. Only nights that use the same softres.it sheet continue
-each other. A character still gets one run of a raid a week: once Sunday is finished, **Split into raids**
-leaves the characters who raided there out of Monday. Players can bring an alt.
+each other.
+
+### Several 10-player nights in one week
+
+Post all of the week's signups before you split the first one. **Split into raids** then looks at all of
+them, to get as many people into a raid as it can:
+
+- Each raid gets its tanks and healers first. A 10-player raid never gets a third healer, unless that
+  healer [can also play damage](#backup-tanks-and-healers).
+- People who signed up for only one night get their spot before people who can also come on another.
+- People who can come on either night fill whichever one needs them, so both have about the same
+  number of open spots. If one raid is enough for everyone, only one is filled.
+- A character gets one run of a raid a week, so anyone in another night's saved rosters is left out.
+  Alts and other characters get spots nobody else needs.
+
+Under **Not in a raid**, "Also Mon" means the person signed up for Monday too, and "In Mon's raid" means
+Monday's saved rosters have them. Splitting never changes another night. Pin someone to keep them on this
+one. If a night is cancelled, delete it and select **Split again** on the others.
 
 To fix a mistake later, select **More > Correct who raided** on the finished night. Its rosters,
 reserves and loot stay as they were.

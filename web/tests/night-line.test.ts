@@ -41,7 +41,15 @@ const night = (over: object, officer: object | null = null) =>
     sheets: [],
     signupsError: null,
     jobsFailed: false,
-    officer: officer && { unfinished: [], discordPost: { sent: null }, google: null, ...officer },
+    signups: [],
+    gone: [],
+    officer: officer && {
+      unfinished: [],
+      otherNights: {},
+      discordPost: { sent: null },
+      google: null,
+      ...officer,
+    },
     ...over,
   }) as unknown as NightView;
 
@@ -55,6 +63,29 @@ test('people who cancelled come before everything else that changed', () => {
   const found = nightNotices(sites, false);
   expect(found.map((n) => n.id)).toEqual(['cancelled', 'new', 'sites', 'jobs']);
   expect(found[0]?.text).toContain('No longer coming: Aldo, Cato');
+});
+
+test('an officer hears about a character in two raids this week', () => {
+  const person = (id: string, name: string) => ({ id, name });
+  const monday = { id: 'm', startTime: '2027-01-05T01:00:00.000Z', typeId: 'barrow-deeps' };
+  const view = (officer: object | null) =>
+    night(
+      {
+        night: { status: 'open', raids: [{ id: 'r', typeId: 'barrow-deeps' }] },
+        signups: [person('a', 'Aldo'), person('b', 'Bree'), person('c', 'Cato')],
+        rosters: { slots: { r: [{ id: 'a' }, null, { id: 'b' }] }, benched: [] },
+      },
+      officer,
+    );
+  const otherNights = {
+    a: [{ ...monday, placed: true }],
+    b: [{ ...monday, placed: false }],
+    c: [{ ...monday, placed: true }],
+  };
+  expect(nightNotices(view({ otherNights }), false).map((n) => n.text)).toEqual([
+    expect.stringContaining('Also in the raid on Monday, January 4: Aldo.'),
+  ]);
+  expect(nightNotices(view(null), false)).toEqual([]);
 });
 
 test('only officers read about their own work', () => {

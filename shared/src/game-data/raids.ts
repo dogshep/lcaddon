@@ -8,6 +8,8 @@ export interface RaidType {
   /** What Raid-Helper calls this raid's softres.it sheet, or null while it cannot make one. */
   softres: string | null;
   targets: Targets;
+  /** Healers above the most it needs only get a spot if they can also play damage. */
+  noSpareHealers?: true;
 }
 
 const targets = (tanks: [number, number | null], healers: [number, number | null]): Targets => ({
@@ -30,6 +32,7 @@ export const RAID_TYPES: RaidType[] = [
     size: 10,
     softres: 'barrowdeeps',
     targets: targets([2, 2], [2, 2]),
+    noSpareHealers: true,
   },
   {
     id: 'onyxias-lair',

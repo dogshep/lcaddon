@@ -1,6 +1,6 @@
 import type { Buff } from './game-data/buffs.ts';
 import { ALL_SPECS, type SpecInfo } from './game-data/classes.ts';
-import { raidNotes } from './split/notes.ts';
+import { healerSpots, raidNotes } from './split/notes.ts';
 import {
   type ClassName,
   type Person,
@@ -13,21 +13,42 @@ import {
 } from './types.ts';
 import { saveState } from './week.ts';
 
-export type BackupRole = 'tank' | 'healer';
+export type BackupRole = 'tank' | 'healer' | 'damage';
 
-/** The tank and healer specs people can also play, by person. */
+/** The specs people can also play in another role, by person. */
 export type Backups = Record<string, { className: ClassName; spec: string }[]>;
 
 /** What someone signed up as, before an officer changed it. */
 export type SignedUpAs = Pick<Signup, 'className' | 'spec' | 'role'>;
 
-/** Every tank and healer spec of a class. Only these can be saved as a backup. */
-export const backupSpecs = (className: string | null): SpecInfo[] =>
-  ALL_SPECS.filter((s) => s.className === className && (s.role === 'tank' || s.role === 'healer'));
+const isDamage = (role: Role) => role === 'melee' || role === 'ranged';
 
-/** What officers can tick for a person: a spec in the role they signed up for adds nothing. */
+/** Every spec that can be saved as a backup. Damage only counts for classes that can heal. */
+export function backupSpecs(className: string | null): SpecInfo[] {
+  const own = ALL_SPECS.filter((s) => s.className === className);
+  return own.some((s) => s.role === 'healer') ? own : own.filter((s) => !isDamage(s.role));
+}
+
+/**
+ * What officers can tick for a person: a spec in the role they signed up for adds nothing, and
+ * only a healer can be asked to play damage instead.
+ */
 export const backupChoices = (signup: SignedUpAs): SpecInfo[] =>
-  backupSpecs(signup.className).filter((s) => s.role !== signup.role);
+  backupSpecs(signup.className).filter(
+    (s) => s.role !== signup.role && (!isDamage(s.role) || signup.role === 'healer'),
+  );
+
+/** The damage specs a healer can also play. */
+const damageSpecs = (person: Signup, backups: Backups): SpecInfo[] =>
+  backupChoices(person).filter(
+    (s) =>
+      isDamage(s.role) &&
+      backups[person.id]?.some((b) => b.className === s.className && b.spec === s.spec),
+  );
+
+/** Marks the healers who can also play damage, for a split. */
+export const withDamageToo = <T extends Signup>(people: T[], backups: Backups): T[] =>
+  people.map((p) => (damageSpecs(p, backups).length > 0 ? { ...p, damageToo: true } : p));
 
 export interface BackupSwitch {
   person: Person;
@@ -38,7 +59,10 @@ export interface BackupSwitch {
   loses: Buff[];
 }
 
-/** A role a raid is short of, and who could fill it. */
+/**
+ * A role a raid is short of, and who could fill it. `damage` is for a raid with spare healers, and
+ * `short` then says how many.
+ */
 export interface Shortage {
   role: BackupRole;
   short: number;
@@ -61,7 +85,7 @@ interface Input {
   backups: Backups;
 }
 
-const ROLES: BackupRole[] = ['tank', 'healer'];
+const ROLES = ['tank', 'healer'] as const;
 
 /** Finds who could fill the missing tanks and healers of each raid. It never changes anyone. */
 export function whoCouldSwitch(input: Input): Record<string, Shortage[]> {
@@ -107,7 +131,20 @@ export function whoCouldSwitch(input: Input): Record<string, Shortage[]> {
   const shortages = (raid: Raid): Shortage[] => {
     const members = coming(raid);
     if (members.length === 0) return [];
-    return ROLES.flatMap((role) => {
+    const spare = members.filter((p) => p.role === 'healer').length - healerSpots(raid);
+    const couldDamage = members.flatMap((person) => {
+      const others = members.filter((p) => p.id !== person.id);
+      const had = notesOf(raid, members).missingBuffs;
+      return damageSpecs(person, backups).map((to): BackupSwitch => {
+        const after = notesOf(raid, [...others, { ...person, ...to }]).missingBuffs;
+        return { person, to, from: raid, loses: after.filter((b) => !had.includes(b)) };
+      });
+    });
+    const spareHealers: Shortage[] =
+      spare > 0
+        ? [{ role: 'damage', short: spare, away: [], ready: [], switches: couldDamage }]
+        : [];
+    const short = ROLES.flatMap((role) => {
       const short = shortOf(raid, members, role);
       if (short === 0) return [];
       const ready: Shortage['ready'] = [];
@@ -151,6 +188,7 @@ export function whoCouldSwitch(input: Input): Record<string, Shortage[]> {
         .map((p) => p.name);
       return [{ role, short, away: missing, ready, switches }];
     });
+    return [...short, ...spareHealers];
   };
   return Object.fromEntries(raids.map((raid) => [raid.id, shortages(raid)]));
 }

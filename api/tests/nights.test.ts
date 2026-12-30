@@ -437,12 +437,14 @@ describe('matching and settings', () => {
     expect(open.body.officer).toBeNull();
     expect(JSON.stringify(open.body)).not.toContain('Guardian');
 
-    // Damage specs and specs of another class are not backups.
-    for (const specs of [['Retribution'], ['Guardian'], ['Protection', 'Nonsense']]) {
+    // Damage specs only count for a class that can heal, and specs of another class never do.
+    for (const specs of [['Guardian'], ['Protection', 'Nonsense']]) {
       expect((await put('Paladin', specs)).status).toBe(400);
     }
+    expect((await put('Warrior', ['Fury'])).status).toBe(400);
+    expect((await put('Paladin', ['Protection', 'Retribution'])).status).toBe(200);
     await put('Druid', []);
-    expect((await see(id)).officer?.backups[bree]).toHaveLength(1);
+    expect((await see(id)).officer?.backups[bree]).toHaveLength(2);
     await put('Paladin', []);
     expect((await see(id)).officer?.backups).toEqual({});
   });
@@ -673,6 +675,103 @@ describe('who really raided', () => {
         saves: ['Group 1'],
         placed: 1,
       });
+    });
+  });
+
+  describe('a week of 10-player nights', () => {
+    beforeEach(() => {
+      w.clock = new Date('2027-01-02T18:00:00.000Z');
+    });
+    const plan = (day: number, name: string) =>
+      ok<{ id: string }>('POST', 'nights', {
+        title: name,
+        startTime: `2027-01-0${day + 1}T01:00:00.000Z`,
+        raids: [{ typeId: 'barrow-deeps', name: 'Group 1' }],
+      }).then((x) => x.id);
+    const signUp = (id: string, name: string, spec = 'Fire', className = 'Mage') =>
+      ok<NightView>('POST', `nights/${id}/signups`, { name, className, spec });
+    const names = async (id: string, rosters: Rosters) => {
+      const { signups } = await see(id);
+      return Object.values(rosters.slots)
+        .flat()
+        .flatMap((x) => signups.find((p) => p.id === x?.id)?.name ?? []);
+    };
+    const save = async (id: string, rosters: Rosters) =>
+      ok('PUT', `nights/${id}/rosters`, { version: (await see(id)).rostersVersion, rosters });
+
+    /** Flex 1 to 6 can come on both nights and signed up first. */
+    async function week() {
+      const [sunday, monday] = [await plan(3, 'Sunday'), await plan(4, 'Monday')];
+      for (let i = 1; i <= 6; i++) {
+        await signUp(sunday, `Flex ${i}`);
+        await signUp(monday, `Flex ${i}`);
+      }
+      for (let i = 1; i <= 8; i++) await signUp(sunday, `Only ${i}`);
+      return { sunday, monday };
+    }
+
+    it('keeps spots for people who can only come that night', async () => {
+      const { sunday, monday } = await week();
+      const before = await see(monday);
+      const split = await ok<Rosters>('POST', `nights/${sunday}/split`);
+      const there = await names(sunday, split);
+      expect(there.filter((n) => n.startsWith('Only'))).toHaveLength(8);
+      expect(await see(monday)).toEqual(before);
+      await save(sunday, split);
+      const next = await names(monday, await ok<Rosters>('POST', `nights/${monday}/split`));
+      expect(new Set([...there, ...next]).size).toBe(14);
+      expect(there.length + next.length).toBe(14);
+    });
+
+    it('tells officers, and nobody else, who has another night', async () => {
+      const { sunday, monday } = await week();
+      await save(sunday, await ok<Rosters>('POST', `nights/${sunday}/split`));
+      const { signups, officer } = await see(monday);
+      const places = signups.map((p) => officer?.otherNights[p.id]?.map((n) => n.placed));
+      expect(places).toHaveLength(6);
+      expect(places.every((p) => p?.length === 1)).toBe(true);
+      const raider = await call('GET', `nights/${monday}`, undefined, null);
+      expect(JSON.stringify(raider.body)).not.toContain('otherNights');
+    });
+
+    it('takes two healers, and a third one who can also play damage', async () => {
+      const [sunday, monday] = [await plan(3, 'Sunday'), await plan(4, 'Monday')];
+      for (let i = 1; i <= 4; i++) await signUp(sunday, `Healer ${i}`, 'Holy', 'Priest');
+      await signUp(sunday, 'Only 1');
+      await signUp(monday, 'Other 1');
+      const healers = async () =>
+        (await names(sunday, await ok<Rosters>('POST', `nights/${sunday}/split`))).filter((n) =>
+          n.startsWith('Healer'),
+        );
+      expect(await healers()).toHaveLength(2);
+      const last = (await see(sunday)).signups.find((p) => p.name === 'Healer 4')?.id;
+      await ok('PUT', 'backups', { person: last, className: 'Priest', specs: ['Shadow'] });
+      expect(await healers()).toHaveLength(3);
+      expect(await healers()).toContain('Healer 4');
+      const raider = await call('GET', `nights/${sunday}`, undefined, null);
+      expect(JSON.stringify(raider.body)).not.toMatch(/damageToo|Shadow/);
+    });
+
+    it('says so when everyone fits on the other night', async () => {
+      const [sunday, monday] = [await plan(3, 'Sunday'), await plan(4, 'Monday')];
+      for (const id of [sunday, monday]) await signUp(id, 'Flex 1');
+      expect(await names(sunday, await ok('POST', `nights/${sunday}/split`))).toEqual(['Flex 1']);
+      const reply = await call('POST', `nights/${monday}/split`);
+      expect(reply.status).toBe(400);
+      expect(reply.body.error).toContain('another night this week: Sun Jan 3');
+    });
+
+    it('lets another character raid on another night, and ignores other weeks', async () => {
+      const [sunday, monday] = [await plan(3, 'Sunday'), await plan(4, 'Monday')];
+      const nextWeek = await plan(8, 'Friday');
+      await signUp(sunday, 'Flex 1');
+      await signUp(monday, 'Flex 1', 'Holy', 'Priest');
+      await signUp(nextWeek, 'Flex 1');
+      for (const id of [sunday, monday, nextWeek]) {
+        const split = await ok<Rosters>('POST', `nights/${id}/split`);
+        expect(await names(id, split)).toEqual(['Flex 1']);
+      }
+      expect((await see(nextWeek)).officer?.otherNights).toEqual({});
     });
   });
 

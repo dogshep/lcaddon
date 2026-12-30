@@ -27,7 +27,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 021 | [Record loot only](../specs/021-loot-only/spec.md) | Records loot from a raid nobody planned, such as a pug Onyxia, without a raid night | Built. Needs its first real use |
 | 022 | [Loot names, icons and rolls](../specs/022-loot-details/spec.md) | Shows each item's name and icon from Wowhead, and whether it was won with an MS or OS roll | Built. Needs its first real Detailed export |
 | 023 | [Switch loot rules after posting](../specs/023-switch-loot-rules/spec.md) | Changes a posted night between soft reserves and MS > OS, on the page and in Discord | Built. Needs a try on a test night before a real one |
-| 024 | [More people in 10-player raids](../specs/024-week-of-10s/spec.md) | Splits a night with the week's other nights in mind, so people who can only come once get their spot | Planned, waiting for Shep's approval |
+| 024 | [More people in 10-player raids](../specs/024-week-of-10s/spec.md) | Splits a night with the week's other nights in mind, so people who can only come once get their spot | Built. Needs its first week with two real 10-player nights |
 
 ## Known unknowns
 
