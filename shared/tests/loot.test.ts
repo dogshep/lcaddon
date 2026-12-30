@@ -180,6 +180,23 @@ describe('loot without a raid night', () => {
     ]);
   });
 
+  it('sorts an evening of both raids, also right before the raid night', () => {
+    const hyjal = night(twoHyjals(), { r1: ['moro'] });
+    const early = '2027-01-06T00:40:00.000Z';
+    const drops = [17966, 18422, 278550, 278552, 279031, 279032, 279033];
+    const awards = drops.flatMap((id) => [won('moro', id, early), won('zed', id, early)]);
+    const later = [won('moro', 278434, '2027-01-06T02:00:00.000Z'), won('zed', 279488, at8)];
+    const all = [...awards, ...later];
+    const here = check(lootOnly(), all, { others: [hyjal] });
+    expect(here.awards.filter((a) => a.selected)).toHaveLength(awards.length);
+    expect(here.leftOut).toBe(later.length);
+    const there = check(hyjal, all, { others: [lootOnly()] });
+    expect(there.awards.map((a) => [a.award.itemId, a.selected])).toEqual([
+      [278434, true],
+      [279488, true],
+    ]);
+  });
+
   it('never ends a raid night early', () => {
     const early = night(
       [{ ...raid('hyjal-summit', 'r1'), startTime: '2027-01-06T00:00:00.000Z' }],
