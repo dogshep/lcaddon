@@ -20,10 +20,17 @@ events:RegisterEvent("GROUP_ROSTER_UPDATE")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("PARTY_LOOT_METHOD_CHANGED")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+-- The leader's own lines arrive as events of their own.
+local GROUP_CHAT = {
+  CHAT_MSG_RAID = true, CHAT_MSG_RAID_LEADER = true, CHAT_MSG_PARTY = true, CHAT_MSG_PARTY_LEADER = true,
+}
+for event in pairs(GROUP_CHAT) do events:RegisterEvent(event) end
 -- Asking for an event that a game version lacks is an error, and the addon can do without this one.
 pcall(events.RegisterEvent, events, "PLAYER_ROLES_ASSIGNED")
 events:SetScript("OnEvent", function(_, event, message)
-  if event == "CHAT_MSG_SYSTEM" then LC.Actions.heard(message) else refreshSoon() end
+  if event == "CHAT_MSG_SYSTEM" then LC.Actions.heard(message)
+  elseif GROUP_CHAT[event] then LC.Actions.groupChat(message)
+  else refreshSoon() end
 end)
 
 SLASH_LASTCALLRAIDS1 = "/lc"

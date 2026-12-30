@@ -2,6 +2,11 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.4.6
+
+- Anyone can type `!ml` in raid or party chat, and the addon answers with the Master Looter's name.
+  If several people have the addon, one of them answers. It can't answer during boss fights.
+
 ## 0.4.5
 
 - **Set roles** gives everyone on the roster their planned role: tanks first, then healers and damage.

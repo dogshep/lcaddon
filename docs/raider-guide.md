@@ -82,6 +82,11 @@ Open **Consumes** on the home page and pick the raid night. Select your name to 
 had and what your spec should bring. It shows a night once an officer has added its Warcraft Logs report.
 **Not in log** means the log can't tell, so it isn't held against you. Everyone can see this page.
 
+### Who is the Master Looter?
+
+In the game, type `!ml` in raid or party chat. If an officer there has the guild's addon, it answers
+with the name, except during a boss fight.
+
 ### Where can I see who won what?
 
 On the raid page, select **Loot**, once an officer has added it after the raid. **All loot** there

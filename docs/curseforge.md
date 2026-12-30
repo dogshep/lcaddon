@@ -63,7 +63,7 @@ and the addon compares it with the people in your group.
 - **Boss jobs:** see who does what on each boss, and post it to raid chat with one button.
 
 The addon never removes anyone from the raid, and only posts in chat when you select
-**Post these jobs to raid chat**.
+**Post these jobs to raid chat** or someone types `!ml` to ask who the Master Looter is.
 
 ### Who it is for
 

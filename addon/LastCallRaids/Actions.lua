@@ -330,3 +330,46 @@ function Actions.pickRole(name, role)
   LC.Night.pickRole(name, role)
   setRoles(name)
 end
+
+local LOOTER_ANSWER = "Master Looter: "
+local ANSWER_AGAIN_AFTER = 10
+-- Long enough for another copy's answer to arrive before the next copy would speak.
+local ANSWER_FIRST, ANSWER_STEP = 1, 0.5
+local asked, answered
+
+-- Every copy waits a different time, so the first one answers and the others see that and stay silent.
+local function answerDelay()
+  local Game, key = LC.Game, LC.Text.key
+  if Game.isLeader() then return 0 end
+  local me, before = Game.nameOf("player"), 0
+  if not me then return end
+  for _, member in ipairs(Game.members() or {}) do
+    if key(member.name) < key(me) then before = before + 1 end
+  end
+  return ANSWER_FIRST + before * ANSWER_STEP
+end
+
+-- Called for every line in raid and party chat. !ml asks who the Master Looter is.
+function Actions.groupChat(message)
+  local Game = LC.Game
+  if Game.isSecret(message) or not message then return end
+  if message:sub(1, #LOOTER_ANSWER) == LOOTER_ANSWER then
+    local mine = {}
+    asked, answered = nil, mine
+    Game.after(ANSWER_AGAIN_AFTER, function() if answered == mine then answered = nil end end)
+    return
+  end
+  if asked or answered or not message:lower():match("^%s*!ml%s*$") then return end
+  local delay = answerDelay()
+  if not delay then return end
+  local mine = {}
+  asked = mine
+  Game.after(delay, function()
+    if asked ~= mine then return end
+    asked = nil
+    if Game.chatBlocked() or not Game.inGroup() then return end
+    local on, name = Game.masterLooter()
+    if on and not name then return end
+    Game.say(LOOTER_ANSWER .. (on and name or "nobody, it is off"))
+  end)
+end
