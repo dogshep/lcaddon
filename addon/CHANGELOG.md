@@ -2,6 +2,10 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.6.1
+
+- **In your bags** shows the time left to trade for reserved items too.
+
 ## 0.6.0
 
 - Officers' copies of the addon share the loot that was handed out, so any of them can copy it for the planner.

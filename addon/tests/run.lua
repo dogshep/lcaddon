@@ -974,6 +974,7 @@ test("keeps all loot for the end when that is on, and records nothing yet", func
   assert(not w.rows():find("On this body"), "the page opened by itself")
   w.button("Loot"):Click()
   has(w.rows(), "In your bags (2)")
+  has(w.rows(), BLADE .. ": 1 hour 50 min, reserved by Moro")
   -- The game does not hand it over, such as with full bags.
   w.stuck, w.printed = true, ""
   w.open(ROBE)
