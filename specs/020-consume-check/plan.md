@@ -77,6 +77,10 @@ Planned on 2026-12-31, from [a real file](./research.md). Approved by Shep the s
 
 What raiders notice: step 1 removes wrong names from the page, step 2 nothing, and step 3 a line in raid chat when an officer posts it.
 
+### Exactly what to bring
+
+Item numbers and icon names go next to the spells in `shared/src/game-data/consumes.ts`. All were found in Wowhead's guides and checked against its tooltips on 2026-12-31. The page builds links and pictures the way the loot list does. Nothing saved changes, so older reports show them too.
+
 ## Project Structure
 
 ```text

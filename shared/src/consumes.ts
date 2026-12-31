@@ -115,7 +115,9 @@ export interface CheckedRaider {
 
 export interface ConsumeGap {
   name: string;
-  people: { name: string; className: string; bosses: number }[];
+  kind: ConsumeKind;
+  /** Grouped by what would have counted, because specs differ. The most people come first. */
+  wants: { items: string[]; people: { name: string; className: string; bosses: number }[] }[];
 }
 
 export interface ConsumeReport {
@@ -422,25 +424,35 @@ function countsOf(fights: CheckedFight[]): CheckedRaider['counts'] {
 }
 
 function gapsOf(raiders: CheckedRaider[], label: ConsumeLabel): ConsumeGap[] {
-  const gaps = new Map<string, Map<CheckedRaider, number>>();
+  type Wants = Map<string, { items: string[]; people: Map<CheckedRaider, number> }>;
+  const gaps = new Map<string, { kind: ConsumeKind; wants: Wants }>();
   for (const raider of raiders) {
     for (const check of raider.fights.flatMap((f) => f.checks)) {
       if (check.label !== label) continue;
       if (check.result !== 'missing' && check.result !== 'useless') continue;
       const name = check.result === 'useless' ? FLASK_BONUS : check.name;
-      const people = gaps.get(name) ?? new Map<CheckedRaider, number>();
-      people.set(raider, (people.get(raider) ?? 0) + 1);
-      gaps.set(name, people);
+      const gap = gaps.get(name) ?? { kind: check.kind, wants: new Map() };
+      const key = check.wanted.join();
+      const want = gap.wants.get(key) ?? { items: check.wanted, people: new Map() };
+      want.people.set(raider, (want.people.get(raider) ?? 0) + 1);
+      gap.wants.set(key, want);
+      gaps.set(name, gap);
     }
   }
   const first = ['Flask', FLASK_BONUS, 'Food'];
   const order = (gap: ConsumeGap) => (first.indexOf(gap.name) + 1 || first.length + 1) - 1;
   return [...gaps]
-    .map(([name, people]) => ({
+    .map(([name, { kind, wants }]) => ({
       name,
-      people: [...people]
-        .map(([r, bosses]) => ({ name: r.name, className: r.className, bosses }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+      kind,
+      wants: [...wants.values()]
+        .map(({ items, people }) => ({
+          items,
+          people: [...people]
+            .map(([r, bosses]) => ({ name: r.name, className: r.className, bosses }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        }))
+        .sort((a, b) => b.people.length - a.people.length),
     }))
     .sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
 }

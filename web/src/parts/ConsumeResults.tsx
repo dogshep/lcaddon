@@ -6,31 +6,53 @@ import {
   type ConsumeCheck,
   type ConsumeColumn,
   type ConsumeGap,
+  type ConsumeKind,
   type ConsumeNight,
   type ConsumeReport,
   consumesFor,
   type SavedLogs,
   type SpecConsumes,
 } from '@raid/shared';
-import { Fragment, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 import { calendarDate, plural } from '../format.ts';
 import { type Sort, SortTitle } from './AttendanceParts.tsx';
+import { AnyOf } from './ConsumeItems.tsx';
 import type { LogChange } from './ConsumeLinks.tsx';
+
+/** What would have counted. Any food does, so its items are only the best ones. */
+function Wanted({ kind, items }: { kind: ConsumeKind; items: string[] }) {
+  if (items.length === 0) return <>Any {kind}</>;
+  return (
+    <>
+      {kind === 'food' && 'Any food, best is '}
+      <AnyOf names={items} />
+    </>
+  );
+}
 
 function GapList({ gaps, wipes }: { gaps: ConsumeGap[]; wipes: boolean }) {
   return (
     <ul className="gaps">
       {gaps.map((gap) => (
         <li key={gap.name}>
-          <strong>{gap.name}</strong>{' '}
-          {gap.people.map((p, i) => (
-            <Fragment key={p.name}>
-              {i > 0 && ', '}
-              <span className={p.className.toLowerCase()}>{p.name}</span>{' '}
-              <span className="muted">
-                ({wipes ? plural(p.bosses, 'pull') : plural(p.bosses, 'boss', 'bosses')})
-              </span>
-            </Fragment>
+          <strong>{gap.name}</strong>
+          {gap.wants.map(({ items, people }) => (
+            <div key={items.join()} className="want">
+              <div>
+                <Wanted kind={gap.kind} items={items} />
+              </div>
+              <div>
+                {people.map((p, i) => (
+                  <Fragment key={p.name}>
+                    {i > 0 && ', '}
+                    <span className={p.className.toLowerCase()}>{p.name}</span>{' '}
+                    <span className="muted">
+                      ({wipes ? plural(p.bosses, 'pull') : plural(p.bosses, 'boss', 'bosses')})
+                    </span>
+                  </Fragment>
+                ))}
+              </div>
+            </div>
           ))}
         </li>
       ))}
@@ -156,25 +178,57 @@ function Count({
   return count.had < count.of ? <strong className="short">{words}</strong> : <span>{words}</span>;
 }
 
-const item = (check: ConsumeCheck) => {
-  const had = check.had.join(', ');
-  if (check.kind === 'food') return check.result === 'late' ? 'Food after the pull' : 'Food';
-  if (check.result === 'late' && check.kind !== 'potion') return `${had} after the pull`;
-  if (check.result === 'other') return `${had} (not on the list)`;
-  if (check.result === 'useless') return `${had} (its bonus doesn’t work in this raid)`;
-  return had;
+/** What to say after what they had. */
+const remark = ({ kind, result }: ConsumeCheck) => {
+  if (result === 'late' && kind !== 'potion') return ' after the pull';
+  if (result === 'other') return ' (not on the list)';
+  if (result === 'useless') return ' (its bonus doesn’t work in this raid)';
+  return '';
 };
+
+/** A group's name says little by itself, so what would have counted follows it. */
+function Asked({ check }: { check: Pick<ConsumeCheck, 'name' | 'kind' | 'wanted'> }) {
+  const { name, kind, wanted } = check;
+  if (wanted.length === 1 && wanted[0] === name) return <AnyOf names={wanted} />;
+  return (
+    <>
+      {name}: <Wanted kind={kind} items={wanted} />
+    </>
+  );
+}
 
 function Boss({ fight, reports }: { fight: CheckedFight; reports: number }) {
   const { checks, also } = fight;
   const names = (result: ConsumeCheck['result'], optional = false) =>
     checks.filter((c) => c.result === result && (c.label === 'optional') === optional);
   const had = checks.filter((c) => !['missing', 'unknown'].includes(c.result));
-  const lines: [string, string[]][] = [
-    ['Missing', names('missing').map((c) => c.name)],
-    ['Had', [...new Set([...had.map(item), ...also])]],
-    ['Not in this log', names('unknown').map((c) => c.name)],
-    ['Optional, not used', names('missing', true).map((c) => c.name)],
+  // Two groups can count the same elixir.
+  const used = new Map(
+    [
+      ...had.map((c) => ({ names: c.had, after: remark(c) })),
+      ...also.map((name) => ({ names: [name], after: '' })),
+    ].map((x) => [x.names.join() + x.after, x]),
+  );
+  const asked = (checks: ConsumeCheck[]) => checks.map((c) => <Asked key={c.name} check={c} />);
+  const lines: [string, ReactNode[]][] = [
+    ['Missing', asked(names('missing'))],
+    [
+      'Had',
+      // One line for all of them, because it is long and says what went well.
+      used.size === 0
+        ? []
+        : [
+            [...used].map(([key, { names, after }], i) => (
+              <Fragment key={key}>
+                {i > 0 && ', '}
+                <AnyOf names={names} between=", " />
+                {after}
+              </Fragment>
+            )),
+          ],
+    ],
+    ['Not in this log', asked(names('unknown'))],
+    ['Optional, not used', asked(names('missing', true))],
   ];
   return (
     <li>
@@ -187,7 +241,14 @@ function Boss({ fight, reports }: { fight: CheckedFight; reports: number }) {
           .map(([title, list]) => (
             <div key={title} className={title === 'Missing' ? undefined : 'muted'}>
               <dt>{title}</dt>
-              <dd>{list.join(', ')}</dd>
+              <dd>
+                <ul>
+                  {list.map((line, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes its order
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
           ))}
       </dl>
@@ -195,23 +256,30 @@ function Boss({ fight, reports }: { fight: CheckedFight; reports: number }) {
   );
 }
 
-const anyOf = (list: string[]) => list.join(' / ');
-
 function SpecList({ spec, list }: { spec: string; list: SpecConsumes }) {
-  const groups = (all: SpecConsumes['optional']) =>
-    all.map((g) => (g.any.length === 1 ? g.name : `${g.name}: ${anyOf(g.any)}`));
-  const lines: [string, string[]][] = [
+  type Line = Pick<ConsumeCheck, 'name' | 'kind' | 'wanted'>;
+  const line = (name: string, kind: ConsumeKind, wanted: string[]): Line => ({
+    name,
+    kind,
+    wanted,
+  });
+  const groups = (all: SpecConsumes['optional']) => all.map((g) => line(g.name, 'elixir', g.any));
+  const lines: [string, Line[]][] = [
     [
       'Required',
       [
-        `Flask: ${anyOf(list.flask) || 'any'}`,
-        `Food: any, best is ${anyOf(list.food)}`,
+        line('Flask', 'flask', list.flask),
+        line('Food', 'food', list.food),
         ...groups(list.elixirs),
       ],
     ],
     [
       'Easy wins',
-      [`Weapon: ${anyOf(list.weapon)}`, ...groups(list.second), `Potion: ${anyOf(list.potion)}`],
+      [
+        line('Weapon', 'weapon', list.weapon),
+        ...groups(list.second),
+        line('Potion', 'potion', list.potion),
+      ],
     ],
     ['Optional', groups(list.optional)],
   ];
@@ -222,8 +290,10 @@ function SpecList({ spec, list }: { spec: string; list: SpecConsumes }) {
         <Fragment key={title}>
           <h3>{title}</h3>
           <ul>
-            {items.map((text) => (
-              <li key={text}>{text}</li>
+            {items.map((check) => (
+              <li key={check.name}>
+                <Asked check={check} />
+              </li>
             ))}
           </ul>
         </Fragment>

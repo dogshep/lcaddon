@@ -8,6 +8,7 @@ export * from './earlier.ts';
 export * from './game-data/abilities.ts';
 export * from './game-data/buffs.ts';
 export * from './game-data/classes.ts';
+export * from './game-data/consume-items.ts';
 export * from './game-data/consumes.ts';
 export * from './game-data/games.ts';
 export * from './game-data/items.ts';

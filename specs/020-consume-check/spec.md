@@ -90,6 +90,21 @@ When someone starts a ready check, an officer with our addon sees who has no fla
 5. **Given** no night was pasted, **When** the list opens, **Then** it checks only flask and food, because it doesn't know specs.
 6. **Given** a fight starts, **When** the list is open, **Then** it closes.
 
+### User Story 6 - See exactly what to bring (Priority: P1)
+
+*Asked for by Shep on 2026-12-31: "we should be able to tell exactly what is recommended. Maybe we put in links and small icons when mentioning each consume".*
+
+Wherever the page says something was missing, it names the items that would have counted for that person's spec. Each one has its icon and links to Wowhead.
+
+**Independent Test**: A mage and a warrior without a flask. The page names Flask of Supreme Power for the mage and the warrior's own flask for the warrior, each with an icon and a link.
+
+**Acceptance Scenarios**:
+
+1. **Given** people of several specs without a flask, **When** the page opens, **Then** they are grouped by the flask their spec should bring.
+2. **Given** a missing elixir that has cheaper versions, **When** it is listed, **Then** every version that counts is named, because any one will do.
+3. **Given** a raider's details, **When** they are open, **Then** what was missing, what they had and the spec's list show the same icons and links.
+4. **Given** a phone, **When** the page opens, **Then** the names wrap and nothing scrolls sideways.
+
 ## The three labels
 
 | Label | What it covers |
@@ -141,6 +156,8 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - **FR-015**: The ready check list MUST open only for the leader and assistants, and officers MUST be able to turn it off. Raiders don't need the addon.
 - **FR-016**: The addon MUST use the same consume lists as the site, written into it from the same game data, not typed a second time.
 - **FR-017**: The ready check MUST NOT save anything or send it to the planner. The log stays the only record.
+- **FR-018**: A missing consume MUST name the items that count for that spec, from the same list the check uses.
+- **FR-019**: Item numbers and icons MUST be game data, so the page asks Wowhead for nothing but pictures. An item without them shows its name only.
 
 ## Success Criteria *(mandatory)*
 
