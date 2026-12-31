@@ -111,6 +111,6 @@ An officer who signs in with Discord turns off their link, so there is nothing l
 - New officers are added as today: an officer adds their name and sends the link, and they connect Discord from it.
 - Shep creates a free Discord application once. It is not a bot and does not join the server.
 
-## Decision for Shep
+## Decided
 
-**Who gets in?** This plan uses the officer list in Settings. The other way is to let in everyone with a certain role in the guild's Discord. Then nobody has to be added by hand, but anyone who can hand out that role can make officers, Discord also asks each officer to share their server profile, and the tool has to ask Discord again regularly to notice when a role is taken away. The list is simpler and keeps working when Discord is down.
+- **Who gets in:** the officer list in Settings, chosen by Shep on 2026-12-31. The other way was to let in everyone with a certain Discord role. That saves adding people by hand, but anyone who can hand out the role could make officers, and the tool would have to keep asking Discord who still has it.
