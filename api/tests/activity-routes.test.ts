@@ -152,6 +152,10 @@ it('has an entry for every call that changes something', async () => {
     link: 'https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p',
   });
   await change('DELETE', `consumes/${own.id}`);
+  const again = await change('POST', 'consumes', {
+    link: 'https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p',
+  });
+  await change('POST', `consumes/${again.id}/move`, { nightId: id });
   await change('DELETE', `nights/${id}`);
 
   await change('PUT', 'schedule/raids/weekly', {

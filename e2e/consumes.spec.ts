@@ -166,8 +166,36 @@ test('an officer uses a combat log file instead of a report', async ({ page }, i
       .filter({ visible: true })
       .first(),
   ).toBeVisible();
+  await expect(page.locator('option', { hasText: '(log file)' }).first()).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Move these results there' })).toBeVisible();
+  await fits(page);
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('button', { name: 'Remove these results' }).click();
   const day = info.project.name === 'phone' ? 'December 18' : 'December 19';
   await expect(page.locator('option', { hasText: day })).toHaveCount(0);
+});
+
+test('an officer moves results saved on their own onto a raid night', async ({ page }, info) => {
+  const link = LINK.replace('aB3d', info.project.name === 'phone' ? 'mvPh' : 'mvCo');
+  await signIn(page);
+  await showPlanning(page);
+  await page.getByLabel('Paste links I already have').check();
+  await page
+    .getByLabel('Raid-Helper event link')
+    .fill(`9000000000000000${Number(DAYS[info.project.name]) + 1}`);
+  await page.getByLabel('softres.it link').first().fill('Ab12Cd34');
+  await page.getByRole('button', { name: 'Create raid night' }).click();
+  await page.waitForURL('**/night/*');
+  const id = page.url().split('/').at(-1) ?? '';
+
+  await page.goto('/consumes');
+  await page.getByText('Check another report').click();
+  await page.getByLabel('Report link', { exact: true }).fill(link);
+  await page.getByRole('button', { name: 'Check and save' }).click();
+  await page.getByLabel('Move to').selectOption(id);
+  await fits(page);
+  await page.getByRole('button', { name: 'Move these results there' }).click();
+  await expect(page.getByRole('combobox', { name: 'Raid' })).toHaveValue(id);
+  await expect(page.getByLabel('Report links, one per line')).toHaveValue(link);
+  await expect(page.getByText('3 bosses killed.')).toBeVisible();
 });

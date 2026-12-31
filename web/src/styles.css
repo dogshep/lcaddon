@@ -2046,6 +2046,14 @@ main.tools.narrow > :not(.tools-head) {
   color: var(--warn);
 }
 
+.consumes .move label {
+  min-width: 0;
+}
+
+.consumes .move select {
+  max-width: 100%;
+}
+
 .consumes .want {
   margin-top: 0.4rem;
 }

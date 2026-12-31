@@ -268,6 +268,10 @@ also shows elixirs that Warcraft Logs reports leave out, such as Greater Mageblo
 - **Easy wins:** a weapon oil or stone, the cheap second elixirs, and a potion on each boss.
 - **Optional:** the rest of Wowhead's list. Only the raider's details show it.
 
+Results saved on their own are marked **report** or **log file** in the list. To put them on their raid night,
+open them, choose the night under **Move to** and select **Move these results there**. Nothing has to be read
+again.
+
 A night can have both a report and a file. Each boss then counts once, with what either of them saw.
 
 **Mana potions and runes** adds up each person's mana potions, Dark Runes and Demonic Runes for the whole raid.
