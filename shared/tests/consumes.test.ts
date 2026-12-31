@@ -297,6 +297,19 @@ describe('what a log can’t tell', () => {
   });
 });
 
+describe('the same raid from two logs', () => {
+  it('counts each boss once, with what either of them saw', () => {
+    const mageblood = spellOf('Greater Mageblood Elixir');
+    const one = log([fight([raider(0, { pull: [WELL_FED] })])]);
+    const two = log([
+      fight([raider(0, { pull: [mageblood], later: [WELL_FED] })], { at: AT + 2000 }),
+    ]);
+    const report = checkConsumes({ logs: [one, two], picked: {}, planned: {} }, false);
+    expect(report.bosses).toBe(1);
+    expect(report.raiders[0]?.fights[0]?.also).toContain('Greater Mageblood Elixir');
+  });
+});
+
 describe('mana potions and runes', () => {
   const [potion, weak, rune] = [spellOf('Major Mana Potion'), 17530, spellOf('Dark Rune')];
   const raiders = [
