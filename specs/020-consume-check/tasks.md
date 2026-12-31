@@ -33,10 +33,6 @@ Checked on 2026-12-29 on the live page, with one real report of 17 pulls. Every 
 - [x] T009 Update `docs/officer-guide.md`, `docs/raider-guide.md`, `docs/azure-setup.md` and `docs/roadmap.md`
 - [ ] T010 After release, check five raiders by hand against Warcraft Logs with an officer
 
-## Phase 6: The combat log file (US3)
-
-- [ ] T011 [US3] With a real log file from Shep, write tests from a made-up one in the same form. Then read it in the browser and run the same rules
-
 ## Phase 7: Reports on their own (US4)
 
 Approved by Shep on 2026-12-29.
@@ -44,7 +40,31 @@ Approved by Shep on 2026-12-29.
 - [x] T012 [US4] Write tests for saving, reading again, picking specs, removing, saving twice, the activity log, and what raiders can and can't get. Then build it in `api/src/nights/consumes.ts` and its calls
 - [x] T013 [US4] Add **Check another report** and **Save it on its own** to the page, with a browser test on a computer and a phone, and update the officer guide
 
+## Phase 8: Correct the page (US1)
+
+Phases 8 to 10 wait for Shep's approval of the change planned on 2026-12-31.
+
+- [ ] T014 [US1] Write tests with each of the five elixirs drunk before the pull, then mark them in the game data and show "Not in this log" instead of missing
+- [ ] T015 [US1] List every buff that was active but not in the game's list, from the real file, in case there are more than five. Ask Warcraft Logs for these five from the start of the report, with tests for a reply with and without them. After release, read the 2026-12-29 report again and compare it with the numbers in [research](./research.md)
+
+## Phase 9: The combat log file (US3)
+
+- [ ] T011 [US3] Write tests from a made-up file in the real form: buffs drunk before the pull, ended, run out or lost on death, two raids in one file, two weapons, a cut-off last line, unknown lines, and not a combat log. Then build `shared/src/combat-log.ts`
+- [ ] T016 [US3] Try to work out the spec from the talent points, against the 20 known ones. Leave it out if any is wrong
+- [ ] T017 [US3] Write tests for saving a found log: shape, size, unlisted spells, two officers at once, the activity log, and the same raid from a file and a report. Then accept it in `api/src/nights/consumes.ts`
+- [ ] T018 [US3] Build `web/src/parts/ConsumeFile.tsx`, with a browser test on a computer and a phone, and update the officer guide with where the file is and how to turn logging on
+- [ ] T019 [US3] Read the real file of 2026-12-29 on Shep's computer and compare it with its report (SC-005, SC-006)
+
+## Phase 10: The ready check (US5)
+
+- [ ] T020 [US5] Shep types `/rt flask` and `/rt food` in Hyjal between two bosses, with Method Raid Tools on. If names come back, buffs can be read there. If nothing comes back, stop here and tell Shep
+- [ ] T021 [US5] Write `addon/LastCallRaids/Consumes.lua` from the game data, with a test that they match
+- [ ] T022 [US5] Write tests for `Ready.lua`: each result, running out soon, can't tell, no pasted night, and hidden values. Then build it with its calls in `Game.lua`
+- [ ] T023 [US5] Build the list and **Tell the raid**, with a switch to turn it off, and update `docs/addon.md`
+- [ ] T024 [US5] Try it at a real ready check, with one person missing a flask, and see whether the five elixirs can be read
+
 ## Order
 
 - T001 was planned first. It needs Shep's key, so Phases 2 to 5 were built meanwhile from made-up reports. Nothing is released before T001. If logs don't record something, its column is dropped and Shep is told.
-- Phases 2 to 5 are released together. Phase 6 is a separate release.
+- Phases 2 to 5 are released together. Phases 8, 9 and 10 are separate releases, in that order.
+- T020 needs no code, so it can happen on any raid night before Phase 10.

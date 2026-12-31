@@ -40,13 +40,23 @@ Every consume carries one of three labels, so a missing flask doesn't look like 
 
 ---
 
-### User Story 3 - Check without Warcraft Logs (Priority: P2)
+### User Story 3 - Check from the combat log file (Priority: P1)
 
-When Warcraft Logs is down or has no key, an officer picks the combat log file from their own computer instead. It is read in the browser and never uploaded. Only the results are saved.
+*Asked for by Shep on 2026-12-31, because Warcraft Logs is hit or miss. Waits for approval.*
 
-**Why this priority**: the project rules ask for a manual way to do every import.
+An officer picks the combat log file from their own computer instead of pasting a link. It is read in the browser and never uploaded. Only the results are saved, and they look like any other.
+
+**Why this priority**: it needs nothing from Warcraft Logs, and the project rules ask for a manual way to do every import.
 
 **Independent Test**: The same made-up raid, as a report and as a file, gives the same results.
+
+**Acceptance Scenarios**:
+
+1. **Given** a night, **When** an officer selects **Use a combat log file** and picks the file, **Then** the page lists the raids it found in it, with date, time and bosses, and picks the one that fits the night.
+2. **Given** a raid from the file, **When** the officer saves it, **Then** everyone sees the results on the Consumes page. It can also be saved on its own, as in User Story 4.
+3. **Given** an elixir that the game leaves out of its list at the pull, **When** the raider drank it earlier in the file, **Then** it counts.
+4. **Given** the same raid from a file and a report, **When** both are saved, **Then** each boss counts once.
+5. **Given** a file without bosses, or one that isn't a combat log, **When** an officer picks it, **Then** the page says so and where to find the right one.
 
 ### User Story 4 - Check a raid that isn't in the planner (Priority: P1)
 
@@ -62,6 +72,23 @@ An officer checks the report of a raid with no raid night here, such as an older
 2. **Given** saved reports, **When** anyone opens the list, **Then** they are in it with the raid nights, newest first.
 3. **Given** a report from another day than the chosen night, **When** the page warns about it, **Then** **Save it on its own** is offered first, and **Save it on this night anyway** second.
 4. **Given** a report that is saved on its own, **When** an officer removes it, **Then** its results are gone and the raid nights are as they were.
+
+### User Story 5 - See who isn't ready before the pull (Priority: P2)
+
+*Asked for by Shep on 2026-12-31. Waits for approval, and for a try in a raid.*
+
+When someone starts a ready check, an officer with our addon sees who has no flask, no food or lacks an elixir their spec needs, while there is still time to fix it.
+
+**Independent Test**: In a raid between bosses, one person without a flask and one without food start a ready check with everyone else prepared. The list shows those two and nobody else.
+
+**Acceptance Scenarios**:
+
+1. **Given** a ready check in a raid, **When** it starts, **Then** a small list opens for officers with the addon, such as "No flask: Moro, Tann". If nobody lacks anything, it says "Everyone is ready".
+2. **Given** a flask or food with less than 10 minutes left, **When** the list opens, **Then** it says "Runs out soon: Moro (4 min)".
+3. **Given** the list, **When** the officer selects **Tell the raid**, **Then** it is posted to raid chat. The addon never posts it by itself.
+4. **Given** the game hides buffs, or someone is offline or too far away, **When** the list opens, **Then** they are under "Can't tell", never under missing.
+5. **Given** no night was pasted, **When** the list opens, **Then** it checks only flask and food, because it doesn't know specs.
+6. **Given** a fight starts, **When** the list is open, **Then** it closes.
 
 ## The three labels
 
@@ -82,6 +109,7 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - The four Natural flasks give their bonus only in Hyjal Summit and the Barrow Deeps. In Onyxia's Lair they show as "Bonus doesn't work here".
 - An Intellect or Spirit elixir is never asked for, because the class buffs give the same stat and they don't stack.
 - Only bosses the raider was in count for them.
+- Five elixirs are never in the game's list of buffs at the pull ([research](./research.md)). They count if the log shows them starting before the pull and not ending. If the log can't show that, the result is "Not in this log", never missing.
 
 ### Edge Cases
 
@@ -108,6 +136,11 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 
 - **FR-011**: An officer MUST be able to save a report without a raid night, read it again, pick specs in it and remove it. Everyone can see its results, like any other.
 - **FR-012**: The same report MUST NOT be saved on its own twice. Saving it again opens the saved one.
+- **FR-013**: A combat log file MUST be read in the browser. The file MUST NOT be sent or saved anywhere, and only what a report would give is saved.
+- **FR-014**: The page MUST say whether a result came from Warcraft Logs or from a file.
+- **FR-015**: The ready check list MUST open only for the leader and assistants, and officers MUST be able to turn it off. Raiders don't need the addon.
+- **FR-016**: The addon MUST use the same consume lists as the site, written into it from the same game data, not typed a second time.
+- **FR-017**: The ready check MUST NOT save anything or send it to the planner. The log stays the only record.
 
 ## Success Criteria *(mandatory)*
 
@@ -115,6 +148,8 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - **SC-002**: On one real raid, checked by hand against Warcraft Logs for five raiders, nobody is wrongly called missing.
 - **SC-003**: Raiders have nothing new to do, and can look up their own row.
 - **SC-004**: It adds no paid service.
+- **SC-005**: The file of the raid on 2026-12-29 gives the same results as its report, apart from the five elixirs, which the file gets right.
+- **SC-006**: A file of 150 MB is read in under 30 seconds on an officer's computer.
 
 ## Assumptions
 
@@ -124,4 +159,4 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 
 ## Out of scope
 
-Posting results to Discord, trends across nights, gear enchants, consume prices, finding the guild's reports automatically, and protection potions by boss.
+Posting results to Discord, trends across nights, gear enchants, consume prices, finding the guild's reports automatically, protection potions by boss, and weapon oils or potions in the ready check, because the game doesn't show them to addons.
