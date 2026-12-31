@@ -393,20 +393,45 @@ function checkRaider(
 const SAME_PULL_MS = 60_000;
 
 function fightsOf(logs: FoundLog[]) {
-  const all = logs.flatMap((log) => log.fights.map((fight) => ({ log, fight })));
-  return all
-    .filter(
-      ({ log, fight }, i) =>
-        !all
-          .slice(0, i)
-          .some(
-            (x) =>
-              x.log !== log &&
-              Math.abs(x.fight.at - fight.at) < SAME_PULL_MS &&
-              sharesRaiders(x, { log, fight }),
-          ),
-    )
-    .sort((a, b) => a.fight.at - b.fight.at);
+  const kept: { log: FoundLog; fight: FoundFight }[] = [];
+  for (const log of logs) {
+    for (const fight of log.fights) {
+      const next = { log, fight };
+      const same = kept.find(
+        (x) =>
+          x.log !== log && Math.abs(x.fight.at - fight.at) < SAME_PULL_MS && sharesRaiders(x, next),
+      );
+      if (same) same.fight = together(same, next);
+      else kept.push(next);
+    }
+  }
+  return kept.sort((a, b) => a.fight.at - b.fight.at);
+}
+
+/** One log may know of a buff that the other can't, such as an elixir drunk before the pull. */
+function together(
+  a: { log: FoundLog; fight: FoundFight },
+  b: { log: FoundLog; fight: FoundFight },
+): FoundFight {
+  const others = new Map(b.fight.raiders.map((p) => [b.log.raiders[p.who]?.name, p]));
+  return {
+    ...a.fight,
+    raiders: a.fight.raiders.map((person) => {
+      const other = others.get(a.log.raiders[person.who]?.name);
+      if (!other) return person;
+      const pull = [...new Set([...person.pull, ...other.pull])];
+      return {
+        ...person,
+        pull,
+        later: [...new Set([...person.later, ...other.later])].filter((x) => !pull.includes(x)),
+        listed: person.listed || other.listed,
+        weapon:
+          person.weapon || other.weapon
+            ? [...new Set([...(person.weapon ?? []), ...(other.weapon ?? [])])]
+            : null,
+      };
+    }),
+  };
 }
 
 /** Two raids can pull a boss in the same minute, but with other people. */
