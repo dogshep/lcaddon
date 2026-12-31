@@ -70,9 +70,11 @@ adds the five elixirs. A copy of both on one night still counts 13 bosses.
 
 ## Phase 11: Exactly what to bring (US6)
 
-- [ ] T025 [US6] Add each item's number and icon to the game data, checked against Wowhead's tooltips, with a test that every recommended item has both
-- [ ] T026 [US6] Write tests for people of different specs missing the same kind of consume, then group them by what they should bring in `shared/src/consumes.ts`
-- [ ] T027 [US6] Show icons and links in the missing lists, the details and the spec's list, with a browser test on a computer and a phone, and update both guides
+Asked for by Shep on 2026-12-31. The layout was picked while building, so merging the pull request is Shep's approval of it.
+
+- [x] T025 [US6] Add each item's number and icon to the game data, checked against Wowhead's tooltips, with a test that every recommended item has both
+- [x] T026 [US6] Write tests for people of different specs missing the same kind of consume, then group them by what they should bring in `shared/src/consumes.ts`
+- [x] T027 [US6] Show icons and links in the missing lists, the details and the spec's list, with a browser test on a computer and a phone, and update both guides
 
 ## Order
 

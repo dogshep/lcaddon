@@ -4,6 +4,7 @@ import {
   CONSUME_OF_SPELL,
   type Consume,
   checkConsumes,
+  consumeItems,
   consumesFor,
   type FoundFight,
   type FoundLog,
@@ -70,6 +71,25 @@ const bree = (more: Partial<FoundRaider>, on: Partial<FoundFight> = {}) =>
   check([fight([raider(0), raider(1, more)], on)]);
 
 describe('the lists', () => {
+  it('has an item number and icon for everything it recommends', () => {
+    for (const { className, spec } of ALL_SPECS) {
+      const list = consumesFor(className, spec);
+      if (!list) continue;
+      const groups = [...list.elixirs, ...list.second, ...list.optional].flatMap((g) => g.any);
+      for (const name of [...list.flask, ...list.food, ...list.weapon, ...list.potion, ...groups]) {
+        expect(consumeItems(name)).toEqual([
+          { name, item: { id: expect.any(Number), icon: expect.stringMatching(/^[a-z0-9_-]+$/) } },
+        ]);
+      }
+    }
+  });
+
+  it('names both items when a log can’t tell them apart', () => {
+    const both = CONSUME_OF_SPELL.get(spellOf('Winterfall Firewater'))?.name ?? '';
+    expect(consumeItems(both).map((x) => x.item?.id)).toEqual([246948, 12820]);
+    expect(consumeItems('Food')).toEqual([{ name: 'Food', item: null }]);
+  });
+
   it('has one for every spec in the planner', () => {
     for (const { className, spec } of ALL_SPECS) {
       const list = consumesFor(className, spec);
@@ -111,6 +131,18 @@ describe('checking a raid', () => {
     });
   });
 
+  it('groups people by what their spec should have brought', () => {
+    const bare = { pull: [], later: [], weapon: [] };
+    const report = check([
+      fight([raider(0, bare), raider(1, { ...bare, spec: 'Arms' }), raider(2, bare)]),
+    ]);
+    const wants = report.required[0]?.wants.map((w) => [w.items, w.people.map((p) => p.name)]);
+    expect(wants).toEqual([
+      [['Flask of Natural Aggression'], ['Aldo', 'Cato']],
+      [['Flask of the Titans'], ['Bree']],
+    ]);
+  });
+
   it('lists what is missing by label, with the number of bosses', () => {
     const bare = { pull: [], later: [], weapon: [] };
     const report = check([
@@ -124,7 +156,12 @@ describe('checking a raid', () => {
       'Attack power elixir',
       'Strength elixir',
     ]);
-    expect(report.required[0]?.people).toEqual([{ name: 'Bree', className: 'Warrior', bosses: 2 }]);
+    expect(report.required[0]?.wants).toEqual([
+      {
+        items: ['Flask of Natural Aggression'],
+        people: [{ name: 'Bree', className: 'Warrior', bosses: 2 }],
+      },
+    ]);
     expect(report.easy.map((g) => g.name)).toEqual([
       'Health elixir',
       'Potion',
@@ -163,7 +200,10 @@ describe('checking a raid', () => {
       wanted: ['Flask of the Titans'],
     });
     expect(report.required).toMatchObject([
-      { name: 'Flask that does nothing in that raid', people: [{ name: 'Aldo' }] },
+      {
+        name: 'Flask that does nothing in that raid',
+        wants: [{ items: ['Flask of the Titans'], people: [{ name: 'Aldo' }] }],
+      },
     ]);
     expect(report.raiders[0]?.counts.Flask).toEqual({ had: 0, of: 1 });
   });

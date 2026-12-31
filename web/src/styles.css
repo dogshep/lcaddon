@@ -2046,6 +2046,32 @@ main.tools.narrow > :not(.tools-head) {
   color: var(--warn);
 }
 
+.consumes .want {
+  margin-top: 0.4rem;
+}
+
+/* An icon stays with the first word, and a long name can still wrap. */
+.consume .start {
+  white-space: nowrap;
+}
+
+.consume {
+  color: inherit;
+  text-decoration-color: var(--muted);
+}
+
+a.consume img {
+  margin-right: 0.3rem;
+  border-radius: 3px;
+  vertical-align: -0.25em;
+}
+
+.consumes dd ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .consumes dl {
   margin: 0.2rem 0 0;
 }

@@ -245,7 +245,8 @@ or who didn't show up.
 
 ## Consumes
 
-**Consumes**, in the menu at the top, shows who was missing a flask, food or other consumes on each boss. Everyone can
+**Consumes**, in the menu at the top, shows who was missing a flask, food or other consumes on each boss, and what
+their spec should bring. When several items are named, any one of them counts. Everyone can
 see the results from the home page, but only officers see the report links.
 
 1. Pick the raid night and paste its Warcraft Logs link. For two raids, put each report on its own line.

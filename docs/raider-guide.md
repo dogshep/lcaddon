@@ -86,7 +86,8 @@ reserved it in each raid. To sort the list, select **Item name** or **Number of 
 ### How do I see which consumes I was missing?
 
 Open **Consumes** on the home page and pick the raid night. Select your name to see each boss, what you
-had and what your spec should bring. It shows a night once an officer has added its log.
+had and what your spec should bring. The missing lists at the top name it too. Every consume there links to
+Wowhead. The page shows a night once an officer has added its log.
 **Not in log** means the log can't tell, so it isn't held against you. The game leaves some elixirs out,
 such as Greater Mageblood and Greater Cleric's. Everyone can see this page.
 

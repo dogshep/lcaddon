@@ -60,9 +60,12 @@ it('reads a report, and everyone can see the results without the links', async (
   expect(report).toMatchObject({ bosses: 3, wipes: 2 });
   expect(report.required[0]).toMatchObject({
     name: 'Flask',
-    people: [
-      { name: 'Iris', bosses: 2 },
-      { name: 'Mona', bosses: 3 },
+    wants: [
+      {
+        items: ['Flask of Distilled Wisdom', 'Flask of Natural Aggression'],
+        people: [{ name: 'Iris', bosses: 2 }],
+      },
+      { items: ['Flask of Natural Aggression'], people: [{ name: 'Mona', bosses: 3 }] },
     ],
   });
 

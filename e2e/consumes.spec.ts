@@ -1,10 +1,22 @@
-import { expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { sampleFile } from '../shared/tests/sample-log.ts';
 import { openTool, showPlanning, signIn } from './setup.ts';
 
 /** Days after January 5 that no other test uses, since all share one planner. */
 const DAYS: Record<string, string> = { computer: '77', phone: '84' };
 const LINK = 'https://forever.warcraftlogs.com/reports/aB3dE5gH7jK9mN1p';
+
+/** No test asks a real site. Screenshots for people get the real icons. */
+const noPictures = async (context: BrowserContext) => {
+  if (process.env.SHOTS) return;
+  await context.route('https://wow.zamimg.com/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }),
+  );
+};
+test.beforeEach(({ context }) => noPictures(context));
 
 const fits = async (page: Page) =>
   expect(
@@ -48,10 +60,15 @@ test('an officer adds a report, and a raider sees who had no flask', async ({
   await fits(page);
 
   const raider = await (await browser.newContext({ ...info.project.use })).newPage();
+  await noPictures(raider.context());
   await raider.goto('/');
   await raider.getByRole('link', { name: 'Consumes' }).click();
   const flasks = raider.locator('.gaps li', { hasText: 'Flask' });
-  await expect(flasks).toContainText('Iris (2 bosses), Mona (3 bosses)');
+  await expect(flasks).toContainText('Iris (2 bosses)');
+  await expect(flasks).toContainText('Mona (3 bosses)');
+  const flask = flasks.getByRole('link', { name: 'Flask of Distilled Wisdom' });
+  await expect(flask).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=13511');
+  await expect(flask.locator('img')).toHaveAttribute('src', /inv_potion_97/);
   await expect(raider.getByText('Warcraft Logs reports')).toHaveCount(0);
   await expect(raider.getByRole('navigation', { name: 'Raid tools' })).toHaveCount(0);
 
@@ -59,6 +76,9 @@ test('an officer adds a report, and a raider sees who had no flask', async ({
   const details = raider.locator('.reasons');
   await expect(details.getByText('Second Test Boss')).toBeVisible();
   await expect(details.getByText('Missing').first()).toBeVisible();
+  await expect(
+    details.getByRole('link', { name: 'Flask of Distilled Wisdom' }).first(),
+  ).toBeVisible();
   await expect(details.getByRole('combobox', { name: 'Spec' })).toHaveCount(0);
   await raider.getByLabel('Include 2 wipes').check();
   await expect(details.getByText('(wipe)')).toHaveCount(2);
@@ -91,6 +111,7 @@ test('an officer checks a report that has no raid night', async ({ page, browser
   await fits(page);
 
   const raider = await (await browser.newContext({ ...info.project.use })).newPage();
+  await noPictures(raider.context());
   await raider.goto('/consumes');
   await expect(
     raider.locator('option', { hasText: 'Hyjal Summit (made-up report)' }).first(),
