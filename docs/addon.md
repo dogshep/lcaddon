@@ -75,7 +75,9 @@ with it. To see how it works, type `/lc loot test`. That rolls out a made-up ite
    gives it to anyone in the raid. **Disenchant** gives it to the Master Looter and records that nobody wanted it.
 
 From an open body, the item goes straight to the winner. If you looted it first, it goes on the **To trade** list
-with the time that is left. When you and the winner open a trade, the addon puts their items in the window.
+with the time that is left. The addon opens the trade with the
+winner right after you award an item from your bags, and puts their items in the window. If they are too far away,
+you are in a fight or another trade is open, select **Trade** beside their name later.
 Check them, then accept. The addon never accepts a trade.
 
 **Undo** takes an award back, but not the item. Right after a boss the game blocks chat for a moment, and the

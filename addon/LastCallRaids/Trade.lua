@@ -18,6 +18,21 @@ function Trade.setFills(on)
   LC.Night.db().loot.fill = on
 end
 
+function Trade.opensItself()
+  return LC.Night.db().loot.trade ~= false
+end
+
+function Trade.setOpensItself(on)
+  LC.Night.db().loot.trade = on
+end
+
+-- Called right after an award from the bags, still within the press of the button. When the winner is too far
+-- away the game refuses, and the item stays on the list.
+function Trade.afterAward(name)
+  if open or not Trade.opensItself() or LC.Game.inCombat() then return end
+  Trade.start(name)
+end
+
 function Trade.start(name)
   local key = LC.Text.key
   if LC.Game.inCombat() then return LC.Actions.say("Trade after the fight.") end

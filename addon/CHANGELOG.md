@@ -2,6 +2,11 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.7.1
+
+- Awarding an item from your bags opens the trade with the winner. If they are too far away or you are in a
+  fight, it stays on the **To trade** list. You can turn this off at the bottom of the **Loot** tab.
+
 ## 0.7.0
 
 - The addon notes who is in the raid at each boss kill. **Copy loot** includes it, so officers can fill in who

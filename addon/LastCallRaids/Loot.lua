@@ -290,6 +290,7 @@ local function record(item, winner, roll, held)
   tell(item, ("%s gets %s%s."):format(winner, item.link, roll and (" with " .. roll.roll) or ""))
   say(("%s gets %s.%s"):format(winner, item.name,
     held and not isMe(winner) and " Open a trade with them to hand it over." or ""))
+  if held and not isMe(winner) then LC.Trade.afterAward(winner) end
 end
 
 -- Hands an item from the open body to someone. done hears true once the body no longer has it, or false

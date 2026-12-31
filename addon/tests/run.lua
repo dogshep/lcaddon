@@ -894,6 +894,29 @@ test("keeps a trade list, fills the window and marks what was traded", function(
   assert(not w.rows():find("To trade"), "nothing is left to trade")
 end)
 
+test("opens the trade after an award from the bags, unless it can't or may not", function()
+  local w = lootWorld()
+  w.tip, w.bags = TRADEABLE, { HELM, HELM, HELM, HELM, HELM }
+  w.fire("BAG_UPDATE")
+  local thing = { id = 5, name = "Plain Helm", link = HELM }
+  local function award(name)
+    w.asked = nil
+    w.LC.Loot.award(thing, name)
+    return w.asked
+  end
+  same(award("Sela Ashwind"), "Sela Ashwind")
+  same(award("Dana Reed"), nil)
+  w.startTrade("Sela Ashwind")
+  same(award("Moro Dawnhoof"), nil)
+  w.endTrade(false)
+  w.combat = true
+  same(award("Moro Dawnhoof"), nil)
+  w.combat = false
+  w.LC.Trade.setOpensItself(false)
+  same(award("Moro Dawnhoof"), nil)
+  same(#w.LC.Loot.toTrade(), 4)
+end)
+
 test("puts at most six items in a trade, and none when that is off", function()
   local w = lootWorld()
   w.tip = TRADEABLE
