@@ -62,9 +62,9 @@ Planned on 2026-12-31, from [a real file](./research.md). Approved by Shep the s
 
 1. `shared/src/combat-log.ts` takes lines and returns the same `FoundLog` as a report, so every rule, label and page stays as it is. It has no browser code and is tested alone.
 2. It follows each listed buff from start to end through the whole file, and joins that with the game's list at the pull. A buff older than its own length, or one whose raider died, doesn't count.
-3. Food is known by its numbers, which become game data with the class numbers. A food nobody has listed shows as "Not in this log" for that raider, because they also carry the game's general "Well Fed" mark (1243969).
-4. The spec comes from the signup, then from an officer's pick, as today. T016 tries to work it out from the talent points and checks it against the 20 specs that Warcraft Logs gave for the same raid. If that isn't right for all 20, it is left out.
-5. The page reads the file in pieces in the background, so a phone or an old computer doesn't freeze. Raids are told apart by zone and by gaps over an hour.
+3. Food is known by the "Well Fed XP Boost" (1243969) that every food gives beside its own buff. In four real files it was there exactly when a food buff was.
+4. The spec comes from the signup, then from an officer's pick, as today. Without either, it is worked out from what they cast on that boss, or else that night. That was right for all 20 raiders of the real file. Talent points were the first idea, but nothing says which tree a point is in.
+5. The page reads the file in pieces, so it doesn't freeze and a big file doesn't fill the memory. Raids are told apart by zone and by gaps over an hour.
 6. `PUT consumes/{id}` and `POST consumes` also accept a found log. The server checks its shape and size with `check`, and keeps only listed spells. An officer could send a made-up one, but they can already pick specs and remove reports, and the activity log says who saved it.
 7. Two logs of one raid are matched today by boss name and time. Names differ between a file and a report, so time and shared raiders decide instead.
 

@@ -256,6 +256,13 @@ For a raid without a raid night here, such as an older one, select **Check anoth
 under the report's own name and date, in the same list. **Remove** takes it off again. If you paste a report from
 another day on a raid night, the page offers to save it on its own.
 
+If Warcraft Logs is down or has no report, select **Use a combat log file** instead. On the computer that
+logged the raid, pick the `WoWCombatLog` file with the raid's date. It is in the game's folder, under
+`_forever_\Logs`, and the Warcraft Logs uploader moves old ones to `warcraftlogsarchive`. The page finds the raids in
+it, and you save one on its raid night or on its own. The file stays on your computer. It needs `/combatlog`
+or the uploader's logging during the raid, with **Advanced Combat Logging** on in the game's settings. A file
+also shows elixirs that Warcraft Logs reports leave out, such as Greater Mageblood.
+
 - **Required:** a flask, food and the spec's main elixirs.
 - **Easy wins:** a weapon oil or stone, the cheap second elixirs, and a potion on each boss.
 - **Optional:** the rest of Wowhead's list. Only the raider's details show it.

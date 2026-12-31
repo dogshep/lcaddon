@@ -1,4 +1,4 @@
-import type { ConsumeNight, SavedLogs } from '@raid/shared';
+import type { ConsumeNight, FoundLog, SavedLogs } from '@raid/shared';
 import { useState } from 'react';
 import { raidDate } from '../format.ts';
 
@@ -7,6 +7,8 @@ export interface LogChange {
   picked?: Record<string, string>;
   again?: boolean;
   otherDay?: boolean;
+  file?: FoundLog;
+  drop?: string;
 }
 
 /** Where officers say which Warcraft Logs reports belong to a night. */
@@ -20,7 +22,7 @@ export function ConsumeLinks(props: {
   const { night, ready, onSave, onOwn } = props;
   const saved = night.officer?.links ?? [];
   const [text, setText] = useState(saved.join('\n'));
-  const [open, setOpen] = useState(saved.length === 0);
+  const [open, setOpen] = useState(night.logs.length === 0);
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState<{
     change: LogChange;
@@ -41,7 +43,7 @@ export function ConsumeLinks(props: {
     }
     const links = reply.night.officer?.links ?? [];
     setText(links.join('\n'));
-    setOpen(links.length === 0);
+    setOpen(reply.night.logs.length === 0);
   };
   /** What does belong to this night is still saved on it. */
   const saveOwn = async (others: string[], all: string[]) => {

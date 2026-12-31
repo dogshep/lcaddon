@@ -42,6 +42,8 @@ export interface FoundFight {
 /** Everything the site keeps of one report. */
 export interface FoundLog {
   title: string;
+  /** Read from a combat log file. Its specs are only worked out from what people cast. */
+  file?: boolean;
   raiders: { name: string; className: string }[];
   fights: FoundFight[];
 }
@@ -173,15 +175,25 @@ const MIXED_UP: Record<string, string[]> = {
   Druid: ['Guardian', 'Feral'],
 };
 
-function specOf(className: string, log: string | null, picked?: string, planned?: string) {
+function specOf(
+  className: string,
+  log: string | null,
+  guessed: boolean,
+  picked?: string,
+  planned?: string,
+) {
   const fromPlan = specNamed(className, planned);
   const fromLog = specNamed(className, log);
   const planKnowsBetter =
-    fromPlan !== null &&
-    UNSURE[className]?.includes(fromPlan) &&
-    fromLog !== null &&
-    MIXED_UP[className]?.includes(fromLog);
-  return specNamed(className, picked) ?? (planKnowsBetter ? fromPlan : (fromLog ?? fromPlan));
+    guessed ||
+    (fromPlan !== null &&
+      UNSURE[className]?.includes(fromPlan) &&
+      fromLog !== null &&
+      MIXED_UP[className]?.includes(fromLog));
+  return (
+    specNamed(className, picked) ??
+    (planKnowsBetter ? (fromPlan ?? fromLog) : (fromLog ?? fromPlan))
+  );
 }
 
 /** What a whole log records at all. A kind that nobody used can't be told apart from one it leaves out. */
@@ -349,7 +361,7 @@ function checkRaider(
   };
 }
 
-/** Two people often log the same raid. Each boss counts once. */
+/** Two people often log the same raid. Each boss counts once. A file may name a boss differently. */
 const SAME_PULL_MS = 60_000;
 
 function fightsOf(logs: FoundLog[]) {
@@ -362,7 +374,6 @@ function fightsOf(logs: FoundLog[]) {
           .some(
             (x) =>
               x.log !== log &&
-              x.fight.boss === fight.boss &&
               Math.abs(x.fight.at - fight.at) < SAME_PULL_MS &&
               sharesRaiders(x, { log, fight }),
           ),
@@ -370,7 +381,7 @@ function fightsOf(logs: FoundLog[]) {
     .sort((a, b) => a.fight.at - b.fight.at);
 }
 
-/** Two raids can pull the same boss in the same minute, but with other people. */
+/** Two raids can pull a boss in the same minute, but with other people. */
 function sharesRaiders(
   a: { log: FoundLog; fight: FoundFight },
   b: { log: FoundLog; fight: FoundFight },
@@ -448,7 +459,13 @@ export function checkConsumes(
       const who = log.raiders[person.who];
       if (!who) continue;
       const { name, className } = who;
-      const spec = specOf(className, person.spec, night.picked[name], night.planned[name]);
+      const spec = specOf(
+        className,
+        person.spec,
+        log.file === true,
+        night.picked[name],
+        night.planned[name],
+      );
       const raider = raiders.get(name) ?? { name, className, spec, fights: [] };
       raider.spec = spec ?? raider.spec;
       raider.fights.push({

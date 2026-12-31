@@ -1,7 +1,14 @@
-import { type ConsumeNight, type ConsumeNights, checkConsumes, type SavedLogs } from '@raid/shared';
+import {
+  type ConsumeNight,
+  type ConsumeNights,
+  checkConsumes,
+  type FoundLog,
+  type SavedLogs,
+} from '@raid/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { api, messageOf, officerKey } from '../api.ts';
 import { ago, plural, raidDate } from '../format.ts';
+import { CombatLogFile } from '../parts/ConsumeFile.tsx';
 import { ConsumeLinks, type LogChange } from '../parts/ConsumeLinks.tsx';
 import { OtherReport, OwnReport } from '../parts/ConsumeOwn.tsx';
 import { ConsumeGaps, ConsumeTable } from '../parts/ConsumeResults.tsx';
@@ -73,11 +80,13 @@ export function ConsumesPage() {
 
   /** Saves each report without a raid night, and shows the last one. */
   const saveOwn = useCallback(
-    async (links: string[]): Promise<boolean> => {
+    async (reports: ({ link: string } | { file: FoundLog })[]): Promise<boolean> => {
       setError('');
       try {
         let show: string | undefined;
-        for (const link of links) show = (await api<ConsumeNight>('POST', 'consumes', { link })).id;
+        for (const report of reports) {
+          show = (await api<ConsumeNight>('POST', 'consumes', report)).id;
+        }
         await load(show);
         return true;
       } catch (problem) {
@@ -116,7 +125,7 @@ export function ConsumesPage() {
               {list.nights.map((n) => (
                 <option key={n.id} value={n.id}>
                   {n.title}, {raidDate(n.startTime)}
-                  {officerKey() && n.reports === 0 && n.id !== night?.id && ' (no report)'}
+                  {officerKey() && n.reports === 0 && n.id !== night?.id && ' (no log)'}
                 </option>
               ))}
             </select>
@@ -133,10 +142,22 @@ export function ConsumesPage() {
         <p>
           {officerKey()
             ? 'There are no raid nights yet.'
-            : 'No results yet. They show here after an officer adds a raid’s Warcraft Logs report.'}
+            : 'No results yet. They show here after an officer adds a raid’s log.'}
         </p>
       )}
-      {officerKey() && list && <OtherReport onSave={saveOwn} />}
+      {officerKey() && list && (
+        <>
+          <OtherReport onSave={(link) => saveOwn([{ link }])} />
+          <CombatLogFile
+            night={night?.own ? null : night}
+            onSave={async (file) => (await save({ file, otherDay: true })) !== null}
+            onOwn={(file) => saveOwn([{ file }])}
+            onDrop={async (drop) => {
+              await save({ drop });
+            }}
+          />
+        </>
+      )}
       {night?.officer &&
         (night.own ? (
           <OwnReport key={night.id} night={night} onSave={save} onRemove={removeOwn} />
@@ -146,7 +167,7 @@ export function ConsumesPage() {
             night={night}
             ready={list?.ready ?? true}
             onSave={save}
-            onOwn={saveOwn}
+            onOwn={(links) => saveOwn(links.map((link) => ({ link })))}
           />
         ))}
       {error && (
@@ -160,7 +181,12 @@ export function ConsumesPage() {
           <p className="muted">
             {plural(report.bosses, 'boss killed', 'bosses killed')}. Read{' '}
             {ago(read ?? '', Date.now())}
-            {night.logs.some((log) => log.uploading) && ', while the raid was still being logged'}.
+            {night.logs.some((log) => log.uploading) && ', while the raid was still being logged'}
+            {night.logs.every((log) => log.file) && ', from a combat log file'}
+            {night.logs.some((log) => log.file) &&
+              !night.logs.every((log) => log.file) &&
+              ', partly from a combat log file'}
+            .
           </p>
           <ConsumeGaps report={report} wipes={wipes} />
           <ConsumeTable report={report} night={night} onSave={save} />
