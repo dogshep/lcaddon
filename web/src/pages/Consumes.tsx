@@ -110,6 +110,18 @@ export function ConsumesPage() {
     }
   };
 
+  const moveOwn = async (nightId: string) => {
+    if (!night) return;
+    setError('');
+    try {
+      await api('POST', `consumes/${night.id}/move`, { nightId });
+      setNight(null);
+      await load(nightId);
+    } catch (problem) {
+      setError(messageOf(problem));
+    }
+  };
+
   const report = night && night.logs.length > 0 ? checkConsumes(night, wipes) : null;
   const read = night?.logs.map((log) => log.readAt).sort()[0];
   return (
@@ -126,6 +138,7 @@ export function ConsumesPage() {
               {list.nights.map((n) => (
                 <option key={n.id} value={n.id}>
                   {n.title}, {raidDate(n.startTime)}
+                  {n.from && ` (${n.from})`}
                   {officerKey() && n.reports === 0 && n.id !== night?.id && ' (no log)'}
                 </option>
               ))}
@@ -161,7 +174,14 @@ export function ConsumesPage() {
       )}
       {night?.officer &&
         (night.own ? (
-          <OwnReport key={night.id} night={night} onSave={save} onRemove={removeOwn} />
+          <OwnReport
+            key={night.id}
+            night={night}
+            nights={list?.nights.filter((n) => !n.own) ?? []}
+            onSave={save}
+            onMove={moveOwn}
+            onRemove={removeOwn}
+          />
         ) : (
           <ConsumeLinks
             key={night.id}

@@ -78,7 +78,15 @@ export interface ConsumeNight {
 }
 
 export interface ConsumeNights {
-  nights: { id: string; title: string; startTime: string; reports: number; own: boolean }[];
+  nights: {
+    id: string;
+    title: string;
+    startTime: string;
+    reports: number;
+    own: boolean;
+    /** Tells apart two results without a raid night that have the same name and date. */
+    from?: 'report' | 'log file';
+  }[];
   /** False while the site has no Warcraft Logs key. */
   ready: boolean;
 }

@@ -1,5 +1,6 @@
-import type { ConsumeNight, SavedLogs } from '@raid/shared';
+import type { ConsumeNight, ConsumeNights, SavedLogs } from '@raid/shared';
 import { useState } from 'react';
+import { raidDate } from '../format.ts';
 import type { LogChange } from './ConsumeLinks.tsx';
 
 /** For a raid that isn't in the planner. */
@@ -47,10 +48,17 @@ export function OtherReport({ onSave }: { onSave: (link: string) => Promise<bool
 /** What officers can do with a report that was saved without a raid night. */
 export function OwnReport(props: {
   night: ConsumeNight;
+  nights: ConsumeNights['nights'];
   onSave: (change: LogChange) => Promise<SavedLogs | null>;
+  onMove: (nightId: string) => Promise<void>;
   onRemove: () => Promise<void>;
 }) {
-  const { night, onSave, onRemove } = props;
+  const { night, nights, onSave, onMove, onRemove } = props;
+  // The raid of the same evening is the likely one.
+  const away = (at: string) => Math.abs(Date.parse(at) - Date.parse(night.startTime));
+  const [target, setTarget] = useState(
+    () => [...nights].sort((a, b) => away(a.startTime) - away(b.startTime))[0]?.id ?? '',
+  );
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
   const link = night.officer?.links[0];
@@ -60,30 +68,57 @@ export function OwnReport(props: {
     setBusy(false);
   };
   return (
-    <div className="row">
-      {link ? (
-        <>
-          <a href={link}>Open on Warcraft Logs</a>
-          <button type="button" disabled={busy} onClick={() => run(() => onSave({ again: true }))}>
-            {busy ? 'Working…' : 'Read again'}
+    <div className="stack">
+      <div className="row">
+        {link ? (
+          <>
+            <a href={link}>Open on Warcraft Logs</a>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => run(() => onSave({ again: true }))}
+            >
+              {busy ? 'Working…' : 'Read again'}
+            </button>
+          </>
+        ) : (
+          <span className="muted">From a combat log file</span>
+        )}
+        {sure ? (
+          <>
+            <button type="button" className="danger" disabled={busy} onClick={() => run(onRemove)}>
+              Remove these results
+            </button>
+            <button type="button" disabled={busy} onClick={() => setSure(false)}>
+              Keep them
+            </button>
+          </>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => setSure(true)}>
+            Remove
           </button>
-        </>
-      ) : (
-        <span className="muted">From a combat log file</span>
-      )}
-      {sure ? (
-        <>
-          <button type="button" className="danger" disabled={busy} onClick={() => run(onRemove)}>
-            Remove these results
+        )}
+      </div>
+      {nights.length > 0 && (
+        <div className="row move">
+          <label>
+            Move to
+            <select value={target} onChange={(e) => setTarget(e.target.value)}>
+              {nights.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.title}, {raidDate(n.startTime)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={busy || !target}
+            onClick={() => run(() => onMove(target))}
+          >
+            Move these results there
           </button>
-          <button type="button" disabled={busy} onClick={() => setSure(false)}>
-            Keep them
-          </button>
-        </>
-      ) : (
-        <button type="button" disabled={busy} onClick={() => setSure(true)}>
-          Remove
-        </button>
+        </div>
       )}
     </div>
   );

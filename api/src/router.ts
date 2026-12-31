@@ -160,6 +160,7 @@ const ROUTES: Route[] = [
   anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null)),
   officer('PUT', 'consumes/{id}', (s, r, [id = '']) => consumes.saveLogs(s, id, r.body)),
   officer('POST', 'consumes', (s, r) => consumes.saveOwn(s, r.body)),
+  officer('POST', 'consumes/{id}/move', (s, r, [id = '']) => consumes.moveOwn(s, id, r.body)),
   officer('DELETE', 'consumes/{id}', (s, _r, [id = '']) => consumes.removeOwn(s, id)),
   anyone('GET', 'consumes', (s, r) => consumes.listNights(s, r.who !== null)),
   anyone('GET', 'consumes/{id}', (s, r, [id = '']) => consumes.view(s, id, r.who !== null)),

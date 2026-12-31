@@ -217,6 +217,8 @@ it('reads a report on its own again, keeps its specs, and removes it', async () 
 });
 
 describe('a combat log file', () => {
+  const move = (from: string, to: string) => call('POST', `consumes/${from}/move`, { nightId: to });
+
   const at = Date.parse('2027-01-06T01:00:00Z');
   const reader = combatLogReader();
   for (const line of sampleFile(at).split('\n')) reader.add(line);
@@ -270,6 +272,26 @@ describe('a combat log file', () => {
       expect((await call('POST', 'consumes', { file: wrong })).status).toBe(400);
     }
     expect((await call('POST', 'consumes', { file }, null)).status).toBe(401);
+  });
+
+  it('moves results saved on their own onto a raid night', async () => {
+    const own = (await call('POST', 'consumes', { file })).body.id;
+    expect((await forRaiders()).nights).toMatchObject([{ own: true, from: 'log file' }]);
+    expect((await call('POST', `consumes/${own}/move`, { nightId: id }, null)).status).toBe(401);
+    expect((await move(own, 'nope')).status).toBe(404);
+    expect((await move(own, id)).status).toBe(200);
+    expect(await newest()).toContain('moved the consumes of Hyjal Summit onto this night');
+    expect((await night()).logs).toMatchObject([{ file: true }]);
+    expect((await forRaiders()).nights).toMatchObject([{ own: false }]);
+    expect((await move(own, id)).status).toBe(404);
+  });
+
+  it('does not add a report the night already has', async () => {
+    const own = (await call('POST', 'consumes', { link: LINK })).body.id;
+    await saved([LINK]);
+    expect((await move(own, id)).status).toBe(200);
+    expect((await night()).logs).toHaveLength(1);
+    expect(await w.services.store.list('found')).toHaveLength(1);
   });
 
   it('has room for four reports and files together', async () => {

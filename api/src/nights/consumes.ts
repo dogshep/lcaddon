@@ -58,7 +58,10 @@ export async function listNights(s: Services, officer: boolean): Promise<Consume
           startTime,
           own: false,
         })),
-      ...logs.flatMap(({ id, value: { own } }) => (own ? [{ id, ...own, own: true }] : [])),
+      ...logs.flatMap(({ id, value: { own, reports } }) => {
+        const from = reports[0]?.code === null ? ('log file' as const) : ('report' as const);
+        return own ? [{ id, ...own, own: true, from }] : [];
+      }),
     ]
       .flatMap((night) => {
         const saved = logsOf.get(night.id);
@@ -248,6 +251,36 @@ export async function removeOwn(s: Job, id: string) {
   if (!own) throw new UserError(404, 'Those results are already gone');
   await removeLogs(s, id);
   s.did(`removed the consumes of ${own.title}`);
+}
+
+/** Puts results that were saved on their own onto a raid night, without reading them again. */
+export async function moveOwn(s: Job, id: string, body: unknown) {
+  const { nightId } = check(z.object({ nightId: z.string().max(40) }), body);
+  const own = await s.store.get<LogsRecord>('logs', id);
+  if (!own?.value.own) throw new UserError(404, 'Those results are already gone');
+  const night = (await getNight(s, nightId)).value;
+  const current = await s.store.get<LogsRecord>('logs', nightId);
+  const before = current?.value ?? { openId: newId(), reports: [], picked: {} };
+  const has = new Set(before.reports.flatMap((r) => (r.code ? [r.code] : [])));
+  const moved = own.value.reports.filter((r) => !r.code || !has.has(r.code));
+  const reports = [...before.reports, ...moved];
+  if (reports.length > MAX_REPORTS) {
+    throw new UserError(400, `A night has room for ${MAX_REPORTS} reports and files together`);
+  }
+  const picked = { ...own.value.picked, ...before.picked };
+  await s.store.put<LogsRecord>(
+    'logs',
+    nightId,
+    { ...before, reports, picked },
+    current?.version ?? null,
+  );
+  await s.store.remove('logs', id);
+  // The night may have had the same report already.
+  await removeFound(
+    s,
+    own.value.reports.filter((r) => !moved.includes(r)),
+  );
+  s.did(`moved the consumes of ${own.value.own.title} onto this night`, night);
 }
 
 /** Saves which reports belong to a night, and reads those it doesn't have yet. */

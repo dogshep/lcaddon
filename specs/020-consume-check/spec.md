@@ -172,6 +172,7 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - **FR-017**: The ready check MUST NOT save anything or send it to the planner. The log stays the only record.
 - **FR-018**: A missing consume MUST name the items that count for that spec, from the same list the check uses.
 - **FR-020**: Mana potions and runes MUST be counted one by one over the whole raid, on bosses and on trash, and once if two logs have the same one. Weaker mana potions count too.
+- **FR-021**: Results saved on their own MUST say whether they came from a report or a log file, and an officer MUST be able to move them onto a raid night. Asked for by Shep on 2026-12-31.
 - **FR-019**: Item numbers and icons MUST be game data, so the page asks Wowhead for nothing but pictures. An item without them shows its name only.
 
 ## Success Criteria *(mandatory)*
