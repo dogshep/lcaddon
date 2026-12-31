@@ -9,7 +9,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 003 | [Event setup and weekly schedule](../specs/003-event-setup/spec.md) | Creates Raid-Helper events and softres.it sheets with one button, then every week on its own | One-button setup online. Weekly schedule built, waiting for its first real week |
 | 004 | [In-game addon](../specs/004-in-game-addon/spec.md) | Brings rosters into the game, helps with invites and groups, and hands out loot | Release 1 (raid page) built, needs its first check in the game. Loot comes next |
 | 005 | [Boss assignments](../specs/005-boss-assignments/spec.md) | Fills jobs such as who sheeps which target, for raids that need them | Built, and off until a raid needs it. Jobs are posted with the rosters |
-| 006 | Discord login | Optional login for officers in place of their private links | Not started |
+| 006 | [Discord login](../specs/006-discord-login/spec.md) | Lets officers sign in with Discord instead of keeping a private link. Raiders never sign in | Planned, waiting for approval |
 | 007 | [Roster posting](../specs/007-roster-posting/spec.md) | Posts saved rosters under the night's signup in Discord | Built. Needs the webhook and a first real post |
 | 008 | [Officer links and activity log](../specs/008-officer-links/spec.md) | Gives each officer their own link and shows who changed what | Built. Each officer still has to get their own link |
 | 009 | [Guild home page](../specs/009-guild-home/spec.md) | Opens the site on a page for the whole guild, with upcoming raids, links and a trophy case. The raid tools move to their own page | Built. An officer still has to add the links and trophies |
