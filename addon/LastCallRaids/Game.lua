@@ -336,6 +336,12 @@ function Game.refusesLoot(message)
     or message == ERR_LOOT_MASTER_OTHER or message == ERR_ITEM_MAX_COUNT or message == ERR_INV_FULL
 end
 
+-- The version in the .toc file, such as "v0.7.2".
+function Game.version()
+  local version = C_AddOns and C_AddOns.GetAddOnMetadata("LastCallRaids", "Version")
+  return version and "v" .. version or ""
+end
+
 function Game.hasGargul()
   return C_AddOns ~= nil and C_AddOns.IsAddOnLoaded("Gargul") and true or false
 end

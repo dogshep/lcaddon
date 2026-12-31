@@ -223,6 +223,15 @@ function World.new(player, online)
   function world.roll(name, roll, high)
     world.fire("CHAT_MSG_SYSTEM", ("%s rolls %d (1-%d)"):format(name, roll, high or 100))
   end
+  env.C_AddOns = {
+    IsAddOnLoaded = function() return false end,
+    GetAddOnMetadata = function(name, field)
+      for line in io.lines(name .. "/" .. name .. ".toc") do
+        local value = line:match("^## " .. field .. ": (.-)%s*$")
+        if value then return value end
+      end
+    end,
+  }
   env.ERR_LOOT_MASTER_UNIQUE_ITEM = "Player has too many of that item already"
   env.ERR_TRADE_COMPLETE = "Trade complete."
   env.InitiateTrade = function(unit) world.asked = person(unit).name end

@@ -6,6 +6,7 @@ CurseForge shows the part for each version. Every version needs one.
 
 - When the game refuses to give someone an item, the addon now says why in the game's own words, such as that
   they already have one. As before, nothing is recorded then.
+- The version you are running shows in the bottom right corner of the window.
 
 ## 0.7.1
 

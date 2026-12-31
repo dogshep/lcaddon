@@ -830,6 +830,16 @@ test("rolls an item out, reads the rolls and lets tied people roll again", funct
   same(w.LC.Loot.awards()[1].roll, 60)
 end)
 
+test("shows its version on every page", function()
+  local w = lootWorld()
+  local version = w.LC.Game.version()
+  assert(version:match("^v%d+%.%d+%.%d+$"), version)
+  for _, name in ipairs({ "Raid", "Loot", "Boss jobs" }) do
+    w.button(name):Click()
+    assert(w.shows(version), "no version on " .. name)
+  end
+end)
+
 test("says why the game refuses to hand an item out, and records nothing", function()
   local w = lootWorld()
   local why = "Player has too many of that item already"

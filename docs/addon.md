@@ -34,6 +34,9 @@ To give someone another role, select them in the window and pick one. For someon
 select **Role** beside their name. **Set roles** keeps what you picked, and every role that somebody
 changed by hand after it was set. To go back, select the person and pick the role marked "planned".
 
+The version you are running shows in the bottom right corner of the window. After an update, restart the game
+to be sure it is right.
+
 The game's **Main Tank** mark is something else. Addons may not set it, so set it yourself in the game.
 
 If the rosters or reserves change, copy and paste again.

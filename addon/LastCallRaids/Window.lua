@@ -5,10 +5,12 @@ local Window = {}
 LC.Window = Window
 
 local Look = LC.Look
-local WIDTH, HEIGHT, EDGE = 420, 560, 14
+local WIDTH, HEIGHT, EDGE = 420, 569, 14
 local INSIDE = WIDTH - 2 * EDGE
 -- Four buttons beside each other at the bottom.
 local BUTTON, BUTTON_GAP = 93, 6
+-- The buttons leave room below them for the version.
+local BUTTONS_AT = 22
 
 local frame, status, notice, canvas, scroll, paste, tabs, raidButtons
 local titleButton, looterButton, inviteButton, sortButton, rolesButton, pasteButton, postButton, count
@@ -251,17 +253,21 @@ local function build()
   looterButton:SetPoint("TOPRIGHT", -EDGE, -86)
   notice = Look.label(frame)
   notice:SetTextColor(unpack(Look.color.beer))
-  notice:SetPoint("BOTTOMLEFT", EDGE, 46)
+  notice:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT + 33)
   notice:SetWidth(INSIDE)
+  local version = Look.label(frame, "GameFontHighlightSmall")
+  version:SetTextColor(unpack(Look.color.quiet))
+  version:SetPoint("BOTTOMRIGHT", -EDGE, 7)
+  version:SetText(LC.Game.version())
 
   raidButtons, paste = {}, {}
   scroll = Look.scroller(frame)
   scroll:SetPoint("TOPLEFT", EDGE, -116)
-  scroll:SetPoint("BOTTOMRIGHT", -EDGE, 78)
+  scroll:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT + 65)
   canvas = Look.canvas(scroll, INSIDE)
   paste.scroll, paste.box = Look.textBox(frame, INSIDE)
   paste.scroll:SetPoint("TOPLEFT", EDGE, -124)
-  paste.scroll:SetPoint("BOTTOMRIGHT", -EDGE, 78)
+  paste.scroll:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT + 65)
   paste.scroll:Hide()
   tabs = {
     raid = makeTab("Raid", 1, "raid"), loot = makeTab("Loot", 2, "loot"),
@@ -269,25 +275,25 @@ local function build()
   }
 
   pasteButton = Look.button(frame, "Paste night", BUTTON, readPaste)
-  pasteButton:SetPoint("BOTTOMLEFT", EDGE, 13)
+  pasteButton:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT)
   sortButton = Look.button(frame, "Sort groups", BUTTON, function() LC.Actions.sort(LC.Night.wanted) end)
-  sortButton:SetPoint("BOTTOMLEFT", EDGE + BUTTON + BUTTON_GAP, 13)
+  sortButton:SetPoint("BOTTOMLEFT", EDGE + BUTTON + BUTTON_GAP, BUTTONS_AT)
   rolesButton = Look.button(frame, "Set roles", BUTTON, function() LC.Actions.roles() end)
-  rolesButton:SetPoint("BOTTOMRIGHT", -EDGE - BUTTON - BUTTON_GAP, 13)
+  rolesButton:SetPoint("BOTTOMRIGHT", -EDGE - BUTTON - BUTTON_GAP, BUTTONS_AT)
   inviteButton = Look.button(frame, "Invite", BUTTON, function()
     if LC.Actions.busy() then return LC.Actions.stop() end
     LC.Actions.invite(Window.missing or {}, LC.Night.raid().size)
   end, "main")
-  inviteButton:SetPoint("BOTTOMRIGHT", -EDGE, 13)
+  inviteButton:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT)
   postButton = Look.button(frame, "Post these jobs to raid chat", INSIDE, function()
     local members = LC.Game.members()
     if members then LC.Actions.post(LC.Jobs.lines(LC.JobsPage.boss(), LC.Night.whoIs(members))) end
   end, "main")
-  postButton:SetPoint("BOTTOMLEFT", EDGE, 13)
+  postButton:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT)
   copyButton = Look.button(frame, "Copy loot", BUTTON, function() LC.Loot.copy() end)
-  copyButton:SetPoint("BOTTOMLEFT", EDGE, 13)
+  copyButton:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT)
   rollButton = Look.button(frame, "Start roll", 130, function() select(2, rollStep())() end, "main")
-  rollButton:SetPoint("BOTTOMRIGHT", -EDGE, 13)
+  rollButton:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT)
   frame:SetScript("OnShow", function() Window.refresh() end)
   frame:Hide()
 end
