@@ -55,6 +55,7 @@ No feature code starts before Shep approves the plan. Start from `main` after PR
 - [x] T032 [US4] Let the leader make anyone the Master Looter, from the raid page and `/lc ml`, and add it to `/lc check groups` (officer feedback, 2026-12-27)
 - [x] T033 [US4] Write tests, then send unreserved items of chosen qualities to a chosen person when the loot master opens a body (officer feedback, 2026-12-27)
 - [x] T048 [US4] Write tests, then **Keep all loot for the end**, and list looted items that never bind (Shep, 2026-12-30)
+- [x] T049 [US4] Write tests, then open the trade right after an award from the bags, with a switch (Shep, 2026-12-31)
 - [x] T025 [US5] Write tests, then `addon/LastCallRaids/LootText.lua` and **Copy loot**. Its sample file is shared with 002's reader
 - [x] T034 [US7] Write tests with two pretend addons for lost messages, late joiners, undone awards and a loot master who left, then `addon/LastCallRaids/LootShare.lua`
 - [x] T035 [US7] Send and receive through `Game.lua`, waiting during boss fights, `/lc check share` already tests sending

@@ -231,6 +231,7 @@ function LootPage.draw(canvas, members)
   end)
   down(6)
   add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
+  add(choice("Open the trade when I award an item", LC.Trade.opensItself(), LC.Trade.setOpensItself))
   add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
   if looter then
     add(choice("Keep all loot for the end", LC.AutoLoot.keepsAll(), LC.AutoLoot.setKeepsAll))
