@@ -10,6 +10,7 @@ import { api, messageOf, officerKey } from '../api.ts';
 import { ago, plural, raidDate } from '../format.ts';
 import { CombatLogFile } from '../parts/ConsumeFile.tsx';
 import { ConsumeLinks, type LogChange } from '../parts/ConsumeLinks.tsx';
+import { ConsumeMana } from '../parts/ConsumeMana.tsx';
 import { OtherReport, OwnReport } from '../parts/ConsumeOwn.tsx';
 import { ConsumeGaps, ConsumeTable } from '../parts/ConsumeResults.tsx';
 import { ToolsHeader } from '../parts/ToolsHeader.tsx';
@@ -189,6 +190,7 @@ export function ConsumesPage() {
             .
           </p>
           <ConsumeGaps report={report} wipes={wipes} />
+          <ConsumeMana report={report} officer={night.officer !== null} />
           <ConsumeTable report={report} night={night} onSave={save} />
         </>
       )}

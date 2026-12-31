@@ -6,6 +6,8 @@ import {
   type FoundRaider,
   heldAt,
   LEFT_OUT,
+  MANA_KIND_OF,
+  type ManaUse,
   RAID_TYPES,
   WELL_FED,
   WELL_FED_NAME,
@@ -194,6 +196,7 @@ const FILTERS: Record<Kind, string | null> = {
   Casts: `ability.id in (${LISTED.join(', ')})`,
 };
 
+const MANA_FILTER = `ability.id in (${[...MANA_KIND_OF.keys()].join(', ')})`;
 const LEFT_OUT_FILTER = `ability.id in (${[...LEFT_OUT.keys()].join(', ')})`;
 
 export interface ReadReport {
@@ -285,6 +288,7 @@ export async function readReport(
     kind: Kind,
     fights: number[] | null = bosses.map((f) => f.id),
     filter: string | null = FILTERS[kind],
+    until = last,
   ): Promise<Event[]> => {
     const events: Event[] = [];
     let from: number | null = fights ? Math.min(...bosses.map((f) => f.startTime)) : 0;
@@ -293,7 +297,7 @@ export async function readReport(
         site,
         Events,
         EVENTS.replace('KIND', kind),
-        { fights, start: from, end: last, filter },
+        { fights, start: from, end: until, filter },
       );
       for (const raw of page?.events?.data ?? []) {
         const event = Event.safeParse(raw);
@@ -305,10 +309,12 @@ export async function readReport(
     }
     return events;
   };
-  const [info, buffs, casts, between] = await Promise.all([
+  const [info, buffs, casts, mana, between] = await Promise.all([
     eventsOf('CombatantInfo'),
     eventsOf('Buffs'),
     eventsOf('Casts'),
+    // Trash too, and what was used between fights. The rest of a report is worth having without it.
+    eventsOf('Casts', null, MANA_FILTER, report.endTime - report.startTime).catch(() => null),
     // The game leaves some consumes out of its list at the pull, so look for when they were drunk.
     // Without this answer they show as not in the log, which is no reason to fail.
     eventsOf('Buffs', null, LEFT_OUT_FILTER).catch((): Event[] => []),
@@ -373,7 +379,21 @@ export async function readReport(
       }),
     };
   });
-  return { log: { title: report.title.slice(0, 100), raiders, fights }, start, uploading };
+  const uses = mana?.flatMap((e): ManaUse[] => {
+    const spell = e.abilityGameID ?? e.ability?.guid;
+    if (e.type !== 'cast' || e.sourceID === undefined || !spell || !MANA_KIND_OF.has(spell)) {
+      return [];
+    }
+    const who = placeOf(e.sourceID);
+    if (who === null) return [];
+    const boss = bosses.some((f) => f.startTime <= e.timestamp && e.timestamp <= f.endTime);
+    return [{ who, spell, at: Math.round(report.startTime + e.timestamp), boss }];
+  });
+  return {
+    log: { title: report.title.slice(0, 100), raiders, fights, ...(uses && { mana: uses }) },
+    start,
+    uploading,
+  };
 }
 
 const spellIn = (id: number | undefined, name: string | null | undefined): number | null => {

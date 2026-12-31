@@ -158,7 +158,7 @@ function brought({ id, className, spec }: (typeof RAIDERS)[number], pull: number
 }
 
 /** A made-up report of the first of the sample nights, in the form Warcraft Logs answers. */
-export const sampleWarcraftLogs: WarcraftLogs = async (_site, query) => {
+export const sampleWarcraftLogs: WarcraftLogs = async (_site, query, variables) => {
   const span = 300_000;
   const events = (each: (r: (typeof RAIDERS)[number], pull: number) => object | null) =>
     PULLS.flatMap((_, pull) =>
@@ -175,6 +175,21 @@ export const sampleWarcraftLogs: WarcraftLogs = async (_site, query) => {
       });
     }
     if (query.includes('dataType: Buffs')) return [];
+    // Without fights it asks for the mana potions and runes of the whole raid.
+    if (variables.fights === null) {
+      const drunk = (sourceID: number, spell: number, timestamp: number) => ({
+        type: 'cast',
+        sourceID,
+        abilityGameID: spell,
+        timestamp,
+      });
+      const [potion, rune] = [spellOf('Major Mana Potion'), spellOf('Dark Rune')];
+      return RAIDERS.filter((r) => r.className === 'Priest').flatMap((r) => [
+        drunk(r.id, potion, 10_000),
+        drunk(r.id, rune, span + 10_000),
+        drunk(r.id, potion, span - 10_000),
+      ]);
+    }
     return events((r, pull) => {
       const { potion } = brought(r, pull);
       return potion && { type: 'cast', abilityGameID: spellOf(potion) };

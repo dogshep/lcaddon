@@ -76,6 +76,14 @@ Asked for by Shep on 2026-12-31. The layout was picked while building, so mergin
 - [x] T026 [US6] Write tests for people of different specs missing the same kind of consume, then group them by what they should bring in `shared/src/consumes.ts`
 - [x] T027 [US6] Show icons and links in the missing lists, the details and the spec's list, with a browser test on a computer and a phone, and update both guides
 
+## Phase 12: Mana potions and runes (US7)
+
+Asked for and described by Shep on 2026-12-31.
+
+- [x] T028 [US7] Write tests for bosses, wipes, trash, two logs and two raids in one file, then count them in `shared/src/combat-log.ts`, `api/src/imports/warcraft-logs.ts` and `shared/src/consumes.ts`
+- [x] T029 [US7] Show the totals in `web/src/parts/ConsumeMana.tsx`, with a browser test on a computer and a phone, and update both guides
+- [ ] T030 [US7] After release, read the 2026-12-29 report again and compare it with its file: 75 mana potions, 18 Dark Runes and 33 Demonic Runes
+
 ## Order
 
 - T001 was planned first. It needs Shep's key, so Phases 2 to 5 were built meanwhile from made-up reports. Nothing is released before T001. If logs don't record something, its column is dropped and Shep is told.
