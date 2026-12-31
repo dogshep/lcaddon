@@ -6,6 +6,8 @@ import {
   type ConsumeKind,
   consumesFor,
   LEFT_OUT,
+  MANA_KIND_OF,
+  type ManaKind,
   NATURAL_FLASK_RAIDS,
   NATURAL_FLASKS,
   type SpecConsumes,
@@ -39,6 +41,16 @@ export interface FoundFight {
   raiders: FoundRaider[];
 }
 
+/** One mana potion or rune, at any time in the raid. */
+export interface ManaUse {
+  who: number;
+  spell: number;
+  /** In milliseconds since 1970. */
+  at: number;
+  /** During a boss, also on a wipe. Otherwise it was on trash. */
+  boss: boolean;
+}
+
 /** Everything the site keeps of one report. */
 export interface FoundLog {
   title: string;
@@ -46,6 +58,8 @@ export interface FoundLog {
   file?: boolean;
   raiders: { name: string; className: string }[];
   fights: FoundFight[];
+  /** Missing if the log was read before these were counted. */
+  mana?: ManaUse[];
 }
 
 export interface ConsumeNight {
@@ -120,12 +134,24 @@ export interface ConsumeGap {
   wants: { items: string[]; people: { name: string; className: string; bosses: number }[] }[];
 }
 
+export type ManaCounts = Record<ManaKind, { boss: number; trash: number }>;
+
+export interface ManaTotals {
+  /** Everyone who used one or whose class has mana, by name. */
+  raiders: { name: string; className: string; counts: ManaCounts }[];
+  all: ManaCounts;
+  /** Some logs were read before these were counted. */
+  partial: boolean;
+}
+
 export interface ConsumeReport {
   bosses: number;
   wipes: number;
   raiders: CheckedRaider[];
   required: ConsumeGap[];
   easy: ConsumeGap[];
+  /** Null if no log has them. */
+  mana: ManaTotals | null;
 }
 
 /** A buff that started or ended, at any time in a log. */
@@ -457,6 +483,50 @@ function gapsOf(raiders: CheckedRaider[], label: ConsumeLabel): ConsumeGap[] {
     .sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
 }
 
+const noMana = (): ManaCounts => ({
+  'Mana potions': { boss: 0, trash: 0 },
+  'Dark Runes': { boss: 0, trash: 0 },
+  'Demonic Runes': { boss: 0, trash: 0 },
+});
+const WITHOUT_MANA = ['Warrior', 'Rogue'];
+
+function manaOf(logs: FoundLog[]): ManaTotals | null {
+  const read = logs.filter((log) => log.mana);
+  if (read.length === 0) return null;
+  const raiders = new Map<string, ManaTotals['raiders'][number]>();
+  const all = noMana();
+  const counted: { log: FoundLog; name: string; use: ManaUse }[] = [];
+  for (const log of read) {
+    for (const { name, className } of log.raiders) {
+      if (className && !WITHOUT_MANA.includes(className) && !raiders.has(name)) {
+        raiders.set(name, { name, className, counts: noMana() });
+      }
+    }
+    for (const use of log.mana ?? []) {
+      const [who, kind] = [log.raiders[use.who], MANA_KIND_OF.get(use.spell)];
+      if (!who || !kind) continue;
+      // Nobody can use the same one twice in a minute, so this is the same one in another log.
+      const twice = counted.some(
+        (x) =>
+          x.log !== log &&
+          x.name === who.name &&
+          x.use.spell === use.spell &&
+          Math.abs(x.use.at - use.at) < SAME_PULL_MS,
+      );
+      if (twice) continue;
+      counted.push({ log, name: who.name, use });
+      const raider = raiders.get(who.name) ?? { ...who, counts: noMana() };
+      raiders.set(who.name, raider);
+      for (const counts of [raider.counts, all]) counts[kind][use.boss ? 'boss' : 'trash'] += 1;
+    }
+  }
+  return {
+    raiders: [...raiders.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    all,
+    partial: read.length < logs.length,
+  };
+}
+
 /** Compares what the logs show with each spec's list. */
 export function checkConsumes(
   night: Pick<ConsumeNight, 'logs' | 'picked' | 'planned'>,
@@ -499,5 +569,6 @@ export function checkConsumes(
     raiders: checked,
     required: gapsOf(checked, 'required'),
     easy: gapsOf(checked, 'easy'),
+    mana: manaOf(night.logs),
   };
 }

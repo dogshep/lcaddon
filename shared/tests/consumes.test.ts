@@ -297,6 +297,59 @@ describe('what a log can’t tell', () => {
   });
 });
 
+describe('mana potions and runes', () => {
+  const [potion, weak, rune] = [spellOf('Major Mana Potion'), 17530, spellOf('Dark Rune')];
+  const raiders = [
+    { name: 'Finn', className: 'Mage' },
+    { name: 'Gwen', className: 'Druid' },
+    { name: 'Hank', className: 'Rogue' },
+  ];
+  const totals = (...logs: Partial<FoundLog>[]) =>
+    checkConsumes(
+      { logs: logs.map((more) => log([], { raiders, ...more })), picked: {}, planned: {} },
+      false,
+    ).mana;
+
+  it('adds them up for bosses and trash, and leaves out who has no mana', () => {
+    const mana = [
+      { who: 0, spell: potion, at: AT, boss: true },
+      { who: 0, spell: weak, at: AT + 130_000, boss: true },
+      { who: 0, spell: potion, at: AT + 400_000, boss: false },
+      { who: 1, spell: rune, at: AT, boss: false },
+    ];
+    const found = totals({ mana });
+    const none = { boss: 0, trash: 0 };
+    expect(found?.raiders).toEqual([
+      {
+        ...raiders[0],
+        counts: {
+          'Mana potions': { boss: 2, trash: 1 },
+          'Dark Runes': none,
+          'Demonic Runes': none,
+        },
+      },
+      {
+        ...raiders[1],
+        counts: {
+          'Mana potions': none,
+          'Dark Runes': { boss: 0, trash: 1 },
+          'Demonic Runes': none,
+        },
+      },
+    ]);
+    expect(found?.all['Mana potions']).toEqual({ boss: 2, trash: 1 });
+    expect(found?.partial).toBe(false);
+  });
+
+  it('counts one that is in two logs once, and says when a log has none of them', () => {
+    const use = { who: 0, spell: potion, at: AT, boss: true };
+    const twice = totals({ mana: [use] }, { mana: [{ ...use, at: AT + 3000 }] });
+    expect(twice?.all['Mana potions']).toEqual({ boss: 1, trash: 0 });
+    expect(totals({ mana: [use] }, {})?.partial).toBe(true);
+    expect(totals({})).toBeNull();
+  });
+});
+
 describe('whose list to use', () => {
   const specs = (report: ReturnType<typeof check>) =>
     report.raiders.map((r) => [r.name, r.spec, r.fights.map((f) => f.spec).join()]);

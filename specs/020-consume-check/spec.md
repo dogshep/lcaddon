@@ -105,6 +105,20 @@ Wherever the page says something was missing, it names the items that would have
 3. **Given** a raider's details, **When** they are open, **Then** what was missing, what they had and the spec's list show the same icons and links.
 4. **Given** a phone, **When** the page opens, **Then** the names wrap and nothing scrolls sideways.
 
+### User Story 7 - Add up mana potions and runes (Priority: P2)
+
+*Asked for by Shep on 2026-12-31: "All should be counted. Maybe a bosses then trash in parentheses or something".*
+
+The page shows how many mana potions, Dark Runes and Demonic Runes each person used in the whole raid, such as "6 (2)" for six on bosses and two on trash.
+
+**Independent Test**: A made-up raid with potions on a boss, on a wipe, on trash and in two logs of the same raid. Each one is counted once, in the right place.
+
+**Acceptance Scenarios**:
+
+1. **Given** a log, **When** the page opens, **Then** **Mana potions and runes** shows the raid's total, and opens a table with each person's. Everyone whose class has mana is in it, also with none.
+2. **Given** a wipe, **When** someone used one on it, **Then** it counts as on a boss, whether or not **Include wipes** is ticked.
+3. **Given** a log that was read before this was built, **When** an officer opens it, **Then** the page says to read it again.
+
 ## The three labels
 
 | Label | What it covers |
@@ -157,6 +171,7 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - **FR-016**: The addon MUST use the same consume lists as the site, written into it from the same game data, not typed a second time.
 - **FR-017**: The ready check MUST NOT save anything or send it to the planner. The log stays the only record.
 - **FR-018**: A missing consume MUST name the items that count for that spec, from the same list the check uses.
+- **FR-020**: Mana potions and runes MUST be counted one by one over the whole raid, on bosses and on trash, and once if two logs have the same one. Weaker mana potions count too.
 - **FR-019**: Item numbers and icons MUST be game data, so the page asks Wowhead for nothing but pictures. An item without them shows its name only.
 
 ## Success Criteria *(mandatory)*

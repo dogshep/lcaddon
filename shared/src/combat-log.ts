@@ -6,7 +6,7 @@ import {
   heldAt,
 } from './consumes.ts';
 import { ANY_FOOD, CLASS_OF_NUMBER, SPELLS_OF_SPEC } from './game-data/combat-log.ts';
-import { CONSUME_OF_SPELL, LEFT_OUT, WELL_FED } from './game-data/consumes.ts';
+import { CONSUME_OF_SPELL, LEFT_OUT, MANA_KIND_OF, WELL_FED } from './game-data/consumes.ts';
 import { RAID_TYPES } from './game-data/raids.ts';
 
 /** One raid in a file. */
@@ -29,10 +29,22 @@ interface Person {
 interface Fight {
   boss: string;
   at: number;
+  end: number;
   instance: string;
   kill: boolean;
   people: Map<string, Person>;
 }
+
+interface ManaCast {
+  who: string;
+  spell: number;
+  at: number;
+  boss: boolean;
+  instance: string;
+}
+
+/** Most lines are casts, so only those that look like one of these are read outside a boss. */
+const MANA_CAST = new RegExp(`,(?:${[...MANA_KIND_OF.keys()].join('|')}),"`);
 
 /** A longer break starts another raid. */
 const BREAK_MS = 3_600_000;
@@ -100,7 +112,9 @@ export function combatLogReader() {
   const zones = new Map<string, string>();
   const changes = new Map<string, BuffChange[]>();
   const fights: Fight[] = [];
+  const mana: ManaCast[] = [];
   let fight: Fight | null = null;
+  let instance = '';
 
   const readBuff = (line: string, on: boolean, start: boolean, at: number) => {
     const f = fieldsOf(line, 10);
@@ -129,6 +143,14 @@ export function combatLogReader() {
     if (CONSUME_OF_SPELL.has(spell) && !person.pull.has(spell)) person.later.add(spell);
   };
 
+  const readMana = (line: string, stamp: string) => {
+    const f = fieldsOf(line, 10);
+    const [who, spell, at] = [f[1] ?? '', Number(f[9]), timeOf(stamp)];
+    if (at === null || !who.startsWith('Player-') || !MANA_KIND_OF.has(spell)) return;
+    names.set(who, f[2] ?? '');
+    mana.push({ who, spell, at, boss: fight !== null, instance: fight?.instance ?? instance });
+  };
+
   const readPerson = (line: string) => {
     const f = fieldsOf(line, 26);
     const id = f[1] ?? '';
@@ -153,6 +175,7 @@ export function combatLogReader() {
     const kind = line.slice(0, line.indexOf(','));
     if (kind === 'SPELL_CAST_SUCCESS') {
       if (fight) readCast(line);
+      if (MANA_CAST.test(line)) readMana(line, whole.slice(0, gap));
       return;
     }
     if (kind === 'COMBATANT_INFO') {
@@ -161,12 +184,16 @@ export function combatLogReader() {
     }
     if (kind === 'ZONE_CHANGE') {
       const [, id = '', name = ''] = fieldsOf(line, 3);
+      instance = id;
       // Parts of a raid have names of their own.
       if (!zones.has(id) || RAID_TYPES.some((t) => t.name === name)) zones.set(id, name);
       return;
     }
     if (kind === 'ENCOUNTER_END') {
-      if (fight) fight.kill = fieldsOf(line, 6)[5] === '1';
+      if (fight) {
+        fight.kill = fieldsOf(line, 6)[5] === '1';
+        fight.end = timeOf(whole.slice(0, gap)) ?? fight.at;
+      }
       fight = null;
       return;
     }
@@ -180,11 +207,11 @@ export function combatLogReader() {
       return;
     }
     const f = fieldsOf(line, 6);
-    fight = { boss: f[2] ?? '', at, instance: f[5] ?? '', kill: false, people: new Map() };
+    fight = { boss: f[2] ?? '', at, end: at, instance: f[5] ?? '', kill: false, people: new Map() };
     fights.push(fight);
   };
 
-  const raidOf = (own: Fight[]): FileRaid => {
+  const raidOf = (own: Fight[], used: ManaCast[]): FileRaid => {
     const zone = zones.get(own[0]?.instance ?? '') ?? 'Raid';
     const night = new Map<string, Map<string, number>>();
     for (const person of own.flatMap((f) => [...f.people.values()])) {
@@ -192,7 +219,8 @@ export function combatLogReader() {
       for (const [name, n] of person.specs) all.set(name, (all.get(name) ?? 0) + n);
       night.set(person.id, all);
     }
-    const ids = [...night.keys()];
+    // Someone may only have been there for trash.
+    const ids = [...new Set([...night.keys(), ...used.map((x) => x.who)])];
     const classes = new Map(
       own.flatMap((f) => [...f.people.values()].map((p) => [p.id, p.className])),
     );
@@ -231,6 +259,7 @@ export function combatLogReader() {
             raiders: [...f.people.values()].map((p) => found(f, p)),
           }),
         ),
+        mana: used.map(({ who, spell, at, boss }) => ({ who: ids.indexOf(who), spell, at, boss })),
       },
     };
   };
@@ -244,7 +273,17 @@ export function combatLogReader() {
       if (last && last.instance === f.instance && f.at - last.at < BREAK_MS) groups.at(-1)?.push(f);
       else groups.push([f]);
     }
-    return groups.map(raidOf).reverse();
+    const usedIn = new Map<Fight[], ManaCast[]>(groups.map((own) => [own, []]));
+    for (const use of mana) {
+      const away = (own: Fight[]) =>
+        Math.max((own[0]?.at ?? 0) - use.at, use.at - (own.at(-1)?.end ?? 0), 0);
+      // Trash has no raid of its own, so it goes with the nearest bosses in the same place.
+      const [near] = groups
+        .filter((own) => own[0]?.instance === use.instance && away(own) < BREAK_MS)
+        .sort((a, b) => away(a) - away(b));
+      if (near) usedIn.get(near)?.push(use);
+    }
+    return groups.map((own) => raidOf(own, usedIn.get(own) ?? [])).reverse();
   };
 
   return { add, raids };

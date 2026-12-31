@@ -180,6 +180,18 @@ export const LEFT_OUT = new Map<number, { minutes: number; until: number }>(
   ).map(([name, minutes, until]) => [spellOf(name), { minutes, until }]),
 );
 
+/** What is added up over a whole raid, by the spell of each one. Weaker mana potions count too. */
+export const MANA_SPELLS = {
+  'Mana potions': [17531, 1312702, 17530, 11903, 2023, 438, 437],
+  'Dark Runes': [27869],
+  'Demonic Runes': [16666],
+};
+export type ManaKind = keyof typeof MANA_SPELLS;
+export const MANA_KINDS = Object.keys(MANA_SPELLS) as ManaKind[];
+export const MANA_KIND_OF = new Map(
+  MANA_KINDS.flatMap((kind) => MANA_SPELLS[kind].map((spell) => [spell, kind] as const)),
+);
+
 /**
  * Logs give a weapon oil or stone as the number of its temporary enchant. Any other number, such as
  * a poison or a shaman's weapon spell, still shows that something is on the weapon.

@@ -8,6 +8,7 @@ import {
   type FoundLog,
   type FoundRaider,
   inGameName,
+  MANA_KIND_OF,
   matchPeople,
   type Night,
   RAID_TYPES,
@@ -162,6 +163,17 @@ const FileLog = z.object({
     )
     .min(1, 'There are no bosses in this file')
     .max(120),
+  mana: z
+    .array(
+      z.object({
+        who: z.number().int().min(0).max(99),
+        spell: z.number().refine((x) => MANA_KIND_OF.has(x), 'Unknown potion or rune'),
+        at: z.number().int().min(0).max(8e15),
+        boss: z.boolean(),
+      }),
+    )
+    .max(3000)
+    .optional(),
 });
 
 function fromFile(found: z.infer<typeof FileLog>): ReadReport {

@@ -32,6 +32,7 @@ describe('reading a combat log file', () => {
     expect(raid?.log).toEqual({
       title: 'Hyjal Summit',
       file: true,
+      mana: [],
       raiders: [
         { name: 'Aldo Tankard', className: 'Warrior' },
         { name: 'Bree Holy', className: 'Priest' },
@@ -127,6 +128,36 @@ describe('reading a combat log file', () => {
       ["Onyxia's Lair", 1],
     ]);
     expect(raids[2]?.log.fights[0]).toMatchObject({ kill: false, typeId: 'onyxias-lair' });
+  });
+
+  it('counts mana potions and runes on bosses and on trash, in the raid they belong to', () => {
+    const [potion, rune] = [spellOf('Major Mana Potion'), spellOf('Demonic Rune')];
+    const drink = (at: number, n = 1, spell = potion) =>
+      log.cast(at, n, n === 1 ? 'Finn-Frost' : 'Gwen-Leaf', spell, 'Restore Mana');
+    const boss = (at: number, place: number, during: string[] = []) => [
+      log.pulled(at, 'Boss', place),
+      log.person(at, 1, 1482, [MONGOOSE]),
+      ...during,
+      log.ended(at + MINUTE, 'Boss', true),
+    ];
+    const [hyjal, onyxia] = read([
+      log.zone(AT, 249, "Onyxia's Lair"),
+      ...boss(AT, 249, [drink(AT + 1000)]),
+      log.zone(AT + 2 * MINUTE, 1, 'Orgrimmar'),
+      drink(AT + 3 * MINUTE),
+      log.zone(AT + 5 * MINUTE, 2981, 'Hyjal Summit'),
+      drink(AT + 6 * MINUTE),
+      ...boss(AT + 10 * MINUTE, 2981, [drink(AT + 10 * MINUTE + 1, 1, rune)]),
+      // Someone who left before the first boss still used one.
+      drink(AT + 12 * MINUTE, 2),
+    ]);
+    expect(onyxia?.log.mana).toEqual([{ who: 0, spell: potion, at: AT + 1000, boss: true }]);
+    expect(hyjal?.log.mana).toEqual([
+      { who: 0, spell: potion, at: AT + 6 * MINUTE, boss: false },
+      { who: 0, spell: rune, at: AT + 10 * MINUTE + 1, boss: true },
+      { who: 1, spell: potion, at: AT + 12 * MINUTE, boss: false },
+    ]);
+    expect(hyjal?.log.raiders[1]).toEqual({ name: 'Gwen Leaf', className: '' });
   });
 
   it('keeps both weapons and skips what it can’t read', () => {

@@ -7,7 +7,7 @@ import type {
   FoundRaider,
   SavedLogs,
 } from '@raid/shared';
-import { checkConsumes, combatLogReader } from '@raid/shared';
+import { checkConsumes, combatLogReader, spellOf } from '@raid/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sampleFile } from '../../shared/tests/sample-log.ts';
 import { sampleWarcraftLogs } from '../src/dev/sample.ts';
@@ -223,9 +223,10 @@ describe('a combat log file', () => {
   const file = reader.raids()[0]?.log as FoundLog;
 
   it('is saved on a night beside a report, and taken off again', async () => {
-    const both = await saved([LINK], { file, otherDay: true });
+    const mana = [{ who: 1, spell: spellOf('Dark Rune'), at, boss: false }];
+    const both = await saved([LINK], { file: { ...file, mana }, otherDay: true });
     expect(both.logs).toMatchObject([{ title: expect.any(String) }, { title: 'Hyjal Summit' }]);
-    expect(both.logs[1]).toMatchObject({ file: true, fights: file.fights });
+    expect(both.logs[1]).toMatchObject({ file: true, fights: file.fights, mana });
     expect(both.officer?.links).toEqual([LINK]);
     expect(await newest()).toContain('added a combat log file');
 
@@ -264,6 +265,7 @@ describe('a combat log file', () => {
       { ...file, raiders: [{ name: 'Aldo', className: 'Pirate' }] },
       { ...file, fights: [{ ...fight, typeId: 'somewhere' }] },
       { ...file, fights: Array(121).fill(fight) },
+      { ...file, mana: [{ who: 0, spell: 12345, at, boss: true }] },
     ]) {
       expect((await call('POST', 'consumes', { file: wrong })).status).toBe(400);
     }

@@ -72,6 +72,13 @@ test('an officer adds a report, and a raider sees who had no flask', async ({
   await expect(raider.getByText('Warcraft Logs reports')).toHaveCount(0);
   await expect(raider.getByRole('navigation', { name: 'Raid tools' })).toHaveCount(0);
 
+  await raider.getByText(/Mana potions and runes: \d+ on bosses/).click();
+  const priest = raider.locator('.mana tr', { hasText: 'Iris' });
+  await expect(priest).toContainText('1 (1)');
+  await expect(priest).toContainText('2 (1)');
+  await expect(raider.locator('.mana tr', { hasText: 'Mona' })).toHaveCount(0);
+  await fits(raider);
+
   await raider.getByRole('button', { name: 'Iris' }).click();
   const details = raider.locator('.reasons');
   await expect(details.getByText('Second Test Boss')).toBeVisible();

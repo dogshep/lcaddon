@@ -268,6 +268,10 @@ also shows elixirs that Warcraft Logs reports leave out, such as Greater Mageblo
 - **Easy wins:** a weapon oil or stone, the cheap second elixirs, and a potion on each boss.
 - **Optional:** the rest of Wowhead's list. Only the raider's details show it.
 
+**Mana potions and runes** adds up each person's mana potions, Dark Runes and Demonic Runes for the whole raid.
+The first number is on bosses, wipes included, and the one in parentheses is on trash. For a log saved before
+this was added, select **Read again**, or add the file again.
+
 Only bosses killed count until you tick **Include wipes**. **Not in log** means the log can't tell, so it
 isn't counted as missing. If the spec is wrong or missing, select the name and pick it. Wowhead lists the
 items, and the labels are our choice. Nothing here changes a split, loot or attendance.

@@ -47,13 +47,14 @@ function site(report: object | null = REPORT, events: Events = {}, asked: object
   const call: WarcraftLogs = async (host, query, variables) => {
     const kind = query.match(/dataType: (\w+)/)?.[1];
     asked.push({ host, kind, ...variables });
-    const early = kind === 'Buffs' && variables.fights === null;
+    const early = variables.fights === null;
+    const whole = kind === 'Casts' ? events.Mana : events.Between;
     const pages = early ? [] : (events[kind ?? ''] ?? []);
     const at = variables.start === 1000 ? 0 : Number(variables.start) - 1000;
     const found = kind
       ? {
           events: {
-            data: early ? (events.Between?.[0] ?? []) : (pages[at] ?? []),
+            data: early ? (whole?.[0] ?? []) : (pages[at] ?? []),
             nextPageTimestamp: !early && at + 1 < pages.length ? 1000 + at + 1 : null,
           },
         }
@@ -119,6 +120,7 @@ describe('reading a report', () => {
     expect({ start, uploading }).toEqual({ start: '2027-01-06T01:00:00.000Z', uploading: false });
     expect(log).toEqual({
       title: 'Made-up raid',
+      mana: [],
       raiders: [
         { name: 'Aldo Tankard', className: 'Warrior' },
         { name: 'Bree Holy', className: 'Priest' },
@@ -180,6 +182,31 @@ describe('reading a report', () => {
         : answers(host, query, variables),
     );
     expect(log.fights).toHaveLength(1);
+    expect(log.mana).toBeUndefined();
+  });
+
+  it('finds mana potions and runes on bosses and on trash', async () => {
+    const [potion, rune] = [spellOf('Major Mana Potion'), spellOf('Dark Rune')];
+    const cast = (abilityGameID: number, timestamp: number, sourceID = 5, type = 'cast') => ({
+      type,
+      abilityGameID,
+      timestamp,
+      sourceID,
+    });
+    const casts = [
+      cast(potion, 500),
+      cast(rune, 2000, 5, 'begincast'),
+      cast(rune, 2000),
+      cast(potion, 9500),
+      cast(RAGE, 9500),
+      cast(potion, 9500, 99),
+    ];
+    const { log } = await read(site(REPORT, { Mana: [casts] }));
+    expect(log.mana).toEqual([
+      { who: 1, spell: potion, at: START + 500, boss: false },
+      { who: 1, spell: rune, at: START + 2000, boss: true },
+      { who: 1, spell: potion, at: START + 9500, boss: false },
+    ]);
   });
 
   it('works out what was there at the pull when the log has no list', async () => {
@@ -212,7 +239,7 @@ describe('reading a report', () => {
     const forever = site(null, {}, asked);
     const main = site(REPORT, {}, asked);
     await read((host, ...rest) => (host === 'forever' ? forever : main)(host, ...rest));
-    expect(asked.map((x) => x.host)).toEqual(['forever', ...Array(5).fill('www')]);
+    expect(asked.map((x) => x.host)).toEqual(['forever', ...Array(6).fill('www')]);
   });
 
   it('says when a report is still being uploaded', async () => {
