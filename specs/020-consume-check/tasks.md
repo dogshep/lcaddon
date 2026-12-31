@@ -49,11 +49,16 @@ Phases 8 to 10 were approved by Shep on 2026-12-31. T015 is built, but reading t
 
 ## Phase 9: The combat log file (US3)
 
-- [ ] T011 [US3] Write tests from a made-up file in the real form: buffs drunk before the pull, ended, run out or lost on death, two raids in one file, two weapons, a cut-off last line, unknown lines, and not a combat log. Then build `shared/src/combat-log.ts`
-- [ ] T016 [US3] Try to work out the spec from the talent points, against the 20 known ones. Leave it out if any is wrong
-- [ ] T017 [US3] Write tests for saving a found log: shape, size, unlisted spells, two officers at once, the activity log, and the same raid from a file and a report. Then accept it in `api/src/nights/consumes.ts`
-- [ ] T018 [US3] Build `web/src/parts/ConsumeFile.tsx`, with a browser test on a computer and a phone, and update the officer guide with where the file is and how to turn logging on
-- [ ] T019 [US3] Read the real file of 2026-12-29 on Shep's computer and compare it with its report (SC-005, SC-006)
+- [x] T011 [US3] Write tests from a made-up file in the real form: buffs drunk before the pull, ended, run out or lost on death, two raids in one file, two weapons, a cut-off last line, unknown lines, and not a combat log. Then build `shared/src/combat-log.ts`
+- [x] T016 [US3] Try to work out the spec from the talent points, against the 20 known ones. Leave it out if any is wrong
+  Changed while building: the spec comes from what people cast, not from talent points, because the points of
+  one tree can't be told from another's. It was right for all 20 raiders on all 16 pulls.
+- [x] T017 [US3] Write tests for saving a found log: shape, size, unlisted spells, two officers at once, the activity log, and the same raid from a file and a report. Then accept it in `api/src/nights/consumes.ts`
+- [x] T018 [US3] Build `web/src/parts/ConsumeFile.tsx`, with a browser test on a computer and a phone, and update the officer guide with where the file is and how to turn logging on
+- [x] T019 [US3] Read the real file of 2026-12-29 on Shep's computer and compare it with its report (SC-005, SC-006)
+
+Checked on 2026-12-31: the real file is read in under a second outside a browser. It gives the same as its report, and
+adds the five elixirs. A copy of both on one night still counts 13 bosses.
 
 ## Phase 10: The ready check (US5)
 

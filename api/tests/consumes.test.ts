@@ -1,6 +1,15 @@
-import type { ActivityView, ConsumeNight, ConsumeNights, SavedLogs } from '@raid/shared';
-import { checkConsumes } from '@raid/shared';
-import { beforeEach, expect, it } from 'vitest';
+import type {
+  ActivityView,
+  ConsumeNight,
+  ConsumeNights,
+  FoundFight,
+  FoundLog,
+  FoundRaider,
+  SavedLogs,
+} from '@raid/shared';
+import { checkConsumes, combatLogReader } from '@raid/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { sampleFile } from '../../shared/tests/sample-log.ts';
 import { sampleWarcraftLogs } from '../src/dev/sample.ts';
 import { handle } from '../src/router.ts';
 import { csv, EVENT, KEY, type World, world } from './samples.ts';
@@ -202,4 +211,65 @@ it('reads a report on its own again, keeps its specs, and removes it', async () 
   expect((await call('DELETE', `consumes/${own.id}`)).status).toBe(200);
   expect((await forRaiders()).nights).toHaveLength(1);
   expect(await w.services.store.list('found')).toHaveLength(1);
+});
+
+describe('a combat log file', () => {
+  const at = Date.parse('2027-01-06T01:00:00Z');
+  const reader = combatLogReader();
+  for (const line of sampleFile(at).split('\n')) reader.add(line);
+  const file = reader.raids()[0]?.log as FoundLog;
+
+  it('is saved on a night beside a report, and taken off again', async () => {
+    const both = await saved([LINK], { file, otherDay: true });
+    expect(both.logs).toMatchObject([{ title: expect.any(String) }, { title: 'Hyjal Summit' }]);
+    expect(both.logs[1]).toMatchObject({ file: true, fights: file.fights });
+    expect(both.officer?.links).toEqual([LINK]);
+    expect(await newest()).toContain('added a combat log file');
+
+    // Changing something else leaves it there.
+    const picked = { 'Aldo Tankard': 'Arms' };
+    expect((await saved([LINK], { picked })).picked).toEqual(picked);
+    const without = await saved([LINK], { drop: both.logs[1]?.id });
+    expect(without.logs).toHaveLength(1);
+    expect(await newest()).toContain('removed a combat log file');
+  });
+
+  it('is saved on its own once, and needs no Warcraft Logs key', async () => {
+    w.services.warcraftLogs = null;
+    const first = await call('POST', 'consumes', { file });
+    expect(first).toMatchObject({
+      status: 200,
+      body: { own: true, title: 'Hyjal Summit', startTime: '2027-01-06T01:00:00.000Z' },
+    });
+    expect((await call('POST', 'consumes', { file })).body.id).toBe(first.body.id);
+    const { nights } = await forRaiders();
+    const open = await call('GET', `consumes/${nights[0]?.id}`, undefined, null);
+    expect(open.body).toMatchObject({ officer: null, logs: [{ raiders: file.raiders }] });
+    expect((await call('DELETE', `consumes/${first.body.id}`)).status).toBe(200);
+  });
+
+  it('keeps only consumes, and refuses what isn’t a raid', async () => {
+    const [fight] = file.fights as [FoundFight];
+    const [raider] = fight.raiders as [FoundRaider];
+    const odd = { ...raider, pull: [...raider.pull, 12345], extra: 'x' };
+    const more = { ...file, fights: [{ ...fight, raiders: [odd] }] };
+    const reply = await call('POST', 'consumes', { file: more });
+    expect(reply.body.logs[0].fights[0].raiders).toEqual([raider]);
+
+    for (const wrong of [
+      { ...file, fights: [] },
+      { ...file, raiders: [{ name: 'Aldo', className: 'Pirate' }] },
+      { ...file, fights: [{ ...fight, typeId: 'somewhere' }] },
+      { ...file, fights: Array(121).fill(fight) },
+    ]) {
+      expect((await call('POST', 'consumes', { file: wrong })).status).toBe(400);
+    }
+    expect((await call('POST', 'consumes', { file }, null)).status).toBe(401);
+  });
+
+  it('has room for four reports and files together', async () => {
+    for (let i = 0; i < 4; i++) await saved([], { file });
+    const reply = await save([], { file });
+    expect([reply.status, reply.body.error]).toEqual([400, expect.stringContaining('room for 4')]);
+  });
 });

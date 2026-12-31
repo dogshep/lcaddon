@@ -1,12 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import {
   type CharacterNames,
+  CLASS_NAMES,
+  CONSUME_OF_SPELL,
   type ConsumeNight,
   type ConsumeNights,
   type FoundLog,
+  type FoundRaider,
   inGameName,
   matchPeople,
   type Night,
+  RAID_TYPES,
   type SavedLogs,
   specNamed,
 } from '@raid/shared';
@@ -29,7 +33,8 @@ interface LogsRecord {
   openId: string;
   /** The report's own name and date, when no raid night has it. */
   own?: { title: string; startTime: string };
-  reports: { id: string; code: string; title: string; readAt: string; uploading: boolean }[];
+  /** One that came from a combat log file has no code. */
+  reports: { id: string; code: string | null; title: string; readAt: string; uploading: boolean }[];
   picked: Record<string, string>;
 }
 
@@ -101,7 +106,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<C
     officer: officer
       ? {
           version: saved?.version ?? null,
-          links: reports.map((r) => reportLink(r.code)),
+          links: reports.flatMap((r) => (r.code ? [reportLink(r.code)] : [])),
         }
       : null,
   };
@@ -123,6 +128,47 @@ async function plannedSpecs(s: Services, nightId: string): Promise<Record<string
   );
 }
 
+const Spells = z
+  .array(z.number())
+  .max(200)
+  .transform((spells) => [...new Set(spells)].filter((x) => CONSUME_OF_SPELL.has(x)));
+const Raider: z.ZodType<FoundRaider> = z.object({
+  who: z.number().int().min(0).max(99),
+  spec: z.string().max(30).nullable(),
+  pull: Spells,
+  later: Spells,
+  listed: z.boolean(),
+  weapon: z.array(z.number().int()).max(4).nullable(),
+});
+/** What the page found in a combat log file. The file itself stays on the officer's computer. */
+const FileLog = z.object({
+  title: z.string().trim().min(1).max(100),
+  raiders: z
+    .array(z.object({ name: z.string().max(60), className: z.enum(['', ...CLASS_NAMES]) }))
+    .min(1)
+    .max(100),
+  fights: z
+    .array(
+      z.object({
+        boss: z.string().max(100),
+        at: z.number().int().min(0).max(8e15),
+        kill: z.boolean(),
+        typeId: z
+          .string()
+          .nullable()
+          .refine((id) => id === null || RAID_TYPES.some((t) => t.id === id), 'Unknown raid'),
+        raiders: z.array(Raider).max(100),
+      }),
+    )
+    .min(1, 'There are no bosses in this file')
+    .max(120),
+});
+
+function fromFile(found: z.infer<typeof FileLog>): ReadReport {
+  const start = new Date(Math.min(...found.fights.map((f) => f.at))).toISOString();
+  return { log: { ...found, file: true }, start, uploading: false };
+}
+
 const LogsShape = z.object({
   version: z.string().nullable(),
   links: z.array(z.string().trim().max(300)).max(MAX_REPORTS, `Use up to ${MAX_REPORTS} links`),
@@ -131,6 +177,10 @@ const LogsShape = z.object({
   again: z.boolean(),
   /** An officer said that a report from another day is right. */
   otherDay: z.boolean(),
+  /** A raid from a combat log file, to add. */
+  file: FileLog.optional(),
+  /** Results from a file to take off again. */
+  drop: z.string().max(40).optional(),
 });
 
 function codeIn(link: string): string {
@@ -148,20 +198,31 @@ function readNow(s: Services, code: string): Promise<ReadReport> {
 }
 
 /** Saves what was found first, so nothing ever points at something that isn't there. */
-async function keep(s: Services, code: string, { log, uploading }: ReadReport) {
+async function keep(s: Services, code: string | null, { log, uploading }: ReadReport) {
   const report = { id: newId(), code, title: log.title, readAt: s.now().toISOString(), uploading };
   await s.store.put<FoundLog>('found', report.id, log, null);
   return report;
 }
 
+const OwnShape = z.object({
+  link: z.string().trim().max(300).optional(),
+  file: FileLog.optional(),
+});
+
 /** Saves a report that belongs to no raid night here. One that is already saved is only opened. */
 export async function saveOwn(s: Job, body: unknown): Promise<ConsumeNight> {
-  const code = codeIn(check(z.object({ link: z.string().trim().max(300) }), body).link);
+  const { link, file } = check(OwnShape, body);
+  const code = file ? null : codeIn(link ?? '');
+  const given = file ? fromFile(file) : null;
   const saved = (await s.store.list<LogsRecord>('logs')).find(
-    ({ value }) => value.own && value.reports.some((r) => r.code === code),
+    ({ value }) =>
+      value.own &&
+      (given
+        ? value.own.startTime === given.start && value.reports.some((r) => r.code === null)
+        : value.reports.some((r) => r.code === code)),
   );
   if (saved) return view(s, saved.id, true);
-  const read = await readNow(s, code);
+  const read = given ?? (await readNow(s, code as string));
   const own = { title: read.log.title, startTime: read.start };
   const reports = [await keep(s, code, read)];
   const id = newId();
@@ -187,9 +248,17 @@ export async function saveLogs(s: Job, id: string, body: unknown): Promise<Saved
 
   // A report on its own stays the same report. Another one is saved beside it.
   const codes = new Set(
-    night ? input.links.filter(Boolean).map(codeIn) : before.reports.map((r) => r.code),
+    night
+      ? input.links.filter(Boolean).map(codeIn)
+      : before.reports.flatMap((r) => (r.code ? [r.code] : [])),
   );
-  const known = new Map(before.reports.map((r) => [r.code, r]));
+  const known = new Map(before.reports.flatMap((r) => (r.code ? [[r.code, r] as const] : [])));
+  const files = before.reports.filter((r) => r.code === null);
+  const keptFiles = night ? files.filter((r) => r.id !== input.drop) : files;
+  const file = night && input.file ? fromFile(input.file) : null;
+  if (codes.size + keptFiles.length + (file ? 1 : 0) > MAX_REPORTS) {
+    throw new UserError(400, `A night has room for ${MAX_REPORTS} reports and files together`);
+  }
   const wanted = [...codes].filter((code) => input.again || !known.has(code));
   const found = await Promise.all(wanted.map((code) => readNow(s, code)));
   const read = new Map(wanted.map((code, i) => [code, found[i] as ReadReport]));
@@ -211,7 +280,9 @@ export async function saveLogs(s: Job, id: string, body: unknown): Promise<Saved
     }
     reports.push(await keep(s, code, fresh));
   }
-  const raiders = await classesIn(s, reports, read);
+  reports.push(...keptFiles);
+  if (file) reports.push(await keep(s, null, file));
+  const raiders = await classesIn(s, reports);
   const picked = Object.fromEntries(
     Object.entries(input.picked).flatMap(([name, spec]) => {
       const right = specNamed(raiders.get(name) ?? '', spec);
@@ -235,10 +306,12 @@ export async function saveLogs(s: Job, id: string, body: unknown): Promise<Saved
   // Without the link, because an unlisted report is only for those who have it.
   const count = (n: number) => (n === 1 ? 'a Warcraft Logs report' : `${n} Warcraft Logs reports`);
   const added = [...read.keys()].filter((code) => !known.has(code)).length;
-  const removed = before.reports.filter((r) => !codes.has(r.code)).length;
+  const removed = [...known.keys()].filter((code) => !codes.has(code)).length;
   const changes = [
     added > 0 ? `added ${count(added)}` : '',
     removed > 0 ? `removed ${count(removed)}` : '',
+    file ? 'added a combat log file' : '',
+    keptFiles.length < files.length ? 'removed a combat log file' : '',
     read.size > added ? `read ${count(read.size - added)} again` : '',
     ...Object.entries(picked)
       .filter(([name, spec]) => before.picked[name] !== spec)
@@ -258,12 +331,9 @@ export async function saveLogs(s: Job, id: string, body: unknown): Promise<Saved
 async function classesIn(
   s: Services,
   reports: LogsRecord['reports'],
-  read: Map<string, ReadReport>,
 ): Promise<Map<string, string>> {
   const logs = await Promise.all(
-    reports.map(
-      async (r) => read.get(r.code)?.log ?? (await s.store.get<FoundLog>('found', r.id))?.value,
-    ),
+    reports.map(async (r) => (await s.store.get<FoundLog>('found', r.id))?.value),
   );
   return new Map(logs.flatMap((log) => (log?.raiders ?? []).map((r) => [r.name, r.className])));
 }

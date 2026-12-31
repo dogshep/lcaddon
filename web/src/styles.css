@@ -231,6 +231,15 @@ fieldset {
 
 /* Layout */
 
+/* A long raid name must not make the list wider than a phone. */
+.log-file {
+  grid-template-columns: minmax(0, 1fr);
+}
+.log-file select {
+  width: 100%;
+  min-width: 0;
+}
+
 .stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

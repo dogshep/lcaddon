@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { LogChange } from './ConsumeLinks.tsx';
 
 /** For a raid that isn't in the planner. */
-export function OtherReport({ onSave }: { onSave: (links: string[]) => Promise<boolean> }) {
+export function OtherReport({ onSave }: { onSave: (link: string) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
@@ -15,7 +15,7 @@ export function OtherReport({ onSave }: { onSave: (links: string[]) => Promise<b
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          const done = await onSave([link.trim()]);
+          const done = await onSave(link.trim());
           setBusy(false);
           if (!done) return;
           setLink('');
@@ -53,6 +53,7 @@ export function OwnReport(props: {
   const { night, onSave, onRemove } = props;
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
+  const link = night.officer?.links[0];
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     await action();
@@ -60,10 +61,16 @@ export function OwnReport(props: {
   };
   return (
     <div className="row">
-      <a href={night.officer?.links[0]}>Open on Warcraft Logs</a>
-      <button type="button" disabled={busy} onClick={() => run(() => onSave({ again: true }))}>
-        {busy ? 'Working…' : 'Read again'}
-      </button>
+      {link ? (
+        <>
+          <a href={link}>Open on Warcraft Logs</a>
+          <button type="button" disabled={busy} onClick={() => run(() => onSave({ again: true }))}>
+            {busy ? 'Working…' : 'Read again'}
+          </button>
+        </>
+      ) : (
+        <span className="muted">From a combat log file</span>
+      )}
       {sure ? (
         <>
           <button type="button" className="danger" disabled={busy} onClick={() => run(onRemove)}>

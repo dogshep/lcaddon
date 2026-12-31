@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { sampleFile } from '../shared/tests/sample-log.ts';
 import { openTool, showPlanning, signIn } from './setup.ts';
 
 /** Days after January 5 that no other test uses, since all share one planner. */
@@ -99,4 +100,46 @@ test('an officer checks a report that has no raid night', async ({ page, browser
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('button', { name: 'Remove these results' }).click();
   await expect(page.locator(`a[href="${link}"]`)).toHaveCount(0);
+});
+
+test('an officer uses a combat log file instead of a report', async ({ page }, info) => {
+  // Both sizes share one planner, so each has its own raid.
+  const at = Date.UTC(2026, 11, info.project.name === 'phone' ? 19 : 20, 1);
+  await signIn(page);
+  await page.goto('/consumes');
+  await page.getByText('Use a combat log file').click();
+  const pick = (text: string) =>
+    page.getByLabel('Combat log file').setInputFiles({
+      name: 'WoWCombatLog.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(text),
+    });
+  await pick('something else');
+  await expect(page.getByText('There are no bosses in this file')).toBeVisible();
+  await pick(sampleFile(at));
+  await expect(page.getByRole('combobox', { name: 'Raid in the file' })).toContainText(
+    'Hyjal Summit',
+  );
+  await fits(page);
+  const box = await page.getByRole('combobox', { name: 'Raid in the file' }).boundingBox();
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  if (process.env.SHOTS) {
+    await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-file.png` });
+  }
+  await page.getByRole('button', { name: 'Save it on its own' }).click();
+  await expect(page.getByText('From a combat log file', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 boss killed.')).toBeVisible();
+  await expect(page.locator('.gaps li', { hasText: 'Flask' })).toContainText('Bree Holy');
+  await page.getByRole('button', { name: 'Bree Holy' }).click();
+  await expect(
+    page
+      .locator('.reasons')
+      .getByText(/Greater Cleric's Elixir/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove these results' }).click();
+  const day = info.project.name === 'phone' ? 'December 18' : 'December 19';
+  await expect(page.locator('option', { hasText: day })).toHaveCount(0);
 });

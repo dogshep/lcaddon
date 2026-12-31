@@ -48,8 +48,8 @@ to change it. Consumes nobody used in these files, such as Elixir of Cunning, ar
 
 ## What a file has and lacks
 
-- **Food has no name in it.** The list holds only numbers, and the log never says when someone eats. Six food
-  buffs were seen: 1249520, 1249927, 1248406, 1248420, 1248421 and 1248422. All 320 lists had one of them.
+- **Food has no name in it.** The list holds only numbers, and the log never says when someone eats. Every food
+  also gives "Well Fed XP Boost" (1243969). In all four files it was there exactly when a food buff was.
 - **Class is a number.** Nine numbers from 1482 to 1491 matched the nine classes.
 - **Spec is not in it.** It has everyone's talent points, and Warcraft Logs works the spec out from those.
 - **Boss names can differ.** The file says "Priestess of the Eclipse" where the report names one of its enemies.

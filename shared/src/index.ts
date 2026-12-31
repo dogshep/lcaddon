@@ -2,6 +2,7 @@ export * from './armory.ts';
 export * from './attendance.ts';
 export * from './backups.ts';
 export * from './characters.ts';
+export * from './combat-log.ts';
 export * from './consumes.ts';
 export * from './earlier.ts';
 export * from './game-data/abilities.ts';
