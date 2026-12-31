@@ -29,6 +29,15 @@ export function readAddonLoot(text: string): ReadLoot {
       read.from = { nightId: night || null, raid: Number(raid) || null };
     } else if (kind === 'undone' && fields[0]) {
       read.undone?.push(fields[0]);
+    } else if (kind === 'kill') {
+      const [seconds, boss = '', ...names] = fields;
+      const at = new Date(Number(seconds) * 1000);
+      if (!(at.getTime() > 0)) read.unread.push(line);
+      else
+        read.kills = [
+          ...(read.kills ?? []),
+          { at: at.toISOString(), boss, names: names.filter(Boolean) },
+        ];
     } else if (kind === 'award') {
       const [id = '', seconds, item, name = '', winner = '', off] = fields;
       const at = new Date(Number(seconds) * 1000);

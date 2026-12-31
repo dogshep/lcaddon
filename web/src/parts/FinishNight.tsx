@@ -1,7 +1,15 @@
-import type { KnownPerson, NightView, Raid } from '@raid/shared';
+import {
+  type BossKill,
+  type KnownPerson,
+  type NightView,
+  type Raid,
+  readKills,
+  whoWasSeen,
+} from '@raid/shared';
 import { useEffect, useState } from 'react';
 import { api } from '../api.ts';
 import { byName } from '../format.ts';
+import { FromAddon, type Seen } from './FromAddon.tsx';
 import type { Send } from './Tools.tsx';
 
 const labelOf = (p: KnownPerson) => (p.className ? `${p.name}, ${p.className}` : p.name);
@@ -80,6 +88,9 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
   const [added, setAdded] = useState(came);
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [known, setKnown] = useState<KnownPerson[]>([]);
+  /** Everything pasted so far, because two people's addons may each have missed a kill. */
+  const [kills, setKills] = useState(new Map<string, BossKill[]>());
+  const [seen, setSeen] = useState(new Map<string, Seen>());
   useEffect(() => {
     // Without this list, people of this night can still be picked.
     api<KnownPerson[]>('GET', 'people').then(setKnown, () => {});
@@ -91,6 +102,30 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
   const names = new Map([...earlier, ...tonight].map((p) => [p.id, p.name]));
   const cameTo = (raidId: string) => came.get(raidId) ?? [];
   const set = (raidId: string, ids: string[]) => setCame(new Map(came).set(raidId, ids));
+
+  function fillIn(text: string) {
+    const { raid, kills: read } = readKills(text, night);
+    const all = [...(kills.get(raid.id) ?? []), ...read];
+    const found = whoWasSeen(all, raid.id, view, known);
+    const next = new Map(came);
+    next.set(raid.id, [
+      ...new Set([...cameTo(raid.id).filter((id) => !found.missed.includes(id)), ...found.came]),
+    ]);
+    // Nobody is in two raids at once, unless the addon saw them in both.
+    for (const other of night.raids) {
+      if (other.id === raid.id || other.startTime !== raid.startTime) continue;
+      const there = seen.get(other.id)?.came ?? [];
+      next.set(
+        other.id,
+        cameTo(other.id).filter((id) => there.includes(id) || !found.came.includes(id)),
+      );
+    }
+    setCame(next);
+    setAdded(new Map(added).set(raid.id, [...(added.get(raid.id) ?? []), ...found.came]));
+    setKills(new Map(kills).set(raid.id, all));
+    const bosses = [...new Set(all.map((k) => k.boss))];
+    setSeen(new Map(seen).set(raid.id, { ...found, bosses }));
+  }
 
   return (
     <form
@@ -113,6 +148,12 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
         Clear anyone who did not kill a boss, and add anyone who filled in. Everyone who raided
         stays in the same raid until the weekly reset.
       </p>
+      <FromAddon
+        raids={night.raids}
+        seen={seen}
+        nameOf={(id) => names.get(id) ?? 'Someone'}
+        onText={fillIn}
+      />
       {night.raids.map((r) => {
         const roster = rosterOf(r.id);
         const pick = picks[r.id] ?? '';

@@ -271,4 +271,4 @@ The addon lists each boss's jobs and posts them to raid chat when an officer pre
 
 ## Out of Scope
 
-Gold bid runs, loot council votes, wishlists from other sites, automatic rolling, roll bonuses, attendance export, combat warnings, sharing rosters or anything but loot between addons, sending loot to the website without pasting, other guilds and other versions of WoW.
+Gold bid runs, loot council votes, wishlists from other sites, automatic rolling, roll bonuses, combat warnings, sharing rosters or anything but loot between addons, sending loot to the website without pasting, other guilds and other versions of WoW.

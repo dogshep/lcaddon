@@ -2,7 +2,7 @@
 ## Title: Last Call Raids
 ## Notes: Shows who is missing from your raid, invites them, sorts the groups, sets roles, hands out loot and posts boss jobs.
 ## Author: Last Call
-## Version: 0.6.1
+## Version: 0.7.0
 ## X-Curse-Project-ID: 1910849
 ## SavedVariables: LastCallRaidsDB
 
@@ -17,6 +17,7 @@ LootText.lua
 Night.lua
 Game.lua
 Actions.lua
+Attendance.lua
 Loot.lua
 LootShare.lua
 AutoLoot.lua

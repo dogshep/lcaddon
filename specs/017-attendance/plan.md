@@ -33,9 +33,11 @@ Nearly everything is already saved: each night keeps its signups, rosters and wh
 5. **The night's data**: `night.raided` is part of what every visitor's browser receives today, although the page doesn't show it. The two calls open to anyone that return a night will leave it out. The Google Sheet reads the same view on the server, so it is removed from the replies and not from the view.
 6. **The page**: `web/src/pages/Attendance.tsx`. A computer shows a table of nights. A phone shows the counts and small marks under each name.
 
-## The addon, later
+## The addon
 
-The addon can note who is in the raid when a boss dies and add those names to its **Copy loot** text, as a new kind of line. The planner's loot reader already skips lines it doesn't know, so old and new versions work together. This waits for two things: the results of the December 29 check, which show whether the addon can read other people's names around a boss, and the addon's loot part. The line's format is then added to `specs/004-in-game-addon/contracts/loot-text.md`.
+The addon can note who is in the raid when a boss dies and add those names to its **Copy loot** text, as a new kind of line. The planner's loot reader already skips lines it doesn't know, so old and new versions work together. This waits for two things: the results of the December 29 check, which show whether the addon can read other people's names around a boss, and the addon's loot part. The line's format is in `specs/004-in-game-addon/contracts/loot-text.md`.
+
+The check showed that full names can be read around every boss, while messages between addons are blocked there. So each copy notes its own kills and shares nothing, and the form adds up what is pasted. Kills are used only within half a day of the raid's start, because an old night can still be open in the game. A first name alone counts only when one person on each side has it. Someone on the roster whose in-game name nobody knows keeps their tick while there are names left that nobody recognizes.
 
 ## Project Structure
 

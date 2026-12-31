@@ -2,6 +2,12 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.7.0
+
+- The addon notes who is in the raid at each boss kill. **Copy loot** includes it, so officers can fill in who
+  raided from the same text.
+- This version has a new file, so restart the game after updating.
+
 ## 0.6.1
 
 - **In your bags** shows the time left to trade for reserved items too.
