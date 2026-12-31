@@ -54,7 +54,7 @@ Approved with User Story 4. The `logs` record gets the report's own name and dat
 
 ### Without Warcraft Logs
 
-Planned on 2026-12-31, from [a real file](./research.md). It waits for Shep's approval. **Recommendation: do all three, in this order.** The first corrects what the page says today, the second frees it from Warcraft Logs, and the third is the only one that can prevent a miss instead of reporting it.
+Planned on 2026-12-31, from [a real file](./research.md). Approved by Shep the same day. **Recommendation: do all three, in this order.** The first corrects what the page says today, the second frees it from Warcraft Logs, and the third is the only one that can prevent a miss instead of reporting it.
 
 **Step 1, correct the page.** The five elixirs get a mark in `shared/src/game-data/consumes.ts` that says the game leaves them out at the pull. `foundOn` then can't take their absence as missing, and the rules answer "Not in this log". Next, the reader asks Warcraft Logs for these five from the start of the report instead of only within fights. If the reply has them, they count as in the file. Whether it does is unknown, and needs the key on the live site. Saved reports are corrected at once for the first part, and by **Read again** for the second.
 

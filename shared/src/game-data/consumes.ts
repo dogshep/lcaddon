@@ -148,6 +148,38 @@ for (const [kind, items] of Object.entries(SPELLS)) {
 const SPELL_OF = new Map<string, number>(Object.values(SPELLS).flatMap((x) => Object.entries(x)));
 export const spellOf = (name: Consume): number => SPELL_OF.get(name) ?? -1;
 
+/** The evening of 2026-12-17, when the game started to list more consumes. */
+const LISTED_MORE = Date.UTC(2026, 11, 18, 1, 38);
+
+/**
+ * At a pull the game lists everyone's buffs, but it leaves these out while they are active, so not
+ * being in the list proves nothing. Found by comparing real logs with who drank what. `until` is
+ * when the game began to list one, and `minutes` how long it lasts.
+ */
+export const LEFT_OUT = new Map<number, { minutes: number; until: number }>(
+  (
+    [
+      ['Greater Mageblood Elixir', 60, Infinity],
+      ["Greater Cleric's Elixir", 60, Infinity],
+      ['Elixir of Minor Force', 60, Infinity],
+      ['Elixir of Holy Power', 60, Infinity],
+      ['Elixir of the Whale', 60, Infinity],
+      ['Arcane Elixir', 60, Infinity],
+      ['Flask of Natural Swiftness', 120, Infinity],
+      ['Rumsey Rum Dark', 15, Infinity],
+      ['Flask of Natural Accuracy', 120, LISTED_MORE],
+      ['Flask of Natural Aggression', 120, LISTED_MORE],
+      ['Flask of Natural Precision', 120, LISTED_MORE],
+      ['Elixir of Fire Power', 60, LISTED_MORE],
+      ['Elixir of Greater Fortitude', 60, LISTED_MORE],
+      ['Elixir of Nature Power', 60, LISTED_MORE],
+      ['Elixir of the Phalanx', 60, LISTED_MORE],
+      ['Gift of Arthas', 60, LISTED_MORE],
+      ["Troll's Blood Elixir", 60, LISTED_MORE],
+    ] satisfies [Consume, number, number][]
+  ).map(([name, minutes, until]) => [spellOf(name), { minutes, until }]),
+);
+
 /**
  * Logs give a weapon oil or stone as the number of its temporary enchant. Any other number, such as
  * a poison or a shaman's weapon spell, still shows that something is on the weapon.

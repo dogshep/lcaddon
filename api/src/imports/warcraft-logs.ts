@@ -1,8 +1,11 @@
 import {
+  type BuffChange,
   CONSUME_OF_SPELL,
   type FoundFight,
   type FoundLog,
   type FoundRaider,
+  heldAt,
+  LEFT_OUT,
   RAID_TYPES,
   WELL_FED,
   WELL_FED_NAME,
@@ -167,7 +170,7 @@ const Events = z.object({
 const Event = z.object({
   type: z.string(),
   timestamp: z.number(),
-  fight: z.number(),
+  fight: z.number().nullish(),
   sourceID: z.number().optional(),
   targetID: z.number().optional(),
   abilityGameID: z.number().optional(),
@@ -190,6 +193,8 @@ const FILTERS: Record<Kind, string | null> = {
   Buffs: `ability.name = "${WELL_FED_NAME}" or ability.id in (${LISTED.join(', ')})`,
   Casts: `ability.id in (${LISTED.join(', ')})`,
 };
+
+const LEFT_OUT_FILTER = `ability.id in (${[...LEFT_OUT.keys()].join(', ')})`;
 
 export interface ReadReport {
   log: FoundLog;
@@ -275,16 +280,20 @@ export async function readReport(
     throw new UserError(400, 'That report has no bosses in it yet');
   }
 
-  const eventsOf = async (kind: Kind): Promise<Event[]> => {
+  const last = Math.max(...bosses.map((f) => f.endTime));
+  const eventsOf = async (
+    kind: Kind,
+    fights: number[] | null = bosses.map((f) => f.id),
+    filter: string | null = FILTERS[kind],
+  ): Promise<Event[]> => {
     const events: Event[] = [];
-    let from: number | null = Math.min(...bosses.map((f) => f.startTime));
-    const last = Math.max(...bosses.map((f) => f.endTime));
+    let from: number | null = fights ? Math.min(...bosses.map((f) => f.startTime)) : 0;
     while (from !== null) {
       const page: z.infer<typeof Events> | null = await ask(
         site,
         Events,
         EVENTS.replace('KIND', kind),
-        { fights: bosses.map((f) => f.id), start: from, end: last, filter: FILTERS[kind] },
+        { fights, start: from, end: last, filter },
       );
       for (const raw of page?.events?.data ?? []) {
         const event = Event.safeParse(raw);
@@ -296,10 +305,13 @@ export async function readReport(
     }
     return events;
   };
-  const [info, buffs, casts] = await Promise.all([
+  const [info, buffs, casts, between] = await Promise.all([
     eventsOf('CombatantInfo'),
     eventsOf('Buffs'),
     eventsOf('Casts'),
+    // The game leaves some consumes out of its list at the pull, so look for when they were drunk.
+    // Without this answer they show as not in the log, which is no reason to fail.
+    eventsOf('Buffs', null, LEFT_OUT_FILTER).catch((): Event[] => []),
   ]);
 
   const raiders: FoundLog['raiders'] = [];
@@ -329,6 +341,15 @@ export async function readReport(
     byFight(casts, 'sourceID'),
   ];
 
+  const changesOf = new Map<number, BuffChange[]>();
+  for (const e of between) {
+    const spell = e.abilityGameID ?? e.ability?.guid;
+    if (e.targetID === undefined || spell === undefined || !LEFT_OUT.has(spell)) continue;
+    const changes = changesOf.get(e.targetID) ?? [];
+    changes.push({ spell, at: e.timestamp, on: e.type !== 'removebuff' });
+    changesOf.set(e.targetID, changes);
+  }
+
   const fights = bosses.map((f): FoundFight => {
     const zone = f.gameZone?.name ?? report.zone?.name;
     return {
@@ -341,11 +362,12 @@ export async function readReport(
         if (who === null) return [];
         const key = `${f.id}/${actor}`;
         const spec = f.friendlySpecs?.[i];
+        const held = heldAt(changesOf.get(actor as number) ?? [], f.startTime);
         return [
           {
             who,
             spec: typeof spec === 'string' ? spec : null,
-            ...foundOn(infoOf.get(key)?.[0], buffsOf.get(key) ?? [], castsOf.get(key) ?? []),
+            ...foundOn(infoOf.get(key)?.[0], buffsOf.get(key) ?? [], castsOf.get(key) ?? [], held),
           },
         ];
       }),
@@ -363,8 +385,12 @@ function foundOn(
   info: Event | undefined,
   buffs: Event[],
   casts: Event[],
+  held: number[],
 ): Pick<FoundRaider, 'pull' | 'later' | 'listed' | 'weapon'> {
-  const pull = new Set((info?.auras ?? []).flatMap((a) => spellIn(a.ability, a.name) ?? []));
+  const pull = new Set([
+    ...(info?.auras ?? []).flatMap((a) => spellIn(a.ability, a.name) ?? []),
+    ...held,
+  ]);
   const later = new Set<number>();
   for (const e of buffs) {
     const known = spellIn(e.abilityGameID ?? e.ability?.guid, e.ability?.name);

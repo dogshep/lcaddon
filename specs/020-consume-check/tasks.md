@@ -42,9 +42,9 @@ Approved by Shep on 2026-12-29.
 
 ## Phase 8: Correct the page (US1)
 
-Phases 8 to 10 wait for Shep's approval of the change planned on 2026-12-31.
+Phases 8 to 10 were approved by Shep on 2026-12-31. T015 is built, but reading the 2026-12-29 report again on the live site is left.
 
-- [ ] T014 [US1] Write tests with each of the five elixirs drunk before the pull, then mark them in the game data and show "Not in this log" instead of missing
+- [x] T014 [US1] Write tests with each of the five elixirs drunk before the pull, then mark them in the game data and show "Not in this log" instead of missing
 - [ ] T015 [US1] List every buff that was active but not in the game's list, from the real file, in case there are more than five. Ask Warcraft Logs for these five from the start of the report, with tests for a reply with and without them. After release, read the 2026-12-29 report again and compare it with the numbers in [research](./research.md)
 
 ## Phase 9: The combat log file (US3)
