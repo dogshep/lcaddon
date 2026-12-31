@@ -17,6 +17,7 @@ export * from './jobs/fill.ts';
 export * from './jobs/jobs.ts';
 export * from './jobs/state.ts';
 export * from './loot/gargul.ts';
+export * from './loot/kills.ts';
 export * from './loot/loot.ts';
 export * from './matching.ts';
 export * from './night-rows.ts';

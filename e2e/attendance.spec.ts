@@ -35,6 +35,28 @@ test('an officer records who was there and sees it under Attendance', async ({ p
   await page.getByRole('button', { name: 'Finish night' }).last().click();
   await expect(page.getByText('This night is finished.')).toBeVisible();
 
+  const answer = page.waitForResponse((r) => r.url().includes('/api/nights/') && r.ok());
+  await page.reload();
+  const { startTime } = (await (await answer).json()).night;
+  await fromMore(page, 'Correct who raided');
+  await page.getByText('Fill in from the addon').click();
+  const pasteKills = async (id: string, ...names: string[]) => {
+    const kill = ['kill', Date.parse(startTime) / 1000 + 600, 'Example Boss', ...names].join(';');
+    const lines = ['LASTCALL-LOOT;1', `for;${id};${other.slice(-1)}`, kill];
+    await page.getByLabel('Text from the addon').fill([...lines, `end;${lines.length}`].join('\n'));
+    await page.getByRole('button', { name: 'Tick who was there' }).click();
+  };
+  await pasteKills('another-night', 'Aldo');
+  await expect(page.getByRole('alert')).toContainText('another raid night');
+  // Bree went along with the other raid after all, and Zed is a stranger.
+  await pasteKills(new URL(night).pathname.split('/').pop() ?? '', 'Aldo', 'Bree', 'Zed Stone');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByText('3 people seen at Example Boss.')).toBeVisible();
+  await expect(page.getByText('Not known here: Zed Stone')).toBeVisible();
+  await expect(joined.getByRole('checkbox', { name: 'Bree' })).toBeChecked();
+  // Nothing was saved yet.
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
   await fromMore(page, 'Correct who raided');
   await expect(page.getByRole('checkbox', { name: 'Bree' })).not.toBeChecked();
   await expect(joined.getByRole('checkbox', { name: 'Aldo Filled in' })).toBeChecked();

@@ -2,6 +2,12 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.7.0
+
+- The addon notes who is in the raid at each boss kill. **Copy loot** includes it, so officers can fill in who
+  raided from the same text.
+- This version has a new file, so restart the game after updating.
+
 ## 0.6.1
 
 Everything since 0.4.4. Restart the game after updating, because there are new files.

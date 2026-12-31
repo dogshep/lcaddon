@@ -362,15 +362,18 @@ function Loot.undo(id)
 end
 
 local function show(awards, night, raid)
-  LC.Window.showText(LC.LootText.write(awards, night, raid))
-  LC.LootShare.copied(night, raid)
+  LC.Window.showText(LC.LootText.write(awards, night, raid, LC.Attendance.kills(night, raid)))
+  -- Other copies are only told about loot, because each notes the kills it saw itself.
+  if #awards > 0 then LC.LootShare.copied(night, raid) end
   LC.onChange()
 end
 
 function Loot.copy()
-  local awards = Loot.awards()
-  if #awards == 0 then return say("There is no loot to copy for this raid yet.") end
-  show(awards, LC.Night.current().id, LC.Night.raid().number)
+  local awards, night, raid = Loot.awards(), LC.Night.current(), LC.Night.raid()
+  if #awards == 0 and not (raid and #LC.Attendance.kills(night.id, raid.number) > 0) then
+    return say("There is no loot or boss kill to copy for this raid yet.")
+  end
+  show(awards, night.id, raid.number)
 end
 
 -- The newest raid that nobody copied, also when another night was pasted since.

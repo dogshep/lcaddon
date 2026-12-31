@@ -29,6 +29,15 @@ export interface ReadLoot {
   from?: { nightId: string | null; raid: number | null };
   /** Ids of awards that the loot master took back in the game. */
   undone?: string[];
+  /** Boss kills that the guild's own addon noted. */
+  kills?: BossKill[];
+}
+
+export interface BossKill {
+  at: string;
+  boss: string;
+  /** Full in-game names of everyone who was there. */
+  names: string[];
 }
 
 /** Says what is wrong with pasted text, in words an officer can act on. */

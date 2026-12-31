@@ -23,11 +23,13 @@
 
 - [x] T008 Add a browser test that finishes a night with a no-show and a fill-in and reads them on the page, on a computer and a phone
 - [x] T009 Update `docs/officer-guide.md` and `docs/roadmap.md`
-- [ ] T010 After release, check it with an officer on the first finished real night
+- [x] T010 After release, check it with an officer on the first finished real night. Shep: "Raid attendance looks good" (2026-12-30)
 
-## Phase 4: The addon (US3, later)
+## Phase 4: The addon (US3)
 
-- [ ] T011 [US3] After the December 29 check and the addon's loot part: agree the new line in `specs/004-in-game-addon/contracts/loot-text.md`, record who is there at each boss kill, and read it in the form
+- [x] T011 [US3] After the December 29 check and the addon's loot part: agree the new line in `specs/004-in-game-addon/contracts/loot-text.md`, record who is there at each boss kill, and read it in the form
+
+- [ ] T012 [US3] Fill in the first real raid from the addon
 
 ## Order
 

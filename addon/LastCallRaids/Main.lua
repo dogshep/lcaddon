@@ -70,7 +70,10 @@ local SHARED = {}
 
 function SHARED.CHAT_MSG_ADDON(prefix, text, _, sender) LC.LootShare.heard(prefix, text, sender) end
 function SHARED.PLAYER_ENTERING_WORLD() LC.LootShare.entered() end
-function SHARED.ENCOUNTER_END() LC.LootShare.fightEnded() end
+function SHARED.ENCOUNTER_END(_, boss, _, _, won)
+  LC.Attendance.fightEnded(boss, won)
+  LC.LootShare.fightEnded()
+end
 
 local sharedEvents = CreateFrame("Frame")
 for event in pairs(SHARED) do sharedEvents:RegisterEvent(event) end

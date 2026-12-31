@@ -45,7 +45,7 @@ After the raid, the officer clears no-shows as today and also adds anyone who fi
 
 ---
 
-### User Story 3 - Let the addon fill it in (Priority: P3, later)
+### User Story 3 - Let the addon fill it in (Priority: P3)
 
 An officer who ran the guild's addon pastes its text into the form. Everyone it saw at a boss kill is ticked, and the officer checks the list before saving.
 

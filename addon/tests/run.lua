@@ -746,7 +746,7 @@ test("writes the loot text that the planner's sample shows", function()
       id = "k3f9a1-3", time = 1799201200, item = 5, name = "Plain Helm", winner = "Kev Stone",
       undone = true,
     },
-  }, "n-123", 1)
+  }, "n-123", 1, { { time = 1799201000, boss = "Example; Boss", names = { "Dana Reed", "Moro Dawnhoof" } } })
   local sample = assert(io.open("../shared/tests/loot-sample.txt"))
   same(text .. "\n", sample:read("*a"))
   sample:close()
@@ -1172,6 +1172,42 @@ test("sends only unreserved loot of the chosen qualities to the chosen person", 
   w.fire("GROUP_ROSTER_UPDATE")
   w.pass(15)
   same(w.LC.AutoLoot.person(), nil)
+end)
+
+test("notes who is there at each boss kill and copies it with the loot", function()
+  local w = lootWorld()
+  w.command("loot")
+  local copy = w.button("Copy loot")
+  local function text() return w.LC.Window.copy and w.LC.Window.copy.box:GetText() or "" end
+  local function ends(boss, won) w.fire("ENCOUNTER_END", 1, boss, 3, 20, won) end
+  ends("First Boss", 0)
+  copy:Click()
+  same(text(), "")
+  has(w.LC.Actions.notice, "no loot or boss kill")
+
+  ends("First Boss", 1)
+  copy:Click()
+  has(text(), ";First Boss;Dana Reed;Moro Dawnhoof;Sela Ashwind\nend;3")
+  w.leave("Sela Ashwind")
+  -- Names that are hidden at first are read a little later.
+  w.hidden = true
+  ends("Second Boss", 1)
+  w.hidden = false
+  w.pass(3)
+  copy:Click()
+  has(text(), "Sela Ashwind\nkill;")
+  has(text(), ";Boss;Dana Reed;Moro Dawnhoof\nend;4")
+
+  -- The other raid has its own list, and a dungeon counts for none.
+  w.LC.Night.chooseRaid(2)
+  same(#w.LC.Attendance.kills("n-123", 2), 0)
+  w.raid = false
+  ends("Dungeon Boss", 1)
+  same(#w.LC.Night.db().kills, 2)
+  w.raid = true
+  w.LC.Night.db().kills[1].time = 1
+  ends("Third Boss", 1)
+  same(#w.LC.Night.db().kills, 2)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

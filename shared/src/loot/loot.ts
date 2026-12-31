@@ -174,7 +174,7 @@ export interface CheckedLoot {
 type Lookup = (character: string) => string | null | undefined;
 
 /** Finds who a character is. Each step is only used if the ones before it know nothing. */
-function lookup({ view, others, names, past, picks }: LootContext): Lookup {
+export function characterLookup({ view, others, names, past, picks }: LootContext): Lookup {
   const step = (pairs: (readonly [string | null | undefined, string | null])[]) => {
     const found = new Map<string, Set<string>>();
     for (const [character, id] of pairs) {
@@ -260,7 +260,7 @@ const sameWinner = (
 /** Works out what to save from an export. Nothing is saved yet. */
 export function checkLoot(read: ReadLoot, context: LootContext): CheckedLoot {
   const { view, others } = context;
-  const who = lookup(context);
+  const who = characterLookup(context);
   const sheets = [view, ...others].flatMap((n) => n.sheets);
   const result: CheckedLoot = { awards: [], leftOut: 0, saved: 0, rolls: [], undone: [] };
   // The guild's own addon says which night and raid it is, so nothing has to be guessed.

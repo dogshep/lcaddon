@@ -228,6 +228,11 @@ night, such as pugs, until you tick **Show people seen once**.
 Select a name to see the reason for each night, or a column title to sort. An alt counts for the main,
 and two raids on one night count once.
 
+- **Let the addon tick the names:** if you had the guild's addon in the raid, open **Fill in from the addon**
+  in **Finish night**, or in **More > Correct who raided** later. In the game, type `/lc loot copy`, and paste
+  the text there. Everyone the addon saw at a boss kill gets a tick, stand-ins too. People on the roster it
+  never saw are cleared. It lists names it doesn't know, so you can pick them yourself. Each raid has its own
+  text. Nothing is saved until you select **Finish night** or **Save who raided**.
 - **Finish every night.** The page lists nights that started and aren't finished, because they don't count
   yet. Deleting a night removes it here too.
 - **Signups made elsewhere:** for a night without a Raid-Helper signup, the planner can't know who

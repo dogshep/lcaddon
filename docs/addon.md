@@ -87,6 +87,14 @@ out or type `/reload`, so a crash can lose them.
 
 Use either Gargul or this tab for each item, not both.
 
+### Who raided
+
+From version 0.7.0, the addon also notes who is in the raid when a boss dies. Paste the night and choose your raid
+before the first boss. It works for anyone who has the addon, not only the Master Looter, and also when you hand out loot with
+Gargul. **Copy loot** and `/lc loot copy` include the names, and the planner reads them in **Finish night** under
+**Fill in from the addon**. Your copy only knows the kills you were there for. If you missed some, someone else can
+paste theirs too, and the planner adds them up.
+
 ### Handing out everything at the end
 
 At the bottom of the tab, the Master Looter can turn on **Keep all loot for the end**. From then on, everything on

@@ -22,6 +22,8 @@ local function db()
   saved.undone = saved.undone or {}
   -- By night and raid: when loot was last awarded that nobody has copied since.
   saved.uncopied = saved.uncopied or {}
+  -- Each boss kill: time, boss, night, raid and the names of everyone who was there.
+  saved.kills = saved.kills or {}
   return saved
 end
 Night.db = db

@@ -172,7 +172,7 @@ function World.new(player, online)
       return p.name, 0, p.group, 60, "Mage", "MAGE", "", true, false, "", p.name == world.looter
     end
   end
-  env.issecretvalue = function() return world.hidden == true end
+  env.issecretvalue = function(value) return world.hidden == true and type(value) == "string" end
   world.said = {}
   world.sent, world.bags, world.trade = {}, {}, {}
   env.C_Container = {
