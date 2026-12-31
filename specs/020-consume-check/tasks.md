@@ -68,6 +68,12 @@ adds the five elixirs. A copy of both on one night still counts 13 bosses.
 - [ ] T023 [US5] Build the list and **Tell the raid**, with a switch to turn it off, and update `docs/addon.md`
 - [ ] T024 [US5] Try it at a real ready check, with one person missing a flask, and see whether the five elixirs can be read
 
+## Phase 11: Exactly what to bring (US6)
+
+- [ ] T025 [US6] Add each item's number and icon to the game data, checked against Wowhead's tooltips, with a test that every recommended item has both
+- [ ] T026 [US6] Write tests for people of different specs missing the same kind of consume, then group them by what they should bring in `shared/src/consumes.ts`
+- [ ] T027 [US6] Show icons and links in the missing lists, the details and the spec's list, with a browser test on a computer and a phone, and update both guides
+
 ## Order
 
 - T001 was planned first. It needs Shep's key, so Phases 2 to 5 were built meanwhile from made-up reports. Nothing is released before T001. If logs don't record something, its column is dropped and Shep is told.
