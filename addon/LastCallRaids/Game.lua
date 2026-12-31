@@ -329,6 +329,19 @@ function Game.tradeWorked(message)
   return ERR_TRADE_COMPLETE ~= nil and not Game.isSecret(message) and message == ERR_TRADE_COMPLETE
 end
 
+-- Whether a red error is about loot that can't be handed over. Others, such as "Not enough rage", are not.
+function Game.refusesLoot(message)
+  if message == nil or Game.isSecret(message) then return false end
+  return message == ERR_LOOT_MASTER_UNIQUE_ITEM or message == ERR_LOOT_MASTER_INV_FULL
+    or message == ERR_LOOT_MASTER_OTHER or message == ERR_ITEM_MAX_COUNT or message == ERR_INV_FULL
+end
+
+-- The version in the .toc file, such as "v0.7.2".
+function Game.version()
+  local version = C_AddOns and C_AddOns.GetAddOnMetadata("LastCallRaids", "Version")
+  return version and "v" .. version or ""
+end
+
 function Game.hasGargul()
   return C_AddOns ~= nil and C_AddOns.IsAddOnLoaded("Gargul") and true or false
 end

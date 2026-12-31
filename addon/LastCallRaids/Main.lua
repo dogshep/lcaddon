@@ -58,12 +58,15 @@ function LOOT.TRADE_CLOSED() LC.Trade.closed() end
 function LOOT.UI_INFO_MESSAGE(_, message)
   if LC.Game.tradeWorked(message) then LC.Trade.done() end
 end
+function LOOT.UI_ERROR_MESSAGE(_, message)
+  if LC.Game.refusesLoot(message) then LC.Loot.refused(message) end
+end
 
 local lootEvents = CreateFrame("Frame")
 for event in pairs(LOOT) do lootEvents:RegisterEvent(event) end
 lootEvents:SetScript("OnEvent", function(_, event, ...)
   LOOT[event](...)
-  if event ~= "UI_INFO_MESSAGE" then refreshSoon() end
+  if event ~= "UI_INFO_MESSAGE" and event ~= "UI_ERROR_MESSAGE" then refreshSoon() end
 end)
 
 local SHARED = {}
