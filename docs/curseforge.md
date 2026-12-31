@@ -46,7 +46,7 @@ That uploads the addon as it is on `main`. Versions below 1.0 are marked **Beta*
 
 ## Summary
 
-> Raid night from one paste: see who is missing, invite them, sort the groups, set the Master Looter and post boss jobs.
+> Raid night from one paste: see who is missing, invite them, sort groups, set roles, hand out loot and post boss jobs.
 
 ## Description
 
@@ -59,13 +59,15 @@ and the addon compares it with the people in your group.
 - **Invites:** invite everyone who is missing with one button. The group turns into a raid once the
   first person joins.
 - **Groups:** move everyone to their planned group with one button.
+- **Roles:** give everyone their planned role with one button.
 - **Master Looter:** make anyone in the raid the Master Looter, not only the leader.
-- **Loot:** see who reserved an item, roll it out in raid chat, award it, and get reminded of trades.
+- **Loot:** see who reserved an item, roll it out in raid chat and award it, right away or
+  at the end of the raid. The addon keeps a list of items to trade and puts them in the trade window.
 - **Boss jobs:** see who does what on each boss, and post it to raid chat with one button.
 
-The addon never removes anyone from the raid, and only posts in chat when you select
-**Post these jobs to raid chat** someone types
-`!ml` to ask who the Master Looter is, or the Master Looter rolls out or awards an item.
+The addon never removes anyone from the raid and never accepts a trade. It only posts in chat when you
+select **Post these jobs to raid chat**, when someone types `!ml` to ask who the Master Looter is, or when
+the Master Looter rolls out or awards an item.
 
 ### Who it is for
 
@@ -79,11 +81,13 @@ Raiders install nothing.
 | --- | --- |
 | `/lc` or `/lcr` | Opens the window |
 | `/lc ml First Last` | Makes that person the Master Looter. Without a name, it takes your target |
+| `/lc loot` | Opens the Loot tab. `/lc loot test` tries a practice roll, and `/lc loot copy` copies the last raid's loot |
 | `/lc check` | Tests if the addon works in this version of the game |
 
 ### Good to know
 
 - This is a beta. Please leave a comment if something does not work.
+- The loot part is new, so keep another loot addon ready on your first raid with it.
 - The game does not allow moving people between groups during a fight.
 - The code can be read at
   [github.com/dogshep/lcaddon](https://github.com/dogshep/lcaddon).
