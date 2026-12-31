@@ -4,7 +4,21 @@ CurseForge shows the part for each version. Every version needs one.
 
 ## 0.6.1
 
-- **In your bags** shows the time left to trade for reserved items too.
+Everything since 0.4.4. Restart the game after updating, because there are new files.
+
+- New **Loot** tab for the Master Looter: see who reserved an item, roll it out in raid chat, and award it from
+  the body or from your bags. Try it with `/lc loot test`, which posts and records nothing.
+- Won items go on a list to trade with the time left, and the addon puts them in the trade window. You accept.
+- **Keep all loot for the end:** the Master Looter gets everything from each body and hands it out later. Off
+  until you turn it on.
+- Loot that nobody reserved can go to one person by itself. Off until you turn it on.
+- **Copy loot** gives the text for the raid planner. Officers' copies share the loot, so any of them can copy it,
+  and the addon reminds you if nobody has.
+- **Set roles** gives everyone their planned role when you press it, never during a fight. Select a person to give
+  them another role.
+- Anyone can type `!ml` in raid or party chat, and the addon answers with the Master Looter's name.
+
+The loot part is new and has not been through a full raid yet, so keep another loot addon ready.
 
 ## 0.6.0
 
