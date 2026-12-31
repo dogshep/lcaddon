@@ -16,9 +16,9 @@ Logs report, so the two could be compared. No names from it are in this reposito
 
 So most of what the page shows is right, and a file can replace a report.
 
-## The game leaves five elixirs out of its list
+## The game leaves some consumes out of its list
 
-At each pull the game writes down every raider's buffs. Five elixirs are never in that list, even while they are
+At each pull the game writes down every raider's buffs. On this night five elixirs were never in that list, even while they are
 active. The rest of the log shows people drinking them and the buff ending later.
 
 | Elixir | Raiders who had it at a pull, over 16 pulls | In the game's list |
@@ -35,6 +35,16 @@ The first column follows each buff from when it starts to when it ends, for at m
 elixir. On this raid's kills, 103 of the 150 **Required** elixirs it calls missing were there, and so were 120 of
 the **Easy win** ones. This comes from the game's list, not from Warcraft Logs, so reading a file the same way
 would repeat it.
+
+**Which ones are left out changes.** Checked on 2026-12-31 in three older files as well:
+
+- Arcane Elixir, Rumsey Rum Dark and the Natural flask that gives haste were also never listed, last seen on
+  2026-12-17. Nobody used them on 2026-12-29.
+- Until the evening of 2026-12-17, most of the new consumes and a few old ones were left out, such as the Natural
+  flasks and the health elixirs. Between two pulls that evening the game began to list them.
+
+So the game data holds each one with the time from which the game lists it. When the game lists more, that is where
+to change it. Consumes nobody used in these files, such as Elixir of Cunning, are treated as listed.
 
 ## What a file has and lacks
 

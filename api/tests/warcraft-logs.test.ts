@@ -47,13 +47,14 @@ function site(report: object | null = REPORT, events: Events = {}, asked: object
   const call: WarcraftLogs = async (host, query, variables) => {
     const kind = query.match(/dataType: (\w+)/)?.[1];
     asked.push({ host, kind, ...variables });
-    const pages = events[kind ?? ''] ?? [];
+    const early = kind === 'Buffs' && variables.fights === null;
+    const pages = early ? [] : (events[kind ?? ''] ?? []);
     const at = variables.start === 1000 ? 0 : Number(variables.start) - 1000;
     const found = kind
       ? {
           events: {
-            data: pages[at] ?? [],
-            nextPageTimestamp: at + 1 < pages.length ? 1000 + at + 1 : null,
+            data: early ? (events.Between?.[0] ?? []) : (pages[at] ?? []),
+            nextPageTimestamp: !early && at + 1 < pages.length ? 1000 + at + 1 : null,
           },
         }
       : report;
@@ -144,6 +145,43 @@ describe('reading a report', () => {
     });
   });
 
+  it('finds elixirs the game leaves out of its list, if they were drunk before the pull', async () => {
+    const [mageblood, whale, force] = [
+      spellOf('Greater Mageblood Elixir'),
+      spellOf('Elixir of the Whale'),
+      spellOf('Elixir of Minor Force'),
+    ];
+    const late = {
+      ...REPORT,
+      fights: REPORT.fights.map((f) => (f.id === 2 ? { ...f, endTime: 4_000_000 } : f)),
+    };
+    const buff = (type: string, abilityGameID: number, timestamp: number, targetID = 4) => ({
+      type,
+      abilityGameID,
+      timestamp,
+      targetID,
+    });
+    const between = [
+      buff('applybuff', mageblood, 100),
+      buff('applybuff', whale, 200),
+      buff('applybuff', force, 300, 5),
+      buff('removebuff', whale, 900),
+      buff('applybuff', whale, 5000),
+    ];
+    const { log } = await read(site(late, { Between: [between] }));
+    expect(log.fights[0]?.raiders.map((r) => r.pull)).toEqual([[mageblood], [force]]);
+  });
+
+  it('still reads a report that doesn’t tell what happened between bosses', async () => {
+    const answers = site();
+    const { log } = await read(async (host, query, variables) =>
+      variables.fights === null
+        ? { status: 200, text: JSON.stringify({ errors: [{ message: 'No fights' }] }) }
+        : answers(host, query, variables),
+    );
+    expect(log.fights).toHaveLength(1);
+  });
+
   it('works out what was there at the pull when the log has no list', async () => {
     const buff = (type: string, abilityGameID: number, timestamp: number) => ({
       type,
@@ -174,7 +212,7 @@ describe('reading a report', () => {
     const forever = site(null, {}, asked);
     const main = site(REPORT, {}, asked);
     await read((host, ...rest) => (host === 'forever' ? forever : main)(host, ...rest));
-    expect(asked.map((x) => x.host)).toEqual(['forever', 'www', 'www', 'www', 'www']);
+    expect(asked.map((x) => x.host)).toEqual(['forever', ...Array(5).fill('www')]);
   });
 
   it('says when a report is still being uploaded', async () => {

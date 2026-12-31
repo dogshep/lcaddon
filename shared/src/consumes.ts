@@ -5,6 +5,7 @@ import {
   type ConsumeGroup,
   type ConsumeKind,
   consumesFor,
+  LEFT_OUT,
   NATURAL_FLASK_RAIDS,
   NATURAL_FLASKS,
   type SpecConsumes,
@@ -123,6 +124,30 @@ export interface ConsumeReport {
   easy: ConsumeGap[];
 }
 
+/** A buff that started or ended, at any time in a log. */
+export interface BuffChange {
+  spell: number;
+  at: number;
+  on: boolean;
+}
+
+/** Which consumes the game leaves out of its list someone still had, from their changes in order. */
+export function heldAt(changes: BuffChange[], at: number): number[] {
+  const since = new Map<number, number>();
+  for (const change of changes) {
+    if (change.at >= at) break;
+    if (change.on) since.set(change.spell, change.at);
+    else since.delete(change.spell);
+  }
+  return [...since].flatMap(([spell, from]) =>
+    at - from < (LEFT_OUT.get(spell)?.minutes ?? 0) * 60_000 ? [spell] : [],
+  );
+}
+
+/** Whether not finding any of them proves that they were missing. */
+const provesMissing = (person: FoundRaider, spells: Iterable<number>, at: number) =>
+  person.listed && ![...spells].some((x) => at < (LEFT_OUT.get(x)?.until ?? 0));
+
 const FLASK_BONUS = 'Flask that does nothing in that raid';
 
 /** Logs may write "BeastMastery". */
@@ -184,7 +209,7 @@ const ofKind = (spells: number[], kind: ConsumeKind) =>
 function checkFlask(
   person: FoundRaider,
   list: SpecConsumes | null,
-  typeId: string | null,
+  { typeId, at }: Pick<FoundFight, 'typeId' | 'at'>,
   melee: boolean,
 ): ConsumeCheck {
   const works = !typeId || NATURAL_FLASK_RAIDS.includes(typeId);
@@ -205,7 +230,10 @@ function checkFlask(
     if (good.length > 0) return good.some((x) => person.pull.includes(x)) ? 'had' : 'late';
     if (useful.length > 0) return 'other';
     if (all.length > 0) return 'useless';
-    return person.listed ? 'missing' : 'unknown';
+    // Without a list of its own, any flask would have counted.
+    return provesMissing(person, right.size > 0 ? right : LEFT_OUT.keys(), at)
+      ? 'missing'
+      : 'unknown';
   };
   return {
     name: 'Flask',
@@ -217,7 +245,12 @@ function checkFlask(
   };
 }
 
-function checkGroup(person: FoundRaider, group: ConsumeGroup, label: ConsumeLabel): ConsumeCheck {
+function checkGroup(
+  person: FoundRaider,
+  group: ConsumeGroup,
+  label: ConsumeLabel,
+  at: number,
+): ConsumeCheck {
   const right = new Set(group.any.map(spellOf));
   const [pull, later] = [person.pull, person.later].map((x) => x.filter((id) => right.has(id)));
   const kind = CONSUME_OF_SPELL.get(spellOf(group.any[0] as Consume))?.kind ?? 'other';
@@ -225,7 +258,13 @@ function checkGroup(person: FoundRaider, group: ConsumeGroup, label: ConsumeLabe
     name: group.name,
     kind,
     label,
-    result: pull?.length ? 'had' : later?.length ? 'late' : person.listed ? 'missing' : 'unknown',
+    result: pull?.length
+      ? 'had'
+      : later?.length
+        ? 'late'
+        : provesMissing(person, right, at)
+          ? 'missing'
+          : 'unknown',
     had: [...(pull ?? []), ...(later ?? [])].map(nameOf),
     wanted: group.any,
   };
@@ -287,19 +326,19 @@ function checkRaider(
   person: FoundRaider,
   className: string,
   spec: string | null,
-  typeId: string | null,
+  fight: Pick<FoundFight, 'typeId' | 'at'>,
   records: Records,
 ): Pick<CheckedFight, 'checks' | 'also'> {
   const list = consumesFor(className, spec);
   const melee = spec !== null && isMelee(className, spec);
-  const checks = [checkFlask(person, list, typeId, melee), checkFood(person, list, records)];
+  const checks = [checkFlask(person, list, fight, melee), checkFood(person, list, records)];
   if (list) {
     checks.push(
-      ...list.elixirs.map((g) => checkGroup(person, g, 'required')),
+      ...list.elixirs.map((g) => checkGroup(person, g, 'required', fight.at)),
       checkWeapon(person, list, records),
-      ...list.second.map((g) => checkGroup(person, g, 'easy')),
+      ...list.second.map((g) => checkGroup(person, g, 'easy', fight.at)),
       checkPotion(person, list, records),
-      ...list.optional.map((g) => checkGroup(person, g, 'optional')),
+      ...list.optional.map((g) => checkGroup(person, g, 'optional', fight.at)),
     );
   }
   const counted = new Set(checks.flatMap((c) => c.had));
@@ -417,7 +456,7 @@ export function checkConsumes(
         kill: fight.kill,
         report: log.title,
         spec,
-        ...checkRaider(person, className, spec, fight.typeId, records.get(log) as Records),
+        ...checkRaider(person, className, spec, fight, records.get(log) as Records),
       });
       raiders.set(name, raider);
     }

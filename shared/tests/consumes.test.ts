@@ -8,6 +8,7 @@ import {
   type FoundFight,
   type FoundLog,
   type FoundRaider,
+  heldAt,
   spellOf,
   WELL_FED,
 } from '../src/index.ts';
@@ -21,6 +22,7 @@ const FURY_BEST = spells(
   'Elixir of the Phalanx',
 );
 const STONE = 1643;
+const AT = Date.UTC(2027, 0, 6, 1);
 
 const raider = (who: number, more: Partial<FoundRaider> = {}): FoundRaider => ({
   who,
@@ -33,7 +35,7 @@ const raider = (who: number, more: Partial<FoundRaider> = {}): FoundRaider => ({
 });
 const fight = (raiders: FoundRaider[], more: Partial<FoundFight> = {}): FoundFight => ({
   boss: 'Test Boss',
-  at: 1_000_000,
+  at: AT,
   kill: true,
   typeId: 'hyjal-summit',
   raiders,
@@ -103,7 +105,7 @@ describe('checking a raid', () => {
       Potion: { had: 1, of: 1 },
     });
     // Optional ones only show in the details.
-    expect(resultOf(report, 'Aldo', 'Elixir of Minor Force')).toMatchObject({
+    expect(resultOf(report, 'Aldo', 'Dragonbreath Chili')).toMatchObject({
       label: 'optional',
       result: 'missing',
     });
@@ -113,7 +115,7 @@ describe('checking a raid', () => {
     const bare = { pull: [], later: [], weapon: [] };
     const report = check([
       fight([raider(0), raider(1, bare)]),
-      fight([raider(0), raider(1, bare)], { boss: 'Other Boss', at: 2_000_000 }),
+      fight([raider(0), raider(1, bare)], { boss: 'Other Boss', at: AT + 2_000_000 }),
     ]);
     expect(report.required.map((g) => g.name)).toEqual([
       'Flask',
@@ -175,7 +177,7 @@ describe('checking a raid', () => {
   it('leaves out wipes until asked', () => {
     const fights = [
       fight([raider(0)]),
-      fight([raider(0, { pull: [] })], { kill: false, at: 5_000_000 }),
+      fight([raider(0, { pull: [] })], { kill: false, at: AT + 5_000_000 }),
     ];
     expect(check(fights).required).toEqual([]);
     expect(check(fights)).toMatchObject({ bosses: 1, wipes: 1 });
@@ -185,7 +187,7 @@ describe('checking a raid', () => {
   it('counts someone only for the bosses they were in', () => {
     const report = check([
       fight([raider(0), raider(1)]),
-      fight([raider(0)], { boss: 'Other Boss', at: 2_000_000 }),
+      fight([raider(0)], { boss: 'Other Boss', at: AT + 2_000_000 }),
     ]);
     expect(report.raiders.map((r) => r.counts.Flask?.of)).toEqual([2, 1]);
   });
@@ -220,6 +222,39 @@ describe('what a log can’t tell', () => {
     ]);
     expect(report.easy.map((g) => g.name)).toEqual(['Health elixir']);
   });
+
+  it('never calls an elixir missing that the game leaves out of its list', () => {
+    const holy = (pull: number[], at = AT) =>
+      check([fight([raider(0, { spec: 'Holy', pull: [...pull, WELL_FED] })], { at })], {
+        raiders: [{ name: 'Aldo', className: 'Priest' }],
+      });
+    const wisdom = spellOf('Flask of Distilled Wisdom');
+    const without = holy([wisdom]);
+    expect(resultOf(without, 'Aldo', "Greater Cleric's Elixir")?.result).toBe('unknown');
+    expect(resultOf(without, 'Aldo', 'Mana regeneration elixir')?.result).toBe('unknown');
+    expect(without.required).toEqual([]);
+    expect(without.raiders[0]?.counts.Elixirs).toBeNull();
+    const withOne = holy([wisdom, spellOf("Greater Cleric's Elixir")]);
+    expect(resultOf(withOne, 'Aldo', "Greater Cleric's Elixir")?.result).toBe('had');
+  });
+
+  it('knows that the game listed fewer consumes until 2026-12-17', () => {
+    const early = check([fight([raider(0, { pull: [] })], { at: Date.UTC(2026, 11, 15) })]);
+    expect(resultOf(early, 'Aldo', 'Flask')?.result).toBe('unknown');
+    expect(resultOf(early, 'Aldo', 'Health elixir')?.result).toBe('unknown');
+    expect(resultOf(early, 'Aldo', 'Agility elixir')?.result).toBe('missing');
+  });
+
+  it('follows a buff until it ends or runs out', () => {
+    const spell = spellOf('Greater Mageblood Elixir');
+    const hour = 3_600_000;
+    const drunk = { spell, at: 1000, on: true };
+    expect(heldAt([drunk], 1000 + hour - 1)).toEqual([spell]);
+    expect(heldAt([drunk], 1000 + hour)).toEqual([]);
+    expect(heldAt([drunk, { ...drunk, at: 2000 }], 1000 + hour)).toEqual([spell]);
+    expect(heldAt([drunk, { ...drunk, at: 2000, on: false }], 3000)).toEqual([]);
+    expect(heldAt([drunk], 500)).toEqual([]);
+  });
 });
 
 describe('whose list to use', () => {
@@ -229,14 +264,18 @@ describe('whose list to use', () => {
   it('uses the spec of each boss', () => {
     const report = check([
       fight([raider(0)]),
-      fight([raider(0, { spec: 'Protection' })], { at: 2_000_000 }),
+      fight([raider(0, { spec: 'Protection' })], { at: AT + 2_000_000 }),
     ]);
     expect(specs(report)).toEqual([['Aldo', 'Protection', 'Fury,Protection']]);
   });
 
   it('asks only for flask and food without a spec', () => {
     const report = bree({ spec: null, pull: [], later: [], weapon: [] });
-    expect(report.required.map((g) => g.name)).toEqual(['Flask', 'Food']);
+    expect(report.raiders[1]?.fights[0]?.checks.map((c) => [c.name, c.result])).toEqual([
+      // Any flask would do, and the game leaves one out of its list.
+      ['Flask', 'unknown'],
+      ['Food', 'missing'],
+    ]);
     expect(report.easy).toEqual([]);
     expect(report.raiders[1]?.counts.Elixirs).toBeNull();
   });

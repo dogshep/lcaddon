@@ -42,7 +42,7 @@ Every consume carries one of three labels, so a missing flask doesn't look like 
 
 ### User Story 3 - Check from the combat log file (Priority: P1)
 
-*Asked for by Shep on 2026-12-31, because Warcraft Logs is hit or miss. Waits for approval.*
+*Asked for by Shep on 2026-12-31, because Warcraft Logs is hit or miss, and approved the same day.*
 
 An officer picks the combat log file from their own computer instead of pasting a link. It is read in the browser and never uploaded. Only the results are saved, and they look like any other.
 
@@ -75,7 +75,7 @@ An officer checks the report of a raid with no raid night here, such as an older
 
 ### User Story 5 - See who isn't ready before the pull (Priority: P2)
 
-*Asked for by Shep on 2026-12-31. Waits for approval, and for a try in a raid.*
+*Asked for and approved by Shep on 2026-12-31. Waits for a try in a raid.*
 
 When someone starts a ready check, an officer with our addon sees who has no flask, no food or lacks an elixir their spec needs, while there is still time to fix it.
 
@@ -109,7 +109,7 @@ What this means for each spec is in [the consume lists](./contracts/consume-list
 - The four Natural flasks give their bonus only in Hyjal Summit and the Barrow Deeps. In Onyxia's Lair they show as "Bonus doesn't work here".
 - An Intellect or Spirit elixir is never asked for, because the class buffs give the same stat and they don't stack.
 - Only bosses the raider was in count for them.
-- Five elixirs are never in the game's list of buffs at the pull ([research](./research.md)). They count if the log shows them starting before the pull and not ending. If the log can't show that, the result is "Not in this log", never missing.
+- Some consumes, such as Greater Mageblood Elixir, are never in the game's list of buffs at the pull ([research](./research.md)). They count if the log shows them starting before the pull and not ending. If the log can't show that, the result is "Not in this log", never missing.
 
 ### Edge Cases
 
