@@ -154,6 +154,7 @@ These need you:
    addon puts the item in the window. It never accepts, so you can cancel.
 4. **Handing out loot:** as Master Looter, open a body whose loot nobody needs. Then type
    `/lc check give` and a person's full name. This really gives them the first item it can.
+   Pick someone who does not have the item yet, because the game refuses a second copy of a unique item.
 
 Type `/reload` or log out afterwards, because the game saves the results only then. `/lc check copy`
 shows them as text to copy.

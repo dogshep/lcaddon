@@ -830,6 +830,33 @@ test("rolls an item out, reads the rolls and lets tied people roll again", funct
   same(w.LC.Loot.awards()[1].roll, 60)
 end)
 
+test("says why the game refuses to hand an item out, and records nothing", function()
+  local w = lootWorld()
+  local why = "Player has too many of that item already"
+  w.open(BLADE)
+  w.refusal = why
+  w.row(BLADE):Click()
+  w.button("Award"):Click()
+  w.pass(1)
+  has(w.LC.Actions.notice, why)
+  same(#w.LC.Loot.awards(), 0)
+  w.printed = ""
+  w.LC.Check.run("give Moro Dawnhoof")
+  w.pass(1)
+  has(w.printed, "FAILED: give")
+  has(w.printed, why)
+  -- Another red error in the meantime is not the reason.
+  w.refusal, w.stuck = nil, true
+  w.button("Award"):Click()
+  w.fire("UI_ERROR_MESSAGE", 0, "Not enough rage")
+  w.pass(5)
+  has(w.LC.Actions.notice, "did not confirm")
+  w.stuck = false
+  w.button("Award"):Click()
+  w.pass(1)
+  same(#w.LC.Loot.awards(), 1)
+end)
+
 test("records nothing when the game does not hand it out", function()
   local w = lootWorld()
   w.open(BLADE)

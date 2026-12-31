@@ -66,11 +66,12 @@ function AutoLoot.run()
   if not keeps and #LC.Night.reserves() == 0 then
     return LC.Actions.say("Nothing was sent by itself, because this night has no reserves. Paste it again.")
   end
-  local queue, sent, failed = {}, 0, 0
+  local queue, sent, failed, refusal = {}, 0, 0, nil
   for _, item in ipairs(LC.Loot.bodyItems()) do
     if AutoLoot.takes(item) then queue[#queue + 1] = item end
   end
-  local function step(worked)
+  local function step(worked, _, gameSaid)
+    refusal = gameSaid or refusal
     if worked then sent = sent + 1 elseif worked == false then failed = failed + 1 end
     local item = table.remove(queue, 1)
     local name = AutoLoot.keepsAll() and LC.Game.nameOf("player") or AutoLoot.person()
@@ -83,7 +84,8 @@ function AutoLoot.run()
       keeps and "your bags" or name or "them")
     if failed > 0 then
       text = text .. (" %d did not, and may still be on the body. %s"):format(failed,
-        keeps and "Your bags may be full." or "They may be too far away or have full bags.")
+        refusal and "The game said: " .. refusal
+          or keeps and "Your bags may be full." or "They may be too far away or have full bags.")
       -- The window may be closed, and leaving the body would lose the item.
       print("|cffe8b04aLast Call Raids|r " .. text)
     end

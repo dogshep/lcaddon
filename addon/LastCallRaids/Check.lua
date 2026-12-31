@@ -127,11 +127,13 @@ local function give(name)
     for i = 1, 40 do
       local candidate = GetMasterLootCandidate(slot, i)
       if candidate and LC.Text.key(candidate) == LC.Text.key(name) then
-        local link = GetLootSlotLink(slot)
-        GiveMasterLoot(slot, i)
-        return C_Timer.After(2, function()
-          report(GetLootSlotLink(slot) ~= link, ("gave %s to %s"):format(link or "an item", name))
-        end)
+        for _, item in ipairs(LC.Loot.bodyItems()) do
+          if item.slot == slot then
+            return LC.Loot.hand(item, slot, name, function(worked, problem)
+              report(worked, ("give %s to %s%s"):format(item.link, name, worked and "" or ". " .. problem))
+            end)
+          end
+        end
       end
     end
   end

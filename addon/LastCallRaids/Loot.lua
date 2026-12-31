@@ -15,6 +15,8 @@ local bodyOpen = false
 local cleared = {}
 local bags, bagsChanged = {}, true
 local giving = false
+-- What the game said when it refused to hand out the item, such as that they already have one.
+local refusal
 
 local function say(text)
   LC.Actions.say(text)
@@ -157,6 +159,10 @@ function Loot.slotCleared(slot)
   cleared[slot] = true
 end
 
+function Loot.refused(message)
+  if giving then refusal = message end
+end
+
 -- Rolls. session: { item, allowed, rolls, state, left }, where state is waiting, open or closed.
 local session
 
@@ -294,26 +300,34 @@ local function record(item, winner, roll, held)
 end
 
 -- Hands an item from the open body to someone. done hears true once the body no longer has it, or false
--- and why. One item at a time.
+-- and why, and the game's own words if it gave any. One item at a time.
 function Loot.hand(item, slot, receiver, done)
   if giving then return done(false, "Another item is being handed out.") end
   cleared[slot] = nil
+  -- Before asking the game, which may refuse right away.
+  giving, refusal = true, nil
   if not LC.Game.slotHolds(slot, item.id) or not LC.Game.giveLoot(slot, receiver) then
+    giving = false
     return done(false, ("The game does not let %s have this now. They may be too far away."):format(receiver))
   end
-  giving = true
   local waited = 0
   local function look()
     if cleared[slot] or bodyOpen and not LC.Game.slotHolds(slot, item.id) then
       giving = false
       return done(true)
     end
+    if refusal then
+      giving = false
+      return done(false,
+        ("The game refused to give this to %s, so it is not recorded. It said: %s"):format(receiver, refusal),
+        refusal)
+    end
     waited = waited + 0.25
     if waited >= GIVE_WAIT or not bodyOpen then
       giving = false
       return done(false,
-        ("The game did not confirm that %s got it, so it is not recorded. Their bags may be full.")
-        :format(receiver))
+        ("The game did not confirm that %s got it, so it is not recorded. Their bags may be full, "
+          .. "or they already have one and can't carry two."):format(receiver))
     end
     LC.Game.after(0.25, look)
   end
