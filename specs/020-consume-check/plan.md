@@ -52,6 +52,31 @@ One key serves every officer, and raiders and officers never see it.
 
 Approved with User Story 4. The `logs` record gets the report's own name and date when no raid night has it, and its own ID. `POST consumes` saves one, `PUT consumes/{id}` changes it or a raid night's reports, and `DELETE consumes/{id}` removes it, all for officers. The two calls to look stay as they are. It uses the spec the log gives, because there are no signups.
 
+### Without Warcraft Logs
+
+Planned on 2026-12-31, from [a real file](./research.md). It waits for Shep's approval. **Recommendation: do all three, in this order.** The first corrects what the page says today, the second frees it from Warcraft Logs, and the third is the only one that can prevent a miss instead of reporting it.
+
+**Step 1, correct the page.** The five elixirs get a mark in `shared/src/game-data/consumes.ts` that says the game leaves them out at the pull. `foundOn` then can't take their absence as missing, and the rules answer "Not in this log". Next, the reader asks Warcraft Logs for these five from the start of the report instead of only within fights. If the reply has them, they count as in the file. Whether it does is unknown, and needs the key on the live site. Saved reports are corrected at once for the first part, and by **Read again** for the second.
+
+**Step 2, the file.**
+
+1. `shared/src/combat-log.ts` takes lines and returns the same `FoundLog` as a report, so every rule, label and page stays as it is. It has no browser code and is tested alone.
+2. It follows each listed buff from start to end through the whole file, and joins that with the game's list at the pull. A buff older than its own length, or one whose raider died, doesn't count.
+3. Food is known by its numbers, which become game data with the class numbers. A food nobody has listed shows as "Not in this log" for that raider, because they also carry the game's general "Well Fed" mark (1243969).
+4. The spec comes from the signup, then from an officer's pick, as today. T016 tries to work it out from the talent points and checks it against the 20 specs that Warcraft Logs gave for the same raid. If that isn't right for all 20, it is left out.
+5. The page reads the file in pieces in the background, so a phone or an old computer doesn't freeze. Raids are told apart by zone and by gaps over an hour.
+6. `PUT consumes/{id}` and `POST consumes` also accept a found log. The server checks its shape and size with `check`, and keeps only listed spells. An officer could send a made-up one, but they can already pick specs and remove reports, and the activity log says who saved it.
+7. Two logs of one raid are matched today by boss name and time. Names differ between a file and a report, so time and shared raiders decide instead.
+
+**Step 3, the ready check.** Nothing is built until T020 shows that buffs can be read inside a raid between bosses. Method Raid Tools, which Shep has, reads them the same way, so its `/rt flask` and `/rt food` answer that without any code from us.
+
+1. `npm run addon:lists` writes `addon/LastCallRaids/Consumes.lua` from the game data, and a test fails if the two differ.
+2. `Ready.lua` holds the rules: buffs and a spec in, what is missing out. `Game.lua` gets the calls to read buffs and to hear a ready check. Specs come from the pasted night, which already has them.
+3. The list is its own small window in the Neon look. **Tell the raid** uses the same spaced-out posting as boss jobs.
+4. Raiders who also run Method Raid Tools see no change. Ours adds the elixirs by spec and the post to raid chat.
+
+What raiders notice: step 1 removes wrong names from the page, step 2 nothing, and step 3 a line in raid chat when an officer posts it.
+
 ## Project Structure
 
 ```text
@@ -62,6 +87,10 @@ api/src/nights/consumes.ts           # the links, the saved record and the view
 api/src/services.ts                  # the Warcraft Logs client, null without a key
 api/src/router.ts                    # two calls to look, one for officers to save
 web/src/pages/Consumes.tsx           # the page
+shared/src/combat-log.ts             # step 2: reads a file into the same form as a report
+web/src/parts/ConsumeFile.tsx        # step 2: picks the file and the raid
+addon/LastCallRaids/Consumes.lua     # step 3: the lists, written from the game data
+addon/LastCallRaids/Ready.lua        # step 3: who isn't ready
 web/src/parts/ConsumeLinks.tsx       # the report links, for officers
 web/src/parts/ConsumeResults.tsx     # what is missing, and the table
 web/src/parts/ToolsHeader.tsx        # the menu
@@ -76,6 +105,9 @@ web/src/parts/ToolsHeader.tsx        # the menu
 | Wowhead's lists change often | Each list carries its date. Updating one is a data change. |
 | A long raid needs many pages of events | Only the listed spells are asked for. T001 measures the time and points. |
 | Names in the log differ from the planner | Rows come from the log, so nobody is lost. The planner's name is only used to fill in a missing spec. |
+| A game update changes the file | The reader skips lines it doesn't know, and says so if it finds no bosses. Warcraft Logs stays as the other way. |
+| Buffs can't be read between bosses in a raid | T020 finds out before step 3 is built. If they can't, step 3 is dropped. |
+| Another elixir is left out of the game's list | T015 lists every buff that was active but not in it, from the real file. |
 
 ## Complexity Tracking
 
