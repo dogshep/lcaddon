@@ -43,7 +43,7 @@ test('a raider says who they are once, and each night starts with their raid', a
   await expect(raider.locator('.raid .found')).toContainText('Aldo');
   // Knowing who they are hides nobody else.
   await showList(raider, 'Signups');
-  await expect(raider.locator('.signups > li')).toHaveCount(28);
+  await expect(raider.locator('.signups li')).toHaveCount(28);
   await raider.getByRole('button', { name: 'Your raid' }).click();
   const mine = raider.getByRole('region', { name: 'Your raid' });
   await expect(mine).toContainText(/Helm of the Test Tier \(.* in Raid \d/);
@@ -73,7 +73,7 @@ test('a raider who has not signed up is told so, with the signup', async ({
 
 test('one search finds people and items', async ({ page }) => {
   await planNight(page);
-  const signups = page.locator('.signups > li');
+  const signups = page.locator('.signups li');
   await find(page).fill('test tier');
   await expect(line(page)).toContainText('2 reserved items fit');
   await line(page).getByRole('button', { name: 'Show' }).click();

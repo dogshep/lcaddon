@@ -42,6 +42,8 @@ test('an officer splits a night and a pug finds their raid', async ({ page, brow
   await planNight(page);
   await showList(page, 'Signups');
   await expect(page.getByText('28 people signed up.')).toBeVisible();
+  const roles = page.locator('.signups h3');
+  await expect(roles).toHaveText([/^Tanks/, /^Healers/, /^Melee/, /^Ranged/]);
   await split(page);
   for (const n of [1, 2]) {
     await showRaid(page, n);

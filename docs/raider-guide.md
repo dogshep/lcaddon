@@ -16,7 +16,7 @@ reserve loot.
    on that device then starts with your raid. **Not you?** undoes it. Your name stays on your device.
 
 On a phone, **Rosters** is the first tab and shows one raid at a time. Reserves, signups and loot are
-the tabs beside it.
+the tabs beside it. **Signups** lists people by role, and those who aren't coming are at the bottom.
 
 Officers may also post the rosters and boss jobs in Discord, under the signup. Rosters can change until the page
 says **Rosters are final**. A red X by your name means you had no soft reserves at the last

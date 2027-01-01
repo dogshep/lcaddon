@@ -80,7 +80,8 @@ function Another({ tenMan }: { tenMan: TenManView }) {
 
 /** Who signed up for a 10-player raid this week and has no spot, for officers. Closed at first. */
 export function TenManWaiting({ tenMan }: { tenMan: TenManView }) {
-  const { nights, withRosters, waiting, maybe } = tenMan;
+  const { nights, withRosters, waiting, maybe, another, unsaved } = tenMan;
+  const days = unsaved > 0 ? [] : another.filter(fits);
   const count = (role: string) => waiting.filter((p) => p.role && word(p.role) === role).length;
   const roles = [
     plural(count('tank'), 'tank'),
@@ -93,6 +94,8 @@ export function TenManWaiting({ tenMan }: { tenMan: TenManView }) {
         {waiting.length > 0
           ? `No 10-player spot this week: ${waiting.length}`
           : 'Everyone signed up for a 10-player raid has a spot'}
+        {/* What the +1 raid on the tab is about, without opening this. */}
+        {days.length > 0 && <span className="good"> · another raid fits {dayList(days)}</span>}
       </summary>
       <div className="stack">
         <Another tenMan={tenMan} />
