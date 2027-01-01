@@ -399,3 +399,46 @@ describe('who gets a spot first', () => {
     expect(out).toEqual(['melee-0', 'melee-1']);
   });
 });
+
+describe('tanks and healers of one class', () => {
+  const ten = (id: string) => raid('barrow-deeps', id);
+  /** Healers of these classes, in the order they signed up, with two tanks and six damage. */
+  const withHealers = (...classes: Person['className'][]) => {
+    const people = crowd({ healer: classes.length, tank: 2, melee: 6 });
+    for (const [i, p] of people.filter((x) => x.role === 'healer').entries()) {
+      p.className = classes[i] ?? null;
+    }
+    return people;
+  };
+  const healers = (people: Person[], raids: Raid[]) => {
+    const result = splitNight(raids, () => people, EMPTY, NO_RULES);
+    return raids.map((r) =>
+      members(people, ids(result, r.id))
+        .filter((p) => p.role === 'healer')
+        .map((p) => p.className)
+        .sort(),
+    );
+  };
+
+  it('are parted by passing over an earlier signup', () => {
+    const people = withHealers('Druid', 'Druid', 'Priest');
+    expect(healers(people, [ten('k1')])).toEqual([['Druid', 'Priest']]);
+  });
+
+  it('are paired when the other class is less sure to come', () => {
+    const people = withHealers('Druid', 'Druid', 'Priest');
+    (people[2] as Person).status = 'tentative';
+    expect(healers(people, [ten('k1')])).toEqual([['Druid', 'Druid']]);
+  });
+
+  it('are shared between two raids', () => {
+    const people = [
+      ...withHealers('Druid', 'Druid', 'Priest', 'Priest'),
+      ...crowd({ tank: 4, ranged: 6 }).slice(2),
+    ];
+    expect(healers(people, [ten('k1'), ten('k2')])).toEqual([
+      ['Druid', 'Priest'],
+      ['Druid', 'Priest'],
+    ]);
+  });
+});
