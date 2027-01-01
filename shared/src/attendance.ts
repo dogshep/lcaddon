@@ -39,9 +39,14 @@ interface AttendanceNight {
   startTime: string;
 }
 
+/** A finished night, and the kinds of raid it counts. */
+interface CountedNight extends AttendanceNight {
+  raidTypes: string[];
+}
+
 export interface AttendanceView {
   /** Finished nights, newest first. */
-  nights: AttendanceNight[];
+  nights: CountedNight[];
   players: AttendancePlayer[];
   /** Nights that started and are not finished, so they are not counted. */
   unfinished: AttendanceNight[];
@@ -159,6 +164,19 @@ function resultOf(r: NightRecord, raids: Raid[], ids: Set<string>): NightResult 
 const raidedIn = (night: Night, raid: Raid, ids: Set<string>) =>
   night.raided?.[raid.id]?.some((id) => ids.has(id)) ?? false;
 
+/**
+ * How many of these nights they turned up for, as Warcraft Logs shows it. Sitting out on the bench
+ * counts, because they were there. Rounded down, so 100 means every night.
+ */
+export function attendancePercent(player: AttendancePlayer, nights: { id: string }[]): number {
+  if (nights.length === 0) return 0;
+  const there = nights.filter((n) => {
+    const result = player.nights[n.id]?.result;
+    return result === 'raided' || result === 'benched';
+  });
+  return Math.floor((there.length * 100) / nights.length);
+}
+
 /** Everyone's attendance on these nights, or only in raids of one kind. */
 export function attendance(
   records: NightRecord[],
@@ -169,14 +187,15 @@ export function attendance(
   const joined = joinByName(newest, characters);
   const rowOf = (p: Signup) => joined.get(playerOf(p)) ?? playerOf(p);
   const players = new Map<string, AttendancePlayer>();
-  const nights: AttendanceNight[] = [];
+  const nights: CountedNight[] = [];
   /** Players whose name is still an alt's. */
   const nameless = new Set<string>();
   for (const r of newest) {
     const raids = r.night.raids.filter((raid) => !typeId || raid.typeId === typeId);
     if (raids.length === 0) continue;
     const { id, title, startTime } = r.night;
-    nights.push({ id, title, startTime });
+    const raidTypes = [...new Set(raids.map((raid) => raid.typeId))];
+    nights.push({ id, title, startTime, raidTypes });
     const characterIds = new Map<string, Set<string>>();
     for (const p of everyoneOn(r)) {
       const row = rowOf(p);

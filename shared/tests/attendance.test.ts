@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { attendance, type NightRecord, type Signup, type SignupStatus } from '../src/index.ts';
+import {
+  attendance,
+  attendancePercent,
+  type NightRecord,
+  type Signup,
+  type SignupStatus,
+} from '../src/index.ts';
 import { raid, reserve, twoHyjals } from './people.ts';
 
 const person = (id: string, more: Partial<Signup> = {}): Signup => ({
@@ -173,5 +179,24 @@ describe('one row per player', () => {
     // A first name alone could be anyone.
     const short = { ...byHand, name: 'Moro' };
     expect(rows({ sheets: [sheet('d1', 'Moro')] }, {}, short)).toEqual(['Moro', 'Moro']);
+  });
+});
+
+describe('attendancePercent', () => {
+  it('counts raided and benched nights, rounded down', () => {
+    const player = {
+      id: 'moro',
+      name: 'Moro',
+      className: null,
+      nights: {
+        a: { result: 'raided' as const, why: '' },
+        b: { result: 'benched' as const, why: '' },
+        c: { result: 'absent' as const, why: '' },
+      },
+    };
+    const nights = ['a', 'b', 'c'].map((id) => ({ id }));
+    expect(attendancePercent(player, nights)).toBe(66);
+    expect(attendancePercent(player, [...nights, { id: 'd' }])).toBe(50);
+    expect(attendancePercent(player, [])).toBe(0);
   });
 });

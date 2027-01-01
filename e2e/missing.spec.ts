@@ -83,10 +83,10 @@ test('an officer sees who is missing and copies messages that tag them', async (
   await page.goto('/raids');
   await openTool(page, 'Attendance');
   await page.getByLabel('Find').fill('hunter');
-  await expect(page.getByRole('row', { name: /Yuri/ })).toContainText('Hunter');
+  await expect(page.getByRole('row', { name: /Yuri/ })).toContainText('%');
   await expect(page.getByRole('button', { name: 'Aldo', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Last raided' }).click();
-  await expect(page.getByRole('columnheader', { name: 'Last raided' })).toHaveAttribute(
+  await page.getByRole('button', { name: 'Att. %' }).click();
+  await expect(page.getByRole('columnheader', { name: 'Att. %' })).toHaveAttribute(
     'aria-sort',
     'descending',
   );
