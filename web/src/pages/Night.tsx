@@ -687,7 +687,10 @@ export function NightPage({ id }: { id: string }) {
         picked={line === 'picked' ? (pickedPerson?.name ?? null) : null}
         text={text}
         buttons={buttons}
-        notices={notices.length + (splitChanges ? 1 : 0)}
+        // A split that changed nothing is no reason to look.
+        notices={
+          notices.length + (splitChanges?.moves.length || splitChanges?.regrouped.length ? 1 : 0)
+        }
         noticesOpen={showSide && openSide === 'notices'}
         onNotices={() => (showSide && openSide === 'notices' ? closeSide() : open('notices'))}
       />

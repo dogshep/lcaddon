@@ -9,9 +9,11 @@ export interface TheirRaid {
   jobs: string[];
 }
 
+/** The count includes the person themselves. */
 function rivals(count: number, raid: Raid | null) {
   const where = raid ? ` in ${raid.name}` : '';
-  return count > 1 ? `${count} people${where} want it` : `nobody else${where} wants it`;
+  if (count <= 1) return `nobody else${where} wants it`;
+  return count === 2 ? `1 other${where} wants it` : `${count - 1} others${where} want it`;
 }
 
 /** A person's own night: where they are, what they reserved and what their jobs are. */
