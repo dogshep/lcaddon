@@ -33,6 +33,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 027 | [10-player signups without a spot](../specs/027-ten-man-waiting/spec.md) | Lists who signed up for a 10-player raid this week and has no spot in any, and says whether they could fill one more | Built. Needs its first week with real 10-player signups |
 | 028 | [Sunday signup reminder](../specs/028-signup-reminders/spec.md) | Our Discord bot DMs people in the raider role who have not answered the Tuesday or Thursday signup | Built. Needs the bot set up, and its first Sunday |
 | 029 | [Excused absences](../specs/029-excused-absences/spec.md) | Officers mark an absence excused, with a private reason if they like. It doesn't count against attendance | Built. Needs its first real use |
+| 030 | [Discord names](../specs/030-discord-names/spec.md) | An officer page that matches everyone in the planner to their Discord name | Plan waiting for approval |
 
 ## Known unknowns
 
