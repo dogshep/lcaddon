@@ -1,3 +1,4 @@
+export * from './another-ten.ts';
 export * from './armory.ts';
 export * from './attendance.ts';
 export * from './backups.ts';

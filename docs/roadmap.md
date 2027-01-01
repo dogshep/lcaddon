@@ -30,7 +30,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 024 | [More people in 10-player raids](../specs/024-week-of-10s/spec.md) | Splits a night with the week's other nights in mind, so people who can only come once get their spot | Built. Needs its first week with two real 10-player nights |
 | 025 | [Raid VODs](../specs/025-raid-vods/spec.md) | Keeps YouTube links of a raid with the raid. Only officers see them | Built. Needs its first real VOD |
 | 026 | [Raid reviewer role](../specs/026-raid-reviewer/spec.md) | A view-only link for people who review raids and watch VODs | Built. Needs its first real reviewer |
-| 027 | [10-player signups without a spot](../specs/027-ten-man-waiting/spec.md) | Lists who signed up for a 10-player raid this week and has no spot in any | Built. Needs its first week with real 10-player signups |
+| 027 | [10-player signups without a spot](../specs/027-ten-man-waiting/spec.md) | Lists who signed up for a 10-player raid this week and has no spot in any, and says whether they could fill one more | Built. Needs its first week with real 10-player signups |
 
 ## Known unknowns
 
