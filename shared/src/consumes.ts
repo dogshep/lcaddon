@@ -73,6 +73,8 @@ export interface ConsumeNight {
   planned: Record<string, string>;
   /** Null for everyone else, because a report's link and the night's page are the officers'. */
   officer: { version: string | null; links: string[] } | null;
+  /** The Warcraft Logs reports, only sent to reviewers. Officers get them under `officer`. */
+  reportLinks?: string[];
   /** The report was saved without a raid night. */
   own: boolean;
 }

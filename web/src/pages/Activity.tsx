@@ -96,8 +96,8 @@ export function ActivityPage() {
     <main className="tools narrow">
       <ToolsHeader title="Activity" />
       <p className="muted">
-        What officers changed, newest first. Entries are kept for 12 months, and only officers can
-        see them.
+        What officers changed and when private links were used, newest first. Entries are kept for
+        12 months, and only officers can see them.
       </p>
       <div className="raid-form">
         <label>

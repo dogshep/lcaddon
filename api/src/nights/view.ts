@@ -243,6 +243,12 @@ export async function publicView(s: Services, id: string): Promise<NightView> {
   return { ...data, night: shown };
 }
 
+/** What reviewers get: what anyone gets, who raided and the VODs. Nothing else of the officers'. */
+export async function reviewerView(s: Services, id: string): Promise<NightView> {
+  const [data, vods] = await Promise.all([view(s, id, false), s.store.get<VodsRecord>('vods', id)]);
+  return { ...data, reviewer: { vods: vods?.value.vods ?? [] } };
+}
+
 /** Earlier nights that this one continues. Separate runs don't wait for each other. */
 function unfinishedBefore(night: Night, nights: Night[]): NightSummary[] {
   return nights

@@ -31,7 +31,9 @@ test('an officer gets their own link and the log shows what they did', async ({ 
   ]);
   await page.getByLabel('Raid night').selectOption('');
   await page.getByLabel('Who').selectOption(dana);
-  await expect(entries).toHaveCount(2);
+  // The two changes, and the first use of their link.
+  await expect(entries).toHaveCount(3);
+  await expect(entries.last()).toHaveText(`${dana} used their link`);
 
   await page.goto('/settings#officers');
   await page.getByLabel('Name of a new officer').fill(eli);

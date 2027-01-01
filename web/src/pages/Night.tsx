@@ -51,6 +51,7 @@ import { SwitchLoot } from '../parts/SwitchLoot.tsx';
 import { Tabs } from '../parts/Tabs.tsx';
 import { type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 import { Vods } from '../parts/Vods.tsx';
+import { WhoRaided } from '../parts/WhoRaided.tsx';
 import { YourRaid } from '../parts/YourRaid.tsx';
 import { raidsOf, search, whereIs } from '../search.ts';
 import { findYou, readYou, saveYou } from '../you.ts';
@@ -276,6 +277,8 @@ export function NightPage({ id }: { id: string }) {
           : savedPlaces[r.id]?.some((slot) => slot?.id === person),
       )
       .map((r) => r.name);
+  /** With those who only filled in, who are on no signup or roster. */
+  const everybody = new Map([...(view.filledIn ?? []), ...everyone.list].map((p) => [p.id, p]));
   const wantedBy = (itemId: number, raid: Raid | null) => {
     const row = rows.find((r) => r.itemId === itemId);
     return (raid ? row?.raids[raid.id]?.length : row?.total) ?? 0;
@@ -421,7 +424,8 @@ export function NightPage({ id }: { id: string }) {
     raids: editor,
     'to-ms-os': editor && !night.msOs,
     'to-reserves': editor && view.sheets.length === 0,
-    vods: officer,
+    vods: officer || view.reviewer !== undefined,
+    raided: view.reviewer !== undefined && finished,
     delete: officer,
   };
   const toMatch = everyone.sheets.reduce((n, s) => n + s.result.unmatched.length, 0);
@@ -1037,10 +1041,13 @@ export function NightPage({ id }: { id: string }) {
                 onClose={closeSide}
               />
             )}
+            {openSide === 'raided' && (
+              <WhoRaided view={view} people={everybody} onClose={closeSide} />
+            )}
             {openSide === 'vods' && (
               <Vods
                 view={view}
-                people={new Map([...(view.filledIn ?? []), ...everyone.list].map((p) => [p.id, p]))}
+                people={everybody}
                 raidsOf={wasIn}
                 send={send}
                 onClose={closeSide}

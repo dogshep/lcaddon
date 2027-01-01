@@ -1,6 +1,6 @@
 import type { Who } from '@raid/shared';
 import * as activity from './activity.ts';
-import { whoIs } from './auth/officer.ts';
+import { type Caller, reviewerWith, whoIs } from './auth/officer.ts';
 import * as officers from './auth/officers.ts';
 import { UserError } from './errors.ts';
 import { homeView } from './home.ts';
@@ -39,9 +39,9 @@ export interface ApiRequest {
   body: unknown;
 }
 
-/** `who` is null for anyone without an officer link. */
-type Known = ApiRequest & { who: Who | null };
-type FromOfficer = ApiRequest & { who: Who };
+/** `who` is null for anyone without an officer link, and `reviewer` without a reviewer link. */
+type Known = ApiRequest & { who: Who | null; reviewer: Who | null };
+type FromOfficer = Known & { who: Who };
 
 export interface ApiResponse {
   status: number;
@@ -78,16 +78,35 @@ const officer = (method: string, path: string, run: Handler<FromOfficer>): Route
   open: false,
 });
 
+/** A look that reviewers get too. Never for a change. */
+const reviewers = (method: 'GET', path: string, run: Handler<Known>): Route => ({
+  method,
+  path: pattern(path),
+  run: async (s, r, args) => {
+    if (!r.who && !r.reviewer) throw new UserError(401, 'You need an officer link to do that');
+    return run(s, r, args);
+  },
+  open: false,
+});
+
+/** The night as much as this person may see of it. */
+const nightFor = (s: Job, r: Known, id: string) => {
+  if (r.who) return nights.view(s, id, true);
+  return r.reviewer ? nights.reviewerView(s, id) : nights.publicView(s, id);
+};
+
 const ROUTES: Route[] = [
   anyone('GET', 'home', (s) => homeView(s)),
-  anyone('GET', 'nights/{id}', (s, r, [id = '']) =>
-    r.who ? nights.view(s, id, true) : nights.publicView(s, id),
-  ),
+  anyone('GET', 'nights/{id}', (s, r, [id = '']) => nightFor(s, r, id)),
   anyone('POST', 'nights/{id}/refresh', async (s, r, [id = '']) => {
     await refresh(s, id);
-    return r.who ? nights.view(s, id, true) : nights.publicView(s, id);
+    return nightFor(s, r, id);
   }),
-  officer('GET', 'nights', (s) => nights.list(s)),
+  reviewers('GET', 'nights', async (s, r) => {
+    const all = await nights.list(s);
+    // Loot-only records have nothing to review.
+    return r.who ? all : all.filter((n) => !n.lootOnly);
+  }),
   officer('POST', 'nights', (s, r) => lifecycle.create(s, r.body)),
   officer('POST', 'nights/post', (s, r) => postNight(s, r.body)),
   officer('PATCH', 'nights/{id}', async (s, r, [id = '']) => {
@@ -157,13 +176,15 @@ const ROUTES: Route[] = [
     return nights.view(s, id, true);
   }),
   officer('POST', 'loot', (s, r) => loot.recordLootOnly(s, r.body)),
-  anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null)),
+  anyone('GET', 'loot', (s, r) => loot.lootView(s, r.who !== null || r.reviewer !== null)),
   officer('PUT', 'consumes/{id}', (s, r, [id = '']) => consumes.saveLogs(s, id, r.body)),
   officer('POST', 'consumes', (s, r) => consumes.saveOwn(s, r.body)),
   officer('POST', 'consumes/{id}/move', (s, r, [id = '']) => consumes.moveOwn(s, id, r.body)),
   officer('DELETE', 'consumes/{id}', (s, _r, [id = '']) => consumes.removeOwn(s, id)),
   anyone('GET', 'consumes', (s, r) => consumes.listNights(s, r.who !== null)),
-  anyone('GET', 'consumes/{id}', (s, r, [id = '']) => consumes.view(s, id, r.who !== null)),
+  anyone('GET', 'consumes/{id}', (s, r, [id = '']) =>
+    consumes.view(s, id, r.who !== null, r.reviewer !== null),
+  ),
   officer('PUT', 'nights/{id}/jobs', async (s, r, [id = '']) => {
     await saveJobs(s, id, r.body);
     return nights.view(s, id, true);
@@ -203,18 +224,34 @@ const ROUTES: Route[] = [
     return result;
   }),
   officer('GET', 'officers', (s, r) => officers.view(s, r.who)),
-  officer('POST', 'officers', (s, r) => officers.add(s, r.body)),
+  officer('POST', 'officers', (s, r) => officers.add(s, 'officers', r.body)),
   officer('POST', 'officers/shared-off', (s, r) => officers.turnOffShared(s, r.who)),
-  officer('POST', 'officers/{id}/replace', (s, _r, [id = '']) => officers.replace(s, id)),
-  officer('DELETE', 'officers/{id}', (s, _r, [id = '']) => officers.remove(s, id)),
+  officer('POST', 'officers/{id}/replace', (s, _r, [id = '']) =>
+    officers.replace(s, 'officers', id),
+  ),
+  officer('DELETE', 'officers/{id}', (s, _r, [id = '']) => officers.remove(s, 'officers', id)),
+  officer('POST', 'reviewers', (s, r) => officers.add(s, 'reviewers', r.body)),
+  officer('POST', 'reviewers/{id}/replace', (s, _r, [id = '']) =>
+    officers.replace(s, 'reviewers', id),
+  ),
+  officer('DELETE', 'reviewers/{id}', (s, _r, [id = '']) => officers.remove(s, 'reviewers', id)),
   officer('GET', 'activity', (s, r) => activity.list(s, r.query ?? {})),
 ];
+
+export const ALL = ROUTES;
 
 /** Every call open to anyone, for the test that keeps this list short. */
 export const OPEN = ROUTES.filter((r) => r.open);
 
 /** Every call that is more than a look, for the test that each one is in the activity log. */
 export const CHANGES = ROUTES.filter((r) => r.method !== 'GET');
+
+async function noteLink(s: Services, caller: Caller | null) {
+  if (!caller?.firstToday) return;
+  // A moment earlier, so that a change made by the same request is listed above it.
+  const at = new Date(s.now().getTime() - 1);
+  await activity.record(s, caller.who, [{ text: 'used their link', night: null }], at);
+}
 
 export async function handle(s: Services, request: ApiRequest): Promise<ApiResponse> {
   const matching = ROUTES.filter((r) => r.path.test(request.path));
@@ -228,9 +265,17 @@ export async function handle(s: Services, request: ApiRequest): Promise<ApiRespo
   let who: Who | null = null;
   try {
     if (!found) throw new UserError(matching.length ? 405 : 404, 'There is nothing here');
-    who = await whoIs(s.store, s.firstOfficerKey, request.key, s.now());
+    const officerLink = await whoIs(s.store, s.firstOfficerKey, request.key, s.now());
+    who = officerLink?.who ?? null;
+    const reviewerLink = who ? null : await reviewerWith(s.store, request.key, s.now());
+    await noteLink(s, officerLink ?? reviewerLink);
     const args = (request.path.match(found.path) ?? []).slice(1);
-    return { status: 200, body: (await found.run(job, { ...request, who }, args)) ?? {} };
+    return {
+      status: 200,
+      body:
+        (await found.run(job, { ...request, who, reviewer: reviewerLink?.who ?? null }, args)) ??
+        {},
+    };
   } catch (error) {
     if (error instanceof UserError) return { status: error.status, body: { error: error.message } };
     if (error instanceof VersionConflict) {

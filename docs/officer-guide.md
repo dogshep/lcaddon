@@ -330,8 +330,8 @@ its heading on **Loot**. The same raid and date always open the same record.
 ## VODs
 
 **More > VODs** on a raid night's page keeps YouTube recordings of the raid. Pick whose VOD it is, paste the
-link and select **Add VOD**. This also works after the night is finished. Only officers see VODs, or that
-there are any, so raiders send you their link, such as in Discord.
+link and select **Add VOD**. This also works after the night is finished. Only officers and
+[reviewers](#reviewers) see VODs, or that there are any, so raiders send you their link, such as in Discord.
 
 Ask for videos that are **Unlisted** on YouTube. Officers can't open a **Private** one. Anyone who has an Unlisted link can
 watch and share it.
@@ -388,7 +388,36 @@ to this night only. The planner knows classes, specs and roles, not talents or g
 - **The shared link:** it works until someone turns it off under **Settings > Officers**. Do that once
   every officer is on the list. Until then, anyone who has it can still get in.
 - **Activity**, in the menu at the top and on each raid night under **More**, shows who changed what for the last
-  12 months. Only officers can see it.
+  12 months. It also shows the first time each day that each private link was used, though not what was
+  looked at. Only officers can see it.
+
+## Reviewers
+
+A reviewer can look at raids and watch VODs, and can't change anything. Under **Settings > Officers**,
+choose **Reviewer**, type their name and send them the link it shows, privately. **Replace link** and
+**Remove** work as they do for officers.
+
+Their link opens **Raid nights**. On a night, **More** has **VODs** and, once it is finished, **Who raided**.
+A browser that already has your officer link stays an officer, so try a reviewer link in a private window.
+
+## Who can see what
+
+"Anyone" is a raider, a pug or whoever has a raid page's link.
+
+| What | Anyone | Reviewer | Officer |
+| --- | --- | --- | --- |
+| Home page and upcoming raids | See | See | See and edit |
+| A raid page: rosters, signups, reserves, boss jobs, loot | See | See | See and change |
+| List of past raid nights | No | See | See |
+| Who raided a finished night | No | See | See and correct |
+| VODs | No | Watch | Add and remove |
+| Consume results | See | See | See and add |
+| Warcraft Logs report links | No | Open | Open and add |
+| Loot history | See | See | See and record |
+| Attendance and missing signups | No | No | See |
+| Officer notes, anchors, backup roles, pinned pairs | No | No | See and change |
+| Posting to Discord, weekly raids, Google Sheet | No | No | Yes |
+| Job lists, Settings, links, Activity | No | No | Yes |
 
 ## Good to know
 

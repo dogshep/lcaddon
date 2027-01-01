@@ -1,6 +1,14 @@
 import type { NightSummary, OfficersView } from '@raid/shared';
 import { useEffect, useState } from 'react';
-import { ApiError, api, forgetOfficerKey, messageOf, officerKey } from '../api.ts';
+import {
+  ApiError,
+  api,
+  forgetOfficerKey,
+  forgetReviewerKey,
+  messageOf,
+  officerKey,
+  reviewerKey,
+} from '../api.ts';
 import { raidDate, raidTime } from '../format.ts';
 import { useMedia, wideScreen } from '../media.ts';
 import { sortNights } from '../nights.ts';
@@ -47,7 +55,7 @@ function NightList({ nights, next }: { nights: NightSummary[]; next?: boolean })
 const loadNights = async () =>
   (await api<NightSummary[]>('GET', 'nights')).filter((n) => !n.lootOnly);
 
-function Nights({ nights }: { nights: NightSummary[] }) {
+function Nights({ nights, reviewer }: { nights: NightSummary[]; reviewer: boolean }) {
   const [all, setAll] = useState(false);
   const { coming, unfinished, finished } = sortNights(nights, Date.now());
   return (
@@ -55,7 +63,9 @@ function Nights({ nights }: { nights: NightSummary[] }) {
       <section className="stack">
         <h2>Coming up</h2>
         {coming.length === 0 && (
-          <p className="muted">Nothing is planned. The nights you plan will be listed here.</p>
+          <p className="muted">
+            Nothing is planned.{!reviewer && ' The nights you plan will be listed here.'}
+          </p>
         )}
         <NightList nights={coming} next />
       </section>
@@ -88,10 +98,12 @@ export function RaidToolsPage() {
   const [officers, setOfficers] = useState<OfficersView | null>(null);
 
   useEffect(() => {
-    if (!officerKey()) return;
+    const reviewer = reviewerKey() !== null;
+    if (!officerKey() && !reviewer) return;
     loadNights().then(
       async (list) => {
         setNights(list);
+        if (reviewer) return;
         api<OfficersView>('GET', 'officers').then(setOfficers, () => {});
         // The weekly raids page shows what went wrong, so this page stays quiet.
         if (await catchUp().catch(() => false)) {
@@ -100,14 +112,20 @@ export function RaidToolsPage() {
       },
       (problem) => {
         if (problem instanceof ApiError && problem.status === 401) {
-          forgetOfficerKey();
-          setError('This officer link no longer works. Ask another officer for your own link.');
+          if (reviewer) {
+            forgetReviewerKey();
+            setError('This reviewer link no longer works. Ask an officer for a new one.');
+          } else {
+            forgetOfficerKey();
+            setError('This officer link no longer works. Ask another officer for your own link.');
+          }
         } else setError(messageOf(problem));
       },
     );
   }, []);
 
-  if (!officerKey() || error) {
+  const reviewer = reviewerKey() !== null;
+  if ((!officerKey() && !reviewer) || error) {
     return (
       <main className="narrow">
         <h1>Raid tools</h1>
@@ -118,6 +136,19 @@ export function RaidToolsPage() {
         <p>
           <a href="/loot">See who won what</a>
         </p>
+      </main>
+    );
+  }
+  const list = nights ? (
+    <Nights nights={nights} reviewer={reviewer} />
+  ) : (
+    <p className="muted">Loading…</p>
+  );
+  if (reviewer) {
+    return (
+      <main className="tools narrow">
+        <ToolsHeader title="Raid nights" />
+        <div className="stack">{list}</div>
       </main>
     );
   }
@@ -144,7 +175,7 @@ export function RaidToolsPage() {
       )}
       <div className="side-by-side">
         <div className="stack" {...side('nights')}>
-          {nights ? <Nights nights={nights} /> : <p className="muted">Loading…</p>}
+          {list}
           {officers?.you === 'shared' && <YourName />}
         </div>
         <div {...side('plan')}>

@@ -63,8 +63,14 @@ export interface Officer {
 /** Everyone who uses the shared link looks the same. */
 export const SHARED: Who = { id: 'shared', name: 'Shared link' };
 
-export const loadOfficers = async (store: Store) =>
-  (await store.get<Officer[]>('officers', 'guild'))?.value ?? [];
+/**
+ * Reviewers are saved apart from officers, not marked on the officer list. After a rollback, older
+ * code would not know the mark and would treat their links as officer links.
+ */
+export type LinkList = 'officers' | 'reviewers';
+
+export const loadLinks = async (store: Store, list: LinkList) =>
+  (await store.get<Officer[]>(list, 'guild'))?.value ?? [];
 
 export const matches = (wantedHash: string, key: string | null) =>
   key !== null && timingSafeEqual(Buffer.from(hash(key)), Buffer.from(wantedHash));
@@ -79,33 +85,84 @@ export function sharedHash(settings: Settings, firstKey: string | undefined): st
   return hash(firstKey);
 }
 
+export interface Caller {
+  who: Who;
+  /** This link has not been used before today, in Eastern time. */
+  firstToday: boolean;
+}
+
+/** Notes the day a link is used. True only for the one request that changes it. */
+async function noteUse(
+  store: Store,
+  kind: LinkList | 'shared-link',
+  today: string,
+  lastUsed: (saved: Officer[]) => string | null | undefined,
+  mark: (saved: Officer[]) => Officer[],
+): Promise<boolean> {
+  let first = false;
+  try {
+    const saved = (await store.get<Officer[]>(kind, 'guild'))?.value ?? [];
+    if (lastUsed(saved) === today) return false;
+    await update<Officer[]>(store, kind, 'guild', [], (all) => {
+      // Asked again here, because another request may have saved it in the meantime.
+      first = lastUsed(all) !== today;
+      return mark(all);
+    });
+  } catch {
+    // Only a note, so it must not keep anyone out.
+    return false;
+  }
+  return first;
+}
+
+async function onList(
+  store: Store,
+  list: LinkList,
+  key: string,
+  today: string,
+): Promise<Caller | null> {
+  const found = (await loadLinks(store, list)).find((x) => matches(x.keyHash, key));
+  if (!found) return null;
+  const firstToday = await noteUse(
+    store,
+    list,
+    today,
+    (all) => all.find((x) => x.id === found.id)?.lastUsed,
+    (all) => all.map((x) => (x.id === found.id ? { ...x, lastUsed: today } : x)),
+  );
+  return { who: { id: found.id, name: found.name }, firstToday };
+}
+
 /** Whose key this is, or null if it is not an officer's. */
 export async function whoIs(
   store: Store,
   firstKey: string | undefined,
   key: string | null,
   now: Date,
-): Promise<Who | null> {
+): Promise<Caller | null> {
   if (!key) return null;
-  const [officers, settings] = await Promise.all([loadOfficers(store), loadSettings(store)]);
-  const officer = officers.find((x) => matches(x.keyHash, key));
-  if (officer) {
-    const today = easternDate(now.toISOString());
-    if (officer.lastUsed !== today) {
-      await update<Officer[]>(
-        store,
-        'officers',
-        'guild',
-        [],
-        (all) => all.map((x) => (x.id === officer.id ? { ...x, lastUsed: today } : x)),
-        // Only a note for the officer list, so it must not keep anyone out.
-      ).catch(() => {});
-    }
-    return { id: officer.id, name: officer.name };
-  }
+  const today = easternDate(now.toISOString());
+  const [officer, settings] = await Promise.all([
+    onList(store, 'officers', key, today),
+    loadSettings(store),
+  ]);
+  if (officer) return officer;
   const shared = sharedHash(settings.value, firstKey);
-  return shared && matches(shared, key) ? SHARED : null;
+  if (!shared || !matches(shared, key)) return null;
+  // The shared link is on no list, so its day is kept as a list of one.
+  const firstToday = await noteUse(
+    store,
+    'shared-link',
+    today,
+    (all) => all[0]?.lastUsed,
+    () => [{ ...SHARED, keyHash: '', createdAt: '', lastUsed: today }],
+  );
+  return { who: SHARED, firstToday };
 }
+
+/** Whose key this is, if it is a reviewer's. A reviewer is never an officer. */
+export const reviewerWith = async (store: Store, key: string | null, now: Date) =>
+  key ? onList(store, 'reviewers', key, easternDate(now.toISOString())) : null;
 
 /** People added by hand get the same id every time, so matches and weekly saves carry over. */
 export const manualId = (salt: string, name: string) =>

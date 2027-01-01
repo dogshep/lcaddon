@@ -184,6 +184,10 @@ it('has an entry for every call that changes something', async () => {
   expect(
     (await handle(w.services, { method: 'GET', path: 'officers', key, body: {} })).status,
   ).toBe(401);
+  await change('POST', 'reviewers', { name: 'Rhea' });
+  const { reviewers } = await call('GET', 'officers');
+  await change('POST', `reviewers/${reviewers[0].id}/replace`);
+  await change('DELETE', `reviewers/${reviewers[0].id}`);
   // This one has its own test, because the shared link cannot turn itself off.
   for (const r of CHANGES) if (r.path.test('officers/shared-off')) missing.delete(r);
 
