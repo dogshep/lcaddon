@@ -66,5 +66,6 @@ describe('the Sunday reminder', () => {
     const text = reminderText([{ title: 'Hyjal', startTime: night(5).startTime, link: 'LINK' }]);
     expect(text).toContain('this raid');
     expect(text).toContain('- Hyjal, 8:00 PM Eastern: LINK');
+    expect(text).toContain('message an officer with any questions');
   });
 });

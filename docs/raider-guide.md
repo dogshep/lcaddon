@@ -39,7 +39,8 @@ it's open. **Refresh** checks sooner, at most once a minute.
 ### Why did a bot message me on Sunday?
 
 You have the guild's raider role and had not answered the Tuesday or Thursday signup. Sign up, or pick
-**Tentative** or **Absence**, and you are answered. To stop the messages, ask an officer.
+**Tentative** or **Absence**, and you are answered. Nobody reads replies to the bot, so message an
+officer with any questions, or to stop the messages.
 
 ### What if I'm late or can't make it?
 
