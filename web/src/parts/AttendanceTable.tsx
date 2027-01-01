@@ -12,7 +12,7 @@ import { Mark, Reasons, type Sort, SortTitle, Unfinished } from './AttendancePar
 
 const WEEKS = 8;
 
-type Row = AttendancePlayer & { percent: number };
+type Row = AttendancePlayer & { percent: number | null };
 
 const shortName = (typeId: string) => RAID_TYPES.find((t) => t.id === typeId)?.short ?? typeId;
 
@@ -51,7 +51,8 @@ export function AttendanceTable() {
   const shown = everyone
     .filter((p) => `${p.name}\n${p.className ?? ''}`.toLowerCase().includes(wanted))
     .sort((a, b) => {
-      const by = sort.by === 'name' ? a.name.localeCompare(b.name) : a.percent - b.percent;
+      const by =
+        sort.by === 'name' ? a.name.localeCompare(b.name) : (a.percent ?? -1) - (b.percent ?? -1);
       return (sort.down ? -by : by) || a.name.localeCompare(b.name);
     });
   const title = { sort, onSort: setSort };
@@ -60,7 +61,8 @@ export function AttendanceTable() {
     <>
       <p className="muted">
         From finished nights. Only officers can see this. Green raided, gold <b>B</b> benched, red{' '}
-        <b>A</b> absent. Att. % is the nights here they raided or were benched.
+        <b>A</b> absent. Att. % is the 20-player nights here they raided or were benched. Missing a
+        10 or 40-player raid never counts against anyone.
       </p>
       <Unfinished nights={(view?.unfinished ?? []).filter(inRange)} />
       <div className="raid-form">
@@ -143,7 +145,7 @@ export function AttendanceTable() {
                         {p.name}
                       </button>
                     </th>
-                    <td className="percent">{p.percent}%</td>
+                    <td className="percent">{p.percent === null ? '–' : `${p.percent}%`}</td>
                     {nights.map((n) => (
                       <td
                         key={n.id}
