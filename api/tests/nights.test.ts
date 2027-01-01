@@ -699,14 +699,22 @@ describe('who really raided', () => {
     const save = async (id: string, rosters: Rosters) =>
       ok('PUT', `nights/${id}/rosters`, { version: (await see(id)).rostersVersion, rosters });
 
+    /** Of each kind of name, 1 and 2 tank and 3 and 4 heal. */
+    const signUpNumbered = (id: string, name: string, i: number) =>
+      i <= 2
+        ? signUp(id, name, 'Protection', 'Warrior')
+        : i <= 4
+          ? signUp(id, name, 'Holy', 'Priest')
+          : signUp(id, name);
+
     /** Flex 1 to 6 can come on both nights and signed up first. */
     async function week() {
       const [sunday, monday] = [await plan(3, 'Sunday'), await plan(4, 'Monday')];
       for (let i = 1; i <= 6; i++) {
-        await signUp(sunday, `Flex ${i}`);
-        await signUp(monday, `Flex ${i}`);
+        await signUpNumbered(sunday, `Flex ${i}`, i);
+        await signUpNumbered(monday, `Flex ${i}`, i);
       }
-      for (let i = 1; i <= 8; i++) await signUp(sunday, `Only ${i}`);
+      for (let i = 1; i <= 8; i++) await signUpNumbered(sunday, `Only ${i}`, i);
       return { sunday, monday };
     }
 

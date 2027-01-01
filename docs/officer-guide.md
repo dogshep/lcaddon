@@ -123,6 +123,13 @@ Some people sign up as damage but can also tank or heal. Tell the planner once, 
    them afterward.
 3. **Undo it:** select the person, open **Details**, then select **Back to** the spec they signed up as.
 
+**Open tank and healer spots:** **Split into raids** keeps two spots in every raid for tanks and two for healers.
+When nobody signed up for one, the spot stays empty, even if others are waiting. Use **Who could tank?** or drag
+someone in.
+
+**Who gets a spot first:** when there are more people than spots, mains go before alts. Then **Split into raids**
+takes people who signed up as coming, then Tentative, then Late.
+
 **Spare healers:** a 10-player raid takes two healers. For a healer who can also play damage, tick that spec
 under **Can also play**. **Split into raids** may then give them a damage spot as a third healer. Select
 **Who could play damage?** on the raid's card, then **Switch**, so the raid counts them as damage. You can
@@ -166,9 +173,10 @@ each other.
 Post all of the week's signups before you split the first one. **Split into raids** then looks at all of
 them, to get as many people into a raid as it can:
 
-- Each raid gets its tanks and healers first. A 10-player raid never gets a third healer, unless that
+- Each raid gets its tanks and healers first, and a missing one leaves its spot empty. A 10-player raid never gets a third healer, unless that
   healer [can also play damage](#backup-tanks-and-healers).
-- People who signed up for only one night get their spot before people who can also come on another.
+- People who signed up for only one night get their spot before people who can also come on another. Coming
+  still goes before Tentative, and Tentative before Late.
 - People who can come on either night fill whichever one needs them, so both have about the same
   number of open spots. If one raid is enough for everyone, only one is filled.
 - A character gets one run of a raid a week, so anyone in another night's saved rosters is left out.

@@ -19,6 +19,10 @@ export const healerSpots = (raid: Raid) =>
     ? (raid.targets.healers.max ?? Number.POSITIVE_INFINITY)
     : Number.POSITIVE_INFINITY;
 
+/** Spots a split leaves empty for a tank or healer, rather than give them to someone else. */
+export const heldSpots = (raid: Raid, role: 'tank' | 'healer') =>
+  Math.min(2, raid.targets[role === 'tank' ? 'tanks' : 'healers'].min);
+
 export const onlyHeals = (person: Signup) => person.role === 'healer' && !person.damageToo;
 
 export const isImportant = (item: string, patterns: string[]) =>

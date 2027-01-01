@@ -10,7 +10,7 @@ import {
   type SplitRules,
 } from '../types.ts';
 import { saveFor, saveState } from '../week.ts';
-import { healerSpots, onlyHeals } from './notes.ts';
+import { healerSpots, heldSpots, onlyHeals } from './notes.ts';
 import { compareScores, makeScorer, type Score } from './score.ts';
 
 const RESTARTS = 6;
@@ -31,7 +31,7 @@ function seeded(seed: number) {
 export const canRaid = (p: Signup) =>
   p.status === 'going' || p.status === 'late' || p.status === 'tentative';
 
-const statusRank = { going: 0, late: 1, tentative: 2, bench: 3, absent: 4 } as const;
+export const statusRank = { going: 0, tentative: 1, late: 2, bench: 3, absent: 4 } as const;
 
 /** Who gets a spot first when they compete for one. */
 export const byTurn = (a: Signup, b: Signup) =>
@@ -103,6 +103,38 @@ function shareOut(total: number, raids: Raid[], fixed: number[]): number[] {
     counts[best] = (counts[best] ?? 0) + 1;
   }
   return counts;
+}
+
+/**
+ * Stand-ins for the tanks and healers nobody signed up to be. They take a spot while the split is
+ * worked out, which then shows as an open one.
+ */
+function standIns(people: Person[], raids: Raid[], tied: Map<string, number>): Person[] {
+  const inRaid = raids.map((_, r) => people.filter((p) => tied.get(p.id) === r));
+  const left = raids.map((raid, r) => raid.size - (inRaid[r]?.length ?? 0));
+  return (['tank', 'healer'] as const).flatMap((role) => {
+    let short = 0;
+    for (const [r, raid] of raids.entries()) {
+      const have = inRaid[r]?.filter((p) => p.role === role).length ?? 0;
+      const here = Math.max(0, Math.min(heldSpots(raid, role) - have, left[r] ?? 0));
+      left[r] = (left[r] ?? 0) - here;
+      short += here;
+    }
+    const free = people.filter((p) => p.role === role && !tied.has(p.id)).length;
+    return Array.from({ length: Math.max(0, short - free) }, (_, i): Person => {
+      return {
+        id: `open:${role}:${i}`,
+        name: '',
+        className: null,
+        spec: null,
+        role,
+        status: 'going',
+        order: 0,
+        character: null,
+        reserves: [],
+      };
+    });
+  });
 }
 
 /** Lays a raid out in groups of five: tanks and melee first, a healer in each group. */
@@ -208,7 +240,9 @@ function splitGroup(input: GroupInput): Record<string, Slots> {
   const lastTie = Math.max(-1, ...available.map((p) => tied.get(p.id) ?? -1));
   const open = raids.slice(0, Math.max(wanted, lastTie + 1));
 
-  const people = pickPlayers(available, open, keep);
+  const empty = standIns(available, open, tied);
+  const isEmpty = new Set(empty.map((p) => p.id));
+  const people = pickPlayers([...empty, ...available], open, new Set([...keep, ...isEmpty]));
   const fixed = people.map((p) => tied.get(p.id) ?? -1);
   const quota = shareOut(
     people.length,
@@ -271,7 +305,7 @@ function splitGroup(input: GroupInput): Record<string, Slots> {
 
   return Object.fromEntries(
     raids.map((raid, r) => {
-      const members = people.filter((_, i) => best?.home[i] === r);
+      const members = people.filter((p, i) => best?.home[i] === r && !isEmpty.has(p.id));
       return [raid.id, arrange(members, raid.size, pinned)];
     }),
   );
