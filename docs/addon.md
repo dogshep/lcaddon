@@ -91,6 +91,9 @@ This has not been tried in a raid yet. The game may not let addons read other pe
 Only the Master Looter hands out loot, on the **Loot** tab. Paste the night first, because the reserves come
 with it. To see how it works, type `/lc loot test`. That rolls out a made-up item, and posts and records nothing.
 
+The tab lists the loot. **Settings** at the bottom right has the switches, each with a line saying what it does,
+and **Back to loot** returns.
+
 The top of the tab says whether the night is soft reserve (SR) or main spec over off-spec (MS > OS), and each item
 says the same: **SR** with the names of those who reserved it, or **MS > OS** when everyone may roll. A roll shows
 as SR, MS or OS.
@@ -99,7 +102,7 @@ as SR, MS or OS.
 steps below start from the body with it off. With it on, start at **In your bags** when the raid is over.
 
 1. Open the body. The tab opens by itself and lists what you can hand out, with who in the raid reserved it.
-   While Gargul is on, it doesn't open by itself. You can change that at the bottom of the tab.
+   While Gargul is on, it doesn't open by itself. You can change that with **Show the Loot tab** in **Settings**.
 2. Select an item. If one person reserved it, select **Award** beside them.
 3. Otherwise select **Start roll**. The addon posts the item to raid chat, and people have 20 seconds. If
    somebody reserved it, only they can roll. If nobody did, `/roll` is main spec and `/roll 99` is off-spec.
@@ -132,7 +135,7 @@ paste theirs too, and the planner adds them up.
 
 ### Handing out everything at the end
 
-**Keep all loot for the end** is at the bottom of the tab and is on from the start. Everything on a body goes to the
+**Keep all loot for the end** is in **Settings** and is on from the start. Everything on a body goes to the
 Master Looter's bags when they open it, and nothing is recorded yet. It stays as they set it, and only works while
 they are the Master Looter and a night is pasted. If something doesn't fit in their bags, a line in chat says so.
 Then roll and award from **In your bags** when the raid is over.
@@ -155,7 +158,7 @@ after you pasted another night.
 
 ### Send unreserved loot to one person
 
-At the bottom of the tab, the Master Looter can select **Send unreserved loot by itself** and pick a person.
+In **Settings**, the Master Looter can select **Choose** beside **Send unreserved loot to one person** and pick a person.
 From then on, opening a body hands them everything that nobody on the reserve sheet reserved. It starts with
 uncommon and rare items, and you can add epic ones. Legendary items are never sent. The items aren't recorded as
 loot. It is off until you pick someone, which also turns **Keep all loot for the end** off, and turns off when you

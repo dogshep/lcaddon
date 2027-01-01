@@ -167,6 +167,10 @@ local function makeLine(parent)
   line.note:SetPoint("LEFT", line.name, "RIGHT", 6, 0)
   line.note:SetJustifyH("RIGHT")
   line.note:SetWordWrap(false)
+  line.detail = Look.label(line, "GameFontHighlightSmall")
+  line.detail:SetTextColor(unpack(Look.color.quiet))
+  line.detail:SetPoint("TOPLEFT", 8, -25)
+  line.detail:SetWordWrap(false)
   line.action = Look.button(line, "Invite", 64, function() line.onButton() end)
   line.action:SetHeight(20)
   line.action:SetPoint("RIGHT", -3, 0)
@@ -192,7 +196,8 @@ function Look.canvas(scroll, width)
   end
 
   -- x, y, width, height: y counts down from the top. text, class (colors the text), header, note,
-  -- noteColor, ground (a name from GROUND), button and onButton, onClick, tip (a list of lines).
+  -- noteColor, ground (a name from GROUND), button, buttonKind and onButton, onClick, tip (a list of
+  -- lines), detail (a second, smaller line).
   function canvas.add(x)
     canvas.used = canvas.used + 1
     local line = canvas.lines[canvas.used] or makeLine(canvas.child)
@@ -209,12 +214,18 @@ function Look.canvas(scroll, width)
     local color = x.header and Look.color.quiet or Look.color.foam
     if class then color = { class.r, class.g, class.b } end
     line.name:SetTextColor(unpack(color))
+    line.name:ClearAllPoints()
+    if x.detail then line.name:SetPoint("TOPLEFT", 8, -7)
+    else line.name:SetPoint("LEFT", 8, 0) end
+    line.detail:SetText(x.detail or "")
+    line.detail:SetWidth((x.width or width) - 84)
     line.note:SetText(x.note or "")
     line.note:SetTextColor(unpack(Look.color[x.noteColor or "quiet"]))
     line.note:ClearAllPoints()
     line.note:SetPoint("LEFT", line.name, "RIGHT", 6, 0)
     if x.button then line.note:SetPoint("RIGHT", line.action, "LEFT", -6, 0)
     else line.note:SetPoint("RIGHT", line, "RIGHT", -8, 0) end
+    line.action.setKind(x.buttonKind or "side")
     line.action:SetText(x.button or "")
     line.action:SetShown(x.button ~= nil)
     line.onButton, line.onClick, line.tip = x.onButton, x.onClick, x.tip

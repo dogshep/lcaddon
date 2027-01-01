@@ -1,14 +1,15 @@
--- The loot page: the items to hand out, one item with its rolls, and who got what.
+-- The loot page: the items to hand out, one item with its rolls, who got what, and the loot settings.
 local _, LC = ...
 
 local LootPage = {}
 LC.LootPage = LootPage
 
-local ROW, GAP = 24, 3
-local choosingAnyone, choosingReceiver = false, false
+-- A card is a setting: its name, what it does below, and its switch.
+local ROW, CARD, GAP = 24, 44, 3
+local choosingAnyone, choosingReceiver, inSettings = false, false, false
 
 function LootPage.reset()
-  choosingAnyone, choosingReceiver = false, false
+  choosingAnyone, choosingReceiver, inSettings = false, false, false
 end
 
 local function refresh()
@@ -27,11 +28,30 @@ local function names(members)
   return table.concat(list, ", ")
 end
 
--- The night's rule, in the words for the top of the page.
+-- The night's rule: what it is called above the page, and what it means for a roll.
 local RULES = {
-  sr = "Soft reserve (SR) night. Not reserved: MS > OS.",
-  msos = "MS > OS night. /roll main spec, /roll 99 off-spec.",
+  sr = { "Soft reserve (SR) night", "Items nobody reserved are MS > OS." },
+  msos = { "MS > OS night", "/roll is main spec, /roll 99 is off-spec." },
 }
+
+local function nightRule()
+  return LC.Night.current() and RULES[LC.Night.current().rule]
+end
+
+function LootPage.heading()
+  return nightRule() and nightRule()[1] or ""
+end
+
+-- "settings" or "list", or nil while one item or one person is being chosen.
+function LootPage.view()
+  if LC.Loot.chosen or choosingReceiver and LC.Loot.isLooter() then return end
+  return inSettings and "settings" or "list"
+end
+
+function LootPage.toggleSettings()
+  inSettings = not inSettings
+  refresh()
+end
 
 -- What decides who gets an item.
 local function ruleFor(reservers)
@@ -43,7 +63,7 @@ end
 local function column(canvas)
   local y = 0
   local function add(line)
-    line.y, line.height = y, line.header and 20 or ROW
+    line.y, line.height = y, line.header and 20 or line.detail and CARD or ROW
     canvas.add(line)
     y = y + line.height + GAP
   end
@@ -133,18 +153,14 @@ local function drawItem(canvas, members)
   return down()
 end
 
--- A line under a switch that says what it does.
-local function explain(add, text)
-  add({ header = true, text = "   " .. text })
-end
-
-local function choice(text, on, set)
+local function switch(text, detail, on, set)
+  local function flip()
+    set(not on)
+    refresh()
+  end
   return {
-    ground = "plain", text = text, note = on and "on" or "off", noteColor = on and "beer" or nil,
-    onClick = function()
-      set(not on)
-      refresh()
-    end,
+    ground = "plain", text = text, detail = detail, button = on and "On" or "Off",
+    buttonKind = on and "main" or "side", onButton = flip, onClick = flip,
   }
 end
 
@@ -152,12 +168,13 @@ local function drawReceivers(canvas, members)
   local add, down = column(canvas)
   local function pick(name)
     return function()
-      LC.AutoLoot.sendTo(name)
+      if name ~= false then LC.AutoLoot.sendTo(name) end
       choosingReceiver = false
       refresh()
     end
   end
-  add({ ground = "move", text = "Send unreserved loot to", button = "Nobody", onButton = pick(nil) })
+  add({ ground = "move", text = "Who gets unreserved loot?", button = "Back", onButton = pick(false) })
+  add({ ground = "plain", text = "Nobody, turn it off", button = "Choose", onButton = pick(nil) })
   for _, m in ipairs(members) do
     add({ ground = "plain", text = m.name, class = m.class, button = "Choose", onButton = pick(m.name) })
   end
@@ -167,24 +184,58 @@ end
 local function drawAuto(add)
   local Auto = LC.AutoLoot
   local name = Auto.person()
+  local function choose()
+    choosingReceiver = true
+    refresh()
+  end
   add({
-    ground = "plain", text = "Send unreserved loot by itself", noteColor = name and "beer" or nil,
-    note = name and "to " .. LC.Text.firstName(name) or "off",
+    ground = "plain", text = "Send unreserved loot to one person",
+    detail = name and "Goes to " .. LC.Text.firstName(name) .. " when you open a body."
+      or "Off. Used instead of keeping all loot.",
+    button = name and "Change" or "Choose", onButton = choose, onClick = choose,
     tip = {
       "Unreserved loot", "Goes to one person when you open a body.",
       "Reserved and legendary items never do.", "It turns off when you leave the group.",
     },
-    onClick = function()
-      choosingReceiver = true
-      refresh()
-    end,
   })
   if not name then return end
   for _, q in ipairs(Auto.QUALITIES) do
-    add(choice("   " .. q.name .. " items", Auto.sends(q.number), function(on)
+    add(switch("      " .. q.name .. " items", nil, Auto.sends(q.number), function(on)
       Auto.setSends(q.number, on)
     end))
   end
+end
+
+local function drawSettings(canvas)
+  local Loot = LC.Loot
+  local add, down = column(canvas)
+  local looter = Loot.isLooter()
+  add({ header = true, text = "When you open a body" })
+  if looter then
+    add(switch("Keep all loot for the end", "It goes to your bags, to roll out later.",
+      LC.AutoLoot.keepsAll(), LC.AutoLoot.setKeepsAll))
+    drawAuto(add)
+  end
+  add(switch("Show the Loot tab", "Lists what dropped and who reserved it.",
+    Loot.opensItself(), Loot.setOpensItself))
+  down(8)
+  add({ header = true, text = "Trading with a winner" })
+  add(switch("Open the trade after Award", "For items in your bags, if they are close.",
+    LC.Trade.opensItself(), LC.Trade.setOpensItself))
+  add(switch("Put their items in the trade", "You still check it and accept.",
+    LC.Trade.fills(), LC.Trade.setFills))
+  if not looter then
+    down(8)
+    add({ header = true, text = "The Master Looter has two more settings here." })
+  end
+  return down()
+end
+
+-- What happens to loot on a body, so the Master Looter sees it without opening the settings.
+local function autoSummary()
+  local name = LC.AutoLoot.person()
+  if LC.AutoLoot.keepsAll() then return "Keeping all loot in your bags for the end." end
+  if name then return "Sending unreserved loot to " .. LC.Text.firstName(name) .. "." end
 end
 
 -- Returns how far down it drew.
@@ -192,16 +243,16 @@ function LootPage.draw(canvas, members)
   local Loot = LC.Loot
   if Loot.chosen then return drawItem(canvas, members) end
   if choosingReceiver and Loot.isLooter() then return drawReceivers(canvas, members) end
+  if inSettings then return drawSettings(canvas) end
   local add, down = column(canvas)
   local looter = Loot.isLooter()
   if LC.Game.hasGargul() then
-    add({ header = true, text = "Gargul is on too. Hand out each item with only one of them." })
+    add({ header = true, text = "Gargul is on too. Use only one of them for each item." })
   end
-  local nightRule = LC.Night.current() and RULES[LC.Night.current().rule]
-  if nightRule then add({ header = true, text = nightRule }) end
-  if not looter then
-    add({ header = true, text = "The Master Looter hands out loot here." })
-  end
+  if nightRule() then add({ header = true, text = nightRule()[2] }) end
+  local summary = not looter and "Only the Master Looter can hand out loot." or autoSummary()
+  if summary then add({ header = true, text = summary }) end
+  down(6)
   local function choosable()
     return function(item)
       local reservers = LC.Night.reservers(item.id, members)
@@ -256,19 +307,5 @@ function LootPage.draw(canvas, members)
       button = Loot.canUndo(a) and "Undo" or nil, onButton = function() Loot.undo(a.id) end,
     }
   end)
-  down(6)
-  add({ header = true, text = "Settings. Click one to change it." })
-  if looter then
-    add(choice("Keep all loot for the end", LC.AutoLoot.keepsAll(), LC.AutoLoot.setKeepsAll))
-    explain(add, "Bodies empty into your bags. Roll it out later.")
-    drawAuto(add)
-    explain(add, "Loot nobody reserved goes to one person.")
-  end
-  add(choice("Open the trade when I award an item", LC.Trade.opensItself(), LC.Trade.setOpensItself))
-  explain(add, "For items in your bags, if the winner is close.")
-  add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
-  explain(add, "When you trade a winner. You still accept.")
-  add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
-  explain(add, "So you see what dropped and who reserved it.")
   return down()
 end

@@ -13,7 +13,9 @@ CurseForge shows the part for each version. Every version needs one.
 - This is new and has not been tried in a raid yet.
 - The **Loot** tab now says whether the night is soft reserve (SR) or MS > OS, and marks each item and roll. Copy
   and paste the night again to see the line at the top.
-- **Keep all loot for the end** is now on unless you turn it off, and each switch says what it does.
+- **Keep all loot for the end** is now on unless you turn it off.
+- The **Loot** tab is tidier. The switches moved behind **Settings**, where each one says what it does and shows
+  **On** or **Off**.
 - This version has new files, so restart the game after updating.
 
 ## 0.7.2
