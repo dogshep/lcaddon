@@ -18,6 +18,8 @@ above them stays where it is.
 - **Reserves**, **Signups**, **Boss jobs** and **Loot** are the lists on the right. Boss jobs is there
   once a raid has jobs. Orange words on a button mean a list needs you, such as "1 to match".
   Changing lists loses nothing you typed. To go back to a list from a tool, select the list.
+- **Signups** lists people by role: tanks, healers, melee and ranged, with each class together. People
+  who aren't coming are at the bottom.
 - **Find** takes part of a person's or an item's name. The line says where the person is, they are marked
   in the rosters, and Reserves and Signups show only what fits. Clear it to see everything again.
 - **Select a person** and the line offers **Take out** and **Details**. Details has their note, class
@@ -240,8 +242,8 @@ spot this week: 5". It counts everyone who signed up as Going or Late for any 10
 has no spot in any saved roster, with their role and the nights they signed up for. People who are only
 Tentative or Bench are listed apart and not counted. Rosters you haven't saved don't count yet.
 
-**Can we run another 10-man?** When it can, the **Signups** tab shows **+1 raid**, and the top of that line
-says which evening, such as "Another 10-man: yes, on Sun". It takes 10 people with no spot who are coming
+**Can we run another 10-man?** When it can, the **Signups** tab shows **+1 raid**, and that line says which
+evening, such as "another raid fits Sun". Open it for the details. It takes 10 people with no spot who are coming
 that evening, with 2 tanks and 2 healers, and no third healer in a damage spot. Someone ticked under **Can
 also play** can fill a missing role, and is named. Otherwise it says what is short, and whether tentative
 people would fill it. It answers once every 10-player night still to come has saved rosters. It makes

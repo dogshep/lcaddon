@@ -105,4 +105,17 @@ test('an officer sees who has no 10-player spot this week', async ({ page }, { p
   }
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(wide).toBeLessThanOrEqual(0);
+
+  // When another raid fits, the closed line says which evening.
+  await page.route(`**/api/nights/${id}**`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    for (const evening of view.officer.tenMan.another) {
+      evening.short = { tank: 0, healer: 0, damage: 0 };
+    }
+    await route.fulfill({ response, json: view });
+  });
+  await page.reload();
+  await showList(page, 'Signups');
+  await expect(page.getByText(/spot this week: \d+ · another raid fits Sun$/)).toBeVisible();
 });

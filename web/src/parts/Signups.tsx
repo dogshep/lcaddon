@@ -5,6 +5,7 @@ import {
   type Person,
   personArmory,
   type Reserve,
+  type Role,
   type SignedUpAs,
 } from '@raid/shared';
 import { type ReactNode, useState } from 'react';
@@ -33,6 +34,26 @@ interface Props {
   missing?: (without: Person[] | null) => ReactNode;
   /** Only on an open night without a Raid-Helper signup. */
   onAddReservers?: () => Promise<unknown>;
+}
+
+const ROLES: [Role | null, string][] = [
+  ['tank', 'Tanks'],
+  ['healer', 'Healers'],
+  ['melee', 'Melee'],
+  ['ranged', 'Ranged'],
+  [null, 'Role unknown'],
+];
+
+/** By role as a raid is built, each class together. Who isn't coming is last, out of the way. */
+function byRole(people: Person[]) {
+  const sorted = [...people].sort(
+    (a, b) => (a.className ?? '').localeCompare(b.className ?? '') || a.name.localeCompare(b.name),
+  );
+  const here = sorted.filter((p) => p.status !== 'absent');
+  return [
+    ...ROLES.map(([role, title]) => ({ title, people: here.filter((p) => p.role === role) })),
+    { title: 'Not coming', people: sorted.filter((p) => p.status === 'absent') },
+  ].filter((group) => group.people.length > 0);
 }
 
 /** An item more than one person reserved shows how many, and selecting it lights up every copy. */
@@ -109,6 +130,42 @@ export function Signups(props: Props) {
   for (const u of unmatched) count(u.character, u.reserves);
   const shared = { wanted, lit, onLight: setLit };
   const unknownSpec = coming.filter((p) => !p.role);
+  const row = (p: Person) => {
+    const reserves = reservesOf(p.id);
+    const armory = personArmory(p, characters);
+    return (
+      <li key={p.id} className={p.id === found ? 'found' : undefined}>
+        {onPick ? (
+          <div className="person-row">
+            <button type="button" className="slot" onClick={() => onPick(p.id)}>
+              <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} short />
+            </button>
+            <ArmoryIcon href={armory} name={p.name} />
+          </div>
+        ) : (
+          <div className="slot">
+            <PersonLine
+              person={p}
+              note={notes[p.id]}
+              was={signedUpAs[p.id]}
+              armory={armory}
+              short
+            />
+          </div>
+        )}
+        {reserves.length > 0 ? (
+          <Items
+            reserves={reserves}
+            {...shared}
+            // Someone who isn't coming isn't competing for the item.
+            wanted={p.status === 'absent' ? new Map() : wanted}
+          />
+        ) : (
+          sheets.length > 0 && <span className="muted">No reserves</span>
+        )}
+      </li>
+    );
+  };
   return (
     <section className="panel">
       <h2>Signups</h2>
@@ -181,43 +238,16 @@ export function Signups(props: Props) {
         </div>
       )}
       {search && search.signups.length === 0 && <p role="status">No signup fits the search.</p>}
-      <ul className="signups">
-        {(search?.signups ?? signups).map((p) => {
-          const reserves = reservesOf(p.id);
-          const armory = personArmory(p, characters);
-          return (
-            <li key={p.id} className={p.id === found ? 'found' : undefined}>
-              {onPick ? (
-                <div className="person-row">
-                  <button type="button" className="slot" onClick={() => onPick(p.id)}>
-                    <PersonLine person={p} note={notes[p.id]} was={signedUpAs[p.id]} />
-                  </button>
-                  <ArmoryIcon href={armory} name={p.name} />
-                </div>
-              ) : (
-                <div className="slot">
-                  <PersonLine
-                    person={p}
-                    note={notes[p.id]}
-                    was={signedUpAs[p.id]}
-                    armory={armory}
-                  />
-                </div>
-              )}
-              {reserves.length > 0 ? (
-                <Items
-                  reserves={reserves}
-                  {...shared}
-                  // Someone who isn't coming isn't competing for the item.
-                  wanted={p.status === 'absent' ? new Map() : wanted}
-                />
-              ) : (
-                sheets.length > 0 && <span className="muted">No reserves</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <div className="signups">
+        {byRole(search?.signups ?? signups).map((group) => (
+          <div key={group.title}>
+            <h3>
+              {group.title} <span className="muted">{group.people.length}</span>
+            </h3>
+            <ul>{group.people.map(row)}</ul>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

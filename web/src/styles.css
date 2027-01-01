@@ -884,18 +884,66 @@ fieldset.panel legend {
   margin-top: 0.75rem;
 }
 
+.signups > * + * {
+  margin-top: 0.9rem;
+}
+
+.signups h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.15rem;
+  margin-bottom: 0.2rem;
+}
+
+/* Down one column before the next, so a wider screen shows twice as many. */
+.signups ul {
+  columns: 14rem;
+  column-gap: 0.75rem;
+}
+
 .signups li {
-  display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  align-items: center;
-  gap: 0 1rem;
-  border-top: 1px solid var(--line);
-  padding: 0.2rem 0;
+  break-inside: avoid;
+}
+
+/* Reserves, under the name they belong to. */
+.signups li > .items,
+.signups li > .muted {
+  display: flex;
+  padding: 0 0 0.35rem 0.4rem;
+  font-size: 0.875rem;
+}
+
+.signups .person-row {
+  gap: 0;
 }
 
 .signups .slot {
   background: none;
-  padding-left: 0;
+  padding-left: 0.4rem;
+}
+
+.signups .picked,
+.signups button.slot:enabled:hover {
+  background: var(--raised);
+}
+
+.signups .armory-icon {
+  width: 2.25rem;
+}
+
+@media (pointer: fine) {
+  .signups .slot,
+  .signups .armory-icon {
+    min-height: 1.9rem;
+  }
+
+  .signups .slot {
+    padding-block: 0.15rem;
+    line-height: 1.2;
+  }
+
+  .signups .armory-icon {
+    width: 1.75rem;
+  }
 }
 
 .nights li {
@@ -1594,11 +1642,6 @@ main.night {
     gap: 0.25rem;
   }
 
-  .signups li {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 0.6rem;
-  }
-
   .loot li {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -2050,8 +2093,21 @@ main.tools.narrow > :not(.tools-head) {
   flex: none;
 }
 
+/* Each is one line until opened, boxed so it reads as something to open. */
+.missing {
+  margin-top: 0.4rem;
+  padding: 0 0.75rem;
+  background: var(--raised);
+  border-radius: 8px;
+}
+
+.missing summary {
+  padding: 0.4rem 0;
+}
+
 .missing[open] {
   margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
 }
 
 .page-find {
