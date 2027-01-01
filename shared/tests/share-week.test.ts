@@ -103,9 +103,10 @@ describe('sharing people over the nights of a week', () => {
       const sunday = split(people, 'S');
       const taken = { S: people.filter((p) => sunday.includes(p.id)) };
       const monday = split(people, 'M', { taken });
-      // A raid takes two healers, so a third who can only come that night has no spot to get.
-      const spare = ['S', 'M'].map(
-        (n) => people.filter((p) => p.role === 'healer' && p.nights === n).length - 2,
+      // A third healer who can only come that night has no spot to get. A third tank takes a damage
+      // spot, and leaves a tank spot empty on the other night.
+      const spare = ['healer', 'tank'].flatMap((role) =>
+        ['S', 'M'].map((n) => people.filter((p) => p.role === role && p.nights === n).length - 2),
       );
       const possible = 20 - spare.reduce((sum, extra) => sum + Math.max(0, extra), 0);
       expect(new Set([...sunday, ...monday]).size).toBe(possible);
@@ -179,7 +180,7 @@ describe('sharing people over the nights of a week', () => {
   });
 
   it('gives second characters only the spots nobody needs', () => {
-    const people = group(['SM', FULL], ['M', { ranged: 9 }]);
+    const people = group(['SM', FULL], ['M', { tank: 2, healer: 2, ranged: 5 }]);
     const first = people[0] as Someone;
     const taken = { S: people.filter((p) => p.nights === 'SM') };
     // On Monday this person brings another class.
@@ -229,5 +230,17 @@ describe('sharing people over the nights of a week', () => {
     const start = performance.now();
     split(people, 'S', { letters: 'SMW', raids: [2, 2, 2] });
     expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('puts tentative ahead of late when both nights are full', () => {
+    const people = group(['S', { tank: 2, healer: 2, melee: 5 }], ['S', { ranged: 2 }]);
+    const [late, maybe] = people.slice(-2) as [Someone, Someone];
+    late.status = 'late';
+    maybe.status = 'tentative';
+    const sunday = split(people, 'S', { letters: 'S' });
+    expect(sunday).toContain(maybe.id);
+    const both = split(people, 'S');
+    expect(both).toContain(maybe.id);
+    expect(both).not.toContain(late.id);
   });
 });

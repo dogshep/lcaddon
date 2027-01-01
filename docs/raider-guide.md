@@ -41,6 +41,9 @@ it's open. **Refresh** checks sooner, at most once a minute.
 Change your signup on the Raid-Helper post. If the rosters are already final, tell an officer too,
 because nobody is moved automatically after that.
 
+When more people sign up than there are spots, the planner takes people who are coming first, then Tentative, then
+Late. Tank and healer spots nobody signed up for stay open.
+
 ### Do I sign up for both Tuesday and Thursday?
 
 Yes, each night has its own signup. Both nights normally share one softres.it sheet, so you only

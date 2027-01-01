@@ -1,7 +1,7 @@
 import { playerOf, type Raid, type SaveEntry, type Signup } from '../types.ts';
 import { savedRaid, saveState } from '../week.ts';
-import { healerSpots, onlyHeals } from './notes.ts';
-import { byTurn, canRaid, raidsNeeded } from './split.ts';
+import { healerSpots, heldSpots, onlyHeals } from './notes.ts';
+import { byTurn, canRaid, raidsNeeded, statusRank } from './split.ts';
 
 /** One separate night of a kind of raid. Every raid in it is of that kind. */
 export interface WeekNight {
@@ -36,6 +36,8 @@ interface Player {
 interface Seat {
   night: number;
   role: 'tank' | 'healer' | null;
+  /** Stays empty unless someone of its role takes it. */
+  held: boolean;
   /** Someone who can only heal may have it. */
   heals: boolean;
   /** How many spots of its raid are filled before it, which keeps nights even. */
@@ -53,6 +55,7 @@ const IMPOSSIBLE = 1e15;
 const character = (x: Signup) => `${x.id}/${x.className}`;
 const firstOf = (p: Player) => [...p.options.values()][0] as Signup;
 const firm = (x: Signup) => x.status === 'going' || x.status === 'late';
+const rankOf = (p: Player) => Math.min(...[...p.options.values()].map((x) => statusRank[x.status]));
 
 /**
  * Finds the cheapest way to give every row its own column, with the Hungarian method. There must
@@ -113,6 +116,7 @@ function seatPlayers(players: Player[], seats: Seat[]): (Seat | null)[] {
     const person = player?.options.get(seat.night);
     if (!player || !person) return IMPOSSIBLE;
     if (onlyHeals(person) && !seat.heals && !player.tied) return IMPOSSIBLE;
+    if (seat.held && seat.role !== person.role && !player.tied) return IMPOSSIBLE;
     return (
       seat.place +
       (seat.open ? 0 : CLOSED_RAID) -
@@ -128,12 +132,15 @@ function seatPlayers(players: Player[], seats: Seat[]): (Seat | null)[] {
 function seatsOf(nights: WeekNight[], opened: number[]): Seat[] {
   return nights.flatMap((night, n) => {
     if (night.over) return [];
-    const seats = night.raids.flatMap(({ size, targets }, r) =>
-      Array.from({ length: size }, (_, place): Seat => {
-        const { tanks, healers } = targets;
+    const seats = night.raids.flatMap((raid, r) =>
+      Array.from({ length: raid.size }, (_, place): Seat => {
+        const { tanks, healers } = raid.targets;
         const role = place < tanks.min ? 'tank' : place < tanks.min + healers.min ? 'healer' : null;
-        const heals = place >= tanks.min && place < tanks.min + healerSpots(night.raids[r] as Raid);
-        return { night: n, role, heals, place, open: !night.settled && r < (opened[n] ?? 0) };
+        const heals = place >= tanks.min && place < tanks.min + healerSpots(raid);
+        const first = role === 'tank' ? place : place - tanks.min;
+        const held = role !== null && first < heldSpots(raid, role);
+        const open = !night.settled && r < (opened[n] ?? 0);
+        return { night: n, role, held, heals, place, open };
       }),
     );
     for (const x of new Map(night.taken.map((t) => [character(t), t])).values()) {
@@ -242,7 +249,8 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
   players.sort(
     (a, b) =>
       Number(b.tied) - Number(a.tied) ||
-      Number(a.tentative) - Number(b.tentative) ||
+      Number(firstOf(a).alt ?? false) - Number(firstOf(b).alt ?? false) ||
+      rankOf(a) - rankOf(b) ||
       a.options.size - b.options.size ||
       byTurn(firstOf(a), firstOf(b)),
   );
@@ -253,6 +261,19 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
   const goesSomewhere = new Set(hasRun);
   let left = raids.reduce((sum, r) => sum + r.size, 0);
   let healing = raids.reduce((sum, r) => sum + healerSpots(r), 0);
+  const needed = {
+    tank: raids.reduce((sum, r) => sum + heldSpots(r, 'tank'), 0),
+    healer: raids.reduce((sum, r) => sum + heldSpots(r, 'healer'), 0),
+  };
+  const take = (x: Signup) => {
+    left -= 1;
+    if (x.role === 'tank' || x.role === 'healer') needed[x.role] -= 1;
+  };
+  // Whether the spots still held for tanks and healers would all stay free.
+  const fits = (x: Signup) =>
+    left - 1 >=
+    Math.max(0, needed.tank - Number(x.role === 'tank')) +
+      Math.max(0, needed.healer - Number(x.role === 'healer'));
   plan.forEach((seat, i) => {
     const player = players[i];
     const person = seat && player?.options.get(seat.night);
@@ -260,7 +281,7 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
     goesSomewhere.add(playerOf(person));
     if (seat.night === now) {
       playing.add(playerOf(person));
-      left -= 1;
+      take(person);
       if (onlyHeals(person)) healing -= 1;
     } else usedElsewhere.add(character(person));
   });
@@ -274,10 +295,10 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
         byTurn(a, b),
     );
   return spare.filter((x) => {
-    if (usedElsewhere.has(character(x)) || left <= 0 || playing.has(playerOf(x))) return true;
+    if (usedElsewhere.has(character(x)) || !fits(x) || playing.has(playerOf(x))) return true;
     if (onlyHeals(x) && healing-- <= 0) return true;
     playing.add(playerOf(x));
-    left -= 1;
+    take(x);
     return false;
   });
 }

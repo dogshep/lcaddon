@@ -1,6 +1,6 @@
 import { BUFFS } from '../game-data/buffs.ts';
 import type { Person, Raid, Role, SplitRules } from '../types.ts';
-import { bringsBuff, healerSpots, isImportant, onlyHeals } from './notes.ts';
+import { bringsBuff, healerSpots, heldSpots, isImportant, onlyHeals } from './notes.ts';
 
 const ROLES: Role[] = ['tank', 'healer', 'melee', 'ranged'];
 
@@ -50,6 +50,7 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
 
   /** `home[i]` is the raid of person i, or -1. */
   return (home: number[]): Score => {
+    let held = 0;
     let roles = 0;
     let missing = 0;
     let loot = 0;
@@ -64,6 +65,9 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       const { tanks, healers } = raid.targets;
       const t = count('tank');
       const h = count('healer');
+      // Every raid keeps its held spots, whatever else it gains by giving one up.
+      held += Math.max(0, heldSpots(raid, 'tank') - t);
+      held += Math.max(0, heldSpots(raid, 'healer') - h);
       // A missing tank or healer hurts more than a spare one.
       roles += 3 * (Math.max(0, tanks.min - t) + Math.max(0, healers.min - h));
       roles += Math.max(0, t - (tanks.max ?? raid.size));
@@ -89,6 +93,6 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       ({ a, b, together }) =>
         home[a] !== -1 && home[b] !== -1 && (home[a] === home[b]) !== together,
     ).length;
-    return [roles, missing, uneven, anchored, loot, broken];
+    return [held, roles, missing, uneven, anchored, loot, broken];
   };
 }

@@ -121,7 +121,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 ### Edge Cases
 
 - A person signs up twice, or changes class after the split.
-- A Raid-Helper status is Late, Tentative, Bench or Absence. Late people are placed and marked, Tentative people are used only to fill gaps, and the others are not placed.
+- A Raid-Helper status is Late, Tentative, Bench or Absence. Late and Tentative people are placed and marked. When spots run out, Going comes first, then Tentative, then Late (Shep, 2027-01-01). Tentative people never call for another raid, and the others are not placed.
 - A sheet is locked, deleted or made for another raid.
 - Two characters have the same or similar names.
 - Raid-Helper or softres.it is down on raid night.

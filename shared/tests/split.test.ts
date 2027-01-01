@@ -348,3 +348,54 @@ describe('other raids', () => {
     expect(ids(result, 'ony')).toHaveLength(20);
   });
 });
+
+describe('tank and healer spots', () => {
+  const ten = () => [raid('barrow-deeps', 'k1')];
+  const placed = (people: Person[], raids: Raid[], current = EMPTY) => {
+    const result = splitNight(raids, () => people, current, NO_RULES);
+    return raids.map((r) => raidNotes(r, members(people, ids(result, r.id))));
+  };
+
+  it('stay empty when nobody can fill them', () => {
+    const [notes] = placed(crowd({ tank: 1, healer: 1, melee: 6, ranged: 6 }), ten());
+    expect(notes?.counts.tank).toBe(1);
+    expect(notes?.counts.healer).toBe(1);
+    expect(notes?.open).toBe(2);
+  });
+
+  it('stay empty in the raid that goes without', () => {
+    const people = crowd({ tank: 3, healer: 4, melee: 7, ranged: 7 });
+    const raids = [raid('barrow-deeps', 'k1'), raid('barrow-deeps', 'k2')];
+    const result = placed(people, raids);
+    expect(result.map((n) => n.counts.tank).sort()).toEqual([1, 2]);
+    expect(result.map((n) => n.open).sort()).toEqual([0, 1]);
+  });
+
+  it('are two of each in a 20-player raid too', () => {
+    const people = crowd({ healer: 5, melee: 10, ranged: 10 });
+    const [notes] = placed(people, [raid('hyjal-summit', 'r1')]);
+    expect(notes?.open).toBe(2);
+  });
+
+  it('do not unseat people an officer pinned', () => {
+    const people = crowd({ melee: 5, ranged: 5 });
+    const current: Rosters = {
+      slots: { k1: people.map((p) => ({ id: p.id, pinned: true })) },
+      benched: [],
+    };
+    expect(placed(people, ten(), current)[0]?.open).toBe(0);
+  });
+});
+
+describe('who gets a spot first', () => {
+  it('is coming, then tentative, then late', () => {
+    const people = crowd({ tank: 2, healer: 2, melee: 8 });
+    const melee = people.filter((p) => p.role === 'melee');
+    // 5 coming, 1 tentative and 2 late for 6 damage spots. The late ones signed up first.
+    for (const [i, p] of melee.entries())
+      p.status = i < 2 ? 'late' : i === 7 ? 'tentative' : 'going';
+    const result = splitNight([raid('barrow-deeps', 'k1')], () => people, EMPTY, NO_RULES);
+    const out = melee.filter((p) => !ids(result, 'k1').includes(p.id)).map((p) => p.id);
+    expect(out).toEqual(['melee-0', 'melee-1']);
+  });
+});

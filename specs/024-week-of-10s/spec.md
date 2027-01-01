@@ -28,7 +28,7 @@ An officer selects **Split into raids** on Sunday, as today. The planner also lo
 **Acceptance Scenarios**:
 
 1. **Given** more people than spots on Sunday, **When** it is split, **Then** someone who can also go on Monday gives up their spot to someone who can't, if Monday has room for them.
-2. **Given** Monday has no room, **When** Sunday is split, **Then** the person who signed up for fewer nights goes first, then the usual order: mains, then Going before Late, then who signed up first. As today, someone who is Tentative only gets a spot nobody else needs.
+2. **Given** Monday has no room, **When** Sunday is split, **Then** the person who signed up for fewer nights goes first, then the usual order: mains, then Going before Late, then who signed up first. As today, someone who is Tentative only gets a spot nobody else needs. (Changed 2027-01-01, Shep: "Prio should be coming > tentative > late". Mains still go first, then Going, Tentative, Late, and only then who signed up for fewer nights.)
 3. **Given** a raid would miss a tank or healer, **When** nights are split, **Then** the nights share the tanks and healers there are, even if a damage dealer who can only come that night sits out. A balanced raid comes first.
 4. **Given** Sunday's rosters are saved, **When** Monday is split, **Then** the characters in them are left out, without waiting for Sunday to be finished.
 5. **Given** a person is pinned on this night, **When** it is split, **Then** they stay, whatever else they signed up for.
