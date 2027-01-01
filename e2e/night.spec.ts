@@ -342,24 +342,29 @@ test('an officer lists an anchor, and nobody else sees it', async ({ page, brows
   await expect(remove).toHaveCount(0);
 });
 
-test('people who are not in a raid are listed by name, down each column', async ({ page }) => {
+test('people who are not in a raid are listed by role, then by name down each column', async ({
+  page,
+}) => {
   await planNight(page);
   await expect(page.getByRole('button', { name: 'Split into raids' })).toBeVisible();
   await showRosters(page);
-  const people = page.getByRole('region', { name: 'Not in a raid' }).getByRole('listitem');
-  await expect(people).toHaveCount(28);
-  const names = await people.locator('.name').allTextContents();
-  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-  const places = await people.evaluateAll((all) =>
-    all.map((x) => ({
-      x: Math.round(x.getBoundingClientRect().x),
-      y: x.getBoundingClientRect().y,
-    })),
-  );
-  for (const [i, place] of places.entries()) {
-    const before = places[i - 1];
-    if (before) expect(place.x > before.x || place.y > before.y).toBe(true);
-    if (before) expect(place.x).toBeGreaterThanOrEqual(before.x);
+  const out = page.getByRole('region', { name: 'Not in a raid' });
+  await expect(out.getByRole('listitem')).toHaveCount(28);
+  await expect(out.locator('h3')).toHaveText([/^Tanks/, /^Healers/, /^Melee/, /^Ranged/]);
+  for (const people of await out.getByRole('list').all()) {
+    const names = await people.locator('.name').allTextContents();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const places = await people.getByRole('listitem').evaluateAll((all) =>
+      all.map((x) => ({
+        x: Math.round(x.getBoundingClientRect().x),
+        y: x.getBoundingClientRect().y,
+      })),
+    );
+    for (const [i, place] of places.entries()) {
+      const before = places[i - 1];
+      if (before) expect(place.x > before.x || place.y > before.y).toBe(true);
+      if (before) expect(place.x).toBeGreaterThanOrEqual(before.x);
+    }
   }
 });
 

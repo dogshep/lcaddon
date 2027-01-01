@@ -20,6 +20,7 @@ above them stays where it is.
   Changing lists loses nothing you typed. To go back to a list from a tool, select the list.
 - **Signups** lists people by role: tanks, healers, melee and ranged, with each class together. People
   who signed up as not coming aren't listed.
+- **Not in a raid**, under the rosters, is grouped by role the same way, by name within each role.
 - **Find** takes part of a person's or an item's name. The line says where the person is, they are marked
   in the rosters, and Reserves and Signups show only what fits. Clear it to see everything again.
 - **Select a person** and the line offers **Take out** and **Details**. Details has their note, class

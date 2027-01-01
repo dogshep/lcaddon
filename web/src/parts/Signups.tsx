@@ -5,7 +5,6 @@ import {
   type Person,
   personArmory,
   type Reserve,
-  type Role,
   type SignedUpAs,
 } from '@raid/shared';
 import { type ReactNode, useState } from 'react';
@@ -13,6 +12,7 @@ import { byName, plural } from '../format.ts';
 import type { Found } from '../search.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 import { PersonLine } from './RaidCard.tsx';
+import { RoleGroups } from './RoleGroups.tsx';
 
 interface Props {
   signups: Person[];
@@ -36,24 +36,11 @@ interface Props {
   onAddReservers?: () => Promise<unknown>;
 }
 
-const ROLES: [Role | null, string][] = [
-  ['tank', 'Tanks'],
-  ['healer', 'Healers'],
-  ['melee', 'Melee'],
-  ['ranged', 'Ranged'],
-  [null, 'Role unknown'],
-];
-
-/** By role as a raid is built, each class together. */
-function byRole(people: Person[]) {
-  const sorted = [...people].sort(
+/** Each class together. */
+const byClass = (people: Person[]) =>
+  [...people].sort(
     (a, b) => (a.className ?? '').localeCompare(b.className ?? '') || a.name.localeCompare(b.name),
   );
-  return ROLES.map(([role, title]) => ({
-    title,
-    people: sorted.filter((p) => p.role === role),
-  })).filter((group) => group.people.length > 0);
-}
 
 /** An item more than one person reserved shows how many, and selecting it lights up every copy. */
 function Items(props: {
@@ -235,14 +222,7 @@ export function Signups(props: Props) {
       )}
       {search && listed.length === 0 && <p role="status">No signup fits the search.</p>}
       <div className="signups">
-        {byRole(listed).map((group) => (
-          <div key={group.title}>
-            <h3>
-              {group.title} <span className="muted">{group.people.length}</span>
-            </h3>
-            <ul>{group.people.map(row)}</ul>
-          </div>
-        ))}
+        <RoleGroups people={byClass(listed)}>{row}</RoleGroups>
       </div>
     </section>
   );

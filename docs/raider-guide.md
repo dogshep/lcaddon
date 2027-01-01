@@ -65,7 +65,7 @@ then show the new rule. Your reserves stay on the softres.it sheet in case they 
 ### Why am I under "Not in a raid"?
 
 The raids may not be split yet, your signup may say Bench, or there may be more people than spots.
-Ask an officer if you're not sure.
+Ask an officer if you're not sure. The list is grouped by role, so look under yours.
 
 ### Can other people see my reserves?
 
