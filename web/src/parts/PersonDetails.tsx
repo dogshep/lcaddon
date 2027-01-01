@@ -2,6 +2,7 @@ import {
   type Backups,
   backupChoices,
   canRaid,
+  countsForAttendance,
   type NightView,
   type Person,
   placedIds,
@@ -10,6 +11,7 @@ import {
   togglePin,
 } from '@raid/shared';
 import { useState } from 'react';
+import { Excused } from './Excused.tsx';
 import type { Picked } from './RaidCard.tsx';
 import { type Send, SpecSelect, specOf } from './Tools.tsx';
 
@@ -123,6 +125,16 @@ export function PersonDetails(props: {
         busy={busy}
         onSave={(text) => send('PUT', `nights/${night.id}/notes/${picked.id}`, { text })}
       />
+      {night.raids.some(countsForAttendance) && (
+        <Excused
+          key={`excused ${picked.id}`}
+          nightId={night.id}
+          person={picked.id}
+          saved={view.officer?.excuses[picked.id]}
+          busy={busy}
+          send={send}
+        />
+      )}
       <CanPlay
         key={`can ${picked.id}`}
         signedUp={was ?? person}

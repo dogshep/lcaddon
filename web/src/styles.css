@@ -2218,6 +2218,15 @@ a.consume img {
   background: #7a2730;
 }
 
+.tally .roll-scroll td.excused {
+  background: var(--line);
+}
+
+.tally .excuse-form {
+  grid-column: 1 / -1;
+  padding: 0.25rem 0;
+}
+
 .tally .roll-scroll .reasons td {
   text-align: left;
   white-space: normal;

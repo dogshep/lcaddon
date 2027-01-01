@@ -1,5 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
-import { fromMore, openTool, showPlanning, showRaidOf, signIn } from './setup.ts';
+import {
+  fromMore,
+  openDetails,
+  openTool,
+  showList,
+  showPlanning,
+  showRaidOf,
+  signIn,
+} from './setup.ts';
 
 /** Days after January 5 that no other test uses, since all share one planner. */
 const DAYS: Record<string, string> = { computer: '91', phone: '98' };
@@ -22,6 +30,19 @@ test('an officer records who was there and sees it under Attendance', async ({ p
   const night = page.url();
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await page.getByRole('button', { name: 'Save and lock' }).click();
+
+  // Someone who tells an officer ahead of time is excused from their details.
+  await showList(page, 'Signups');
+  await page.locator('.signups').getByRole('button', { name: /^Dune/ }).click();
+  const details = await openDetails(page, 'Dune');
+  await details.getByLabel('Excused').click();
+  await expect(details.getByLabel('Excused')).toBeChecked();
+  await details.getByLabel('Reason for the excuse').fill('Working late');
+  await details.getByRole('button', { name: 'Save reason' }).click();
+  await expect(details.getByRole('button', { name: 'Save reason' })).toBeDisabled();
+  await details.getByLabel('Excused').click();
+  await expect(details.getByLabel('Reason for the excuse')).toHaveCount(0);
+  await page.reload();
 
   const other = (await showRaidOf(page, 'Aldo')) === 1 ? 'Raid 2' : 'Raid 1';
   await page.getByRole('button', { name: 'Finish night' }).click();
@@ -71,6 +92,13 @@ test('an officer records who was there and sees it under Attendance', async ({ p
     (await mark(page, name)).locator('li', { has: page.locator(link) });
   await expect(await reason('Aldo')).toContainText(`Raided in ${other}, filled in`);
   await expect(await reason('Bree')).toContainText("On the roster, didn't raid");
+  const row = page.locator('.reasons li', { has: page.locator(link) });
+  await row.getByRole('button', { name: /^Excuse / }).click();
+  await row.getByLabel('Reason (optional)').fill('At a wedding');
+  await row.getByRole('button', { name: 'Save' }).click();
+  await expect(row).toContainText('Excused: At a wedding');
+  await row.getByRole('button', { name: /^Remove excuse/ }).click();
+  await expect(row).toContainText("On the roster, didn't raid");
   await expect(await reason('Cato')).toContainText("On the roster, didn't raid");
   await expect(await reason('Dune')).toContainText('Raided in');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

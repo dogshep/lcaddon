@@ -24,6 +24,7 @@ export type Kind =
   | 'reminder'
   | 'loot'
   | 'vods'
+  | 'excuses'
   | 'items'
   | 'logs'
   | 'found'

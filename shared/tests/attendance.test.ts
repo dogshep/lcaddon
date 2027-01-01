@@ -203,3 +203,31 @@ describe('attendancePercent', () => {
     expect(attendancePercent(player, [{ id: 'a', counts: false }])).toBeNull();
   });
 });
+
+describe('excused absences', () => {
+  it('shows and leaves out an excused night, unless they raided', () => {
+    const record = night(6, {
+      signups: [person('came'), person('sick')],
+      rosters: { slots: { r1: spots('came', 'sick') }, benched: [] },
+      excuses: { came: {}, sick: { reason: 'flu' } },
+    });
+    record.night.raided = { r1: ['came'] };
+    const { players, nights } = attendance([record], {}, null);
+    const [came, sick] = players;
+    expect(came?.nights['night-6']?.result).toBe('raided');
+    expect(sick?.nights['night-6']).toEqual({
+      result: 'excused',
+      why: 'Excused: flu',
+      excuse: 'sick',
+    });
+    expect(sick && attendancePercent(sick, nights)).toBeNull();
+  });
+
+  it('can excuse a night the person is nowhere on', () => {
+    const first = night(6, { signups: [person('moro')] });
+    first.night.raided = { r1: ['moro'] };
+    const second = night(8, { excuses: { moro: {} } });
+    const [moro] = attendance([first, second], {}, null).players;
+    expect(moro?.nights['night-8']?.result).toBe('excused');
+  });
+});
