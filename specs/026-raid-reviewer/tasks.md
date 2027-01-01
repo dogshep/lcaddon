@@ -4,7 +4,7 @@
 
 **Tests**: included.
 
-- [ ] T001 [US1] Write tests for adding, replacing and removing a reviewer, the activity log, and the last officer. Then add the role
+- [ ] T001 [US1] Write tests for adding, replacing and removing a reviewer, the activity log, and the last officer. Then add the reviewer list
 - [ ] T002 [US2] Write a test that calls every route with a reviewer link and allows only the planned ones. Then pass reviewers on in the router
 - [ ] T003 [US2] Write tests for what a reviewer gets on a raid night, consumes, loot and the night list. Then build it
 - [ ] T004 [US1] Add the role choice and list mark to Settings
