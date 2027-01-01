@@ -1,5 +1,5 @@
 LASTCALL;1
-night;n-123;Hyjal Summit, Tue Jan 5;2027-01-05T23:15:00Z
+night;n-123;Hyjal Summit, Tue Jan 5;2027-01-05T23:15:00Z;sr
 raid;1;Raid 1;20;abc123
 in;1;1;Moro Dawnhoof;Druid;Guardian;tank
 in;1;1;Sela Ashwind;Priest;Holy;healer

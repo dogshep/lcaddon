@@ -66,7 +66,8 @@ above them stays where it is.
 8. Raid leaders with the Last Call Raids addon select **More > Copy for addon**, add any in-game names it asks
    for, and paste the night in the game. The addon then invites people and sorts the groups. The
    [addon guide](https://github.com/dogshep/lcaddon/blob/main/docs/addon.md) has the steps. At a ready
-   check it also shows who has no flask, no food or lacks an elixir their spec needs.
+   check, or when you select **Ready?**, it also shows who has no flask, no food or lacks an elixir their spec
+   needs.
 
 ## Switch between soft reserves and MS > OS
 
