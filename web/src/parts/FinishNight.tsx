@@ -144,6 +144,12 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
       }}
     >
       <h2>Who raided?</h2>
+      {!finished && new Date(night.startTime) > new Date() && (
+        <p className="problem">
+          This raid hasn’t started yet. If you finish it now, everyone ticked counts as having
+          raided.
+        </p>
+      )}
       <p className="muted">
         Clear anyone who did not kill a boss, and add anyone who filled in. Everyone who raided
         stays in the same raid until the weekly reset.

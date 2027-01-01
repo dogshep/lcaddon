@@ -187,9 +187,11 @@ test('each stage has one next step, and every other tool is under More', async (
   );
   await yellow(page).click();
   await page.getByRole('button', { name: 'Post rosters', exact: true }).click();
-  await expect(yellow(page)).toHaveText(['Finish night']);
   await expect(page.getByRole('button', { name: 'Update rosters in Discord' })).toBeVisible();
-  await yellow(page).click();
+  // This raid is weeks away, so finishing it is not the next step yet.
+  await expect(yellow(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Finish night' }).click();
+  await expect(page.getByText('This raid hasn’t started yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Finish night' }).last().click();
 
   await expect(yellow(page)).toHaveText(['Paste loot from Gargul']);
