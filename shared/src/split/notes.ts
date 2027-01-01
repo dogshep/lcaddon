@@ -23,6 +23,9 @@ export const healerSpots = (raid: Raid) =>
 export const heldSpots = (raid: Raid, role: 'tank' | 'healer') =>
   Math.min(2, raid.targets[role === 'tank' ? 'tanks' : 'healers'].min);
 
+/** 10-player raids would rather not have two tanks or two healers of one class. */
+export const mixesClasses = (raid: Raid) => raid.size <= 10;
+
 export const onlyHeals = (person: Signup) => person.role === 'healer' && !person.damageToo;
 
 export const isImportant = (item: string, patterns: string[]) =>

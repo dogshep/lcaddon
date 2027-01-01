@@ -1,6 +1,13 @@
 import { BUFFS } from '../game-data/buffs.ts';
 import type { Person, Raid, Role, SplitRules } from '../types.ts';
-import { bringsBuff, healerSpots, heldSpots, isImportant, onlyHeals } from './notes.ts';
+import {
+  bringsBuff,
+  healerSpots,
+  heldSpots,
+  isImportant,
+  mixesClasses,
+  onlyHeals,
+} from './notes.ts';
 
 const ROLES: Role[] = ['tank', 'healer', 'melee', 'ranged'];
 
@@ -52,6 +59,7 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
   return (home: number[]): Score => {
     let held = 0;
     let roles = 0;
+    let alike = 0;
     let missing = 0;
     let loot = 0;
     const perRole = ROLES.map(() => raids.map(() => 0));
@@ -74,6 +82,12 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       roles += Math.max(0, h - (healers.max ?? raid.size));
       // Two spare healers who can also play damage are better than one who can't.
       roles += people.length * Math.max(0, members.filter(onlyHeals).length - healerSpots(raid));
+      if (mixesClasses(raid)) {
+        for (const role of ['tank', 'healer'] as const) {
+          const classes = members.flatMap((m) => (m.role === role ? (m.className ?? []) : []));
+          alike += classes.length - new Set(classes).size;
+        }
+      }
       missing += (buffs[r] ?? []).filter((b) => !members.some((m) => bringsBuff(m, b))).length;
       const wanted = new Map<number, number>();
       people.forEach((_, i) => {
@@ -93,6 +107,6 @@ export function makeScorer(raids: Raid[], people: Person[], rules: SplitRules) {
       ({ a, b, together }) =>
         home[a] !== -1 && home[b] !== -1 && (home[a] === home[b]) !== together,
     ).length;
-    return [held, roles, missing, uneven, anchored, loot, broken];
+    return [held, roles, alike, missing, uneven, anchored, loot, broken];
   };
 }

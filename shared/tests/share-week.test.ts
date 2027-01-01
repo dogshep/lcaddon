@@ -243,4 +243,17 @@ describe('sharing people over the nights of a week', () => {
     expect(both).toContain(maybe.id);
     expect(both).not.toContain(late.id);
   });
+
+  it('mixes healer classes between nights when that leaves nobody behind', () => {
+    const people = group(['SM', { tank: 4, healer: 4, melee: 6, ranged: 6 }]);
+    const classes = ['Druid', 'Druid', 'Priest', 'Priest'] as const;
+    for (const [i, p] of people.filter((x) => x.role === 'healer').entries()) {
+      p.className = classes[i] ?? null;
+    }
+    for (const night of ['S', 'M']) {
+      const playing = split(people, night);
+      const healing = people.filter((p) => playing.includes(p.id) && p.role === 'healer');
+      expect(healing.map((p) => p.className).sort()).toEqual(['Druid', 'Priest']);
+    }
+  });
 });

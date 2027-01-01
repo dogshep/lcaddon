@@ -130,6 +130,10 @@ someone in.
 **Who gets a spot first:** when there are more people than spots, mains go before alts. Then **Split into raids**
 takes people who signed up as coming, then Tentative, then Late.
 
+**Different classes:** a 10-player raid gets two tanks of different classes, and two healers of different classes,
+when there's someone to do it with. That can put a later signup ahead of an earlier one, but never Tentative ahead
+of coming, or an alt ahead of a main.
+
 **Spare healers:** a 10-player raid takes two healers. For a healer who can also play damage, tick that spec
 under **Can also play**. **Split into raids** may then give them a damage spot as a third healer. Select
 **Who could play damage?** on the raid's card, then **Switch**, so the raid counts them as damage. You can

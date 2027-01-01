@@ -1,7 +1,7 @@
 import { playerOf, type Raid, type SaveEntry, type Signup } from '../types.ts';
 import { savedRaid, saveState } from '../week.ts';
-import { healerSpots, heldSpots, onlyHeals } from './notes.ts';
-import { byTurn, canRaid, raidsNeeded, statusRank } from './split.ts';
+import { healerSpots, heldSpots, mixesClasses, onlyHeals } from './notes.ts';
+import { byTurn, canRaid, raidsNeeded, sameTurn, statusRank } from './split.ts';
 
 /** One separate night of a kind of raid. Every raid in it is of that kind. */
 export interface WeekNight {
@@ -164,6 +164,68 @@ function waysToOpen(most: number[], count: number): number[][] {
   return ways;
 }
 
+/** How many tanks and healers are a second of their class on a night, over what its raids can part. */
+function alike(players: Player[], plan: (Seat | null)[], nights: WeekNight[]): number {
+  const seen = new Map<string, number>();
+  let over = 0;
+  plan.forEach((seat, i) => {
+    const night = seat && nights[seat.night];
+    const person = seat && players[i]?.options.get(seat.night);
+    if (!night || !person?.className || !night.raids.every(mixesClasses)) return;
+    if (person.role !== 'tank' && person.role !== 'healer') return;
+    const key = `${seat.night}/${person.role}/${person.className}`;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    if ((seen.get(key) ?? 0) > night.raids.length) over += 1;
+  });
+  return over;
+}
+
+/**
+ * Trades tanks and healers between nights, or for one without a spot, where that mixes classes
+ * better. Only people with the same claim to a spot trade, so nobody is put behind.
+ */
+function mixClasses(players: Player[], plan: (Seat | null)[], nights: WeekNight[]) {
+  const result = [...plan];
+  const may = (i: number, j: number) => {
+    const a = players[i] as Player;
+    const b = players[j] as Player;
+    const from = result[i];
+    const to = result[j];
+    if (!from || a.tied || b.tied || from.night === to?.night) return false;
+    const mine = a.options.get(from.night);
+    const theirs = b.options.get(from.night);
+    if (!mine || !theirs || mine.role !== theirs.role) return false;
+    if (mine.role !== 'tank' && mine.role !== 'healer') return false;
+    if (onlyHeals(mine) !== onlyHeals(theirs) || rankOf(a) !== rankOf(b)) return false;
+    if (!to) return sameTurn(mine, theirs) && a.options.size === b.options.size;
+    const back = a.options.get(to.night);
+    const theirOwn = b.options.get(to.night);
+    return back?.role === mine.role && theirOwn?.role === mine.role;
+  };
+  let least = alike(players, result, nights);
+  for (let better = true; better && least > 0; ) {
+    better = false;
+    for (let i = 0; i < players.length; i++) {
+      for (let j = 0; j < players.length; j++) {
+        if (i === j || !may(i, j)) continue;
+        const a = result[i] ?? null;
+        const b = result[j] ?? null;
+        result[i] = b;
+        result[j] = a;
+        const now = alike(players, result, nights);
+        if (now < least) {
+          least = now;
+          better = true;
+        } else {
+          result[i] = a;
+          result[j] = b;
+        }
+      }
+    }
+  }
+  return result;
+}
+
 /** Decides which night each player goes to. */
 function planNights(players: Player[], nights: WeekNight[]): (Seat | null)[] {
   const most = nights.map((n) => (n.settled || n.over ? 0 : n.raids.length));
@@ -255,7 +317,7 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
       byTurn(firstOf(a), firstOf(b)),
   );
 
-  const plan = planNights(players, nights);
+  const plan = mixClasses(players, planNights(players, nights), nights);
   const playing = new Set<string>();
   const usedElsewhere = new Set(taken);
   const goesSomewhere = new Set(hasRun);

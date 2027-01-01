@@ -10,7 +10,7 @@ import {
   type SplitRules,
 } from '../types.ts';
 import { saveFor, saveState } from '../week.ts';
-import { healerSpots, heldSpots, onlyHeals } from './notes.ts';
+import { healerSpots, heldSpots, mixesClasses, onlyHeals } from './notes.ts';
 import { compareScores, makeScorer, type Score } from './score.ts';
 
 const RESTARTS = 6;
@@ -39,6 +39,10 @@ export const byTurn = (a: Signup, b: Signup) =>
   statusRank[a.status] - statusRank[b.status] ||
   a.order - b.order ||
   a.id.localeCompare(b.id);
+
+/** Neither goes before the other except for having signed up first. */
+export const sameTurn = (a: Signup, b: Signup) =>
+  (a.alt ?? false) === (b.alt ?? false) && a.status === b.status;
 
 /**
  * How many of these raids the signups call for: 20 people make one 20-player raid. Healers a raid
@@ -76,11 +80,19 @@ function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person
     picked.add(p.id);
     return true;
   };
+  // Where classes are mixed, each raid can take one of a class before anyone's is a second.
+  const each = raids.every(mixesClasses) ? raids.length : Number.POSITIVE_INFINITY;
   for (const role of ['tank', 'healer'] as const) {
-    let have = queue.filter((p) => picked.has(p.id) && p.role === role).length;
-    for (const p of queue) {
-      if (have >= need(role) || picked.size >= spots) break;
-      if (p.role === role && add(p)) have += 1;
+    const ofRole = () => queue.filter((p) => picked.has(p.id) && p.role === role);
+    const isNew = (p: Person) => ofRole().filter((x) => x.className === p.className).length < each;
+    let waiting = queue.filter((p) => p.role === role && !picked.has(p.id));
+    while (ofRole().length < need(role) && picked.size < spots) {
+      const first = waiting[0];
+      if (!first) break;
+      // A different class is worth passing over an earlier signup, but not a surer one.
+      const next = waiting.find((p) => sameTurn(p, first) && isNew(p)) ?? first;
+      waiting = waiting.filter((p) => p !== next);
+      add(next);
     }
   }
   for (const p of queue) {
