@@ -5,6 +5,7 @@ import {
   clearRosters,
   diffRosters,
   fitRosters,
+  fits,
   howManyReserved,
   jobsOf,
   matchPeople,
@@ -437,6 +438,9 @@ export function NightPage({ id }: { id: string }) {
   const jobRaids = night.raids.filter((raid) => hasJobs(view, raid));
   const jobsOpen = jobRaids.reduce((n, raid) => n + openJobs(view, raid, people, goneIds), 0);
 
+  const toMatchHere = editor && toMatch > 0;
+  const anotherRaid = view.officer?.tenMan?.another.some(fits) ?? false;
+
   const lists: NightList[] = [
     {
       id: 'reserves',
@@ -464,7 +468,9 @@ export function NightPage({ id }: { id: string }) {
       id: 'signups',
       label: 'Signups',
       count: coming.length,
-      alert: editor && toMatch > 0 ? `${toMatch} to match` : null,
+      // Something to do comes before good news.
+      alert: toMatchHere ? `${toMatch} to match` : anotherRaid ? '+1 raid' : null,
+      good: !toMatchHere && anotherRaid,
       content: (
         <Signups
           signups={signups}

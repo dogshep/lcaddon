@@ -13,6 +13,7 @@
   --on-accent: #231a00;
   --warn: #ff9d57;
   --bad: #ff8088;
+  --good: #5fe090;
   font:
     16px / 1.5 system-ui,
     sans-serif;
@@ -2012,6 +2013,24 @@ main.tools.narrow > :not(.tools-head) {
     border: 0;
     padding-top: 0;
   }
+}
+
+.another {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.another.yes {
+  border-color: var(--good);
+}
+
+.another.yes strong {
+  color: var(--good);
+}
+
+.list-tabs .tag.good {
+  color: var(--good);
 }
 
 .missing ul {

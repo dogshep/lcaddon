@@ -229,6 +229,13 @@ spot this week: 5". It counts everyone who signed up as Going or Late for any 10
 has no spot in any saved roster, with their role and the nights they signed up for. People who are only
 Tentative or Bench are listed apart and not counted. Rosters you haven't saved don't count yet.
 
+**Can we run another 10-man?** When it can, the **Signups** tab shows **+1 raid**, and the top of that line
+says which evening, such as "Another 10-man: yes, on Sun". It takes 10 people with no spot who are coming
+that evening, with 2 tanks and 2 healers, and no third healer in a damage spot. Someone ticked under **Can
+also play** can fill a missing role, and is named. Otherwise it says what is short, and whether tentative
+people would fill it. It answers once every 10-player night still to come has saved rosters. It makes
+nothing: plan the extra raid as usual.
+
 ## Attendance
 
 **Attendance**, in the menu at the top of every officer page, shows how often each person raided, was benched and was absent. Only

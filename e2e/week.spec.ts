@@ -92,6 +92,14 @@ test('an officer sees who has no 10-player spot this week', async ({ page }, { p
   await page.getByText(/^No 10-player spot this week: \d+$/).click();
   await expect(page.getByText(/Rosters saved for 0 of 1 10-player night this week/)).toBeVisible();
   await expect(page.getByText(/signed up Sun/).first()).toBeVisible();
+  await expect(page.getByText(/^Save rosters for every 10-player night/)).toBeVisible();
+  await showRosters(page);
+  await page.getByRole('button', { name: 'Split into raids' }).click();
+  await page.getByRole('button', { name: 'Save rosters' }).click();
+  // The split put every tank who signed up into the raid.
+  await showList(page, 'Signups');
+  await expect(page.getByText('Another 10-man: not yet')).toBeVisible();
+  await expect(page.getByText(/^Sun: no, 2 tanks short/)).toBeVisible();
   if (process.env.SHOT) {
     await page.screenshot({ path: `${process.env.SHOT}/${project.name}-waiting.png` });
   }

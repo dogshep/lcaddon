@@ -28,6 +28,12 @@ An officer opens the **Signups** list of any 10-player night and sees, under **M
 - **FR-006**: The line MUST say how many of the week's 10-player nights have rosters, so a large number before any split doesn't alarm.
 - **FR-007**: Only officers MUST get the list. Nothing changes for raiders or reviewers.
 - **FR-008**: Nothing new is saved and no other site is read. The list uses the signups the planner last read.
+- **FR-009**: For each evening of the week still to come, the list MUST say whether the people with no spot
+  could fill one more 10-player raid: 10 people coming (Going or Late) that evening, with 2 tanks, 2
+  healers and no third healer in a damage spot. **Can also play** counts, and names who would switch.
+  Tentative people are only mentioned. Anyone set to sit out that evening is left out. When the answer is
+  yes, the **Signups** tab MUST show **+1 raid**. Shep approved this from a picture on 2027-01-01.
+- **FR-010**: The answer MUST wait until every 10-player night still to come has saved rosters.
 
 ## Edge Cases
 

@@ -6,6 +6,8 @@ export interface Tab<Id extends string = string> {
   count?: number;
   /** What needs an officer's attention there. */
   alert?: string | null;
+  /** The alert is good news. */
+  good?: boolean;
 }
 
 export const tabId = (id: string) => `${id}-tab`;
@@ -34,7 +36,7 @@ export function Tabs<Id extends string>(props: {
   };
   return (
     <div className="list-tabs" role="tablist" aria-label={name} ref={row} onKeyDown={move}>
-      {tabs.map(({ id, label, count, alert }, i) => (
+      {tabs.map(({ id, label, count, alert, good }, i) => (
         <button
           key={id}
           id={tabId(id)}
@@ -48,7 +50,7 @@ export function Tabs<Id extends string>(props: {
         >
           {label}
           {count !== undefined && <span className="muted"> {count}</span>}
-          {alert && <span className="tag"> {alert}</span>}
+          {alert && <span className={good ? 'tag good' : 'tag'}> {alert}</span>}
         </button>
       ))}
     </div>

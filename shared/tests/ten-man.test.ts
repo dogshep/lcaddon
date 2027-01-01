@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type NightRecord, type Signup, tenManWaiting } from '../src/index.ts';
+import {
+  type AnotherRaid,
+  fits,
+  type NightRecord,
+  type Signup,
+  tenManWaiting,
+} from '../src/index.ts';
 import { raid } from './people.ts';
 
 const person = (id: string, more: Partial<Signup> = {}): Signup => ({
@@ -109,5 +115,55 @@ describe('who has no 10-player spot this week', () => {
       night(0, ['dps', person('heal', { role: 'healer' }), person('tank', { role: 'tank' })]),
     ];
     expect(names(view)).toEqual(['tank', 'heal', 'dps']);
+  });
+});
+
+describe('whether another 10-player raid could be filled', () => {
+  const before = new Date('2027-01-01T00:00:00.000Z');
+  const many = (role: Signup['role'], n: number, more: Partial<Signup> = {}) =>
+    Array.from({ length: n }, (_, i) =>
+      person(`${role}${more.status ?? ''}${i}`, { role, ...more }),
+    );
+  /** The first 10 signups have the raid, so the answer is about the rest. */
+  const taken = many('ranged', 10, { status: 'late' });
+  const ask = (left: Signup[], backups = {}, rostered = taken.map((p) => p.id)) =>
+    tenManWaiting([night(0, [...taken, ...left], rostered)], {}, backups, before);
+  const answer = (left: Signup[], backups = {}) => ask(left, backups).another[0] as AnotherRaid;
+  const full = [...many('tank', 2), ...many('healer', 2), ...many('melee', 6)];
+
+  it('needs 2 tanks, 2 healers and 10 people', () => {
+    expect(fits(answer(full))).toBe(true);
+    expect(answer(full.slice(1))).toMatchObject({ short: { tank: 1, healer: 0, damage: 0 } });
+  });
+
+  it('never fills a damage spot with a third healer', () => {
+    const view = answer([...many('tank', 2), ...many('healer', 5), ...many('melee', 3)]);
+    expect(view.short).toEqual({ tank: 0, healer: 0, damage: 3 });
+  });
+
+  it('asks someone to switch only when it must', () => {
+    const left = [
+      ...many('tank', 1),
+      ...many('healer', 2),
+      ...many('melee', 7, { className: 'Warrior' }),
+    ];
+    const backups = { melee3: [{ className: 'Warrior', spec: 'Protection' }] };
+    expect(answer(left, backups).switches).toEqual([{ name: 'melee3', role: 'tank' }]);
+    expect(answer(full, backups).switches).toEqual([]);
+  });
+
+  it('only mentions tentative people', () => {
+    const view = answer([...full.slice(1), ...many('tank', 1, { status: 'tentative' })]);
+    expect(fits(view)).toBe(false);
+    expect(view.tentative).toBe(1);
+  });
+
+  it('waits for saved rosters, and leaves out evenings that have started', () => {
+    expect(ask(full, {}, [])).toMatchObject({ unsaved: 1, another: [] });
+    const later = new Date('2027-02-01T00:00:00.000Z');
+    expect(tenManWaiting([night(0, full, [])], {}, {}, later)).toMatchObject({
+      unsaved: 0,
+      another: [],
+    });
   });
 });

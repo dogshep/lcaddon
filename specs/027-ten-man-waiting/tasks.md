@@ -8,3 +8,4 @@
 - [x] T002 Write tests that officers get it and raiders and reviewers don't, then add it to the raid night
 - [x] T003 Add the line to the Signups list, with a browser test on a computer and a phone
 - [x] T004 Update `docs/officer-guide.md` and `docs/roadmap.md`
+- [x] T005 Say whether another 10-player raid could be filled (FR-009, FR-010)

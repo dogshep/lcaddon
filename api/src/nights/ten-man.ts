@@ -1,4 +1,5 @@
 import {
+  type Backups,
   type CharacterNames,
   isTenManNight,
   type Night,
@@ -15,10 +16,11 @@ export async function tenManFrom(
   night: Night,
   nights: Night[],
   characters: CharacterNames,
+  backups: Backups,
 ): Promise<TenManView | null> {
   if (night.status === 'finished' || !isTenManNight(night)) return null;
   const week = nights.filter(
     (other) => isTenManNight(other) && weekOf(other.startTime) === weekOf(night.startTime),
   );
-  return tenManWaiting(await nightRecords(s, week), characters);
+  return tenManWaiting(await nightRecords(s, week), characters, backups);
 }
