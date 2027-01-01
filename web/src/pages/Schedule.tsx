@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { ago, plural, raidDate, raidTime } from '../format.ts';
+import { PingForm } from '../parts/PingForm.tsx';
 import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 import { newWeekly, WeeklyForm } from '../parts/WeeklyForm.tsx';
 
@@ -251,6 +252,9 @@ export function SchedulePage() {
         >
           Add a weekly raid
         </button>
+      )}
+      {schedule && !editing && schedule.raids.length > 0 && (
+        <PingForm schedule={schedule} onSaved={setSchedule} />
       )}
       {schedule && schedule.dates.length > 0 && (
         <section>

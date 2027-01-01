@@ -39,6 +39,14 @@ test('an officer adds a weekly raid, skips a date and posts one early', async ({
   await raid.getByRole('button', { name: 'Pause' }).click();
   await expect(raid.getByRole('status')).toContainText('Paused');
 
+  const role = page.getByLabel('Discord role to ping when signups post');
+  await role.fill('@Made-up Raiders');
+  await page.getByRole('button', { name: 'Save ping' }).click();
+  await expect(role).toHaveValue('Made-up Raiders');
+  await role.fill('');
+  await page.getByRole('button', { name: 'Save ping' }).click();
+  await expect(page.getByText('Saved. Nobody is pinged.')).toBeVisible();
+
   await dates.first().getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Barrow Deeps, Tue');
   await page.goto('/schedule');

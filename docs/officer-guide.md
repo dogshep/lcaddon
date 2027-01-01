@@ -385,6 +385,13 @@ watch and share it.
 to ones already posted. A night you made yourself for the same raid and day counts, so it isn't
 posted again. Opening **Raid nights** also posts anything that is due.
 
+To ping people when signups post, type the role's name under **Discord role to ping when signups
+post** and select **Save ping**. It pings nobody while that is empty. The role is pinged at most once
+every 24 hours, so signups that post together ping once. It is never pinged between 11 PM and 8 AM
+Eastern: signups posted then go up without a ping, and none is sent later. **Post now** follows the
+same rules, and a night you create yourself never pings. If the signup shows the role's name but nobody is notified, an
+admin has to let people mention that role, or let Raid-Helper mention any role.
+
 ## The guild's home page
 
 The site's address opens a page for everyone, with upcoming raids, links and the trophy case. Your
