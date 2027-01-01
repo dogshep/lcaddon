@@ -213,6 +213,8 @@ local function neonBox(name, width, height)
   return box
 end
 
+Window.neonBox = neonBox
+
 local function buildHeader()
   local logo = Look.logo(frame, 38)
   logo:SetPoint("TOPLEFT", 10, -8)

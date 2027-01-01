@@ -2,6 +2,15 @@
 
 CurseForge shows the part for each version. Every version needs one.
 
+## 0.8.0
+
+- New: when someone starts a ready check, the raid leader and assistants see who has no flask, no food or lacks
+  an elixir their spec needs, and what runs out within 10 minutes. **Tell the raid** posts it to raid chat, only
+  when you press it. Type `/lc ready` to see the list at any time, or to turn the automatic opening off. Paste
+  the night first, so that the addon knows everyone's spec.
+- This is new and has not been tried in a raid yet.
+- This version has new files, so restart the game after updating.
+
 ## 0.7.2
 
 - When the game refuses to give someone an item, the addon now says why in the game's own words, such as that

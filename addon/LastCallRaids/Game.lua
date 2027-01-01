@@ -88,6 +88,38 @@ function Game.members()
   return members
 end
 
+-- A raid member's buffs, each { spell, name, left } with the seconds left, or nil and why not.
+local function readBuffs(unit)
+  local buffs = {}
+  for i = 1, 60 do
+    local name, spell, ends
+    if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+      local aura = C_UnitAuras.GetAuraDataByIndex(unit, i, "HELPFUL")
+      if not aura then break end
+      name, spell, ends = aura.name, aura.spellId, aura.expirationTime
+    else
+      local _
+      name, _, _, _, _, ends, _, _, _, spell = UnitBuff(unit, i)
+      if not name then break end
+    end
+    if Game.isSecret(spell) or Game.isSecret(name) or Game.isSecret(ends) then return nil end
+    -- A buff that never ends says 0.
+    local left = ends and ends > 0 and ends - GetTime() or nil
+    buffs[#buffs + 1] = { spell = spell, name = name, left = left }
+  end
+  return buffs
+end
+
+function Game.buffs(member)
+  local unit = unitOf(member)
+  if not UnitIsConnected(unit) then return nil, "offline" end
+  if not UnitIsVisible(unit) then return nil, "too far away" end
+  -- Reading a value the game hides can be an error.
+  local ok, buffs = pcall(readBuffs, unit)
+  if not ok or not buffs then return nil, "the game hides their buffs" end
+  return buffs
+end
+
 function Game.invite(name)
   C_PartyInfo.InviteUnit(name)
 end

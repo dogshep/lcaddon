@@ -1,7 +1,8 @@
 # The Last Call Raids addon
 
 The addon shows a raid leader who is missing, invites them, sorts the groups and sets everyone's role.
-It also hands out loot, and shows boss jobs and posts them to raid chat. Only officers need it. Raiders and pugs install nothing.
+It also hands out loot, shows boss jobs and posts them to raid chat, and shows who isn't ready at a ready check.
+Only officers need it. Raiders and pugs install nothing.
 The loot part is new. Keep Gargul as the backup until it has worked on a raid night.
 
 ## Install
@@ -54,14 +55,36 @@ about the note. Select a missing person to invite only them.
 | No note | In place, nothing to do |
 | Bench | Signed up without a spot. **Invite** asks one of them |
 
-The addon never removes anyone from the raid, and posts in chat only when you select **Post these jobs to raid chat**
-someone asks `!ml`, or you roll out or award loot.
+The addon never removes anyone from the raid, and posts in chat only when you select **Post these jobs to raid chat** or
+**Tell the raid**, someone asks `!ml`, or you roll out or award loot.
 
 ## Who is the Master Looter?
 
 Anyone can type `!ml` in raid or party chat, also without the addon. The addon answers there with the Master
 Looter's name. One person in the group needs version 0.4.6 or later. If several have it, only one answers, and
 at most once every ten seconds. It can't answer during a boss fight, because the game blocks addon chat then.
+
+## Ready check
+
+When someone starts a ready check, a small list opens for the raid leader and assistants who have the addon.
+Raiders need nothing.
+
+| The list says | What it means |
+| --- | --- |
+| No flask, No food | They have none |
+| No agility elixir, and so on | Their spec needs one and they have none. Any item the Consumes page counts will do |
+| Runs out soon | A flask or food with less than 10 minutes left |
+| Not sure | The game may hide this elixir from addons, so they may have it after all |
+| Can't tell | They are offline or too far away, or the game hides their buffs |
+
+The list is read again every few seconds, so names leave it as people drink. **Tell the raid** posts who is
+missing something and what runs out soon to raid chat. "Not sure" and "Can't tell" are never posted. The addon
+never posts by itself. A fight closes the list, and nothing is saved or sent to the planner.
+
+Paste the night first. The specs come from it, and without it only flask and food are checked. Type `/lc ready`
+to see the list at any time. **At ready checks: on** at the bottom turns the automatic opening off.
+
+This has not been tried in a raid yet. The game may not let addons read other people's buffs there.
 
 ## Loot
 

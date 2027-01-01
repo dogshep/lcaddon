@@ -16,6 +16,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "addon:lists": "node scripts/addon-lists.ts",
     "addon:test": "cd addon && luacheck -q . && lua5.1 tests/run.lua",
     "build": "npm run build -w web && npm run build -w api",
     "release:prepare": "npm run build && node scripts/prepare-release.mjs",

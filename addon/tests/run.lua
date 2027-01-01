@@ -1270,5 +1270,111 @@ test("notes who is there at each boss kill and copies it with the loot", functio
   same(#w.LC.Night.db().kills, 2)
 end)
 
+-- Buffs for the ready check. minutes: how long is left, or nil for one that never ends.
+local function buff(spell, name, minutes)
+  return { spellId = spell, name = name, expirationTime = minutes and minutes * 60 or 0 }
+end
+local function had(spell, name, minutes)
+  return { spell = spell, name = name or "Buff", left = minutes and minutes * 60 }
+end
+local FLASK, FED = 17626, 19710
+
+test("ready: says who has no flask, food or elixir, and what runs out soon", function()
+  local function warrior(name, ...)
+    return { name = name, class = "Warrior", spec = "Fury", buffs = { ... } }
+  end
+  local agility, strength, power = had(17538), had(16323), had(16329)
+  local result = LC.Ready.check({
+    warrior("Moro Dawnhoof", had(FED, "Well Fed"), agility, strength, power),
+    warrior("Tann Oxblood", had(FLASK), agility, strength),
+    warrior("Sela Ashwind", had(FLASK, nil, 4), had(1243969, "XP", 30), agility, strength, power),
+    warrior("Wisp Emberfall", had(FLASK, nil, 10), had(FED, "Well Fed", 1.5), agility, strength, power),
+  })
+  same(table.concat(LC.Ready.chat(result), "\n"), "No flask: Moro\nNo food: Tann\n"
+    .. "No attack power elixir: Tann\nRuns out soon: Sela (flask, 4 min), Wisp (food, 2 min)")
+  same(#result.unsure + #result.cant, 0)
+end)
+
+test("ready: what the game may hide or can't show is never called missing", function()
+  local full = { had(FLASK), had(FED, "Well Fed") }
+  local result = LC.Ready.check({
+    { name = "Moro Dawnhoof", class = "Priest", spec = "Holy", buffs = full },
+    { name = "Moro Ashwind", class = "Rogue", why = "offline" },
+    -- No night says their spec, so only flask and food are checked.
+    { name = "Tann Oxblood", class = "Warrior", buffs = full },
+  })
+  same(#LC.Ready.chat(result), 0)
+  local text = table.concat(LC.Ready.lines(result), "\n")
+  has(text, "Nothing else is missing.")
+  has(text, "No Greater Cleric's Elixir: Moro Dawnhoof")
+  has(text, "No mana regeneration elixir: Moro Dawnhoof")
+  has(text, "Can't tell: Moro Ashwind (offline)")
+  same(LC.Ready.lines(LC.Ready.check({ { name = "Tann", class = "Warrior", buffs = full } }))[1],
+    "Everyone is ready.")
+
+  -- The game shows only the officer's own buffs.
+  local people = { { name = "Me", class = "Mage", buffs = full } }
+  for i = 2, 8 do people[i] = { name = "Other" .. i, class = "Mage", buffs = {} } end
+  result = LC.Ready.check(people)
+  same(#result.missing, 0)
+  same(#result.cant, 7)
+end)
+
+local function readyWorld()
+  local w = World.new("Dana Reed")
+  w.raid = true
+  for _, name in ipairs({ "Moro Tester", "Tann Tester" }) do w.join(name) end
+  w.people[1].buffs = { buff(FLASK, "Flask of the Titans", 100), buff(FED, "Well Fed", 30) }
+  w.people[2].buffs = { buff(FED, "Well Fed", 30) }
+  w.people[3].away = true
+  return w
+end
+
+test("ready: the list opens at a ready check, follows drinking and posts only when told", function()
+  local w = readyWorld()
+  w.fire("READY_CHECK", "Dana Reed", 30)
+  assert(w.shows("No flask: Moro"), "no list")
+  assert(w.shows("Can't tell: Tann (too far away)"), "no can't tell")
+  assert(w.shows("Paste the night to check elixirs too."), "no hint")
+  same(#w.said, 0)
+  w.button("Tell the raid"):Click()
+  w.pass(2)
+  same(table.concat(w.said, "|"), "RAID: No flask: Moro")
+
+  w.people[2].buffs[2] = buff(17627, "Flask of Distilled Wisdom", 120)
+  w.pass(3)
+  assert(not w.shows("No flask"), "still says no flask")
+  assert(not pcall(w.button, "Tell the raid"), "nothing to tell")
+  w.fire("PLAYER_REGEN_DISABLED")
+  assert(not w.shows("Can't tell"), "did not close for the fight")
+end)
+
+test("ready: opens only for the leader and assistants, and can be turned off", function()
+  local w = readyWorld()
+  w.leader = "Moro Tester"
+  w.fire("READY_CHECK", "Moro Tester", 30)
+  assert(not w.shows("No flask"), "opened for a raider")
+  w.assistant = true
+  w.fire("READY_CHECK", "Moro Tester", 30)
+  w.button("At ready checks: on"):Click()
+  w.fire("PLAYER_REGEN_DISABLED")
+  w.fire("READY_CHECK", "Moro Tester", 30)
+  assert(not w.shows("No flask"), "opened although off")
+  w.command("ready")
+  assert(w.shows("No flask: Moro"), "the command should open it")
+  w.button("At ready checks: off"):Click()
+  w.fire("PLAYER_REGEN_DISABLED")
+  w.fire("READY_CHECK", "Moro Tester", 30)
+  assert(w.shows("No flask: Moro"), "did not turn back on")
+end)
+
+test("ready: takes the spec from the pasted night", function()
+  local w = readyWorld()
+  w.command("")
+  w.paste(nightOf({ "Dana Reed", "Moro Tester", "Tann Tester" }))
+  w.command("ready")
+  assert(w.shows("No spell power elixir: Dana, Moro"), "no elixirs from the night")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
