@@ -35,7 +35,7 @@ end
 local function build()
   frame = LC.Window.neonBox("LastCallRaidsReady", WIDTH, HEIGHT)
   frame:SetFrameStrata("HIGH")
-  frame:SetPoint("CENTER", UIParent, "CENTER", 300, 60)
+  frame:SetPoint("CENTER", UIParent, "CENTER", 390, 60)
   local title = Look.title(frame, "Ready?")
   title:SetPoint("TOPLEFT", EDGE, -12)
 

@@ -81,8 +81,8 @@ The list is read again every few seconds, so names leave it as people drink. **T
 missing something and what runs out soon to raid chat. "Not sure" and "Can't tell" are never posted. The addon
 never posts by itself. A fight closes the list, and nothing is saved or sent to the planner.
 
-Paste the night first. The specs come from it, and without it only flask and food are checked. Type `/lc ready`
-to see the list at any time. **At ready checks: on** at the bottom turns the automatic opening off.
+Paste the night first. The specs come from it, and without it only flask and food are checked. You don't need a ready check to
+look: select **Ready?** on the **Raid** tab, or type `/lc ready`. **At ready checks: on** at the bottom turns the automatic opening off.
 
 This has not been tried in a raid yet. The game may not let addons read other people's buffs there.
 

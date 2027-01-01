@@ -1368,6 +1368,18 @@ test("ready: opens only for the leader and assistants, and can be turned off", f
   assert(w.shows("No flask: Moro"), "did not turn back on")
 end)
 
+test("ready: the button in the window checks the raid as it is now", function()
+  local w = readyWorld()
+  w.command("")
+  w.paste(nightOf({ "Dana Reed", "Moro Tester", "Tann Tester" }))
+  w.button("Ready?"):Click()
+  assert(w.shows("No flask: Moro"), "no list")
+  w.fire("PLAYER_REGEN_DISABLED")
+  w.people[2].buffs[2] = buff(17627, "Flask of Distilled Wisdom", 120)
+  w.button("Ready?"):Click()
+  assert(not w.shows("No flask"), "shows an old result")
+end)
+
 test("ready: takes the spec from the pasted night", function()
   local w = readyWorld()
   w.command("")

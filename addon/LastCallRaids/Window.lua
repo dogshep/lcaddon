@@ -14,7 +14,7 @@ local BUTTONS_AT = 22
 
 local frame, status, notice, canvas, scroll, paste, tabs, raidButtons
 local titleButton, looterButton, inviteButton, sortButton, rolesButton, pasteButton, postButton, count
-local copyButton, rollButton
+local copyButton, rollButton, readyButton
 -- page: raid, loot or jobs.
 local page, choosingRaid = "raid", false
 
@@ -111,6 +111,7 @@ function Window.refresh()
   drawRollButton(onLoot)
   count:SetShown(ready)
   looterButton:Hide()
+  readyButton:SetShown(onRaid and LC.Game.inGroup())
 
   if pasting then
     count:Show()
@@ -253,6 +254,9 @@ local function build()
   end)
   looterButton:SetHeight(22)
   looterButton:SetPoint("TOPRIGHT", -EDGE, -86)
+  readyButton = Look.button(frame, "Ready?", 66, function() LC.ReadyWindow.show() end)
+  readyButton:SetHeight(22)
+  readyButton:SetPoint("TOPRIGHT", -EDGE - 136, -86)
   notice = Look.label(frame)
   notice:SetTextColor(unpack(Look.color.beer))
   notice:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT + 33)
