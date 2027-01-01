@@ -44,6 +44,9 @@ export function NotInRaid(props: {
                 was={view.officer?.signedUpAs[p.id]}
                 armory={selectable ? undefined : armory}
               />
+              {view.officer?.missedLastWeek.includes(p.id) && (
+                <span className="tag">Missed last week</span>
+              )}
               {editable && benched.includes(p.id) && <span className="tag">Sitting out</span>}
             </>
           );

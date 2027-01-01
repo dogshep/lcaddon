@@ -77,6 +77,8 @@ export interface NightView {
     discordPost: RosterPostState;
     /** Who usually raids and has not answered, or null once the night is finished. */
     missing: MissingView | null;
+    /** People on this night who got no 10-player spot last week, so splits put them first. */
+    missedLastWeek: string[];
     /** Who has no 10-player spot this week. Only on an unfinished 10-player night. */
     tenMan: TenManView | null;
     /** The usual jobs of each raid tonight whose jobs are on, by raid. */

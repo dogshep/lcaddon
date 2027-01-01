@@ -104,6 +104,7 @@ export async function keptForOtherNights(
   data: NightView,
   current: Rosters,
   backups: Backups,
+  mark: (people: Signup[]) => Signup[],
 ): Promise<{ saves: SaveEntry[]; days: string[] }> {
   const { night } = data;
   const nights = (await s.store.list<Night>('night')).map((x) => x.value);
@@ -118,7 +119,7 @@ export async function keptForOtherNights(
       .filter((n) => n.startTime > now)
       .map((n) => refresh(s, n.id).catch((error) => s.log(error))),
   );
-  const marked = (people: Signup[]) => withDamageToo(people, backups);
+  const marked = (people: Signup[]) => withDamageToo(mark(people), backups);
   const saves: SaveEntry[] = [];
   for (const { typeId, others } of byType) {
     const raids = night.raids.filter((r) => r.typeId === typeId);

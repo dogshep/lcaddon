@@ -84,8 +84,8 @@ test('two 10-player nights in a week share the people who can come on both', asy
 
 test('an officer sees who has no 10-player spot this week', async ({ page }, { project }) => {
   await signIn(page);
-  // A week of its own, so the other test's rosters don't count here.
-  const day = project.name === 'computer' ? 54 : 61;
+  // Weeks of their own with one between, so no rosters from another test count here.
+  const day = project.name === 'computer' ? 54 : 68;
   const id = await plan(page, day);
   await page.goto(`/night/${id}`);
   await showList(page, 'Signups');

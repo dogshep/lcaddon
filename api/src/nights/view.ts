@@ -39,7 +39,7 @@ import {
   type SignupsRecord,
   signedUpAs,
 } from './records.ts';
-import { tenManFrom } from './ten-man.ts';
+import { missedMarker, tenManFrom } from './ten-man.ts';
 import type { VodsRecord } from './vods.ts';
 import { otherNightsOf } from './week.ts';
 
@@ -154,6 +154,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     night.value.status === 'finished'
       ? []
       : (await s.store.list<Night>('night')).map((x) => x.value);
+  const mark = await missedMarker(s, night.value, nights, characters?.value ?? {});
   return {
     ...data,
     officer: {
@@ -180,6 +181,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
           }
         : null,
       discordPost: await postState(s, data),
+      missedLastWeek: mark(signups).flatMap((x) => (x.missed ? x.id : [])),
       missing: await missingFrom(s, data, nights, characters?.value ?? {}),
       tenMan: await tenManFrom(
         s,

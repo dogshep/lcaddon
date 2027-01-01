@@ -197,6 +197,7 @@ function mixClasses(players: Player[], plan: (Seat | null)[], nights: WeekNight[
     if (!mine || !theirs || mine.role !== theirs.role) return false;
     if (mine.role !== 'tank' && mine.role !== 'healer') return false;
     if (onlyHeals(mine) !== onlyHeals(theirs) || rankOf(a) !== rankOf(b)) return false;
+    if (mine.missed !== theirs.missed) return false;
     if (!to) return sameTurn(mine, theirs) && a.options.size === b.options.size;
     const back = a.options.get(to.night);
     const theirOwn = b.options.get(to.night);
@@ -313,6 +314,7 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
       Number(b.tied) - Number(a.tied) ||
       Number(firstOf(a).alt ?? false) - Number(firstOf(b).alt ?? false) ||
       rankOf(a) - rankOf(b) ||
+      Number(firstOf(b).missed ?? false) - Number(firstOf(a).missed ?? false) ||
       a.options.size - b.options.size ||
       byTurn(firstOf(a), firstOf(b)),
   );
