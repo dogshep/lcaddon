@@ -42,6 +42,10 @@ The game's **Main Tank** mark is something else. Addons may not set it, so set i
 
 If the rosters or reserves change, copy and paste again.
 
+To remove the night, select **Paste night**, then **Clear night**. Do it after **Copy loot**. The addon forgets
+the night, your stand-ins and the roles you picked, and keeps the loot and boss kills it recorded. They show
+again if you paste the same night.
+
 The window shows the groups the way the planner made them. Point at a person to see their spec and more
 about the note. Select a missing person to invite only them.
 

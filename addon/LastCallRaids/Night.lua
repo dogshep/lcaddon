@@ -47,6 +47,12 @@ function Night.load(text)
   return true
 end
 
+-- Loot and boss kills stay, and come back into view when the same night is pasted again.
+function Night.clear()
+  local saved = db()
+  saved.night, saved.raid, saved.standIns, saved.roles = nil, nil, {}, { set = {}, picked = {} }
+end
+
 function Night.raid()
   local saved = db()
   return saved.night and LC.NightText.raid(saved.night, saved.raid)
