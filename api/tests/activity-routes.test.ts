@@ -142,6 +142,7 @@ it('has an entry for every call that changes something', async () => {
     name: 'Bo',
   });
   await change('DELETE', `nights/${id}/vods/aB3dE5gH7jK`);
+  await change('PUT', `nights/${id}/excuses`, { person, excused: true });
   await change('PUT', `nights/${id}/loot`, { version: null, awards: [] });
   await change('PUT', `consumes/${id}`, {
     version: null,

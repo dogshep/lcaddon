@@ -2,6 +2,7 @@ import {
   type AttendanceView,
   attendance,
   type CharacterNames,
+  type Excuses,
   type KnownPerson,
   type Matches,
   type Night,
@@ -53,11 +54,13 @@ export async function knownPeople(s: Services): Promise<KnownPerson[]> {
 /** What is saved about these nights, for counting who raided. */
 export async function nightRecords(s: Services, nights: Night[]): Promise<NightRecord[]> {
   if (nights.length === 0) return [];
-  const [signups, rosters, matches] = await Promise.all([
+  const [signups, rosters, matches, excuses] = await Promise.all([
     s.store.list<SignupsRecord>('signups'),
     s.store.list<RostersRecord>('rosters'),
     s.store.get<Matches>('matches', 'guild'),
+    s.store.list<Excuses>('excuses'),
   ]);
+  const excusesOf = new Map(excuses.map((x) => [x.id, x.value]));
   const signupsOf = new Map(signups.map((x) => [x.id, x.value]));
   const rostersOf = new Map(rosters.map((x) => [x.id, x.value]));
   return nights.map((night) => {
@@ -72,6 +75,7 @@ export async function nightRecords(s: Services, nights: Night[]): Promise<NightR
       filledIn: named(saved?.filledIn),
       lockedSignups: named(saved?.lockedSignups ?? []),
       sheets,
+      excuses: excusesOf.get(night.id) ?? {},
     };
   });
 }

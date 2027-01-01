@@ -260,6 +260,7 @@ split.
 - **Gold B:** benched. They signed up and got no spot, or an officer benched them.
 - **Red A:** absent from a 20-player raid. They had a spot but didn't raid, signed up as absent, or cancelled after the rosters
   were locked.
+- **Grey E:** excused by an officer.
 - **Empty:** they didn't sign up, only said maybe, or removed their signup early.
 
 Only 20-player raids (Hyjal) count against anyone. Missing a 10-player or 40-player raid never shows red,
@@ -270,6 +271,17 @@ count against it, so someone who joined lately starts low. It shows a dash when 
 table is a 20-player one. Choose **Raid** to see one raid on its own, and
 **Nights** for the last 8 weeks or all of them. Select **Att. %** to sort by it, a name to see the reason
 for each night, or a night to open it. An alt counts for the main, and two raids on one night count once.
+
+### Excused absences
+
+Excusing someone leaves that night out of their **Att. %**, so it neither helps nor hurts. A reason is
+optional. Only people with an officer link can see who is excused or why.
+
+- **After the raid:** on **Attendance**, select the name, then **Excuse** beside the night. Add a reason if
+  you like and select **Save**. **Remove excuse** takes it back.
+- **Before the raid:** on the raid night's page, open the person's **Details** and tick **Excused**.
+
+Only 20-player nights can be excused. Someone who raids anyway shows as raided.
 
 - **Let the addon tick the names:** if you had the guild's addon in the raid, open **Fill in from the addon**
   in **Finish night**, or in **More > Correct who raided** later. In the game, type `/lc loot copy`, and paste

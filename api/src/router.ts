@@ -7,6 +7,7 @@ import { homeView } from './home.ts';
 import * as jobLists from './job-lists.ts';
 import { attendanceView, knownPeople } from './nights/attendance.ts';
 import * as consumes from './nights/consumes.ts';
+import { saveExcuse } from './nights/excuses.ts';
 import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
 import * as lifecycle from './nights/lifecycle.ts';
@@ -146,6 +147,10 @@ const ROUTES: Route[] = [
   }),
   officer('PUT', 'nights/{id}/notes/{id}', async (s, r, [id = '', person = '']) => {
     await googleTab.saveNote(s, id, person, r.body);
+    return nights.view(s, id, true);
+  }),
+  officer('PUT', 'nights/{id}/excuses', async (s, r, [id = '']) => {
+    await saveExcuse(s, id, r.body);
     return nights.view(s, id, true);
   }),
   officer('GET', 'nights/{id}/tags', (s, r, [id = '']) => tagsFor(s, id, r.query ?? {})),

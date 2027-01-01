@@ -1,3 +1,4 @@
+import type { Excuses } from './attendance.ts';
 import type { Backups, SignedUpAs } from './backups.ts';
 import type { CharacterNames } from './characters.ts';
 import type { GuildLink } from './home.ts';
@@ -87,6 +88,8 @@ export interface NightView {
     jobsBefore: Record<string, JobsBefore>;
     /** Recordings of this night on YouTube. */
     vods: Vod[];
+    /** Who is excused from this night, by person. */
+    excuses: Excuses;
   } | null;
   /** Only sent to reviewers, along with `night.raided` and `filledIn`. */
   reviewer?: { vods: Vod[] };

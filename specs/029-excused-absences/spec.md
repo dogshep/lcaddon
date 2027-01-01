@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Waiting for Shep. Merging the pull request with this plan approves it.
+**Status**: Approved by Shep on 2027-01-01
 
 **Input**: Shep: "Let's also make a way to mark an 'excuse absence'. This does not NEED a reason but optional to add. Only officers can do this and the reason should not be public ever."
 

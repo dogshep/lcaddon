@@ -3,12 +3,17 @@ import { characterKey } from './matching.ts';
 import type { ClassName, Night, Raid, Rosters, Sheet, Signup } from './types.ts';
 import { playerOf } from './types.ts';
 
-export type Attended = 'raided' | 'benched' | 'absent';
+export type Attended = 'raided' | 'benched' | 'absent' | 'excused';
+
+/** Who an officer excused from one night, by person. Only officers may ever receive it. */
+export type Excuses = Record<string, { reason?: string }>;
 
 export interface NightResult {
   result: Attended;
   /** The reason in plain words. */
   why: string;
+  /** For an excused night, whose excuse it is, so an officer can take it back. */
+  excuse?: string;
 }
 
 /** One finished night, as it was saved. */
@@ -23,6 +28,7 @@ export interface NightRecord {
   /** Everyone's signup when the rosters were locked. */
   lockedSignups: Signup[];
   sheets: Sheet[];
+  excuses?: Excuses;
 }
 
 export interface AttendancePlayer {
@@ -163,21 +169,42 @@ function resultOf(r: NightRecord, raids: Raid[], ids: Set<string>): NightResult 
   return night.eventId && wanted ? { result: 'benched', why: 'Signed up, no spot' } : null;
 }
 
+/** The night's result, with what only counts on a 20-player night: absences and excuses. */
+function resultFor(
+  r: NightRecord,
+  raids: Raid[],
+  row: string,
+  ids: Set<string>,
+): NightResult | null {
+  const result = resultOf(r, raids, ids);
+  if (result?.result === 'raided') return result;
+  const counted = raids.filter(countsForAttendance);
+  if (counted.length === 0) return result?.result === 'absent' ? null : result;
+  const excuse = [row, ...ids].find((id) => r.excuses?.[id]);
+  if (excuse) {
+    const reason = r.excuses?.[excuse]?.reason;
+    return { result: 'excused', why: reason ? `Excused: ${reason}` : 'Excused', excuse };
+  }
+  // Missing any other size of raid is never held against someone.
+  return result?.result === 'absent' ? resultOf(r, counted, ids) : result;
+}
+
 const raidedIn = (night: Night, raid: Raid, ids: Set<string>) =>
   night.raided?.[raid.id]?.some((id) => ids.has(id)) ?? false;
 
 /** The guild only holds people to its 20-player raids. */
-const COUNTED_SIZE = 20;
+export const countsForAttendance = (raid: { size: number }) => raid.size === 20;
 
 /**
  * How many of the 20-player nights here they turned up for. Sitting out on the bench counts, because
- * they were there. Rounded down, so 100 means every one. Null when none of the nights counts.
+ * they were there. An excused night neither helps nor hurts. Rounded down, so 100 means every one.
+ * Null when none of the nights counts.
  */
 export function attendancePercent(
   player: AttendancePlayer,
   nights: { id: string; counts: boolean }[],
 ): number | null {
-  const counted = nights.filter((n) => n.counts);
+  const counted = nights.filter((n) => n.counts && player.nights[n.id]?.result !== 'excused');
   if (counted.length === 0) return null;
   const there = counted.filter((n) => {
     const result = player.nights[n.id]?.result;
@@ -199,13 +226,13 @@ export function attendance(
   const nights: CountedNight[] = [];
   /** Players whose name is still an alt's. */
   const nameless = new Set<string>();
+  const seen: { r: NightRecord; raids: Raid[]; characterIds: Map<string, Set<string>> }[] = [];
   for (const r of newest) {
     const raids = r.night.raids.filter((raid) => !typeId || raid.typeId === typeId);
     if (raids.length === 0) continue;
     const { id, title, startTime } = r.night;
     const raidTypes = [...new Set(raids.map((raid) => raid.typeId))];
-    const counted = raids.filter((raid) => raid.size === COUNTED_SIZE);
-    nights.push({ id, title, startTime, raidTypes, counts: counted.length > 0 });
+    nights.push({ id, title, startTime, raidTypes, counts: raids.some(countsForAttendance) });
     const characterIds = new Map<string, Set<string>>();
     for (const p of everyoneOn(r)) {
       const row = rowOf(p);
@@ -217,14 +244,18 @@ export function attendance(
         else nameless.delete(row);
       }
     }
+    seen.push({ r, raids, characterIds });
+  }
+  // Only now is everyone known, and someone can be excused from a night they are nowhere on.
+  for (const { r, raids, characterIds } of seen) {
+    for (const key of Object.keys(r.excuses ?? {})) {
+      const row = joined.get(key) ?? key;
+      characterIds.set(row, (characterIds.get(row) ?? new Set()).add(key));
+    }
     for (const [row, ids] of characterIds) {
-      let result = resultOf(r, raids, ids);
-      // Missing any other size of raid is never held against someone.
-      if (result?.result === 'absent') {
-        result = counted.length > 0 ? resultOf(r, counted, ids) : null;
-      }
       const player = players.get(row);
-      if (result && player) player.nights[id] = result;
+      const result = resultFor(r, raids, row, ids);
+      if (result && player) player.nights[r.night.id] = result;
     }
   }
   return {

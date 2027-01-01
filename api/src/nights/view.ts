@@ -2,6 +2,7 @@ import {
   type Backups,
   type CharacterNames,
   continuesRaid,
+  type Excuses,
   type Flag,
   inGameName,
   type Matches,
@@ -83,6 +84,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     lootTab,
     jobs,
     vods,
+    excuses,
   ] = await Promise.all([
     loadSettings(s.store),
     s.store.get<SignupsRecord>('signups', id),
@@ -100,6 +102,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
     officer ? s.store.get<TabRecord>('tab', 'loot') : null,
     jobsFor(s, night.value, officer),
     officer ? s.store.get<VodsRecord>('vods', id) : null,
+    officer ? s.store.get<Excuses>('excuses', id) : null,
   ]);
   const record = signupsRecord?.value ?? NO_SIGNUPS;
   const shownSheets =
@@ -193,6 +196,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
       jobLists: jobs.lists,
       jobsBefore: jobs.before,
       vods: vods?.value.vods ?? [],
+      excuses: excuses?.value ?? {},
     },
   };
 }

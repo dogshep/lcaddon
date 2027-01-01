@@ -8,7 +8,14 @@ import {
 } from '@raid/shared';
 import { Fragment, useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
-import { Mark, Reasons, type Sort, SortTitle, Unfinished } from './AttendanceParts.tsx';
+import {
+  type Excuse,
+  Mark,
+  Reasons,
+  type Sort,
+  SortTitle,
+  Unfinished,
+} from './AttendanceParts.tsx';
 
 const WEEKS = 8;
 
@@ -28,7 +35,11 @@ export function AttendanceTable() {
   const [find, setFind] = useState('');
   const [sort, setSort] = useState<Sort<'name' | 'percent'>>({ by: 'name', down: false });
   const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  /** Goes up after a change, to read the table again. */
+  const [changes, setChanges] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `changes` only says when to read again.
   useEffect(() => {
     let current = true;
     setError('');
@@ -39,7 +50,23 @@ export function AttendanceTable() {
     return () => {
       current = false;
     };
-  }, [raid]);
+  }, [raid, changes]);
+
+  const excuse: Excuse = async (night, person, reason) => {
+    setBusy(true);
+    setError('');
+    try {
+      const excused = reason !== null;
+      await api('PUT', `nights/${night}/excuses`, { person, excused, reason: reason ?? undefined });
+      setChanges((n) => n + 1);
+      return true;
+    } catch (problem) {
+      setError(messageOf(problem));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const since = new Date(Date.now() - WEEKS * 7 * 24 * 3_600_000).toISOString();
   const inRange = (n: { startTime: string }) => all || n.startTime >= since;
@@ -61,8 +88,8 @@ export function AttendanceTable() {
     <>
       <p className="muted">
         From finished nights. Only officers can see this. Green raided, gold <b>B</b> benched, red{' '}
-        <b>A</b> absent. Att. % is the 20-player nights here they raided or were benched. Missing a
-        10 or 40-player raid never counts against anyone.
+        <b>A</b> absent, grey <b>E</b> excused. Att. % is the 20-player nights here they raided or
+        were benched. Missing a 10 or 40-player raid never counts against anyone.
       </p>
       <Unfinished nights={(view?.unfinished ?? []).filter(inRange)} />
       <div className="raid-form">
@@ -157,7 +184,13 @@ export function AttendanceTable() {
                     ))}
                   </tr>
                   {open === p.id && (
-                    <Reasons player={p} nights={nights} columns={nights.length + 2} />
+                    <Reasons
+                      player={p}
+                      nights={nights}
+                      columns={nights.length + 2}
+                      busy={busy}
+                      onExcuse={excuse}
+                    />
                   )}
                 </Fragment>
               ))}
