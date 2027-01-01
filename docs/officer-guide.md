@@ -411,15 +411,16 @@ admin has to let people mention that role, or let Raid-Helper mention any role.
 
 On Sunday around noon Eastern, a bot can send a direct message to raiders who have not answered the
 Tuesday or Thursday signup. Anyone who signed up, or picked Late, Bench, Tentative or Absence, is left
-alone. The message names the raids they have not answered, with a link to each signup.
+alone. The message names the raids they have not answered, with a link to each signup. It says that
+replies aren't read and to message an officer with any questions.
 
 - **Who can get it:** only people with the role chosen in **Settings**, under **Discord**. Give and take
   the role in Discord. The planner never changes roles.
 - **Which raids:** the nights of your Tuesday and Thursday weekly raids. Never 10-player nights or
   one-off raids.
 - **Check it:** **Who would get it now** lists them and sends nothing.
-- **After it:** the activity log says how many got it, and names anyone the bot could not reach, such as
-  someone who takes no messages from server members.
+- **After it:** the activity log names who was messaged, and anyone the bot could not reach, such as
+  someone who takes no messages from server members. It does not show whether a message was read.
 
 It needs a [one-time setup](azure-setup.md#remind-raiders-who-have-not-signed-up), and is off until you
 turn it on.

@@ -72,7 +72,10 @@ beforeEach(() => {
     call: async (method, path, body) => {
       if (method === 'GET') return pretend.call(method, path);
       const status = answer(path);
-      const { recipient_id, content } = body as { recipient_id?: string; content?: string };
+      const { recipient_id, content } = body as {
+        recipient_id?: string;
+        content?: string;
+      };
       if (recipient_id) to = recipient_id;
       else if (status === 200) dms.push({ to, text: content ?? '' });
       return status === 200 ? pretend.call(method, path) : { status, text: '{}' };
@@ -88,7 +91,10 @@ it('DMs only those in the role who have not answered, once', async () => {
   await timer();
   expect(sentTo()).toEqual([discordId(90), discordId(91)]);
   expect(dms[0]?.text).toContain(`https://discord.com/channels/${SERVER}/${EVENT}/${EVENT}`);
-  expect(await logged()).toContain('sent the Sunday reminder for Tue Jan 5 to 2 people');
+  expect((await logged()).join('\n')).toMatch(
+    /sent the Sunday reminder for Tue Jan 5 to 2 people; messaged: \w+/,
+  );
+  expect(dms[0]?.text).toContain("Replies to this message aren't read");
 });
 
 it('sends nothing while it is off, on other days or at night', async () => {
@@ -126,9 +132,7 @@ it('waits when Discord says to, and names who it cannot reach', async () => {
   await timer();
   await timer();
   expect(sentTo()).toEqual([discordId(91)]);
-  expect(await logged()).toContain(
-    'sent the Sunday reminder for Tue Jan 5 to 1 people; could not reach: Newby',
-  );
+  expect((await logged()).join('\n')).toMatch(/to 1 person; messaged: .+; could not reach: Newby/);
 });
 
 it('does not try again when a message may have arrived', async () => {

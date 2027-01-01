@@ -28,7 +28,8 @@ interface Progress {
   date: string;
   /** People not to try again, by the planner's one-way code. Never a Discord ID. */
   done: string[];
-  sent: number;
+  /** The names of those messaged. */
+  reached: string[];
   /** The names of those the bot couldn't reach. */
   failed: string[];
   finished: boolean;
@@ -96,7 +97,10 @@ export async function preview(s: Services): Promise<ReminderPreview> {
   return {
     nights: nights.map((n) => n.title),
     people: due
-      .map((d) => ({ name: d.member.name, nights: d.signups.map((x) => x.night.title) }))
+      .map((d) => ({
+        name: d.member.name,
+        nights: d.signups.map((x) => x.night.title),
+      }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
@@ -114,7 +118,10 @@ export async function saveReminder(s: Job, body: unknown): Promise<SettingsView>
   if (!role) throw new UserError(400, 'That role is not in your Discord server');
   const { value } = await loadSettings(s.store);
   const reminder = { roleId, roleName: role.name, on };
-  await update(s.store, 'settings', 'guild', value, (saved) => ({ ...saved, reminder }));
+  await update(s.store, 'settings', 'guild', value, (saved) => ({
+    ...saved,
+    reminder,
+  }));
   s.did(`turned the Sunday reminder ${on ? 'on' : 'off'} for the ${role.name} role`);
   return getSettings(s);
 }
@@ -125,7 +132,13 @@ export async function sendReminders(s: Job) {
   const role = (await loadSettings(s.store)).value.reminder;
   if (!s.discordBot || !role?.on || !isReminderTime(now)) return;
   const date = easternDate(now);
-  const fresh: Progress = { date, done: [], sent: 0, failed: [], finished: false };
+  const fresh: Progress = {
+    date,
+    done: [],
+    reached: [],
+    failed: [],
+    finished: false,
+  };
   const today = (saved: Progress) => (saved.date === date ? saved : fresh);
   const change = (to: (progress: Progress) => Progress) =>
     update(s.store, 'reminder', 'guild', fresh, (saved) => to(today(saved)));
@@ -148,7 +161,11 @@ export async function sendReminders(s: Job) {
     });
     if (!mine) continue;
     const text = reminderText(
-      signups.map(({ night, link }) => ({ title: night.title, startTime: night.startTime, link })),
+      signups.map(({ night, link }) => ({
+        title: night.title,
+        startTime: night.startTime,
+        link,
+      })),
     );
     const result = await sendDm(setup.bot, member.id, text);
     if (result === 'later') {
@@ -157,7 +174,9 @@ export async function sendReminders(s: Job) {
     }
     tried++;
     await change((p) =>
-      result === 'sent' ? { ...p, sent: p.sent + 1 } : { ...p, failed: [...p.failed, member.name] },
+      result === 'sent'
+        ? { ...p, reached: [...p.reached, member.name] }
+        : { ...p, failed: [...p.failed, member.name] },
     );
   }
   if (tried < waiting.length) return;
@@ -171,7 +190,9 @@ export async function sendReminders(s: Job) {
   });
   if (!first) return;
   const parts = [
-    `sent the Sunday reminder for ${shortDate(nights[0]?.startTime ?? now)} to ${total.sent} people`,
+    `sent the Sunday reminder for ${shortDate(nights[0]?.startTime ?? now)} to ${total.reached.length} ${total.reached.length === 1 ? 'person' : 'people'}`,
+    total.reached.length > 0 &&
+      `messaged: ${[...total.reached].sort((a, b) => a.localeCompare(b)).join(', ')}`,
     total.failed.length > 0 && `could not reach: ${total.failed.join(', ')}`,
   ];
   s.did(parts.filter(Boolean).join('; '));

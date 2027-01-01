@@ -52,5 +52,6 @@ export function reminderText(
     `We don't have your answer for ${signups.length === 1 ? 'this raid' : 'these raids'} yet:`,
     ...signups.map((x) => `- ${x.title}, ${raidTime(x.startTime)}: ${x.link}`),
     'Please sign up, or mark Tentative or Absence.',
+    "Replies to this message aren't read. Please message an officer with any questions.",
   ].join('\n');
 }

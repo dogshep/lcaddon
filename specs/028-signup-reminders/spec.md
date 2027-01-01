@@ -48,7 +48,8 @@ An officer opens **Settings**, then **Discord**, picks the role, and turns the r
 
 ### User Story 3 - Officers know it went out (Priority: P2)
 
-1. **Given** the reminders went out, **Then** the activity log says to how many, and names anyone the bot couldn't reach.
+1. **Given** the reminders went out, **Then** the activity log says to how many, names who was messaged, and names anyone the bot couldn't reach.
+2. **Given** someone gets a DM, **Then** it says replies aren't read and to message an officer with any questions (Shep, 2027-01-01).
 
 ## Requirements *(mandatory)*
 
