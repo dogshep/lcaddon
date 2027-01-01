@@ -44,16 +44,15 @@ const ROLES: [Role | null, string][] = [
   [null, 'Role unknown'],
 ];
 
-/** By role as a raid is built, each class together. Who isn't coming is last, out of the way. */
+/** By role as a raid is built, each class together. */
 function byRole(people: Person[]) {
   const sorted = [...people].sort(
     (a, b) => (a.className ?? '').localeCompare(b.className ?? '') || a.name.localeCompare(b.name),
   );
-  const here = sorted.filter((p) => p.status !== 'absent');
-  return [
-    ...ROLES.map(([role, title]) => ({ title, people: here.filter((p) => p.role === role) })),
-    { title: 'Not coming', people: sorted.filter((p) => p.status === 'absent') },
-  ].filter((group) => group.people.length > 0);
+  return ROLES.map(([role, title]) => ({
+    title,
+    people: sorted.filter((p) => p.role === role),
+  })).filter((group) => group.people.length > 0);
 }
 
 /** An item more than one person reserved shows how many, and selecting it lights up every copy. */
@@ -106,7 +105,9 @@ export function Signups(props: Props) {
   const [lit, setLit] = useState<number | null>(null);
   const reservesOf = (id: string) =>
     sheets.flatMap(({ result }) => result.people.find((p) => p.id === id)?.reserves ?? []);
+  // Whoever answered that they aren't coming is left out of this list.
   const coming = signups.filter((p) => p.status !== 'absent');
+  const listed = search ? search.signups.filter((p) => p.status !== 'absent') : coming;
   const without = coming.filter((p) => reservesOf(p.id).length === 0);
   const unmatched = sheets.flatMap(({ id, result }) =>
     result.unmatched.map((u) => ({ ...u, key: `${id}/${u.character}` })),
@@ -154,12 +155,7 @@ export function Signups(props: Props) {
           </div>
         )}
         {reserves.length > 0 ? (
-          <Items
-            reserves={reserves}
-            {...shared}
-            // Someone who isn't coming isn't competing for the item.
-            wanted={p.status === 'absent' ? new Map() : wanted}
-          />
+          <Items reserves={reserves} {...shared} />
         ) : (
           sheets.length > 0 && <span className="muted">No reserves</span>
         )}
@@ -237,9 +233,9 @@ export function Signups(props: Props) {
           </ul>
         </div>
       )}
-      {search && search.signups.length === 0 && <p role="status">No signup fits the search.</p>}
+      {search && listed.length === 0 && <p role="status">No signup fits the search.</p>}
       <div className="signups">
-        {byRole(search?.signups ?? signups).map((group) => (
+        {byRole(listed).map((group) => (
           <div key={group.title}>
             <h3>
               {group.title} <span className="muted">{group.people.length}</span>

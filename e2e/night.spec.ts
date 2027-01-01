@@ -77,6 +77,21 @@ test('an officer adds everyone who reserved when signups are elsewhere', async (
   await expect(raid(page, 1)).toContainText('13 of 20');
 });
 
+test('whoever is not coming is not listed with the signups', async ({ page }) => {
+  await planNight(page);
+  await page.route('**/api/nights/*', async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    view.signups.find((p: { name: string }) => p.name === 'Aldo').status = 'absent';
+    await route.fulfill({ response, json: view });
+  });
+  await page.reload();
+  await showList(page, 'Signups');
+  await expect(page.getByText('27 people signed up.')).toBeVisible();
+  await expect(page.locator('.signups li')).toHaveCount(27);
+  await expect(page.locator('.signups')).not.toContainText('Aldo');
+});
+
 test('anyone sees which items several people reserved', async ({ page, browser }) => {
   await planNight(page);
   const visitor = await asRaider(browser, page.url());
