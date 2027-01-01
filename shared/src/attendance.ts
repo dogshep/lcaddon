@@ -42,6 +42,8 @@ interface AttendanceNight {
 /** A finished night, and the kinds of raid it counts. */
 interface CountedNight extends AttendanceNight {
   raidTypes: string[];
+  /** Whether missing it counts against anyone. Only 20-player raids do. */
+  counts: boolean;
 }
 
 export interface AttendanceView {
@@ -164,17 +166,24 @@ function resultOf(r: NightRecord, raids: Raid[], ids: Set<string>): NightResult 
 const raidedIn = (night: Night, raid: Raid, ids: Set<string>) =>
   night.raided?.[raid.id]?.some((id) => ids.has(id)) ?? false;
 
+/** The guild only holds people to its 20-player raids. */
+const COUNTED_SIZE = 20;
+
 /**
- * How many of these nights they turned up for, as Warcraft Logs shows it. Sitting out on the bench
- * counts, because they were there. Rounded down, so 100 means every night.
+ * How many of the 20-player nights here they turned up for. Sitting out on the bench counts, because
+ * they were there. Rounded down, so 100 means every one. Null when none of the nights counts.
  */
-export function attendancePercent(player: AttendancePlayer, nights: { id: string }[]): number {
-  if (nights.length === 0) return 0;
-  const there = nights.filter((n) => {
+export function attendancePercent(
+  player: AttendancePlayer,
+  nights: { id: string; counts: boolean }[],
+): number | null {
+  const counted = nights.filter((n) => n.counts);
+  if (counted.length === 0) return null;
+  const there = counted.filter((n) => {
     const result = player.nights[n.id]?.result;
     return result === 'raided' || result === 'benched';
   });
-  return Math.floor((there.length * 100) / nights.length);
+  return Math.floor((there.length * 100) / counted.length);
 }
 
 /** Everyone's attendance on these nights, or only in raids of one kind. */
@@ -195,7 +204,8 @@ export function attendance(
     if (raids.length === 0) continue;
     const { id, title, startTime } = r.night;
     const raidTypes = [...new Set(raids.map((raid) => raid.typeId))];
-    nights.push({ id, title, startTime, raidTypes });
+    const counted = raids.filter((raid) => raid.size === COUNTED_SIZE);
+    nights.push({ id, title, startTime, raidTypes, counts: counted.length > 0 });
     const characterIds = new Map<string, Set<string>>();
     for (const p of everyoneOn(r)) {
       const row = rowOf(p);
@@ -208,7 +218,11 @@ export function attendance(
       }
     }
     for (const [row, ids] of characterIds) {
-      const result = resultOf(r, raids, ids);
+      let result = resultOf(r, raids, ids);
+      // Missing any other size of raid is never held against someone.
+      if (result?.result === 'absent') {
+        result = counted.length > 0 ? resultOf(r, counted, ids) : null;
+      }
       const player = players.get(row);
       if (result && player) player.nights[id] = result;
     }

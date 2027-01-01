@@ -7,7 +7,9 @@
 **Status**: Approved by Shep on 2026-12-28
 
 **Changed**: 2027-01-01, at Shep's request, the page is one table like the Warcraft Logs attendance page,
-with a percentage and a column per night. It replaces the two tabs and the counts described below.
+with a percentage and a column per night. It replaces the two tabs and the counts described below. The
+same day Shep ruled that only 20-player raids count against anyone: missing a 10 or 40-player raid is never
+marked absent and is not part of the percentage.
 
 **Input**: An officer asked whether Raid-Helper's attendance would still work, and said that "tracking who's in raid vs benched vs absent might be useful at some point". Shep: "Yes lets plan that out".
 

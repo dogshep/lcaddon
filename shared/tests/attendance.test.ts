@@ -117,9 +117,10 @@ describe('the counting rules', () => {
     record.night.raids = [...twoHyjals(), raid('onyxias-lair', 'ony', '2027-01-06T04:00:00.000Z')];
     record.night.raided = { r1: ['hyjal', 'both'], ony: [] };
     expect(results(record).both?.result).toBe('raided');
-    expect(results(record, 'onyxias-lair')).toEqual({
-      both: { result: 'absent', why: "On the roster, didn't raid" },
-    });
+    // Missing a 40-player raid is not held against anyone.
+    expect(results(record, 'onyxias-lair')).toEqual({});
+    record.night.raided = { r1: ['hyjal'], ony: [] };
+    expect(results(record).both).toEqual({ result: 'absent', why: "On the roster, didn't raid" });
     expect(attendance([record], {}, 'barrow-deeps')).toEqual({ nights: [], players: [] });
   });
 });
@@ -194,9 +195,11 @@ describe('attendancePercent', () => {
         c: { result: 'absent' as const, why: '' },
       },
     };
-    const nights = ['a', 'b', 'c'].map((id) => ({ id }));
+    const nights = ['a', 'b', 'c'].map((id) => ({ id, counts: true }));
     expect(attendancePercent(player, nights)).toBe(66);
-    expect(attendancePercent(player, [...nights, { id: 'd' }])).toBe(50);
-    expect(attendancePercent(player, [])).toBe(0);
+    expect(attendancePercent(player, [...nights, { id: 'd', counts: true }])).toBe(50);
+    // A 10 or 40-player night neither helps nor hurts.
+    expect(attendancePercent(player, [...nights, { id: 'd', counts: false }])).toBe(66);
+    expect(attendancePercent(player, [{ id: 'a', counts: false }])).toBeNull();
   });
 });

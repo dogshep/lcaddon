@@ -258,12 +258,16 @@ split.
 
 - **Green:** raided. You left them ticked in **Finish night**, or added them as a fill-in.
 - **Gold B:** benched. They signed up and got no spot, or an officer benched them.
-- **Red A:** absent. They had a spot but didn't raid, signed up as absent, or cancelled after the rosters
+- **Red A:** absent from a 20-player raid. They had a spot but didn't raid, signed up as absent, or cancelled after the rosters
   were locked.
 - **Empty:** they didn't sign up, only said maybe, or removed their signup early.
 
-**Att. %** is how many of the nights in the table they raided or were benched. Empty and red nights count
-against it, so someone who joined lately starts low. Choose **Raid** to see one raid on its own, and
+Only 20-player raids (Hyjal) count against anyone. Missing a 10-player or 40-player raid never shows red,
+though the table still shows who raided in them.
+
+**Att. %** is how many of the 20-player nights in the table they raided or were benched. Empty and red ones
+count against it, so someone who joined lately starts low. It shows a dash when none of the nights in the
+table is a 20-player one. Choose **Raid** to see one raid on its own, and
 **Nights** for the last 8 weeks or all of them. Select **Att. %** to sort by it, a name to see the reason
 for each night, or a night to open it. An alt counts for the main, and two raids on one night count once.
 
