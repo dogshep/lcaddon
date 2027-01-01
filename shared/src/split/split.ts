@@ -10,7 +10,7 @@ import {
   type SplitRules,
 } from '../types.ts';
 import { saveFor, saveState } from '../week.ts';
-import { healerSpots, heldSpots, mixesClasses, onlyHeals } from './notes.ts';
+import { buffsShort, healerSpots, heldSpots, mixesClasses, onlyHeals } from './notes.ts';
 import { compareScores, makeScorer, type Score } from './score.ts';
 
 const RESTARTS = 6;
@@ -61,7 +61,7 @@ export function raidsNeeded(people: Signup[], raids: Raid[]): number {
   return raids.length;
 }
 
-/** Picks who plays when there are more people than spots, keeping roles covered. */
+/** Picks who plays when there are more people than spots, keeping roles and buffs covered. */
 function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person[] {
   const spots = raids.reduce((sum, r) => sum + r.size, 0);
   const queue = [...people].sort(
@@ -81,6 +81,12 @@ function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person
     picked.add(p.id);
     return true;
   };
+  // Between people whose turn is the same, a missing buff counts for more than signing up first.
+  const covering = (equal: Person[]) => {
+    const here = queue.filter((p) => picked.has(p.id));
+    const short = (p: Person) => buffsShort(raids, [...here, p]);
+    return equal.reduce((best, p) => (short(p) < short(best) ? p : best));
+  };
   // Where classes are mixed, each raid can take one of a class before anyone's is a second.
   const each = raids.every(mixesClasses) ? raids.length : Number.POSITIVE_INFINITY;
   for (const role of ['tank', 'healer'] as const) {
@@ -91,14 +97,20 @@ function pickPlayers(people: Person[], raids: Raid[], keep: Set<string>): Person
       const first = waiting[0];
       if (!first) break;
       // A different class is worth passing over an earlier signup, but not a surer one.
-      const next = waiting.find((p) => sameTurn(p, first) && isNew(p)) ?? first;
+      const equal = waiting.filter((p) => sameTurn(p, first));
+      const fresh = equal.filter(isNew);
+      const next = covering(fresh.length > 0 ? fresh : equal);
       waiting = waiting.filter((p) => p !== next);
       add(next);
     }
   }
-  for (const p of queue) {
-    if (picked.size >= spots) break;
-    add(p);
+  let rest = queue.filter((p) => !picked.has(p.id));
+  while (picked.size < spots) {
+    const first = rest[0];
+    if (!first) break;
+    const next = covering(rest.filter((p) => sameTurn(p, first)));
+    rest = rest.filter((p) => p !== next);
+    add(next);
   }
   return queue.filter((p) => picked.has(p.id));
 }

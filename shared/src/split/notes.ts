@@ -31,10 +31,17 @@ export const onlyHeals = (person: Signup) => person.role === 'healer' && !person
 export const isImportant = (item: string, patterns: string[]) =>
   patterns.some((p) => p.trim() !== '' && item.toLowerCase().includes(p.trim().toLowerCase()));
 
-export const bringsBuff = (person: Person, buff: Buff) =>
+export const bringsBuff = (person: Pick<Signup, 'className' | 'spec'>, buff: Buff) =>
   person.className !== null &&
   buff.classes.includes(person.className) &&
   (!buff.specs || (person.spec !== null && buff.specs.includes(person.spec)));
+
+/** How many of the buffs these raids want are not there, when each raid needs its own. */
+export const buffsShort = (raids: Raid[], people: Signup[]) =>
+  BUFFS.reduce((short, buff) => {
+    const wanted = raids.filter((r) => r.targets.buffs.includes(buff.id)).length;
+    return short + Math.max(0, wanted - people.filter((p) => bringsBuff(p, buff)).length);
+  }, 0);
 
 export function raidNotes(raid: Raid, members: Person[]): RaidNotes {
   const counts: Record<Role, number> = { tank: 0, healer: 0, melee: 0, ranged: 0 };

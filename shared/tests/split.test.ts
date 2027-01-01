@@ -442,3 +442,40 @@ describe('tanks and healers of one class', () => {
     ]);
   });
 });
+
+describe('covering buffs when there are more people than spots', () => {
+  const ten = [raid('barrow-deeps', 'r1')];
+  /** Ten people with no warrior among them, and a warrior who signed up last. */
+  const waiting = (status: Person['status']) => {
+    const people = crowd({ tank: 2, healer: 2, ranged: 7 });
+    for (const p of people) if (p.className === 'Warrior') p.className = 'Paladin';
+    const last = people.at(-1) as Person;
+    Object.assign(last, { className: 'Warrior', spec: 'Fury', role: 'melee', status });
+    return { people, last };
+  };
+
+  it('takes a missing buff over an earlier signup', () => {
+    const { people, last } = waiting('going');
+    const result = splitNight(ten, () => people, EMPTY, NO_RULES);
+    expect(ids(result, 'r1')).toHaveLength(10);
+    expect(ids(result, 'r1')).toContain(last.id);
+  });
+
+  it('never takes a buff over someone surer to come, or a main', () => {
+    const tentative = waiting('tentative');
+    expect(
+      ids(
+        splitNight(ten, () => tentative.people, EMPTY, NO_RULES),
+        'r1',
+      ),
+    ).not.toContain(tentative.last.id);
+    const alt = waiting('going');
+    alt.last.alt = true;
+    expect(
+      ids(
+        splitNight(ten, () => alt.people, EMPTY, NO_RULES),
+        'r1',
+      ),
+    ).not.toContain(alt.last.id);
+  });
+});

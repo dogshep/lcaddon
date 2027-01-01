@@ -44,7 +44,7 @@ because nobody is moved automatically after that.
 When more people sign up than there are spots, the planner takes people who are coming first, then Tentative, then
 Late. In 10-player raids, if you got no spot the week before, you go ahead of others who gave the same answer.
 Tank and healer spots nobody signed up for stay open. In 10-player raids it also tries not to pair two tanks or
-two healers of the same class, which can put a later signup ahead of you.
+two healers of the same class, and in any raid to cover its buffs. Either can put a later signup ahead of you.
 
 ### Do I sign up for both Tuesday and Thursday?
 
