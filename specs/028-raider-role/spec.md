@@ -82,6 +82,7 @@ After Shep has added the bot, an officer picks the Raider role from a list in **
 - **FR-005**: A person MUST get at most one reminder in any 24 hours, even when two raids are that close. Only the first of them gets a reminder.
 - **FR-006**: Reminders MUST be on or off for each weekly raid in Settings, and off until an officer turns them on.
 - **FR-007**: It MUST cost nothing.
+- **FR-008**: A reminder MUST NEVER go out between 11 PM and 8 AM Eastern (Shep, 2027-01-01). If 24 hours before the raid falls in those hours, it goes at 10 PM the evening before that.
 
 ## What raiders notice
 
@@ -100,4 +101,4 @@ Our own DMs, pings in channels, changing any other role, removing people automat
 
 1. **Someone who signed up Tuesday but not Thursday** gets Thursday's reminder. Pressing Absence is their answer.
 2. **10-player raids count** toward the role, like Hyjal.
-3. **The reminder goes out 24 hours before** the raid, so at 8 PM the evening before.
+3. **The reminder goes out 24 hours before** the raid, so at 8 PM the evening before. An officer who runs `/unsigned` by hand in Discord is not held to the quiet hours.

@@ -16,6 +16,6 @@
 - [ ] T005 Add the role choice to Settings, refusing roles that can moderate or that the bot can't give
 - [ ] T006 Add the roles after a night is finished or corrected, and let the timer finish what is left
 - [ ] T007 Add the **Raider role** tab to Attendance, with tests that only officers get it and a browser test
-- [ ] T008 Add the reminder switch to weekly raids, with a test for one reminder in 24 hours (depends on T002)
+- [ ] T008 Add the reminder switch to weekly raids, with tests for one reminder in 24 hours and for the quiet hours (depends on T002)
 - [ ] T009 Update the setup, officer and raider guides and the roadmap
 - [ ] T010 (Shep) Set up the bot, and check the role and one real reminder
