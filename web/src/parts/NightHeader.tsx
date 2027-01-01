@@ -47,6 +47,7 @@ export function NightHeader(props: {
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const signedUp = view.signups.length > 0;
+  const started = new Date(night.startTime) <= new Date();
   const savedRosters = placedIds(view.rosters).size > 0;
 
   const { main, beside } = nextStep({
@@ -94,7 +95,10 @@ export function NightHeader(props: {
         key={step}
         type="button"
         // Unsaved rosters have a yellow button of their own too.
-        className={next && !props.formOpen && !unsaved ? 'main' : undefined}
+        className={
+          // Finishing is never the next step before the raid has started.
+          next && !props.formOpen && !unsaved && (step !== 'finish' || started) ? 'main' : undefined
+        }
         disabled={item.disabled}
         aria-expanded={step === 'compare' ? props.comparing : undefined}
         onClick={item.onSelect}

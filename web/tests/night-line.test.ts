@@ -100,3 +100,11 @@ test('only officers read about their own work', () => {
   expect(nightNotices(night(open), true).map((n) => n.id)).toEqual(['link']);
   expect(nightNotices(night(open), false)).toEqual([]);
 });
+
+test('an earlier night is only asked to be finished once it has started', () => {
+  const text = (startTime: string) =>
+    nightNotices(night({}, { unfinished: [{ id: 'n1', title: 'Hyjal', startTime }] }), false)[0]
+      ?.text;
+  expect(text('2000-01-04T20:00:00-05:00')).toContain('Finish it first');
+  expect(text('2999-01-05T20:00:00-05:00')).toContain('comes first');
+});

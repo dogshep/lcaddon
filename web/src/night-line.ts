@@ -86,9 +86,13 @@ export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
     say('signup', 'The signup in Discord may still show the old loot rule.', { retry: 'signup' });
   }
   for (const n of officer?.unfinished ?? []) {
+    // Planning ahead: a raid that hasn't started can't be finished yet.
+    const started = new Date(n.startTime) <= new Date();
     say(
       n.id,
-      'is not finished. Finish it first, so everyone stays in the raid they started this week.',
+      started
+        ? 'is not finished. Finish it first, so everyone stays in the raid they started this week.'
+        : 'comes first. After that raid, finish it and split this night again, so everyone stays in the same raid.',
       { lead: { href: `/night/${n.id}`, label: `${n.title}, ${raidDate(n.startTime)}` } },
     );
   }
