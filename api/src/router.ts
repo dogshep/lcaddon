@@ -23,6 +23,7 @@ import * as settings from './settings.ts';
 import { saveDiscord } from './setup/discord.ts';
 import { postNight } from './setup/post-night.ts';
 import { earlierRosters, postRosters, previewRosters, updatePosts } from './setup/post-rosters.ts';
+import * as reminder from './setup/reminder.ts';
 import * as schedule from './setup/schedule.ts';
 import { VersionConflict } from './storage/store.ts';
 import { loadTrophies, saveTrophies } from './trophies.ts';
@@ -206,6 +207,9 @@ const ROUTES: Route[] = [
     await saveDiscord(s, r.body);
     return settings.getSettings(s);
   }),
+  officer('GET', 'reminder', (s) => reminder.preview(s)),
+  officer('GET', 'reminder/roles', (s) => reminder.reminderRoles(s)),
+  officer('PUT', 'reminder', (s, r) => reminder.saveReminder(s, r.body)),
   officer('GET', 'schedule', (s) => schedule.view(s)),
   officer('PUT', 'schedule/ping', (s, r) => schedule.savePing(s, r.body)),
   officer('PUT', 'schedule/raids/{id}', (s, r, [id = '']) => schedule.save(s, id, r.body)),
@@ -221,6 +225,8 @@ const ROUTES: Route[] = [
     if (automatic && !result.more) {
       await updatePosts(s);
       await refreshUpcoming(s);
+      // A problem here must not make the check look broken. The next one tries again.
+      await reminder.sendReminders(s).catch(s.log);
     }
     return result;
   }),

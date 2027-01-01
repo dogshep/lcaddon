@@ -1,6 +1,6 @@
 import type { ActivityView, NightView, SettingsView } from '@raid/shared';
 import { expect, it } from 'vitest';
-import { sampleWarcraftLogs } from '../src/dev/sample.ts';
+import { REMINDER_ROLE, sampleDiscordBot, sampleWarcraftLogs } from '../src/dev/sample.ts';
 import { CHANGES, handle } from '../src/router.ts';
 import { csv, EVENT, KEY, SERVER, world } from './samples.ts';
 
@@ -23,6 +23,7 @@ it('has an entry for every call that changes something', async () => {
     }),
   };
   w.services.warcraftLogs = sampleWarcraftLogs;
+  w.services.discordBot = sampleDiscordBot();
   const missing = new Set(CHANGES);
   for (const path of NOT_CHANGES) {
     for (const route of CHANGES) if (route.path.test(path)) missing.delete(route);
@@ -49,6 +50,7 @@ it('has an entry for every call that changes something', async () => {
     channelLink: `https://discord.com/channels/${SERVER}/710000000000000001`,
     siteUrl: 'https://example.com',
   });
+  await change('PUT', 'reminder', { roleId: REMINDER_ROLE, on: true });
   const settings: SettingsView = await call('GET', 'settings');
   await change('PATCH', 'settings', {
     version: settings.version,

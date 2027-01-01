@@ -28,6 +28,7 @@ export interface Settings {
   /** The guild's links on the home page. */
   links?: GuildLink[];
   discord?: DiscordSetup;
+  reminder?: { roleId: string; roleName: string; on: boolean };
 }
 
 export const hash = (text: string) => createHash('sha256').update(text).digest('hex');

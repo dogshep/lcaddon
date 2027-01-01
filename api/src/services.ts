@@ -2,6 +2,7 @@ import { loadSettings } from './auth/officer.ts';
 import type { GoogleSheets } from './google-sheet.ts';
 import type { Fetcher } from './imports/fetch.ts';
 import type { WarcraftLogs } from './imports/warcraft-logs.ts';
+import type { DiscordBot } from './setup/discord-bot.ts';
 import type { DiscordWebhook } from './setup/discord-webhook.ts';
 import type { RaidHelper } from './setup/raid-helper-api.ts';
 import type { IconReader } from './setup/roster-picture.ts';
@@ -14,6 +15,8 @@ export interface Services {
   raidHelper: RaidHelper | null;
   /** Null until the webhook for posting rosters is saved in Azure. */
   discord: DiscordWebhook | null;
+  /** Null until the Discord bot's key is saved in Azure. */
+  discordBot: DiscordBot | null;
   /** The spec icons for the roster picture. */
   icons: IconReader;
   google: GoogleSheets | null;

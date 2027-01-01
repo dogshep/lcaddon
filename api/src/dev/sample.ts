@@ -9,6 +9,7 @@ import {
 } from '@raid/shared';
 import type { Fetcher } from '../imports/fetch.ts';
 import type { WarcraftLogs } from '../imports/warcraft-logs.ts';
+import type { DiscordBot } from '../setup/discord-bot.ts';
 import type { DiscordWebhook } from '../setup/discord-webhook.ts';
 import type { RaidHelper } from '../setup/raid-helper-api.ts';
 
@@ -126,6 +127,33 @@ export const sampleDiscord: DiscordWebhook = {
     ),
   }),
 };
+
+export const REMINDER_ROLE = '750000000000000001';
+
+/** A made-up server. Aldo answers every signup, and the other two with the role never do. */
+export function sampleDiscordBot(): DiscordBot {
+  const member = (i: number, name: string, roles = [REMINDER_ROLE]) => ({
+    user: { id: discordId(i), username: name },
+    roles,
+  });
+  const members = [
+    member(0, 'Aldo'),
+    member(90, 'Newby'),
+    member(91, 'Shy'),
+    member(92, 'Visitor', []),
+  ];
+  const roles = [
+    { id: REMINDER_ROLE, name: 'ForeverRaider', position: 1 },
+    { id: '700000000000000001', name: '@everyone', position: 0 },
+  ];
+  const reply = (body: unknown) => ({ status: 200, text: JSON.stringify(body) });
+  return {
+    call: async (method, path) => {
+      if (method === 'POST') return reply({ id: '760000000000000001' });
+      return reply(path.endsWith('/roles') ? roles : members);
+    },
+  };
+}
 
 const BOSSES = ['First Test Boss', 'Second Test Boss', 'Third Test Boss'];
 /** The third try at the second boss was the kill. */

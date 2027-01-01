@@ -6,6 +6,7 @@ import { GoogleSheet } from '../parts/GoogleSheet.tsx';
 import { GuildLinks } from '../parts/GuildLinks.tsx';
 import { Officers } from '../parts/Officers.tsx';
 import { RaidSettings } from '../parts/RaidSettings.tsx';
+import { ReminderForm } from '../parts/ReminderForm.tsx';
 import { paneId, Tabs, tabId } from '../parts/Tabs.tsx';
 import { ToolsHeader } from '../parts/ToolsHeader.tsx';
 import { Trophies } from '../parts/Trophies.tsx';
@@ -47,6 +48,7 @@ export function SettingsPage() {
       <div className="side-by-side">
         <DiscordForm settings={settings} onSaved={setSettings} />
         <GoogleSheet settings={settings} onSaved={setSettings} />
+        <ReminderForm settings={settings} onSaved={setSettings} />
       </div>
     ),
     officers: (

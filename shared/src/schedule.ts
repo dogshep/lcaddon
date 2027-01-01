@@ -96,9 +96,11 @@ function onTheWall(ms: number): number {
 export const easternDate = (iso: string) =>
   new Date(onTheWall(Date.parse(iso))).toISOString().slice(0, 10);
 
+export const easternHour = (iso: string) => new Date(onTheWall(Date.parse(iso))).getUTCHours();
+
 /** Nobody is pinged from 11 PM to 8 AM Eastern. */
 export function isQuietTime(iso: string): boolean {
-  const hour = new Date(onTheWall(Date.parse(iso))).getUTCHours();
+  const hour = easternHour(iso);
   return hour >= 23 || hour < 8;
 }
 
@@ -111,7 +113,7 @@ export function easternTime(date: string, time: string): string {
   return new Date(ms).toISOString();
 }
 
-const addDays = (date: string, days: number) =>
+export const addDays = (date: string, days: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 export const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
 

@@ -85,6 +85,7 @@ export function world(signups: FakeSignup[] = [], sheet = CSV_HEAD): World {
     raidHelper: null,
     discord: null,
     warcraftLogs: null,
+    discordBot: null,
     icons: async () => null,
     get: async (url) => {
       w.reads.push(url);

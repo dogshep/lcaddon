@@ -392,6 +392,23 @@ Eastern: signups posted then go up without a ping, and none is sent later. **Pos
 same rules, and a night you create yourself never pings. If the signup shows the role's name but nobody is notified, an
 admin has to let people mention that role, or let Raid-Helper mention any role.
 
+## Sunday reminder
+
+On Sunday around noon Eastern, a bot can send a direct message to raiders who have not answered the
+Tuesday or Thursday signup. Anyone who signed up, or picked Late, Bench, Tentative or Absence, is left
+alone. The message names the raids they have not answered, with a link to each signup.
+
+- **Who can get it:** only people with the role chosen in **Settings**, under **Discord**. Give and take
+  the role in Discord. The planner never changes roles.
+- **Which raids:** the nights of your Tuesday and Thursday weekly raids. Never 10-player nights or
+  one-off raids.
+- **Check it:** **Who would get it now** lists them and sends nothing.
+- **After it:** the activity log says how many got it, and names anyone the bot could not reach, such as
+  someone who takes no messages from server members.
+
+It needs a [one-time setup](azure-setup.md#remind-raiders-who-have-not-signed-up), and is off until you
+turn it on.
+
 ## The guild's home page
 
 The site's address opens a page for everyone, with upcoming raids, links and the trophy case. Your

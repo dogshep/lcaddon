@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Changed on 2027-01-01, waiting for Shep's approval
+**Status**: Approved by Shep on 2027-01-01, who named the role **ForeverRaider**
 
 **Input**, from Shep on 2027-01-01, replacing the first plan (a bot that filled the role, with Raid-Helper sending the reminder):
 
