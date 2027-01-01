@@ -47,6 +47,14 @@ jobs:
           api_location: release/api
           skip_app_build: true
           skip_api_build: true
+      # Azure can accept a release whose API then fails on every call, so ask it for the home page.
+      - name: Check the planner answers
         env:
-          # Until the Azure site exists, this step does nothing.
-          SKIP_DEPLOY_ON_MISSING_SECRETS: true
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "SITE_URL is not set, so nothing to check"
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null --max-time 60 \
+            --retry 5 --retry-delay 15 --retry-all-errors "${SITE_URL%/}/api/home"
