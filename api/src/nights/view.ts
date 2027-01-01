@@ -39,6 +39,7 @@ import {
   type SignupsRecord,
   signedUpAs,
 } from './records.ts';
+import { tenManFrom } from './ten-man.ts';
 import type { VodsRecord } from './vods.ts';
 import { otherNightsOf } from './week.ts';
 
@@ -180,6 +181,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
         : null,
       discordPost: await postState(s, data),
       missing: await missingFrom(s, data, nights, characters?.value ?? {}),
+      tenMan: await tenManFrom(s, night.value, nights, characters?.value ?? {}),
       jobLists: jobs.lists,
       jobsBefore: jobs.before,
       vods: vods?.value.vods ?? [],

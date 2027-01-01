@@ -212,6 +212,11 @@ officers see it. Select it for the names.
 Regulars come from finished nights, so select **Finish night** after every raid. After the first one, everyone
 who was there counts as a regular until there is a second week.
 
+**10-player signups without a spot:** on a 10-player night, **Signups** also has a line such as "No 10-player
+spot this week: 5". It counts everyone who signed up as Going or Late for any 10-player night that week and
+has no spot in any saved roster, with their role and the nights they signed up for. People who are only
+Tentative or Bench are listed apart and not counted. Rosters you haven't saved don't count yet.
+
 ## Attendance
 
 **Attendance**, in the menu at the top of every officer page, shows how often each person raided, was benched and was absent. Only

@@ -35,6 +35,7 @@ export * from './split/notes.ts';
 export * from './split/score.ts';
 export * from './split/share-week.ts';
 export * from './split/split.ts';
+export * from './ten-man.ts';
 export * from './types.ts';
 export * from './view.ts';
 export * from './vods.ts';

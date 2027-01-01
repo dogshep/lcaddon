@@ -164,3 +164,17 @@ it('never saves an ID it looked up', async () => {
   const saved = JSON.stringify(await Promise.all(kinds.map((k) => w.services.store.list(k))));
   for (const { n } of PEOPLE) expect(saved).not.toContain(discordId(n));
 });
+
+it('lists who has no 10-player spot this week, for officers only', async () => {
+  answers[event(1)] = eventJson(PEOPLE);
+  const { id } = await ok<{ id: string }>('POST', 'nights', {
+    eventLink: event(1),
+    raids: [{ typeId: 'barrow-deeps', name: 'Group 1' }],
+  });
+  const view = await ok<NightView>('GET', `nights/${id}`);
+  expect(view.officer?.tenMan).toMatchObject({ nights: 1, withRosters: 0 });
+  expect(view.officer?.tenMan?.waiting.map((p) => p.name)).toEqual(['Aldo', 'Bree', 'Cato']);
+  const open = await ok('GET', `nights/${id}`, undefined, {}, null);
+  expect(JSON.stringify(open)).not.toContain('tenMan');
+  expect((await newNight(0, PEOPLE)).officer?.tenMan).toBeNull();
+});

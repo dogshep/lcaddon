@@ -49,6 +49,7 @@ import { SplitChanges } from '../parts/SplitChanges.tsx';
 import { StatusLine } from '../parts/StatusLine.tsx';
 import { SwitchLoot } from '../parts/SwitchLoot.tsx';
 import { Tabs } from '../parts/Tabs.tsx';
+import { TenManWaiting } from '../parts/TenManWaiting.tsx';
 import { type Send, TOOLS, Tool, type ToolName } from '../parts/Tools.tsx';
 import { Vods } from '../parts/Vods.tsx';
 import { WhoCouldSwitch } from '../parts/WhoCouldSwitch.tsx';
@@ -496,12 +497,15 @@ export function NightPage({ id }: { id: string }) {
             view.officer?.missing
               ? (without) =>
                   view.officer?.missing && (
-                    <Missing
-                      night={night}
-                      missing={view.officer.missing}
-                      without={without}
-                      send={send}
-                    />
+                    <>
+                      <Missing
+                        night={night}
+                        missing={view.officer.missing}
+                        without={without}
+                        send={send}
+                      />
+                      {view.officer.tenMan && <TenManWaiting tenMan={view.officer.tenMan} />}
+                    </>
                   )
               : undefined
           }
