@@ -21,6 +21,7 @@ export type Kind =
   | 'backups'
   | 'anchors'
   | 'unlisted'
+  | 'reminder'
   | 'loot'
   | 'vods'
   | 'items'

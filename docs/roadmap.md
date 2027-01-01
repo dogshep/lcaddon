@@ -31,7 +31,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 025 | [Raid VODs](../specs/025-raid-vods/spec.md) | Keeps YouTube links of a raid with the raid. Only officers see them | Built. Needs its first real VOD |
 | 026 | [Raid reviewer role](../specs/026-raid-reviewer/spec.md) | A view-only link for people who review raids and watch VODs | Built. Needs its first real reviewer |
 | 027 | [10-player signups without a spot](../specs/027-ten-man-waiting/spec.md) | Lists who signed up for a 10-player raid this week and has no spot in any, and says whether they could fill one more | Built. Needs its first week with real 10-player signups |
-| 028 | [Sunday signup reminder](../specs/028-signup-reminders/spec.md) | Our Discord bot DMs people in the raider role who have not answered the Tuesday or Thursday signup | Plan changed, waiting for approval |
+| 028 | [Sunday signup reminder](../specs/028-signup-reminders/spec.md) | Our Discord bot DMs people in the raider role who have not answered the Tuesday or Thursday signup | Built. Needs the bot set up, and its first Sunday |
 
 ## Known unknowns
 

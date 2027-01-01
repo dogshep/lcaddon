@@ -4,6 +4,7 @@ import { fetchText } from './imports/fetch.ts';
 import { connectWarcraftLogs } from './imports/warcraft-logs.ts';
 import { handle } from './router.ts';
 import type { Services } from './services.ts';
+import { connectDiscordBot } from './setup/discord-bot.ts';
 import { connectDiscordWebhook } from './setup/discord-webhook.ts';
 import { connectRaidHelper } from './setup/raid-helper-api.ts';
 import { connectIcons } from './setup/roster-picture.ts';
@@ -23,6 +24,7 @@ function start(): Services {
     get: fetchText,
     raidHelper: connectRaidHelper(process.env.RAID_HELPER_KEY),
     discord: connectDiscordWebhook(process.env.DISCORD_WEBHOOK),
+    discordBot: connectDiscordBot(process.env.DISCORD_BOT_TOKEN),
     icons: connectIcons(),
     google: connectGoogle(process.env.GOOGLE_KEY, () => new Date()),
     warcraftLogs: connectWarcraftLogs(

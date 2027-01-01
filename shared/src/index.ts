@@ -27,6 +27,7 @@ export * from './night-rows.ts';
 export * from './night-text.ts';
 export * from './nudge.ts';
 export * from './regulars.ts';
+export * from './reminder.ts';
 export * from './reserve-table.ts';
 export * from './roster-changes.ts';
 export * from './roster-post.ts';

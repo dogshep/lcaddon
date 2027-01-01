@@ -21,6 +21,8 @@ function settingsView(s: Services, value: Settings, version: string): SettingsVi
     hasRaidHelperKey: s.raidHelper !== null,
     hasDiscordWebhook: s.discord !== null,
     discord: value.discord ? { channelLink: channelLink(value.discord) } : null,
+    hasDiscordBot: s.discordBot !== null,
+    reminder: value.reminder ?? null,
     google: {
       email: s.google?.email ?? null,
       link: value.spreadsheetId ? spreadsheetLink(value.spreadsheetId) : null,

@@ -82,8 +82,8 @@ open **Actions > Weekly raids** and enable it.
 
 ## Update rosters before a raid
 
-A free timer in Azure calls the planner every 15 minutes from 3 PM to midnight Eastern, also after the
-clocks change. The planner then updates a posted roster 2 hours, 1 hour and 15 minutes before its raid.
+A free timer in Azure calls the planner every 15 minutes from 3 PM to midnight Eastern, and in the hour
+after noon, also after the clocks change. The planner then updates a posted roster 2 hours, 1 hour and 15 minutes before its raid.
 Raids that start before 5 PM may miss some of these updates.
 
 1. In the Static Web App, open **Environment variables** and copy the value of `SCHEDULE_KEY`. If there
@@ -97,7 +97,24 @@ Raids that start before 5 PM may miss some of these updates.
 The timer also posts the weekly raids that are turned on, a minute or two after signups open. Set them
 to open between 3 PM and midnight Eastern. Up to two can open at once, and a third waits 15 minutes.
 
-It stays free because Azure includes 4,000 actions a month and this uses at most 3,348: a start and two
-calls, 36 times a day. Don't make it run more often, and don't add other Logic Apps without checking the
+It stays free because Azure includes 4,000 actions a month and this uses at most 3,720: a start and two
+calls, 40 times a day. Don't make it run more often, and don't add other Logic Apps without checking the
 [current price](https://azure.microsoft.com/en-us/pricing/details/logic-apps/). To stop it, open it and
 select **Disable**.
+
+## Remind raiders who have not signed up
+
+A Discord bot sends a direct message on Sunday to people with one role who have not answered the coming
+Tuesday or Thursday signup. It needs no permissions in your server and never shows as online.
+
+1. In Discord, make the role, such as **ForeverRaider**, and give it to the people to remind.
+2. Open the [Discord developer portal](https://discord.com/developers/applications) and select
+   **New Application**. Under **Bot**, turn on **Server Members Intent** and save.
+3. Under **OAuth2 > URL Generator**, tick **bot** and no permissions. Open the link it makes, and add the
+   bot to your server.
+4. Under **Bot**, select **Reset Token** and copy it. Save it in the Static Web App's **Environment
+   variables** as `DISCORD_BOT_TOKEN`, then select **Apply**. Never paste it in a chat.
+5. If the [timer](#update-rosters-before-a-raid) was made before this reminder, fill in its form again
+   with the same values, so that it also runs at noon.
+6. In the planner's **Settings**, under **Discord**, check the role, select **Who would get it now**,
+   then tick **Send the reminder** and save.

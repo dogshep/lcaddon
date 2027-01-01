@@ -36,6 +36,11 @@ the raid leader.
 Usually within two minutes. The raid page reads Raid-Helper and softres.it every two minutes while
 it's open. **Refresh** checks sooner, at most once a minute.
 
+### Why did a bot message me on Sunday?
+
+You have the guild's raider role and had not answered the Tuesday or Thursday signup. Sign up, or pick
+**Tentative** or **Absence**, and you are answered. To stop the messages, ask an officer.
+
 ### What if I'm late or can't make it?
 
 Change your signup on the Raid-Helper post. If the rosters are already final, tell an officer too,

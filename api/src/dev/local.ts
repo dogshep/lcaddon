@@ -4,12 +4,19 @@ import { fetchText } from '../imports/fetch.ts';
 import { connectWarcraftLogs } from '../imports/warcraft-logs.ts';
 import { handle } from '../router.ts';
 import type { Services } from '../services.ts';
+import { connectDiscordBot } from '../setup/discord-bot.ts';
 import { connectDiscordWebhook } from '../setup/discord-webhook.ts';
 import { connectRaidHelper } from '../setup/raid-helper-api.ts';
 import { connectIcons } from '../setup/roster-picture.ts';
 import { AzureStore } from '../storage/azure.ts';
 import { MemoryStore } from '../storage/memory.ts';
-import { readSample, sampleDiscord, sampleRaidHelper, sampleWarcraftLogs } from './sample.ts';
+import {
+  readSample,
+  sampleDiscord,
+  sampleDiscordBot,
+  sampleRaidHelper,
+  sampleWarcraftLogs,
+} from './sample.ts';
 
 const { STORAGE_CONNECTION, OFFICER_KEY = 'local', SAMPLE, GOOGLE_KEY } = process.env;
 
@@ -27,6 +34,7 @@ const services: Services = {
   get: SAMPLE ? readSample : fetchText,
   raidHelper: SAMPLE ? sampleRaidHelper : connectRaidHelper(process.env.RAID_HELPER_KEY),
   discord: SAMPLE ? sampleDiscord : connectDiscordWebhook(process.env.DISCORD_WEBHOOK),
+  discordBot: SAMPLE ? sampleDiscordBot() : connectDiscordBot(process.env.DISCORD_BOT_TOKEN),
   icons: SAMPLE ? async () => null : connectIcons(),
   google: SAMPLE ? pretendGoogle : connectGoogle(GOOGLE_KEY, () => new Date()),
   warcraftLogs: SAMPLE

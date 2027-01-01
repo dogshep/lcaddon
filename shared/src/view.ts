@@ -131,6 +131,21 @@ export interface SettingsView {
   hasDiscordWebhook: boolean;
   /** Where new signups are posted, once an officer has set it up. */
   discord: { channelLink: string } | null;
+  /** Whether the Discord bot's key is saved in Azure. It is never sent either. */
+  hasDiscordBot: boolean;
+  /** The Sunday reminder, once an officer has chosen its role. */
+  reminder: { roleId: string; roleName: string; on: boolean } | null;
   /** `email` is null until the Google key is saved in Azure. */
   google: { email: string | null; link: string | null };
+}
+
+export interface ReminderRoles {
+  roles: { id: string; name: string }[];
+}
+
+/** For officers: who would get the Sunday reminder now. */
+export interface ReminderPreview {
+  /** The coming Tuesday's and Thursday's signups that were read. */
+  nights: string[];
+  people: { name: string; nights: string[] }[];
 }
