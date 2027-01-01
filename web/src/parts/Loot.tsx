@@ -289,7 +289,7 @@ export function Loot(props: {
             ? 'There was no loot this night.'
             : finished
               ? 'Officers have not added this night’s loot yet.'
-              : 'Loot shows here after the raid.'}
+              : 'Items people win show here after the raid.'}
         </p>
       )}
       {groups.map(({ raid, list }) => (

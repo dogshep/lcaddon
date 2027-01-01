@@ -133,10 +133,10 @@ export function Home() {
         </section>
       )}
       <section className="panel stack">
-        <h2>Join our Discord</h2>
+        <h2>Not in our Discord yet?</h2>
         <p>
-          Whisper any Last Call officer in the game and ask for an invite. In a pug we're running
-          right now? Ask the raid leader.
+          Whisper any Last Call officer in the game and ask for a Discord invite. In a pug we're
+          running right now? Ask the raid leader.
         </p>
       </section>
     </main>

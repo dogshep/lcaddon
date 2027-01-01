@@ -101,6 +101,7 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
   const earlier = known.filter((p) => !here.has(p.id));
   const names = new Map([...earlier, ...tonight].map((p) => [p.id, p.name]));
   const cameTo = (raidId: string) => came.get(raidId) ?? [];
+  const early = !finished && new Date(night.startTime) > new Date();
   const set = (raidId: string, ids: string[]) => setCame(new Map(came).set(raidId, ids));
 
   function fillIn(text: string) {
@@ -144,7 +145,7 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
       }}
     >
       <h2>Who raided?</h2>
-      {!finished && new Date(night.startTime) > new Date() && (
+      {early && (
         <p className="problem">
           This raid hasn’t started yet. If you finish it now, everyone ticked counts as having
           raided.
@@ -193,7 +194,7 @@ export function FinishNight(props: { view: NightView; send: Send; onClose: () =>
       })}
       <div className="row">
         <button type="submit" className="main">
-          {finished ? 'Save who raided' : 'Finish night'}
+          {finished ? 'Save who raided' : early ? 'Finish before it starts' : 'Finish night'}
         </button>
         <button type="button" className="quiet" onClick={onClose}>
           Cancel

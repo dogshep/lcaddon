@@ -32,7 +32,10 @@ test('an officer sees who is missing and copies messages that tag them', async (
   await page.getByRole('button', { name: 'Split into raids' }).click();
   await page.getByRole('button', { name: 'Save and lock' }).click();
   await page.getByRole('button', { name: 'Finish night' }).click();
-  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await page
+    .getByRole('button', { name: /^Finish (night|before it starts)$/ })
+    .last()
+    .click();
   await expect(page.getByText('This night is finished.')).toBeVisible();
 
   const id = await plan(page, second);

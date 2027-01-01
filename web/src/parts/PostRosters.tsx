@@ -4,12 +4,14 @@ import {
   matchPeople,
   type NightView,
   placedIds,
+  raidNotes,
   rosterPost,
   rosterWords,
   withoutReservesIn,
 } from '@raid/shared';
 import { Fragment, useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
+import { plural } from '../format.ts';
 import type { Send } from './Tools.tsx';
 
 /** Shows what the rosters will look like in Discord, then posts them or updates the earlier post. */
@@ -32,6 +34,23 @@ export function PostRosters(props: {
   const notComing = [...view.gone, ...view.signups.filter((p) => p.status === 'absent')].filter(
     (p) => placed.has(p.id),
   );
+
+  // A last look at what the raid cards warn about, which the picture doesn't spell out.
+  const byId = new Map(
+    matchPeople([...view.signups, ...view.gone], [], {}).people.map((p) => [p.id, p]),
+  );
+  const short = night.raids.flatMap((raid) => {
+    const members = (view.rosters.slots[raid.id] ?? []).flatMap((s) => {
+      const person = s && byId.get(s.id);
+      return person ? [person] : [];
+    });
+    const { tanksShort, healersShort } = raidNotes(raid, members);
+    const missing = [
+      tanksShort > 0 && plural(tanksShort, 'tank'),
+      healersShort > 0 && plural(healersShort, 'healer'),
+    ].filter(Boolean);
+    return missing.length > 0 ? [`${raid.name} is short ${missing.join(' and ')}.`] : [];
+  });
 
   const unmatched = post.raids.some((raid) => withoutReservesIn(raid).length > 0)
     ? view.sheets.flatMap((sheet) =>
@@ -108,6 +127,7 @@ export function PostRosters(props: {
             : "This night has no signup, so this goes in the webhook's own channel or forum."}{' '}
         Nobody is pinged.
       </p>
+      {short.length > 0 && <p className="warn">Check before you post. {short.join(' ')}</p>}
       {notComing.length > 0 && (
         <p className="warn">
           On a roster but no longer coming: {notComing.map((p) => p.name).join(', ')}

@@ -128,7 +128,10 @@ export function AttendanceTable() {
       )}
       {!view && !error && <p className="muted">Loading…</p>}
       {view && nights.length === 0 && (
-        <p>No finished nights here yet. A night counts once an officer selects Finish night.</p>
+        <p>
+          No finished nights here yet. A night counts once an officer opens it and selects Finish
+          night.
+        </p>
       )}
       {everyone.length > 0 && (
         <p className="muted" role="status">

@@ -50,6 +50,8 @@ export function lineContent(
   },
 ): [ReactNode, ReactNode] {
   const { night, rosters, busy, find, result, found, picked, age } = props;
+  const pickedPinned =
+    picked?.raidId && rosters.slots[picked.raidId]?.some((s) => s?.id === picked.id && s.pinned);
   const locked = night.status === 'locked';
   const finished = night.status === 'finished';
   const theirs = (label: string) => (
@@ -92,6 +94,7 @@ export function lineContent(
             : props.hasMouse
               ? 'Drag them to move them.'
               : 'Choose a spot to move them to.'}
+          {!locked && pickedPinned && ' Pinned, so Split again leaves them here.'}
         </>,
         <Fragment key="person">
           {locked && (

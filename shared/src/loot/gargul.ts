@@ -46,7 +46,7 @@ export class LootTextError extends Error {}
 const MAX_TEXT = 1_000_000;
 const TOO_LONG = 'That text is too long. Paste the loot of one night at a time';
 const UNKNOWN =
-  'That is not a Gargul export. In the game, type /gl export, copy all of the text and paste it here';
+  'That is not a Gargul export. In the game, type /gl export, choose Detailed (JSON), copy all of the text and paste it here';
 
 const CUT_OFF =
   'Part of that export is missing. In the game, type /gl export, copy all of the text and paste it here';

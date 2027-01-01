@@ -1,5 +1,5 @@
 import { BUFFS, RAID_TYPES, type SettingsView, type Targets } from '@raid/shared';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { api, messageOf } from '../api.ts';
 import { RangeFields } from './RaidsForm.tsx';
 
@@ -28,11 +28,27 @@ export function RaidSettings(props: {
     items: settings.importantItems.join('\n'),
     from: settings,
   };
+  useEffect(() => {
+    if (!draft) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', warn);
+    return () => removeEventListener('beforeunload', warn);
+  }, [draft]);
   const change = (type: string, targets: Targets) =>
     setDraft({ ...now, targets: { ...now.targets, [type]: targets } });
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    for (const type of RAID_TYPES) {
+      for (const role of ['tanks', 'healers'] as const) {
+        const range = now.targets[type.id]?.[role];
+        if (range && range.max !== null && range.max < range.min) {
+          setNote('');
+          setError(`${type.name} ${role}: the second number can’t be smaller than the first.`);
+          return;
+        }
+      }
+    }
     setBusy(true);
     setNote('');
     setError('');
@@ -122,6 +138,7 @@ export function RaidSettings(props: {
       <button type="submit" className="main start" disabled={busy}>
         Save raid settings
       </button>
+      {draft && !busy && <p className="warn">Not saved yet.</p>}
       {note && <p role="status">{note}</p>}
     </form>
   );

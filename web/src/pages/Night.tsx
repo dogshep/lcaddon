@@ -593,8 +593,8 @@ export function NightPage({ id }: { id: string }) {
   const age = (
     <>
       {view.signupsRefreshedAt
-        ? `Signups read ${ago(view.signupsRefreshedAt, now)}.`
-        : 'Signups have not been read yet.'}{' '}
+        ? `Signups updated ${ago(view.signupsRefreshedAt, now)}.`
+        : 'Signups have not been loaded yet.'}{' '}
       <button
         type="button"
         className="link"
@@ -698,7 +698,7 @@ export function NightPage({ id }: { id: string }) {
           className="search-input"
           aria-label="Find a person or an item"
           value={find}
-          placeholder={officer ? 'A person or an item' : 'Your name or an item'}
+          placeholder={officer ? 'A person or an item' : 'Type your name to find your group'}
           onChange={(e) => {
             setFind(e.target.value);
             setChosen(null);

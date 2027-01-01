@@ -17,7 +17,7 @@ const PRESETS: { name: string; title: string; raids: () => RaidDraft[] }[] = [
     raids: () => [newRaid('onyxias-lair', "Onyxia's Lair")],
   },
   {
-    name: '10-player raids',
+    name: 'Barrow Deeps (10-player)',
     title: 'Barrow Deeps',
     raids: () => [1, 2, 3, 4].map((n) => newRaid('barrow-deeps', `Group ${n}`)),
   },
@@ -94,7 +94,9 @@ export function NewNight({ nights }: { nights: NightSummary[] }) {
         />
       ) : (
         <p>
-          Connect Raid-Helper in <a href="/settings#discord">Settings</a> first.
+          To post the signup from here, first set up Discord in{' '}
+          <a href="/settings#discord">Settings, under Discord &amp; Sheet</a>. Or choose{' '}
+          <strong>Paste links I already have</strong> above.
         </p>
       )}
     </section>

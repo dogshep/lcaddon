@@ -171,6 +171,11 @@ export function Signups(props: Props) {
       {unmatchedShown.length > 0 && (
         <div className="unmatched">
           <h3>Reserved but not signed up</h3>
+          {onMatch && !onAddReservers && (
+            <p className="muted">
+              Signed up under another name? Pick them under “Who is this?” and the page remembers.
+            </p>
+          )}
           {onAddReservers && (
             <div className="stack">
               <p className="muted">
