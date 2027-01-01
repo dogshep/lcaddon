@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type AnotherRaid,
   fits,
+  missedTenMan,
   type NightRecord,
   type Signup,
   tenManWaiting,
@@ -165,5 +166,22 @@ describe('whether another 10-player raid could be filled', () => {
       unsaved: 0,
       another: [],
     });
+  });
+});
+
+describe('who missed out last week', () => {
+  const after = new Date(time(7));
+  const missed = (nights: NightRecord[]) => [...missedTenMan(nights, {}, after)];
+
+  it('is whoever wanted a spot on a night with rosters and got none', () => {
+    const nights = [
+      night(0, ['ana', 'bo', person('maybe', { status: 'tentative' })], ['bo']),
+      night(1, ['ana', 'cal'], ['cal']),
+    ];
+    expect(missed(nights)).toEqual(['ana']);
+  });
+
+  it('says nothing about a night the planner has no rosters for', () => {
+    expect(missed([night(0, ['ana'])])).toEqual([]);
   });
 });

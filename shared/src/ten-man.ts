@@ -37,6 +37,21 @@ const ORDER: Record<Role, number> = { tank: 0, healer: 1, melee: 2, ranged: 2 };
 
 const comes = (p: Signup) => p.status === 'going' || p.status === 'late';
 
+/**
+ * The players who wanted a 10-player raid last week and got none. A night with no rosters in the
+ * planner says nothing about who raided, so it doesn't count.
+ */
+export function missedTenMan(
+  lastWeek: NightRecord[],
+  characters: CharacterNames,
+  now = new Date(),
+): Set<string> {
+  const known = lastWeek.filter(
+    (r) => r.night.raided || Object.values(r.rosters.slots).some((slots) => slots.some(Boolean)),
+  );
+  return new Set(tenManWaiting(known, characters, {}, now).waiting.map((p) => p.id));
+}
+
 /** Who signed up for a 10-player raid and has no spot in any. `week` is one raid week's nights. */
 export function tenManWaiting(
   week: NightRecord[],

@@ -19,6 +19,8 @@ export interface Signup {
   alt?: boolean;
   /** A healer who can also play damage. Only known while a night is split, never saved or sent. */
   damageToo?: true;
+  /** Got no 10-player spot last week. Only known while a night is split, never saved. */
+  missed?: true;
   /** The main signup of the same player, for an alt added by an officer. */
   altOf?: string;
 }

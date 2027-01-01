@@ -130,6 +130,10 @@ someone in.
 **Who gets a spot first:** when there are more people than spots, mains go before alts. Then **Split into raids**
 takes people who signed up as coming, then Tentative, then Late.
 
+**Missed last week:** on a 10-player night, people who got no 10-player spot the week before go first among those
+with the same answer. That means they signed up as coming or Late for a 10-player night and were in none of that
+week's rosters. **Not in a raid** tags them "Missed last week". Nights with no rosters in the planner don't count.
+
 **Different classes:** a 10-player raid gets two tanks of different classes, and two healers of different classes,
 when there's someone to do it with. That can put a later signup ahead of an earlier one, but never Tentative ahead
 of coming, or an alt ahead of a main.
@@ -180,7 +184,8 @@ them, to get as many people into a raid as it can:
 - Each raid gets its tanks and healers first, and a missing one leaves its spot empty. A 10-player raid never gets a third healer, unless that
   healer [can also play damage](#backup-tanks-and-healers).
 - People who signed up for only one night get their spot before people who can also come on another. Coming
-  still goes before Tentative, and Tentative before Late.
+  still goes before Tentative, and Tentative before Late, and people who
+  [missed last week](#backup-tanks-and-healers) go first among those with the same answer.
 - People who can come on either night fill whichever one needs them, so both have about the same
   number of open spots. If one raid is enough for everyone, only one is filled.
 - A character gets one run of a raid a week, so anyone in another night's saved rosters is left out.
