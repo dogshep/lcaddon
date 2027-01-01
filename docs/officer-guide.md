@@ -60,7 +60,7 @@ above them stays where it is.
 6. When the rosters are final, select **Lock rosters**. Later signups and cancellations are shown on
    the line under the title, and nobody moves.
 7. Select **Post rosters to Discord**, check the picture, then **Post rosters**. It appears under
-   the night's signup, and nobody is pinged. You can also post before locking, under **More**, and the post then
+   the night's signup, and nobody is pinged. The page then says **Rosters posted**, with a link to the post. You can also post before locking, under **More**, and the post then
    says the rosters may still change. The post links to the softres.it sheet and the raid page, and
    a red X marks anyone without soft reserves. Boss jobs you saved go in a second message below the rosters.
 8. Raid leaders with the Last Call Raids addon select **More > Copy for addon**, add any in-game names it asks

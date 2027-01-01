@@ -93,6 +93,8 @@ export function NightPage({ id }: { id: string }) {
   const [side, setSide] = useState<SideName | null>(null);
   /** False while an officer looks at a list, with what they opened kept as it was. */
   const [sideShown, setSideShown] = useState(false);
+  /** The notices were opened by posting the rosters, so they start by saying it worked. */
+  const [justPosted, setJustPosted] = useState(false);
   /** On a phone: the rosters show and not a list. Null until someone picks a tab. */
   const [onRosters, setOnRosters] = useState<boolean | null>(null);
   /** The list an officer or raider picked, or null for the one that fits the night. */
@@ -354,6 +356,7 @@ export function NightPage({ id }: { id: string }) {
   }
 
   function open(name: SideName) {
+    setJustPosted(false);
     setSide(name);
     setSideShown(true);
   }
@@ -778,8 +781,10 @@ export function NightPage({ id }: { id: string }) {
               <PostRosters
                 view={view}
                 send={send}
-                // It says when they were posted, which the line has no room for beside a notice.
-                onPosted={() => open('notices')}
+                onPosted={() => {
+                  open('notices');
+                  setJustPosted(true);
+                }}
                 onClose={closeSide}
               />
             )}
@@ -850,6 +855,12 @@ export function NightPage({ id }: { id: string }) {
               <>
                 {splitChanges && <SplitChanges changes={splitChanges} people={people} />}
                 <Notices
+                  // A later change makes the post out of date, and then it is no longer news.
+                  posted={
+                    justPosted && view.officer?.discordPost.sent?.changed === false
+                      ? view.officer.discordPost.sent.link
+                      : undefined
+                  }
                   notices={notices}
                   busy={busy !== ''}
                   onRetry={retry}
