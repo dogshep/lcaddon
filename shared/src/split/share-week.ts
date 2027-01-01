@@ -1,6 +1,7 @@
 import { playerOf, type Raid, type SaveEntry, type Signup } from '../types.ts';
 import { savedRaid, saveState } from '../week.ts';
-import { healerSpots, heldSpots, mixesClasses, onlyHeals } from './notes.ts';
+import { buffsShort, healerSpots, heldSpots, mixesClasses, onlyHeals } from './notes.ts';
+import { compareScores } from './score.ts';
 import { byTurn, canRaid, raidsNeeded, sameTurn, statusRank } from './split.ts';
 
 /** One separate night of a kind of raid. Every raid in it is of that kind. */
@@ -180,11 +181,30 @@ function alike(players: Player[], plan: (Seat | null)[], nights: WeekNight[]): n
   return over;
 }
 
+/** How many of the buffs each night's raids want are missing from the people on it. */
+function unbuffed(players: Player[], plan: (Seat | null)[], nights: WeekNight[]): number {
+  const here: Signup[][] = nights.map((night) => [...night.taken]);
+  plan.forEach((seat, i) => {
+    const person = seat && players[i]?.options.get(seat.night);
+    if (seat && person) here[seat.night]?.push(person);
+  });
+  return nights.reduce((sum, night, n) => {
+    const people = here[n] ?? [];
+    const size = night.raids[0]?.size ?? 0;
+    if (night.over || people.length === 0) return sum;
+    // Only the raids these people would make, not every one the night has room for.
+    return sum + buffsShort(night.raids.slice(0, Math.ceil(people.length / size)), people);
+  }, 0);
+}
+
+const jobOf = (x: Signup) => (x.role === 'tank' || x.role === 'healer' ? x.role : 'damage');
+
 /**
- * Trades tanks and healers between nights, or for one without a spot, where that mixes classes
- * better. Only people with the same claim to a spot trade, so nobody is put behind.
+ * Trades people between nights, or for one without a spot, where that mixes tank and healer
+ * classes better or covers more buffs. Only people with the same claim to a spot trade, so nobody
+ * is put behind.
  */
-function mixClasses(players: Player[], plan: (Seat | null)[], nights: WeekNight[]) {
+function trade(players: Player[], plan: (Seat | null)[], nights: WeekNight[]) {
   const result = [...plan];
   const may = (i: number, j: number) => {
     const a = players[i] as Player;
@@ -194,16 +214,16 @@ function mixClasses(players: Player[], plan: (Seat | null)[], nights: WeekNight[
     if (!from || a.tied || b.tied || from.night === to?.night) return false;
     const mine = a.options.get(from.night);
     const theirs = b.options.get(from.night);
-    if (!mine || !theirs || mine.role !== theirs.role) return false;
-    if (mine.role !== 'tank' && mine.role !== 'healer') return false;
+    if (!mine || !theirs || jobOf(mine) !== jobOf(theirs)) return false;
     if (onlyHeals(mine) !== onlyHeals(theirs) || rankOf(a) !== rankOf(b)) return false;
     if (!to) return sameTurn(mine, theirs) && a.options.size === b.options.size;
     const back = a.options.get(to.night);
     const theirOwn = b.options.get(to.night);
-    return back?.role === mine.role && theirOwn?.role === mine.role;
+    return !!back && !!theirOwn && jobOf(back) === jobOf(mine) && jobOf(theirOwn) === jobOf(mine);
   };
-  let least = alike(players, result, nights);
-  for (let better = true; better && least > 0; ) {
+  const lacking = () => [alike(players, result, nights), unbuffed(players, result, nights)];
+  let least = lacking();
+  for (let better = true; better; ) {
     better = false;
     for (let i = 0; i < players.length; i++) {
       for (let j = 0; j < players.length; j++) {
@@ -212,8 +232,8 @@ function mixClasses(players: Player[], plan: (Seat | null)[], nights: WeekNight[
         const b = result[j] ?? null;
         result[i] = b;
         result[j] = a;
-        const now = alike(players, result, nights);
-        if (now < least) {
+        const now = lacking();
+        if (compareScores(now, least) < 0) {
           least = now;
           better = true;
         } else {
@@ -317,7 +337,7 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
       byTurn(firstOf(a), firstOf(b)),
   );
 
-  const plan = mixClasses(players, planNights(players, nights), nights);
+  const plan = trade(players, planNights(players, nights), nights);
   const playing = new Set<string>();
   const usedElsewhere = new Set(taken);
   const goesSomewhere = new Set(hasRun);

@@ -134,6 +134,12 @@ takes people who signed up as coming, then Tentative, then Late.
 when there's someone to do it with. That can put a later signup ahead of an earlier one, but never Tentative ahead
 of coming, or an alt ahead of a main.
 
+**Missing buffs:** between people with the same claim to a spot, **Split into raids** takes the one who brings a
+missing buff over the one who signed up first. The same claim means both mains or both alts, the same answer (coming,
+Tentative or Late), and as many nights they can come. People like that may also trade nights to cover more buffs.
+Nobody loses their only raid, or goes before someone surer to come, for a buff. If a raid still lacks one, drag
+someone in.
+
 **Spare healers:** a 10-player raid takes two healers. For a healer who can also play damage, tick that spec
 under **Can also play**. **Split into raids** may then give them a damage spot as a third healer. Select
 **Who could play damage?** on the raid's card, then **Switch**, so the raid counts them as damage. You can

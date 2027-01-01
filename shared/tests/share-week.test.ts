@@ -257,3 +257,32 @@ describe('sharing people over the nights of a week', () => {
     }
   });
 });
+
+describe('covering buffs over the nights of a week', () => {
+  const warriors = (people: Someone[], ids: string[]) =>
+    people.filter((p) => ids.includes(p.id) && p.className === 'Warrior').length;
+  /** The same people with any warrior made a paladin. */
+  const noWarriors = (people: Someone[]) => {
+    for (const p of people) if (p.className === 'Warrior') p.className = 'Paladin';
+    return people;
+  };
+  const toWarrior = (p: Someone) =>
+    Object.assign(p, { className: 'Warrior', spec: 'Fury', role: 'melee' });
+
+  it('gives each night a warrior when people with the same claim can trade', () => {
+    const people = noWarriors(group(['SM', { tank: 4, healer: 4, ranged: 12 }]));
+    // By signup order alone, the first and third damage would share a night.
+    for (const i of [8, 10]) toWarrior(people[i] as Someone);
+    for (const night of ['S', 'M']) expect(warriors(people, split(people, night))).toBe(1);
+  });
+
+  it('never leaves out someone who can only come that night for a buff', () => {
+    const people = noWarriors(
+      group(['S', { tank: 2, healer: 2, ranged: 6 }], ['SM', { ranged: 1 }]),
+    );
+    const last = people.at(-1) as Someone;
+    toWarrior(last);
+    expect(split(people, 'S')).not.toContain(last.id);
+    expect(split(people, 'M')).toContain(last.id);
+  });
+});
