@@ -10,6 +10,10 @@ export const byName = <T extends { name: string }>(people: T[]): T[] =>
 export const shortDay = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short' });
 
+/** That many minutes before a time, such as when invites start. */
+export const before = (iso: string, minutes: number) =>
+  new Date(new Date(iso).getTime() - minutes * 60_000).toISOString();
+
 export const raidDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', {
     timeZone: ZONE,

@@ -30,6 +30,13 @@ export function NotInRaid(props: {
     >
       <h2>Not in a raid</h2>
       {out.length === 0 && <p className="muted">Everyone who signed up has a spot.</p>}
+      {editable &&
+        out.some((p) => savedOn(p) || view.officer?.otherNights[p.id]?.some((n) => n.placed)) && (
+          <p className="muted">
+            “Saved to” or “In … raid” means they already have that raid this week, so splitting
+            leaves them out.
+          </p>
+        )}
       <RoleGroups people={out} list="out">
         {(p) => {
           const armory = personArmory(p, view.characters);

@@ -255,6 +255,7 @@ export function NightHeader(props: {
               All<span className="where"> raid</span> nights
             </a>
           )}
+          {!officer && !view.reviewer && !finished && <a href="/help#raid-night">Invites</a>}
           <a href="/help">Help</a>
         </p>
       </div>

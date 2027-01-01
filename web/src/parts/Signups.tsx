@@ -7,7 +7,7 @@ import {
   type Reserve,
   type SignedUpAs,
 } from '@raid/shared';
-import { type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 import { byName, plural } from '../format.ts';
 import type { Found } from '../search.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
@@ -42,30 +42,41 @@ const byClass = (people: Person[]) =>
     (a, b) => (a.className ?? '').localeCompare(b.className ?? '') || a.name.localeCompare(b.name),
   );
 
+/** The item marked, and in whose list it was selected. */
+interface Lit {
+  item: number;
+  row: string;
+}
+
 /** An item more than one person reserved shows how many, and selecting it lights up every copy. */
 function Items(props: {
   reserves: Reserve[];
   /** Names of the people who reserved each item. */
   wanted: Map<number, string[]>;
-  lit: number | null;
-  onLight: (item: number | null) => void;
+  lit: Lit | null;
+  /** Whose list this is, so the names show only where they were asked for. */
+  row: string;
+  onLight: (lit: Lit | null) => void;
 }) {
-  const { reserves, wanted, lit, onLight } = props;
+  const { reserves, wanted, lit, row, onLight } = props;
   return (
     <span className="items">
       {reserves.map((r) => {
         const names = wanted.get(r.itemId) ?? [];
+        const here = lit?.item === r.itemId && lit.row === row;
         return names.length > 1 ? (
-          <button
-            key={r.itemId}
-            type="button"
-            className="shared-item"
-            aria-pressed={lit === r.itemId}
-            title={`Reserved by ${names.join(', ')}`}
-            onClick={() => onLight(lit === r.itemId ? null : r.itemId)}
-          >
-            {r.item} <span className="count">×{names.length}</span>
-          </button>
+          <Fragment key={r.itemId}>
+            <button
+              type="button"
+              className="shared-item"
+              aria-pressed={lit?.item === r.itemId}
+              title={`Reserved by ${names.join(', ')}`}
+              onClick={() => onLight(here ? null : { item: r.itemId, row })}
+            >
+              {r.item} <span className="count">×{names.length}</span>
+            </button>
+            {here && <span className="muted">Reserved by {names.join(', ')}</span>}
+          </Fragment>
         ) : (
           <span key={r.itemId}>{r.item}</span>
         );
@@ -89,7 +100,7 @@ export function Signups(props: Props) {
     onAddReservers,
   } = props;
   const [adding, setAdding] = useState(false);
-  const [lit, setLit] = useState<number | null>(null);
+  const [lit, setLit] = useState<Lit | null>(null);
   const reservesOf = (id: string) =>
     sheets.flatMap(({ result }) => result.people.find((p) => p.id === id)?.reserves ?? []);
   // Whoever answered that they aren't coming is left out of this list.
@@ -142,7 +153,7 @@ export function Signups(props: Props) {
           </div>
         )}
         {reserves.length > 0 ? (
-          <Items reserves={reserves} {...shared} />
+          <Items reserves={reserves} row={p.id} {...shared} />
         ) : (
           sheets.length > 0 && <span className="muted">No reserves</span>
         )}
@@ -160,7 +171,7 @@ export function Signups(props: Props) {
       {[...wanted.values()].some((names) => names.length > 1) && (
         <p className="muted">
           A number means that many people reserved the item, counting every raid. Select it to see
-          them all.
+          who.
         </p>
       )}
       {onAddReservers && unknownSpec.length > 0 && (
@@ -206,7 +217,7 @@ export function Signups(props: Props) {
                 >
                   {u.character}
                 </ArmoryLink>
-                <Items reserves={u.reserves} {...shared} />
+                <Items reserves={u.reserves} row={u.key} {...shared} />
                 {onMatch && (
                   <select
                     aria-label={`Who is ${u.character}?`}

@@ -1,5 +1,6 @@
 import { MS_OS_LINE, type Person, type Raid, type Reserve } from '@raid/shared';
 import type { ReactNode } from 'react';
+import { before, raidTime } from '../format.ts';
 
 /** One raid a person is in, or null when they have no spot. */
 export interface TheirRaid {
@@ -8,9 +9,11 @@ export interface TheirRaid {
   jobs: string[];
 }
 
+/** The count includes the person themselves. */
 function rivals(count: number, raid: Raid | null) {
   const where = raid ? ` in ${raid.name}` : '';
-  return count > 1 ? `${count} people${where} want it` : `nobody else${where} wants it`;
+  if (count <= 1) return `nobody else${where} wants it`;
+  return count === 2 ? `1 other${where} wants it` : `${count - 1} others${where} want it`;
 }
 
 /** A person's own night: where they are, what they reserved and what their jobs are. */
@@ -30,6 +33,7 @@ export function YourRaid(props: {
   onYou: (you: boolean) => void;
   onClose: () => void;
   age: ReactNode;
+  finished: boolean;
 }) {
   const { person, where, raids, msOs, wantedBy, others, onOther, you, onYou, onClose, age } = props;
   return (
@@ -43,6 +47,18 @@ export function YourRaid(props: {
       <p>
         <strong>{person.name}</strong>: {where}.
       </p>
+      {!props.finished &&
+        raids.map(
+          ({ raid }) =>
+            raid && (
+              <p key={raid.id}>
+                {raids.length > 1 && `${raid.name}: `}Invites start about{' '}
+                {raidTime(before(raid.startTime, 20))}. Whisper your raid leader “inv”, or wait for
+                the mass invite. Be online by {raidTime(before(raid.startTime, 10))}.{' '}
+                <a href="/help#raid-night">More about invites</a>
+              </p>
+            ),
+        )}
       {others.length > 0 && (
         <div className="row">
           <span>Or did you mean</span>

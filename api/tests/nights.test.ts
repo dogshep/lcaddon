@@ -146,6 +146,19 @@ describe('a new night', () => {
     expect(after.signups).toEqual([]);
   });
 
+  it('refuses a name that is already signed up', async () => {
+    const id = await newNight();
+    const { signups } = await ok<NightView>('GET', `nights/${id}`);
+    const name = signups.find((p) => p.status !== 'absent')?.name.toUpperCase();
+    const reply = await call('POST', `nights/${id}/signups`, {
+      name,
+      className: 'Mage',
+      spec: 'Fire',
+    });
+    expect(reply.status).toBe(400);
+    expect(reply.body.error).toContain('already on the list');
+  });
+
   it('explains bad input', async () => {
     const reply = await call('POST', 'nights', {
       eventLink: 'https://example.com',

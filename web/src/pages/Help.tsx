@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import { useEffect } from 'react';
 import officerGuide from '../../../docs/officer-guide.md?raw';
 import raiderGuide from '../../../docs/raider-guide.md?raw';
 import { officerKey } from '../api.ts';
@@ -7,6 +8,10 @@ import { officerKey } from '../api.ts';
 const guide = (text: string) => ({ __html: marked.parse(text, { async: false }) });
 
 export function HelpPage() {
+  // The browser looks for the part to scroll to before the page has drawn it.
+  useEffect(() => {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <main className="narrow">
       {officerKey() && (

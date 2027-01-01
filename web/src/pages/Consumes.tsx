@@ -128,7 +128,8 @@ export function ConsumesPage() {
     <main className="tools attendance consumes">
       <ToolsHeader title="Consumes" />
       <p className="muted">
-        Who had which consumes on each boss, compared with Wowhead’s list for their spec.
+        Who had which consumes on each boss of a past raid, compared with Wowhead’s list for their
+        spec.
       </p>
       {list && list.nights.length > 0 && (
         <div className="raid-form">
