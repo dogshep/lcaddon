@@ -24,6 +24,15 @@ update, which the post shows the time of. The post links to the softres.it sheet
 pick. The X goes away at the next update. Officers can update the post any time, and it updates
 itself 2 hours, 1 hour and 15 minutes before an evening raid.
 
+<h2 id="raid-night">Raid night: getting invited</h2>
+
+- **Invites begin about 20 minutes before the raid starts.** Whisper your raid leader the word `inv`
+  (preferred), or wait for the mass invite close to raid time.
+- **Be online 10 minutes before the start.** If you're running late, tell an officer. If you aren't
+  online by then and haven't arranged it, you may lose your spot.
+- **Missed the mass invite?** It's up to you to get in: whisper your raid leader, or ask in guild chat
+  or in Discord.
+
 ## Common questions
 
 ### How do I get into the Discord?

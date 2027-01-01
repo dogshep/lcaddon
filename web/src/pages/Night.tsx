@@ -754,6 +754,8 @@ export function NightPage({ id }: { id: string }) {
                   ))}
                   editable={editable}
                   finished={finished}
+                  came={officer && finished ? night.raided?.[raid.id] : undefined}
+                  nightStart={night.startTime}
                   onLocked={officer && locked ? setPicked : undefined}
                   changes={splitChanges?.moves}
                   picked={picked}
@@ -838,6 +840,7 @@ export function NightPage({ id }: { id: string }) {
             {openSide === 'theirs' && found && (
               <YourRaid
                 msOs={night.msOs === true}
+                finished={finished}
                 person={found}
                 where={whereIs(found, night, rosters)}
                 raids={theirRaids(found)}

@@ -33,10 +33,12 @@ function AddPerson({ view, send }: { view: NightView; send: Send }) {
   const [name, setName] = useState('');
   const [spec, setSpec] = useState('');
   const [altOf, setAltOf] = useState('');
+  const [added, setAdded] = useState('');
   async function submit(e: FormEvent) {
     e.preventDefault();
     const person = { name, ...specOf(spec), altOf: altOf || undefined };
     if (await send('POST', `nights/${view.night.id}/signups`, person)) {
+      setAdded(name.trim());
       setName('');
       setAltOf('');
     }
@@ -63,6 +65,7 @@ function AddPerson({ view, send }: { view: NightView; send: Send }) {
           ))}
       </select>
       <button type="submit">Add person</button>
+      {added && <p role="status">{added} is added. Find them under Not in a raid.</p>}
     </form>
   );
 }

@@ -239,6 +239,9 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
         </p>
       )}
       {made && <NewLink key={made.link} {...made} />}
+      {shared && role === 'officer' && (
+        <p className="muted">Get your own link first. Then you can add other officers here.</p>
+      )}
       <form className="stack" onSubmit={add}>
         <label>
           Role

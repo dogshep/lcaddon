@@ -49,7 +49,11 @@ export async function addSignup(s: Job, id: string, body: unknown) {
   const personId = manualId((await settingsOf(s)).salt, input.name);
   await update<SignupsRecord>(s.store, 'signups', id, NO_SIGNUPS, (r) => {
     const everyone = [...r.imported, ...r.manual];
-    if (everyone.some((x) => x.id === personId)) {
+    // Someone from Raid-Helper has another id, and two of one name can't be told apart.
+    const named = currentSignups(r).some(
+      (x) => x.status !== 'absent' && x.name.toLowerCase() === input.name.toLowerCase(),
+    );
+    if (named || everyone.some((x) => x.id === personId)) {
       throw new UserError(400, `${input.name} is already on the list`);
     }
     if (input.altOf && !everyone.some((x) => x.id === input.altOf && !x.altOf)) {

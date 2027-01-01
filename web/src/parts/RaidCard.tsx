@@ -12,7 +12,7 @@ import {
   type Slots,
 } from '@raid/shared';
 import type { DragEvent, ReactNode } from 'react';
-import { raidTime, shortDay } from '../format.ts';
+import { raidDate, raidTime, shortDay } from '../format.ts';
 import { ArmoryIcon, ArmoryLink } from './ArmoryLink.tsx';
 
 export interface Picked {
@@ -175,6 +175,10 @@ interface Props {
   onDropPerson: (picked: Picked, index: number) => void;
   /** The night is over, so nothing about the roster still needs doing. */
   finished: boolean;
+  /** Who was really there. Only set for officers, once the night is finished. */
+  came?: string[];
+  /** When the night is listed for, to say so when this raid is on another day. */
+  nightStart: string;
   /** On a phone, another raid is the one that shows. */
   other: boolean;
   /** Leads to who could fill missing roles, at the end of the raid's numbers. */
@@ -196,6 +200,8 @@ export function RaidCard(props: Props) {
       <header>
         <h2>{raid.name}</h2>
         <p className="muted">
+          {raidDate(raid.startTime) !== raidDate(props.nightStart) &&
+            `${raidDate(raid.startTime)}, `}
           {raidTime(raid.startTime)}, {members.length} of {raid.size}
         </p>
       </header>
@@ -237,6 +243,9 @@ export function RaidCard(props: Props) {
                         <span className="tag" title="Split again leaves them here">
                           Pinned
                         </span>
+                      )}
+                      {props.came && !props.came.includes(person.id) && (
+                        <span className="tag bad">Did not raid</span>
                       )}
                     </>
                   ) : (
