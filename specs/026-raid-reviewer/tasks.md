@@ -10,4 +10,5 @@
 - [ ] T004 [US1] Add the role choice and list mark to Settings
 - [ ] T005 [US2] Build the reviewer's pages: raid nights, **More** and view-only VODs
 - [ ] T006 [US2] Add a browser test on a computer and a phone
-- [ ] T007 Add the table to `docs/officer-guide.md` and update `docs/roadmap.md`
+- [ ] T007 [US3] Write tests for one entry per link per day, the shared link, and a failed write. Then record link use
+- [ ] T008 Add the table to `docs/officer-guide.md` and update `docs/roadmap.md`

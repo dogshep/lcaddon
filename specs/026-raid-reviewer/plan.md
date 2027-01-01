@@ -21,7 +21,8 @@ No new dependency, cost or account for raiders. Nothing on the raid page moves. 
    - `GET consumes` and `GET consumes/{id}`: what anyone gets, plus the report links.
    - `GET loot`: night links.
 4. **Officer count**: the checks for the last officer count officers only.
-5. **Pages**: the raid page shows **More** with VODs and **All raid nights** for a reviewer. Raid nights shows the list alone.
+5. **Link use**: `whoIs` already notes the first use of each officer link each day. That moment also adds an activity entry, for reviewers too. The shared link has no such note yet, so it gets one.
+6. **Pages**: the raid page shows **More** with VODs and **All raid nights** for a reviewer. Raid nights shows the list alone.
 
 ## Risk
 
@@ -33,6 +34,7 @@ A mistake could show a reviewer officer-only data. A test calls every route with
 api/src/auth/officer.ts    # role, whoIs
 api/src/auth/officers.ts   # adding a reviewer, counting officers
 api/src/router.ts          # the reviewer calls
+api/src/activity.ts        # link use entries
 api/src/nights/view.ts     # the reviewer's raid night
 web/src/parts/Officers.tsx # role choice in Settings
 web/src/parts/Vods.tsx     # view only

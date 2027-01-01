@@ -6,7 +6,7 @@
 
 **Status**: Waiting for Shep's approval
 
-**Input**: Shep: "Id like to make a new role for people who can see vods and roster, but not make any changes or have extra access other than what raid review folks would need." Then: "I want to make a table showing what each role has access to as well".
+**Input**: Shep: "Id like to make a new role for people who can see vods and roster, but not make any changes or have extra access other than what raid review folks would need." Then: "I want to make a table showing what each role has access to as well". Later: "Side note we will also want to add useage of peoples codes as auditable."
 
 ## What is wrong today
 
@@ -55,6 +55,21 @@ A reviewer opens their link, picks a raid night, looks at the rosters and watche
 2. **Given** a raid night, **When** a reviewer opens it, **Then** they see the rosters, who raided and **VODs**, and no buttons that change anything.
 3. **Given** a reviewer link, **When** it asks the site for anything marked "No" above or for any change, **Then** the site refuses.
 
+### User Story 3 - Officers see when links are used (Priority: P2)
+
+Read here as: each person's private link is their "code", and officers want to see that it was used, not only what it changed.
+
+An officer opens **Activity** and sees the days each officer and reviewer used their link.
+
+**Independent Test**: Use an officer link and a reviewer link twice in one day without changing anything. Activity lists each once.
+
+**Acceptance Scenarios**:
+
+1. **Given** a link not yet used today (Eastern), **When** it is used, **Then** Activity says that person used their link, with the time.
+2. **Given** the same link used again that day, **Then** nothing is added.
+3. **Given** the shared link, **Then** its use shows as **Shared link**, because nobody can be told apart.
+4. **Given** a reviewer, **When** they open Activity, **Then** the site refuses.
+
 ### Edge Cases
 
 - Reviewers don't count as officers. The last officer can't be removed, and the shared link can't be turned off, because only reviewers are left.
@@ -71,12 +86,21 @@ A reviewer opens their link, picks a raid night, looks at the rosters and watche
 - **FR-005**: The table MUST be in the officer guide, which is also the Help page.
 - **FR-006**: Reviewers need no account or Discord.
 
+- **FR-007**: The first use of each link on each day MUST be in the activity log, under the person's name. The link itself is never recorded.
+- **FR-008**: A failure to record a use MUST NOT keep anyone out.
+
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: From their link, a reviewer opens a VOD of a past raid in four presses.
 - **SC-002**: No added cost.
 
+## Limits to know about
+
+One entry a day shows that a link was used, not who held it. A copied link used on the same day as its owner adds nothing.
+
 ## Not included
+
+- What someone looked at or watched, and their device, place or internet address.
 
 - Reviewers adding VODs or comments.
 - A separate sign-in, or roles that officers design themselves.
