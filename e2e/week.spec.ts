@@ -81,3 +81,20 @@ test('two 10-player nights in a week share the people who can come on both', asy
     await page.screenshot({ path: `${process.env.SHOT}/${project.name}.png` });
   }
 });
+
+test('an officer sees who has no 10-player spot this week', async ({ page }, { project }) => {
+  await signIn(page);
+  // A week of its own, so the other test's rosters don't count here.
+  const day = project.name === 'computer' ? 54 : 61;
+  const id = await plan(page, day);
+  await page.goto(`/night/${id}`);
+  await showList(page, 'Signups');
+  await page.getByText(/^No 10-player spot this week: \d+$/).click();
+  await expect(page.getByText(/Rosters saved for 0 of 1 10-player night this week/)).toBeVisible();
+  await expect(page.getByText(/signed up Sun/).first()).toBeVisible();
+  if (process.env.SHOT) {
+    await page.screenshot({ path: `${process.env.SHOT}/${project.name}-waiting.png` });
+  }
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+});

@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2027-01-01. Built
 
 **Input**: Shep: "Along with the 10 man splits idea, I want to see a list of people who are not in a 10 man but signed up for them. The idea is to see how many people we have signed up for 10 mans but not in a roster."
 

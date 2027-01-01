@@ -5,6 +5,7 @@ import type { Job, JobsBefore, SavedJobs } from './jobs/jobs.ts';
 import type { Items, NightLoot } from './loot/loot.ts';
 import type { Matches } from './matching.ts';
 import type { MissingView } from './regulars.ts';
+import type { TenManView } from './ten-man.ts';
 import type { Night, Pair, Raid, Rosters, SaveEntry, Sheet, Signup, Targets } from './types.ts';
 import type { Vod } from './vods.ts';
 
@@ -76,6 +77,8 @@ export interface NightView {
     discordPost: RosterPostState;
     /** Who usually raids and has not answered, or null once the night is finished. */
     missing: MissingView | null;
+    /** Who has no 10-player spot this week. Only on an unfinished 10-player night. */
+    tenMan: TenManView | null;
     /** The usual jobs of each raid tonight whose jobs are on, by raid. */
     jobLists: Record<string, Job[]>;
     /** Who had each job in the same raid's last night, by raid. */
