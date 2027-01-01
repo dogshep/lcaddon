@@ -16,7 +16,7 @@ A new officer page, **Names**, lists everyone the planner has seen, with their c
 - **Not set.** The rest, mostly people added by hand, are listed first. An officer picks their Discord name from the server's member list.
 - **Likely match.** When a typed name looks like one member's name, the row offers that member. It counts only after an officer selects it.
 - **Not in our Discord.** For pugs who never will be, so they leave the list of people to set.
-- A pick can be changed or removed. An exact match from Raid-Helper or softres.it can't be, because it is not a guess.
+- A pick can be changed or removed. An automatic match from Raid-Helper or softres.it can be changed too, after a warning that it is normally right, and set back (Shep, 2027-01-01).
 
 Once someone added by hand is set to a member who also has signups, **Attendance** shows one row for them instead of two.
 
@@ -26,7 +26,7 @@ Added on 2027-01-01, from Shep: "This matching should help with DMing folks from
 
 - **FR-001**: **Names** lists every person on any night's signups or rosters once, with their character where known and their Discord name as the server shows it now.
 - **FR-002**: People with no Discord name and no "Not in our Discord" mark come first, with how many there are.
-- **FR-003**: An officer can set, change and remove the Discord member of a person who has no exact match. Members already taken are marked in the list.
+- **FR-003**: An officer can set, change and remove the Discord member of anyone, and is warned before changing an automatic match. Members already taken are marked in the list.
 - **FR-004**: The planner never saves a Discord ID or name. It saves the same one-way code it uses today.
 - **FR-005**: Nothing on this page reaches anyone without an officer link, reviewers included.
 - **FR-006**: If Discord can't be read, the page says so and still lists the people.

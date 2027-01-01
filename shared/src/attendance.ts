@@ -127,6 +127,11 @@ export function joinByName(
     });
     if (!together) joined.set(id, owner);
   }
+  // An officer can say that a signup's account is really another member.
+  for (const id of signedUp) {
+    const code = picks[id];
+    if (code && code !== id && signedUp.has(code)) joined.set(id, code);
+  }
   // Two people added by hand can be set to one member who never signed up, so the first stands in.
   const standIn = new Map<string, string>();
   for (const id of byHand.keys()) {

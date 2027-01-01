@@ -51,8 +51,8 @@ const rows = (records: NightRecord[], picks: DiscordPicks = {}, members = MEMBER
 it('matches signups exactly and offers a likely member for the rest', () => {
   const view = rows([record(1, [ORLA, HAND])]);
   expect(view.people).toMatchObject([
-    { id: 'm111', state: 'unset', likely: { code: 'bbbb' }, settable: true },
-    { id: 'aaaa', state: 'exact', member: { name: 'Orla B' }, settable: false },
+    { id: 'm111', state: 'unset', likely: { code: 'bbbb' }, automatic: false },
+    { id: 'aaaa', state: 'exact', member: { name: 'Orla B' }, automatic: true },
   ]);
   expect(view.members).toMatchObject([
     { code: 'aaaa', taken: true },
@@ -73,6 +73,14 @@ it('keeps picks, and says who is not in the server now', () => {
   ]);
   expect(rows([night], { m111: null }).people.map((p) => p.state)).toEqual(['exact', 'outside']);
   expect(rows([night], { m111: 'gone' }, []).people.map((p) => p.state)).toEqual(['left', 'left']);
+});
+
+it('lets a pick override an automatic match', () => {
+  expect(rows([record(1, [ORLA])], { aaaa: 'bbbb' }).people).toMatchObject([
+    { state: 'set', member: { name: 'Pike' }, automatic: true },
+  ]);
+  const both = [record(1, [ORLA]), record(2, [person('cccc', 'Wrong')])];
+  expect(attendance(both, {}, null, { cccc: 'aaaa' }).players).toHaveLength(1);
 });
 
 it('gives one Attendance row to someone set to a member who also signed up', () => {

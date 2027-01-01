@@ -28,5 +28,12 @@ test('an officer sets who someone added by hand is in Discord', async ({ page, i
   await row.getByRole('button', { name: 'Change Visitor Handmade' }).click();
   await row.getByRole('button', { name: 'Remove' }).click();
   await expect(row.getByRole('button', { name: 'Use “Visitor”' })).toBeVisible();
+  // A match from Raid-Helper can be changed too, after a warning.
+  await page
+    .getByRole('button', { name: /^Change / })
+    .first()
+    .click();
+  await expect(page.getByText('so it is normally right')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
   await page.request.delete(`/api/nights/${id}`, { headers: key });
 });

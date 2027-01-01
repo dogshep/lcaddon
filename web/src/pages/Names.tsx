@@ -18,13 +18,11 @@ function Discord(props: {
     setChanging(false);
     onPick(choice);
   };
-  if (row.state === 'exact') return row.member?.name;
-  if (row.state === 'left' && !row.settable) {
-    return <span className="muted">Not in the server now</span>;
-  }
-  if (row.state === 'unknown' && !row.settable) return <span className="muted">–</span>;
+  // Without the member list there is nobody to change an automatic match to.
+  if (row.state === 'unknown' && row.automatic) return <span className="muted">–</span>;
 
-  if (!changing && (row.state === 'set' || row.state === 'outside' || row.state === 'left')) {
+  const done = ['exact', 'set', 'outside', 'left'].includes(row.state);
+  if (!changing && done) {
     return (
       <>
         {row.member?.name ?? (
@@ -46,6 +44,12 @@ function Discord(props: {
   const { likely } = row;
   return (
     <div className="row">
+      {changing && row.automatic && (
+        <p className="problem" role="alert">
+          This was matched by the Discord account they used on Raid-Helper or softres.it, so it is
+          normally right.
+        </p>
+      )}
       {members.length > 0 && (
         <select
           aria-label={`Discord name of ${row.name}`}
@@ -79,14 +83,16 @@ function Discord(props: {
       )}
       {changing && (
         <>
-          <button
-            type="button"
-            className="quiet"
-            disabled={busy}
-            onClick={() => pick({ member: null })}
-          >
-            Remove
-          </button>
+          {row.state !== 'exact' && (
+            <button
+              type="button"
+              className="quiet"
+              disabled={busy}
+              onClick={() => pick({ member: null })}
+            >
+              {row.automatic ? 'Use the automatic match' : 'Remove'}
+            </button>
+          )}
           <button type="button" className="quiet" onClick={() => setChanging(false)}>
             Cancel
           </button>

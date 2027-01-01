@@ -1,5 +1,4 @@
 import {
-  addedByHand,
   type CharacterNames,
   type DiscordNamesView,
   type DiscordPicks,
@@ -69,15 +68,9 @@ const Pick = z.union([
   z.strictObject({ outside: z.literal(true) }),
 ]);
 
-/** Sets who someone added by hand is in Discord. A null member removes what was set. */
+/** Sets who someone is in Discord. A null member goes back to the automatic match, if any. */
 export async function savePick(s: Job, person: string, body: unknown) {
   const input = check(Pick, body);
-  if (!addedByHand(person)) {
-    throw new UserError(
-      400,
-      'Their Discord account is already known from Raid-Helper or softres.it',
-    );
-  }
   const name = (await namesOf(s))(person);
   if ('member' in input && input.member) {
     const members = await serverMembers(s);
@@ -88,7 +81,8 @@ export async function savePick(s: Job, person: string, body: unknown) {
   await update<DiscordPicks>(s.store, 'discord-links', 'guild', {}, (saved) => {
     const { [person]: _was, ...others } = saved;
     if ('outside' in input) return { ...others, [person]: null };
-    return input.member ? { ...others, [person]: input.member } : others;
+    // Picking their own account is the automatic match again.
+    return input.member && input.member !== person ? { ...others, [person]: input.member } : others;
   });
   // Without the Discord name, which the planner never saves.
   if ('outside' in input) s.did(`marked ${name} as not in our Discord`);

@@ -51,12 +51,21 @@ it('lists everyone for officers, and saves a pick without any Discord ID or name
   expect((await view()).people[0]?.state).toBe('unset');
 });
 
-it('refuses picks for matched accounts, strangers and anyone without an officer link', async () => {
+it('lets an officer override an automatic match and go back to it', async () => {
   const { call, view } = await setUp();
-  const [hand, aldo] = (await view()).people;
-  expect(await call('PUT', `discord-names/${aldo?.id}`, { outside: true })).toMatchObject({
-    status: 400,
-  });
+  const before = await view();
+  const aldo = before.people.find((p) => p.name === 'Aldo');
+  const other = before.members.find((m) => m.name === 'Shy');
+  await call('PUT', `discord-names/${aldo?.id}`, { member: other?.code });
+  const changed = (await view()).people.find((p) => p.id === aldo?.id);
+  expect(changed).toMatchObject({ state: 'set', member: { name: 'Shy' }, automatic: true });
+  await call('PUT', `discord-names/${aldo?.id}`, { member: null });
+  expect((await view()).people.find((p) => p.id === aldo?.id)?.state).toBe('exact');
+});
+
+it('refuses strangers and anyone without an officer link', async () => {
+  const { call, view } = await setUp();
+  const [hand] = (await view()).people;
   expect(await call('PUT', `discord-names/${hand?.id}`, { member: 'nobody' })).toMatchObject({
     status: 400,
   });

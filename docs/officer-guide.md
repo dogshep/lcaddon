@@ -308,7 +308,8 @@ their character and who they are in Discord. Only officers can see it.
 - People with no Discord name set are at the top. Pick them from **Pick a member…**, or select
   **Use "name"** when the planner has a likely one.
 - Select **Not in our Discord** for pugs who never will be.
-- **Change** lets you pick someone else or **Remove** the setting.
+- **Change** lets you pick someone else when a match is wrong. A match the planner made by itself is
+  normally right, so it warns you first. **Use the automatic match** puts it back.
 
 Once someone added by hand is set to a member who also signs up, **Attendance** shows one row for them.
 The Sunday reminder also knows they have answered for a night you added them to.

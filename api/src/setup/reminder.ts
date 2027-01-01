@@ -67,7 +67,7 @@ async function whoIsDue(
     schedule?.value.raids ?? [],
     s.now().toISOString(),
   );
-  // Someone an officer added by hand has answered too, once it is set who they are in Discord.
+  // A signup also answers for the member an officer set it to, such as one added by hand.
   const picks = (await s.store.get<DiscordPicks>('discord-links', 'guild'))?.value ?? {};
   const signups = await Promise.all(
     nights.map(async (night) => {
@@ -82,7 +82,7 @@ async function whoIsDue(
         link: `https://discord.com/channels/${serverId}/${place.channelId}/${eventId}`,
         answered: new Set([
           ...answered.map((p) => p.id),
-          ...byHand.flatMap((p) => picks[p.id] ?? []),
+          ...[...answered, ...byHand].flatMap((p) => picks[p.id] ?? []),
         ]),
       };
     }),
