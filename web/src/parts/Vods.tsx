@@ -5,7 +5,7 @@ import type { Send } from './Tools.tsx';
 
 const OTHER = 'other';
 
-/** YouTube recordings of the night, and the form to add one. Only officers get here. */
+/** YouTube recordings of the night. Officers add and remove them, and reviewers only watch. */
 export function Vods(props: {
   view: NightView;
   people: Map<string, Signup>;
@@ -16,6 +16,7 @@ export function Vods(props: {
 }) {
   const { view, people, raidsOf, send, onClose } = props;
   const path = `nights/${view.night.id}/vods`;
+  const officer = view.officer !== null;
   const [who, setWho] = useState('');
   const [name, setName] = useState('');
   const [link, setLink] = useState('');
@@ -36,7 +37,7 @@ export function Vods(props: {
     }
   }
 
-  const vods = (view.officer?.vods ?? [])
+  const vods = (view.officer?.vods ?? view.reviewer?.vods ?? [])
     .map((vod) => ({
       ...vod,
       spec: people.get(vod.person ?? ''),
@@ -64,7 +65,7 @@ export function Vods(props: {
           Close
         </button>
       </div>
-      <p className="muted">Only officers see these.</p>
+      <p className="muted">Only officers and reviewers see these.</p>
       {vods.length === 0 && <p>Nobody’s VOD is here yet.</p>}
       {vods.length > 0 && (
         <ul className="vods">
@@ -80,62 +81,71 @@ export function Vods(props: {
                     .join(', ')}
                 </span>
               </span>
-              <button
-                type="button"
-                aria-label={`Remove ${labels[i]}`}
-                disabled={busy}
-                onClick={() => change('DELETE', `${path}/${videoId}`, undefined)}
-              >
-                Remove
-              </button>
+              {officer && (
+                <button
+                  type="button"
+                  aria-label={`Remove ${labels[i]}`}
+                  disabled={busy}
+                  onClick={() => change('DELETE', `${path}/${videoId}`, undefined)}
+                >
+                  Remove
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
-      <form
-        className="stack"
-        aria-label="Add a VOD"
-        onSubmit={(e) => {
-          e.preventDefault();
-          add();
-        }}
-      >
-        <h3>Add a VOD</h3>
-        <label>
-          Whose VOD
-          <select required value={who} onChange={(e) => setWho(e.target.value)}>
-            <option value="">Choose a person</option>
-            {byName([...people.values()]).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-            <option value={OTHER}>Someone else</option>
-          </select>
-        </label>
-        {who === OTHER && (
+      {officer && (
+        <form
+          className="stack"
+          aria-label="Add a VOD"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add();
+          }}
+        >
+          <h3>Add a VOD</h3>
           <label>
-            Their name
-            <input required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+            Whose VOD
+            <select required value={who} onChange={(e) => setWho(e.target.value)}>
+              <option value="">Choose a person</option>
+              {byName([...people.values()]).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+              <option value={OTHER}>Someone else</option>
+            </select>
           </label>
-        )}
-        <label>
-          YouTube link
-          <input
-            required
-            maxLength={500}
-            value={link}
-            placeholder="https://youtu.be/…"
-            onChange={(e) => setLink(e.target.value)}
-          />
-        </label>
-        <p className="muted">
-          The video should be Unlisted on YouTube. Officers can’t open a Private one.
-        </p>
-        <button type="submit" className="main start" disabled={busy}>
-          Add VOD
-        </button>
-      </form>
+          {who === OTHER && (
+            <label>
+              Their name
+              <input
+                required
+                maxLength={40}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+          )}
+          <label>
+            YouTube link
+            <input
+              required
+              maxLength={500}
+              value={link}
+              placeholder="https://youtu.be/…"
+              onChange={(e) => setLink(e.target.value)}
+            />
+          </label>
+          <p className="muted">
+            The video should be Unlisted on YouTube. Officers can’t open a Private one.
+          </p>
+          <button type="submit" className="main start" disabled={busy}>
+            Add VOD
+          </button>
+        </form>
+      )}
     </section>
   );
 }

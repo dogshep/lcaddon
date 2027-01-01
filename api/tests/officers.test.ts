@@ -33,8 +33,11 @@ const idOf = async (name: string, key = KEY) =>
   (await officers(key)).officers.find((x) => x.name === name)?.id ?? '';
 const activity = (query?: Record<string, string>, key = KEY) =>
   ok<ActivityView>('GET', 'activity', key, undefined, query);
+/** Without the entries for using a link, which reviewers.test.ts covers. */
 const said = async (query?: Record<string, string>, key = KEY) =>
-  (await activity(query, key)).entries.map((e) => `${e.who.name} ${e.text}`);
+  (await activity(query, key)).entries
+    .filter((e) => e.text !== 'used their link')
+    .map((e) => `${e.who.name} ${e.text}`);
 
 beforeEach(() => {
   w = world(
@@ -259,7 +262,8 @@ describe('the activity log', () => {
     const rest = await activity({ after: first.after ?? '' });
     expect(rest).toMatchObject({ after: null });
     const times = [...first.entries, ...rest.entries].map((e) => e.at);
-    expect(new Set(times).size).toBe(60);
+    // The 60 changes and the first use of the link.
+    expect(new Set(times).size).toBe(61);
     expect(times).toEqual([...times].sort().reverse());
   });
 
@@ -280,6 +284,7 @@ describe('the activity log', () => {
     store.put = (kind, ...rest) =>
       kind === 'activity' ? Promise.reject(new Error('full')) : put(kind, ...rest);
     expect(await works(await join('Dana'))).toBe(true);
-    expect(problems).toHaveLength(1);
+    // The change, and the use of each of the two links.
+    expect(problems).toHaveLength(3);
   });
 });

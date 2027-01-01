@@ -83,6 +83,8 @@ export interface NightView {
     /** Recordings of this night on YouTube. */
     vods: Vod[];
   } | null;
+  /** Only sent to reviewers, along with `night.raided` and `filledIn`. */
+  reviewer?: { vods: Vod[] };
 }
 
 export interface RosterPostState {

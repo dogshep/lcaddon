@@ -1,6 +1,6 @@
 import { byGame, type HomeView, type Trophy } from '@raid/shared';
 import { useEffect, useState } from 'react';
-import { api, messageOf, officerKey } from '../api.ts';
+import { api, messageOf, officerKey, reviewerKey } from '../api.ts';
 import { monthName, plural, raidDate, raidTime } from '../format.ts';
 
 function Night({ night }: { night: HomeView['nights'][number] }) {
@@ -84,7 +84,7 @@ export function Home() {
   return (
     <main className="narrow guild">
       <header>
-        {officerKey() && (
+        {(officerKey() || reviewerKey()) && (
           <a className="tools" href="/raids">
             Raid tools
           </a>

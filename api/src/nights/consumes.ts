@@ -80,7 +80,12 @@ async function nightOf(s: Services, id: string, saved: LogsRecord | undefined) {
 }
 
 /** Officers open a night by its own id, and everyone else by the one its results have. */
-export async function view(s: Services, id: string, officer: boolean): Promise<ConsumeNight> {
+export async function view(
+  s: Services,
+  id: string,
+  officer: boolean,
+  reviewer = false,
+): Promise<ConsumeNight> {
   const nightId = officer
     ? id
     : (await s.store.list<LogsRecord>('logs')).find(
@@ -98,7 +103,9 @@ export async function view(s: Services, id: string, officer: boolean): Promise<C
     return log ? [{ id: report, readAt, uploading, ...log }] : [];
   });
   const inLogs = new Set(logs.flatMap((log) => log.raiders.map((r) => r.name)));
+  const links = reports.flatMap((r) => (r.code ? [reportLink(r.code)] : []));
   return {
+    ...(reviewer ? { reportLinks: links } : {}),
     id,
     title,
     startTime,
@@ -110,7 +117,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<C
     officer: officer
       ? {
           version: saved?.version ?? null,
-          links: reports.flatMap((r) => (r.code ? [reportLink(r.code)] : [])),
+          links,
         }
       : null,
   };

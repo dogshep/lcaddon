@@ -1,19 +1,25 @@
 import type { OfficerInfo, OfficersView } from '@raid/shared';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
-import { api, messageOf, officerKey, officerLink, saveOfficerKey } from '../api.ts';
+import { api, messageOf, officerKey, officerLink, reviewerLink, saveOfficerKey } from '../api.ts';
 import { calendarDate } from '../format.ts';
 
 const used = (o: OfficerInfo) =>
   o.lastUsed ? `Last used ${calendarDate(o.lastUsed)}` : 'Not used yet';
 
-function NewLink({ name, link }: { name: string; link: string }) {
+type Role = 'officer' | 'reviewer';
+
+function NewLink({ role, name, link }: { role: Role; name: string; link: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="stack">
       <p role="status">
         Send this link to {name} privately. It is shown only once, and it works for whoever has it.
       </p>
-      <input readOnly aria-label={`Officer link for ${name}`} value={link} />
+      <input
+        readOnly
+        aria-label={`${role === 'officer' ? 'Officer' : 'Reviewer'} link for ${name}`}
+        value={link}
+      />
       <button
         type="button"
         className="start"
@@ -28,7 +34,8 @@ function NewLink({ name, link }: { name: string; link: string }) {
 export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
   const [view, setView] = useState<OfficersView | null>(null);
   const [name, setName] = useState('');
-  const [made, setMade] = useState<{ name: string; link: string } | null>(null);
+  const [made, setMade] = useState<{ role: Role; name: string; link: string } | null>(null);
+  const [role, setRole] = useState<Role>('officer');
   /** What the officer still has to confirm, such as "remove/3f2a". */
   const [asking, setAsking] = useState('');
   const [note, setNote] = useState('');
@@ -47,7 +54,7 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
       </p>
     ) : null;
   }
-  const { you, officers, sharedLink } = view;
+  const { you, officers, reviewers, sharedLink } = view;
   const shared = you === 'shared';
 
   async function run(work: () => Promise<void>) {
@@ -69,11 +76,12 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
   const add = (e: FormEvent) => {
     e.preventDefault();
     return run(async () => {
-      const { key } = await api<{ key: string }>('POST', 'officers', { name });
-      if (shared) {
+      const { key } = await api<{ key: string }>('POST', `${role}s`, { name });
+      if (role === 'reviewer') setMade({ role, name, link: reviewerLink(key) });
+      else if (shared) {
         saveOfficerKey(key);
         setNote('This browser now uses your own link.');
-      } else setMade({ name, link: officerLink(key) });
+      } else setMade({ role, name, link: officerLink(key) });
       setName('');
     });
   };
@@ -83,7 +91,7 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
       if (o.id === you) {
         saveOfficerKey(key);
         setNote('Your old link no longer works. Copy the new one for your other devices.');
-      } else setMade({ name: o.name, link: officerLink(key) });
+      } else setMade({ role: 'officer', name: o.name, link: officerLink(key) });
     });
   const remove = (o: OfficerInfo) =>
     run(async () => {
@@ -93,6 +101,16 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
           ? `${o.name}'s link no longer works. They can still get in with the shared link until you turn it off.`
           : `${o.name}'s link no longer works.`,
       );
+    });
+  const replaceReviewer = (o: OfficerInfo) =>
+    run(async () => {
+      const { key } = await api<{ key: string }>('POST', `reviewers/${o.id}/replace`);
+      setMade({ role: 'reviewer', name: o.name, link: reviewerLink(key) });
+    });
+  const removeReviewer = (o: OfficerInfo) =>
+    run(async () => {
+      await api('DELETE', `reviewers/${o.id}`);
+      setNote(`${o.name}'s link no longer works.`);
     });
   const turnOff = () =>
     run(async () => {
@@ -171,6 +189,49 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
           ))}
         </ul>
       )}
+      {reviewers.length > 0 && (
+        <>
+          <h3>Reviewers</h3>
+          <p>
+            They see rosters, who raided and VODs, and can’t change anything.{' '}
+            <a href="/help#officers">Who can see what</a>
+          </p>
+          <ul className="nights">
+            {reviewers.map((o) => (
+              <li key={o.id}>
+                <span className="name">{o.name}</span>
+                <span className="muted">{used(o)}</span>
+                {asking === `replace/${o.id}` ? (
+                  confirm('The current link stops working.', 'Replace it now', () =>
+                    replaceReviewer(o),
+                  )
+                ) : asking === `remove/${o.id}` ? (
+                  confirm(`${o.name} loses reviewer access.`, 'Remove now', () => removeReviewer(o))
+                ) : (
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="quiet"
+                      aria-label={`Replace the link of ${o.name}`}
+                      onClick={() => setAsking(`replace/${o.id}`)}
+                    >
+                      Replace link
+                    </button>
+                    <button
+                      type="button"
+                      className="quiet"
+                      aria-label={`Remove ${o.name}`}
+                      onClick={() => setAsking(`remove/${o.id}`)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {note && <p role="status">{note}</p>}
       {error && (
         <p className="problem" role="alert">
@@ -180,11 +241,22 @@ export function Officers({ onSharedOff }: { onSharedOff: () => void }) {
       {made && <NewLink key={made.link} {...made} />}
       <form className="stack" onSubmit={add}>
         <label>
-          {shared ? 'Your name' : 'Name of a new officer'}
+          Role
+          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            <option value="officer">Officer, who can change things</option>
+            <option value="reviewer">Reviewer, who can only look</option>
+          </select>
+        </label>
+        <label>
+          {role === 'reviewer'
+            ? 'Name of the reviewer'
+            : shared
+              ? 'Your name'
+              : 'Name of a new officer'}
           <input required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <button type="submit" className="start" disabled={busy}>
-          {shared ? 'Get my own link' : 'Add officer'}
+          {role === 'reviewer' ? 'Add reviewer' : shared ? 'Get my own link' : 'Add officer'}
         </button>
       </form>
       {sharedLink && (

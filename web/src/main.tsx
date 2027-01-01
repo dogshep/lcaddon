@@ -1,6 +1,13 @@
 import '@fontsource/tilt-neon/latin-400.css';
 import { createRoot } from 'react-dom/client';
-import { saveOfficerKey } from './api.ts';
+import {
+  ApiError,
+  api,
+  forgetOfficerKey,
+  officerKey,
+  saveOfficerKey,
+  saveReviewerKey,
+} from './api.ts';
 import { ActivityPage } from './pages/Activity.tsx';
 import { AttendancePage } from './pages/Attendance.tsx';
 import { ConsumesPage } from './pages/Consumes.tsx';
@@ -31,11 +38,23 @@ function innerPage() {
   return null;
 }
 
-// The officer link carries its key after the #, which browsers never send to a server.
-const key = location.pathname === '/officer' && location.hash.match(/^#key=([\w-]+)$/)?.[1];
-if (key) {
+// A private link carries its key after the #, which browsers never send to a server.
+const key = location.hash.match(/^#key=([\w-]+)$/)?.[1];
+if (key && location.pathname === '/officer') {
   saveOfficerKey(key);
   history.replaceState(null, '', '/raids');
+}
+if (key && location.pathname === '/review') {
+  saveReviewerKey(key);
+  history.replaceState(null, '', '/raids');
+  // A removed officer can become a reviewer, and the old link must not stand in the way.
+  if (officerKey()) {
+    api('GET', 'officers').catch((problem) => {
+      if (!(problem instanceof ApiError) || problem.status !== 401) return;
+      forgetOfficerKey();
+      location.reload();
+    });
+  }
 }
 
 const root = document.getElementById('root');

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2026-12-31, by merging the plan. Built
 
 **Input**: Shep: "Id like to make a new role for people who can see vods and roster, but not make any changes or have extra access other than what raid review folks would need." Then: "I want to make a table showing what each role has access to as well". Later: "Side note we will also want to add useage of peoples codes as auditable."
 

@@ -134,7 +134,7 @@ export interface Person extends Signup {
   reserves: Reserve[];
 }
 
-/** `id` is an officer's id, `shared` for the shared link or `schedule` for automatic posts. */
+/** `id` is an officer's or reviewer's id, `shared` for the shared link or `schedule` for automatic posts. */
 export interface Who {
   id: string;
   name: string;
@@ -149,6 +149,8 @@ export interface OfficerInfo extends Who {
 export interface OfficersView {
   you: string;
   officers: OfficerInfo[];
+  /** People with a view-only link. */
+  reviewers: OfficerInfo[];
   sharedLink: boolean;
 }
 

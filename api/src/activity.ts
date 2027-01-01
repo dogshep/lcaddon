@@ -18,8 +18,7 @@ const END_OF_TIME = 9_999_999_999_999;
 const countdown = (time: Date) => String(END_OF_TIME - time.getTime()).padStart(13, '0');
 
 /** The change is already made, so a failure here must not look like the change failed. */
-export async function record(s: Services, who: Who, entries: NewEntry[]) {
-  const now = s.now();
+export async function record(s: Services, who: Who, entries: NewEntry[], now = s.now()) {
   // Later entries of one request sort first, like everything else.
   for (const [i, entry] of entries.entries()) {
     const id = `${countdown(now)}-${String(999 - i).padStart(3, '0')}-${randomBytes(4).toString('hex')}`;

@@ -32,6 +32,8 @@ export type Kind =
   | 'new-sheet'
   | 'schedule'
   | 'officers'
+  | 'reviewers'
+  | 'shared-link'
   | 'trophies'
   | 'activity';
 

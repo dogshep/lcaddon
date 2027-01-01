@@ -15,12 +15,12 @@ No new dependency, cost or account for raiders. Nothing on the raid page moves. 
 1. **Storage**: a new `reviewers` record, shaped like the officer list. The officer list doesn't change. This is not a role field on an officer, because after a rollback to an older release, code that ignores the field would treat every reviewer link as a full officer link. Older code never reads a separate list, so reviewer links then give what anyone gets.
 2. **Who is asking**: `whoIs` also looks in the reviewer list and says which list the link is on. The router sets `who` only for officers, so every existing `officer` call and every "is this an officer" check refuses reviewers without being touched. A reviewer is passed on separately.
 3. **What reviewers get**: only these calls look for a reviewer.
-   - `GET me`: says which role a link has, so the pages know what to show.
    - `GET nights`: the list of raid nights.
    - `GET nights/{id}` and its refresh: what anyone gets, plus who raided, who filled in, and the VODs.
    - `GET consumes` and `GET consumes/{id}`: what anyone gets, plus the report links.
    - `GET loot`: night links.
 4. **Officer count**: the checks for the last officer need no change, since reviewers are not on that list. A name can be on only one of the two lists, so the activity log stays clear.
+   A reviewer link opens `/review`, not `/officer`, so the browser knows which pages to show without asking.
 5. **Link use**: `whoIs` already notes the first use of each officer link each day. That moment also adds an activity entry, for reviewers too. The shared link has no such note yet, so it gets one.
 6. **Pages**: the raid page shows **More** with VODs and **All raid nights** for a reviewer. Raid nights shows the list alone.
 

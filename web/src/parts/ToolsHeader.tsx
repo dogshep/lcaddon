@@ -1,4 +1,4 @@
-import { officerKey } from '../api.ts';
+import { officerKey, reviewerKey } from '../api.ts';
 import { useMedia, wideScreen } from '../media.ts';
 import { MoreMenu } from './MoreMenu.tsx';
 
@@ -13,10 +13,14 @@ const PAGES = [
   { href: '/settings', label: 'Settings' },
 ];
 
+const FOR_REVIEWERS = ['/raids', '/loot', '/consumes'];
+
 /** The title of an officer page, with the way to all the others. Raiders only get the title. */
 export function ToolsHeader({ title }: { title: string }) {
   const wide = useMedia(wideScreen);
-  if (!officerKey()) return <h1>{title}</h1>;
+  const reviewer = reviewerKey() !== null;
+  if (!officerKey() && !reviewer) return <h1>{title}</h1>;
+  const pages = reviewer ? PAGES.filter((p) => FOR_REVIEWERS.includes(p.href)) : PAGES;
   if (!wide) {
     return (
       <header className="tools-head">
@@ -25,7 +29,7 @@ export function ToolsHeader({ title }: { title: string }) {
           <MoreMenu
             label="Menu"
             groups={[
-              { title: null, items: PAGES.map((p) => ({ ...p, current: p.label === title })) },
+              { title: null, items: pages.map((p) => ({ ...p, current: p.label === title })) },
             ]}
           />
         </nav>
@@ -35,7 +39,7 @@ export function ToolsHeader({ title }: { title: string }) {
   return (
     <header className="tools-head">
       <nav className="tools-nav" aria-label="Raid tools">
-        {PAGES.map(({ href, label }) => (
+        {pages.map(({ href, label }) => (
           <a
             key={href}
             className="tool-link"

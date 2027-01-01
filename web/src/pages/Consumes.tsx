@@ -209,6 +209,13 @@ export function ConsumesPage() {
               ', partly from a combat log file'}
             .
           </p>
+          {night.reportLinks?.map((link, i) => (
+            <p key={link}>
+              <a href={link} target="_blank" rel="noreferrer">
+                Open report{(night.reportLinks?.length ?? 0) > 1 && ` ${i + 1}`} on Warcraft Logs
+              </a>
+            </p>
+          ))}
           <ConsumeGaps report={report} wipes={wipes} />
           <ConsumeMana report={report} officer={night.officer !== null} />
           <ConsumeTable report={report} night={night} onSave={save} />

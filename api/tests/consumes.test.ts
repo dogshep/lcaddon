@@ -84,6 +84,17 @@ it('reads a report, and everyone can see the results without the links', async (
   expect((await call('GET', `consumes/${id}`, undefined, null)).status).toBe(404);
 });
 
+it('gives reviewers the report links, and nothing else that anyone lacks', async () => {
+  await saved([LINK]);
+  const { key } = (await call('POST', 'reviewers', { name: 'Rhea' })).body as { key: string };
+  const listed = (await call('GET', 'consumes', undefined, key)).body as ConsumeNights;
+  expect(listed).toEqual(await forRaiders());
+  const path = `consumes/${listed.nights[0]?.id}`;
+  const { reportLinks, ...seen } = (await call('GET', path, undefined, key)).body;
+  expect(reportLinks).toEqual([LINK]);
+  expect(seen).toEqual((await call('GET', path, undefined, null)).body);
+});
+
 it('lets only officers save links', async () => {
   const reply = await call('PUT', `consumes/${id}`, {}, null);
   expect(reply.status).toBe(401);

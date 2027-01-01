@@ -1049,6 +1049,20 @@ fieldset.panel legend {
   margin-top: 0.5rem;
 }
 
+.guide table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.guide th,
+.guide td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.4rem 0.3rem;
+  text-align: left;
+  vertical-align: top;
+}
+
 .guide + .guide {
   border-top: 1px solid var(--line);
   padding-top: 1.5rem;
