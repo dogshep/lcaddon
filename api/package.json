@@ -10,7 +10,7 @@
   "dependencies": {
     "@azure/data-tables": "^13.3.2",
     "@azure/functions": "^4.17.1",
-    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/noto-sans": "^6.0.0",
     "@fontsource/tilt-neon": "^5.3.1",
     "@raid/shared": "^0.1.0",
     "@resvg/resvg-wasm": "^2.6.2",
