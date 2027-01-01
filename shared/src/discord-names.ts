@@ -19,8 +19,8 @@ export interface ServerMember {
 }
 
 /**
- * `exact` is known from the Discord account they signed up or reserved with, and `left` is such an
- * account that is not in the server now. `unknown` means the member list could not be read.
+ * `exact` is known from the Discord account they signed up or reserved with, and `left` is an
+ * account or a pick that is not in the server now. `unknown` means the member list could not be read.
  */
 export type DiscordState = 'unset' | 'exact' | 'set' | 'outside' | 'left' | 'unknown';
 
@@ -33,8 +33,8 @@ export interface DiscordNameRow {
   member: { code: string; name: string } | null;
   /** A member whose name looks like theirs, for `unset`. */
   likely: { code: string; name: string } | null;
-  /** An officer may pick, change or remove. */
-  settable: boolean;
+  /** They came with a Discord account, so a pick overrides what is normally right. */
+  automatic: boolean;
 }
 
 export interface DiscordNamesView {
@@ -110,18 +110,18 @@ export function discordNames(
       character: characterOf(ids),
       member: null,
       likely: null,
-      settable: addedByHand(id),
+      automatic: !addedByHand(id),
     };
     const shown = (m: ServerMember) => ({ code: m.code, name: m.name });
     const own = byCode.get(id);
-    if (own) return { ...base, settable: false, state: 'exact', member: shown(own) };
-    const pick = base.settable ? picks[id] : undefined;
+    const pick = picks[id];
+    if (own && pick === undefined) return { ...base, state: 'exact', member: shown(own) };
     if (pick === null) return { ...base, state: 'outside' };
     if (!members) return { ...base, state: 'unknown' };
     const picked = pick ? byCode.get(pick) : undefined;
     if (picked) return { ...base, state: 'set', member: shown(picked) };
     // A picked member who has since left shows the same as an account that did.
-    if (pick || !base.settable) return { ...base, state: 'left' };
+    if (pick || base.automatic) return { ...base, state: 'left' };
     return { ...base, state: 'unset' };
   });
 
