@@ -216,6 +216,7 @@ function trade(players: Player[], plan: (Seat | null)[], nights: WeekNight[]) {
     const theirs = b.options.get(from.night);
     if (!mine || !theirs || jobOf(mine) !== jobOf(theirs)) return false;
     if (onlyHeals(mine) !== onlyHeals(theirs) || rankOf(a) !== rankOf(b)) return false;
+    if (mine.missed !== theirs.missed) return false;
     if (!to) return sameTurn(mine, theirs) && a.options.size === b.options.size;
     const back = a.options.get(to.night);
     const theirOwn = b.options.get(to.night);
@@ -333,6 +334,7 @@ export function keptOutTonight(tonight: TonightInput, others: WeekNight[]): Sign
       Number(b.tied) - Number(a.tied) ||
       Number(firstOf(a).alt ?? false) - Number(firstOf(b).alt ?? false) ||
       rankOf(a) - rankOf(b) ||
+      Number(firstOf(b).missed ?? false) - Number(firstOf(a).missed ?? false) ||
       a.options.size - b.options.size ||
       byTurn(firstOf(a), firstOf(b)),
   );

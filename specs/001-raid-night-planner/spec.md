@@ -121,7 +121,7 @@ An officer opens past nights and reads them in the guild's Google Sheet, where e
 ### Edge Cases
 
 - A person signs up twice, or changes class after the split.
-- A Raid-Helper status is Late, Tentative, Bench or Absence. Late and Tentative people are placed and marked. When spots run out, Going comes first, then Tentative, then Late (Shep, 2027-01-01). Tentative people never call for another raid, and the others are not placed. A 10-player raid prefers two tanks and two healers of different classes, among people with the same status (Shep, 2027-01-01). Among people with the same claim to a spot (main or alt, status, number of nights they can come), one who brings a missing buff goes before one who signed up first, and they may trade nights to cover more buffs (Shep, 2027-01-01).
+- A Raid-Helper status is Late, Tentative, Bench or Absence. Late and Tentative people are placed and marked. When spots run out, Going comes first, then Tentative, then Late (Shep, 2027-01-01). Tentative people never call for another raid, and the others are not placed. A 10-player raid prefers two tanks and two healers of different classes, among people with the same status (Shep, 2027-01-01). Among people with the same claim to a spot (main or alt, status, whether they missed last week, number of nights they can come), one who brings a missing buff goes before one who signed up first, and they may trade nights to cover more buffs (Shep, 2027-01-01).
 - A sheet is locked, deleted or made for another raid.
 - Two characters have the same or similar names.
 - Raid-Helper or softres.it is down on raid night.

@@ -37,12 +37,13 @@ export const statusRank = { going: 0, tentative: 1, late: 2, bench: 3, absent: 4
 export const byTurn = (a: Signup, b: Signup) =>
   Number(a.alt ?? false) - Number(b.alt ?? false) ||
   statusRank[a.status] - statusRank[b.status] ||
+  Number(b.missed ?? false) - Number(a.missed ?? false) ||
   a.order - b.order ||
   a.id.localeCompare(b.id);
 
 /** Neither goes before the other except for having signed up first. */
 export const sameTurn = (a: Signup, b: Signup) =>
-  (a.alt ?? false) === (b.alt ?? false) && a.status === b.status;
+  (a.alt ?? false) === (b.alt ?? false) && a.status === b.status && a.missed === b.missed;
 
 /**
  * How many of these raids the signups call for: 20 people make one 20-player raid. Healers a raid

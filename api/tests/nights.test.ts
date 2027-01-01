@@ -742,6 +742,35 @@ describe('who really raided', () => {
       expect(JSON.stringify(raider.body)).not.toContain('otherNights');
     });
 
+    it('puts people who missed last week first', async () => {
+      const sunday = await plan(3, 'Sunday');
+      for (let i = 1; i <= 11; i++) await signUpNumbered(sunday, `Early ${i}`, i);
+      const first = await ok<Rosters>('POST', `nights/${sunday}/split`);
+      await save(sunday, first);
+      const inside = await names(sunday, first);
+      const { signups } = await see(sunday);
+      const left = signups.find((p) => !inside.includes(p.name));
+      expect(left).toBeDefined();
+
+      w.clock = new Date('2027-01-09T18:00:00.000Z');
+      const { id: next } = await ok<{ id: string }>('POST', 'nights', {
+        title: 'Next Sunday',
+        startTime: '2027-01-11T01:00:00.000Z',
+        raids: [{ typeId: 'barrow-deeps', name: 'Group 1' }],
+      });
+      for (const p of [...signups.filter((p) => p !== left), left]) {
+        const { name, spec, className } = p as (typeof signups)[number];
+        await signUp(next, name, spec ?? '', className ?? '');
+      }
+      const marked = await see(next);
+      const id = marked.signups.find((p) => p.name === left?.name)?.id;
+      expect(marked.officer?.missedLastWeek).toEqual([id]);
+      const split = await ok<Rosters>('POST', `nights/${next}/split`);
+      expect(await names(next, split)).toContain(left?.name);
+      const raider = await call('GET', `nights/${next}`, undefined, null);
+      expect(JSON.stringify(raider.body)).not.toMatch(/missed/i);
+    });
+
     it('takes two healers, and a third one who can also play damage', async () => {
       const [sunday, monday] = [await plan(3, 'Sunday'), await plan(4, 'Monday')];
       for (let i = 1; i <= 4; i++) await signUp(sunday, `Healer ${i}`, 'Holy', 'Priest');
