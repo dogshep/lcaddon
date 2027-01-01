@@ -4,7 +4,7 @@ A simple raid planner for one WoW Forever guild. It reads signups from Raid-Help
 reserves from softres.it, splits people into balanced raids, and shows everything on one page. The site opens on a home page for the
 whole guild.
 
-**Status:** the raid night planner is online and waiting for its first real raid.
+**Status:** online. The [roadmap](docs/roadmap.md) says how far each feature is.
 
 - [Raider guide](docs/raider-guide.md) and [officer guide](docs/officer-guide.md), which are also the site's Help page
 - [Azure setup steps](docs/azure-setup.md) and [Google Sheet setup steps](docs/google-sheet-setup.md)
@@ -49,6 +49,7 @@ need `npx playwright install chromium` once.
 - `shared/`: raid rules, matching and the splitter
 - `api/`: imports, storage, officer links, Google Sheets, and posting to Discord
 - `web/`: the page
+- `addon/`: the in-game addon
 - `e2e/`: browser tests
 
 Never commit officer links, keys, rosters or softres.it exports. This repository is public.

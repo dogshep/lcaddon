@@ -45,8 +45,10 @@ rewriting the tool, because new raids arrive over time.
 
 ## Development Workflow
 
-- Work follows GitHub Spec Kit: specify, clarify, plan, tasks, implement.
-- No feature code is written until Shep has approved its spec, plan and tasks.
+- New features and big changes follow GitHub Spec Kit: specify, clarify, plan, tasks, implement.
+- No code for a new feature or big change is written until Shep has approved its spec, plan and
+  tasks. Merging the plan's pull request counts as approval.
+- Small changes, such as an icon, a button or a fix, need no written plan or approval round.
 - Roster splitting and every import MUST have automated tests before release.
 - Changes reach `main` through a pull request.
 
@@ -56,4 +58,4 @@ This constitution wins over other project documents. A change to it needs a pull
 that says what changed and why. Versions follow MAJOR.MINOR.PATCH: a removed or reversed
 principle is major, a new one is minor, and wording is a patch.
 
-**Version**: 2.2.0 | **Ratified**: on merge of the first pull request | **Last Amended**: 2026-12-28
+**Version**: 2.3.0 | **Ratified**: on merge of the first pull request | **Last Amended**: 2026-12-31

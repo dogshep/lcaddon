@@ -25,7 +25,7 @@ Set these up once, most important first. The settings are in the
 
 ## If something goes wrong
 
-- **The planner is down:** GitHub calls it every hour and fails the
+- **The planner is down:** GitHub calls it about once an hour, often skipping hours, and fails the
   [Weekly raids](../.github/workflows/schedule.yml) run when it doesn't answer. GitHub emails you about
   failed runs, depending on your notification settings.
 - **A release broke it:** on GitHub, open the merged pull request and select **Revert**, then merge the
