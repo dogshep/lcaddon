@@ -4,6 +4,7 @@ CurseForge shows the part for each version. Every version needs one.
 
 ## 0.8.0
 
+- New: select **Paste night**, then **Clear night**, to remove the pasted night. Loot you recorded is kept.
 - New: when someone starts a ready check, the raid leader and assistants see who has no flask, no food or lacks
   an elixir their spec needs, and what runs out within 10 minutes. **Tell the raid** posts it to raid chat, only
   when you press it. Select **Ready?** on the **Raid**

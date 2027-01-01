@@ -14,7 +14,7 @@ local BUTTONS_AT = 22
 
 local frame, status, notice, canvas, scroll, paste, tabs, raidButtons
 local titleButton, looterButton, inviteButton, sortButton, rolesButton, pasteButton, postButton, count
-local copyButton, rollButton, readyButton, settingsButton
+local copyButton, rollButton, readyButton, settingsButton, clearButton
 -- page: raid, loot or jobs.
 local page, choosingRaid = "raid", false
 
@@ -101,6 +101,7 @@ function Window.refresh()
   pasteButton:SetText(pasting and "Read night" or "Paste night")
   pasteButton.setKind((pasting or not night) and "main" or "side")
   pasteButton:SetShown(not onJobs and not onLoot)
+  clearButton:SetShown(pasting and night ~= nil)
   sortButton:SetShown(onRaid)
   sortButton:SetEnabled(not busy)
   rolesButton:SetShown(onRaid)
@@ -181,6 +182,22 @@ local function readPaste()
     paste.box:ClearFocus()
   end
   Window.refresh()
+end
+
+-- Also stops what is under way, because inviting, sorting and rolling all work from the night.
+local function clearNight()
+  LC.Actions.stop("")
+  LC.Loot.forgetRoll()
+  LC.Loot.chosen = nil
+  LC.Night.clear()
+  LC.RaidPage.reset()
+  LC.JobsPage.reset()
+  LC.LootPage.reset()
+  page, choosingRaid = "raid", false
+  paste.scroll:Hide()
+  paste.box:ClearFocus()
+  LC.Actions.say(LC.LootShare.uncopied() and "Night cleared. For loot not copied yet: /lc loot copy"
+    or "Night cleared.")
 end
 
 local function makeTab(text, place, name)
@@ -289,6 +306,8 @@ local function build()
 
   pasteButton = Look.button(frame, "Paste night", BUTTON, readPaste)
   pasteButton:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT)
+  clearButton = Look.button(frame, "Clear night", BUTTON, clearNight)
+  clearButton:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT)
   sortButton = Look.button(frame, "Sort groups", BUTTON, function() LC.Actions.sort(LC.Night.wanted) end)
   sortButton:SetPoint("BOTTOMLEFT", EDGE + BUTTON + BUTTON_GAP, BUTTONS_AT)
   rolesButton = Look.button(frame, "Set roles", BUTTON, function() LC.Actions.roles() end)
