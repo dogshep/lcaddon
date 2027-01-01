@@ -136,8 +136,8 @@ export function PostRosters(props: {
       {unmatched.length > 0 && (
         <p className="warn">
           An X means no soft reserves. These reserves are not matched to a signup:{' '}
-          {unmatched.join(', ')}. If one belongs to someone with an X, match them first under
-          Reserved but not signed up.
+          {unmatched.join(', ')}. If one belongs to someone with an X, match them first on the
+          Signups list, under Reserved but not signed up.
         </p>
       )}
       <div className="discord-post">

@@ -9,7 +9,10 @@ export function ArmoryLink(props: { href: string; className?: string; children: 
   );
 }
 
-/** For rows where the name already selects the person. It goes beside the row's button. */
+/**
+ * For rows where the name already selects the person. It goes beside the row's button. The arrow
+ * says it opens another site; a shield read as tanking or protecting.
+ */
 export function ArmoryIcon({ href, name }: { href: string; name: string }) {
   return (
     <a
@@ -21,10 +24,11 @@ export function ArmoryIcon({ href, name }: { href: string; name: string }) {
     >
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <path
-          d="M12 3l8 3v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"
+          d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
+          strokeLinecap="round"
           strokeLinejoin="round"
         />
       </svg>

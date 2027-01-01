@@ -368,6 +368,18 @@ fieldset.panel legend {
   border-top: 1px solid var(--line);
 }
 
+/* A mouse needs less room than a finger, and then the whole menu fits a laptop's screen. */
+@media (pointer: fine) {
+  .more-list .more-item {
+    min-height: 2rem;
+  }
+
+  /* The menu hangs from the top of the page, so it can reach nearly to the bottom. */
+  .more-list {
+    max-height: calc(100vh - 6rem);
+  }
+}
+
 .more-title {
   padding: 0.35rem 0.6rem;
   font-size: 1.125rem;

@@ -698,7 +698,7 @@ export function NightPage({ id }: { id: string }) {
           className="search-input"
           aria-label="Find a person or an item"
           value={find}
-          placeholder={officer ? 'A person or an item' : 'Type your name to find your group'}
+          placeholder={officer ? 'A person or an item' : 'Your name finds your group'}
           onChange={(e) => {
             setFind(e.target.value);
             setChosen(null);
@@ -753,6 +753,7 @@ export function NightPage({ id }: { id: string }) {
                     </Fragment>
                   ))}
                   editable={editable}
+                  finished={finished}
                   onLocked={officer && locked ? setPicked : undefined}
                   changes={splitChanges?.moves}
                   picked={picked}

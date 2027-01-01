@@ -159,7 +159,8 @@ export function Signups(props: Props) {
       {missing?.(sheets.length > 0 ? without : null)}
       {[...wanted.values()].some((names) => names.length > 1) && (
         <p className="muted">
-          A number means that many people reserved the item. Select it to see them all.
+          A number means that many people reserved the item, counting every raid. Select it to see
+          them all.
         </p>
       )}
       {onAddReservers && unknownSpec.length > 0 && (

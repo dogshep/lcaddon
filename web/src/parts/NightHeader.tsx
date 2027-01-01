@@ -250,7 +250,11 @@ export function NightHeader(props: {
                 {raids && ` (${raids})`}
               </a>
             ))}
-          {(officer || view.reviewer) && <a href="/raids">All raid nights</a>}
+          {(officer || view.reviewer) && (
+            <a href="/raids">
+              All<span className="where"> raid</span> nights
+            </a>
+          )}
           <a href="/help">Help</a>
         </p>
       </div>
