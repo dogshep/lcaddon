@@ -29,6 +29,7 @@ Each feature gets its own spec, plan and task list before any code. The order ca
 | 023 | [Switch loot rules after posting](../specs/023-switch-loot-rules/spec.md) | Changes a posted night between soft reserves and MS > OS, on the page and in Discord | Built. Needs a try on a test night before a real one |
 | 024 | [More people in 10-player raids](../specs/024-week-of-10s/spec.md) | Splits a night with the week's other nights in mind, so people who can only come once get their spot | Built. Needs its first week with two real 10-player nights |
 | 025 | [Raid VODs](../specs/025-raid-vods/spec.md) | Keeps YouTube links of a raid with the raid. Only officers see them | Built. Needs its first real VOD |
+| 026 | [Raid reviewer role](../specs/026-raid-reviewer/spec.md) | A view-only link for people who review raids and watch VODs | Planned, waiting for approval |
 
 ## Known unknowns
 
