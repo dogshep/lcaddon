@@ -763,6 +763,8 @@ local function lootWorld()
   w.paste(SAMPLE)
   w.button("Raid 1"):Click()
   w.pass(1)
+  -- Most tests hand items out from the body. Keeping them all has its own tests.
+  w.LC.AutoLoot.setKeepsAll(false)
   return w
 end
 
@@ -770,8 +772,8 @@ test("opens at a body, suggests the only reserver, and records an award the game
   local w = lootWorld()
   w.open(nil, BLADE, HELM)
   has(w.rows(), "On this body (2)")
-  has(w.rows(), BLADE .. ": reserved by Moro")
-  has(w.rows(), HELM .. ": not reserved")
+  has(w.rows(), BLADE .. ": SR: Moro")
+  has(w.rows(), HELM .. ": MS > OS")
   w.row(BLADE):Click()
   has(w.rows(), "Moro Dawnhoof: the only one")
   w.button("Award"):Click()
@@ -794,7 +796,7 @@ test("rolls an item out, reads the rolls and lets tied people roll again", funct
   local w = lootWorld()
   w.open(HELM)
   w.row(HELM):Click()
-  has(w.rows(), "Nobody here reserved it")
+  has(w.rows(), "MS > OS: /roll is main spec")
   w.locked = true
   w.button("Start roll"):Click()
   w.roll("Sela Ashwind", 100)
@@ -809,7 +811,7 @@ test("rolls an item out, reads the rolls and lets tied people roll again", funct
   w.roll("Dana Reed", 31)
   w.roll("Moro Dawnhoof", 90)
   w.pass(1)
-  has(w.rows(), "Rolls (3)\nMoro Dawnhoof: 31, tie\nDana Reed: 31, tie\nSela Ashwind: off-spec 98")
+  has(w.rows(), "Rolls (3)\nMoro Dawnhoof: MS 31, tie\nDana Reed: MS 31, tie\nSela Ashwind: OS 98")
   has(w.rows(), "Moro Dawnhoof: 90, rolled again")
   w.pass(20)
   same(w.said[2], "RAID: 5 seconds left.")
@@ -821,7 +823,7 @@ test("rolls an item out, reads the rolls and lets tied people roll again", funct
   w.roll("Dana Reed", 60)
   w.button("Stop roll"):Click()
   same(w.said[5], "RAID: Rolls are closed.")
-  has(w.rows(), "Dana Reed: 60")
+  has(w.rows(), "Dana Reed: MS 60")
   has(w.rows(), "Sela Ashwind: 99, may not roll")
   same(#w.LC.Loot.awards(), 0)
   w.button("Award"):Click()
@@ -1018,6 +1020,38 @@ test("lists looted items that never bind, but not the looter's own things", func
   same(#w.LC.Loot.bagItems(), 0)
 end)
 
+test("keeps all loot by default, until it is turned off or someone is chosen", function()
+  local w = World.new("Dana Reed")
+  local Auto = w.LC.AutoLoot
+  same(Auto.keepsAll(), true)
+  -- Choosing somebody for unreserved loot turns it off, and clearing that brings the default back.
+  Auto.sendTo("Sela Ashwind")
+  same(Auto.keepsAll(), false)
+  Auto.sendTo(nil)
+  same(Auto.keepsAll(), true)
+  Auto.setKeepsAll(false)
+  Auto.sendTo(nil)
+  same(Auto.keepsAll(), false)
+end)
+
+test("says whether loot goes by soft reserve or by main spec over off-spec", function()
+  local w = lootWorld()
+  w.command("loot")
+  has(w.rows(), "Soft reserve (SR) night")
+  local function paste(rule)
+    w.button("Raid"):Click()
+    w.paste((SAMPLE:gsub(";sr\n", rule .. "\n", 1)))
+    w.button("Loot"):Click()
+  end
+  -- Text copied before 0.8.0 has no rule.
+  paste("")
+  assert(not w.rows():find("night."), "a rule from nowhere")
+  paste(";sr")
+  has(w.rows(), "Soft reserve (SR) night")
+  paste(";msos")
+  has(w.rows(), "MS > OS night")
+end)
+
 test("keeps all loot for the end when that is on, and records nothing yet", function()
   local w = lootWorld()
   w.tip = TRADEABLE
@@ -1034,7 +1068,7 @@ test("keeps all loot for the end when that is on, and records nothing yet", func
   assert(not w.rows():find("On this body"), "the page opened by itself")
   w.button("Loot"):Click()
   has(w.rows(), "In your bags (2)")
-  has(w.rows(), BLADE .. ": 1 hour 50 min, reserved by Moro")
+  has(w.rows(), BLADE .. ": 1 hour 50 min, SR: Moro")
   -- The game does not hand it over, such as with full bags.
   w.stuck, w.printed = true, ""
   w.open(ROBE)
@@ -1058,6 +1092,7 @@ local function copies()
     w.command("")
     w.paste(SAMPLE)
     w.button("Raid 1"):Click()
+    w.LC.AutoLoot.setKeepsAll(false)
     w.radio = function(text)
       for _, to in ipairs(all) do
         if to ~= w and not to.gone then

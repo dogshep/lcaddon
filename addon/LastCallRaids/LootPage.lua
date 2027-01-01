@@ -27,6 +27,18 @@ local function names(members)
   return table.concat(list, ", ")
 end
 
+-- The night's rule, in the words for the top of the page.
+local RULES = {
+  sr = "Soft reserve (SR) night. Not reserved: MS > OS.",
+  msos = "MS > OS night. /roll main spec, /roll 99 off-spec.",
+}
+
+-- What decides who gets an item.
+local function ruleFor(reservers)
+  if #reservers > 0 then return "SR: " .. names(reservers) end
+  return "MS > OS"
+end
+
 -- Draws rows below each other. Returns a function that adds one, and one that tells how far down it is.
 local function column(canvas)
   local y = 0
@@ -56,6 +68,12 @@ local function drawItem(canvas, members)
   add({
     ground = "move", text = item.link, button = "Back", onButton = function() LootPage.choose(nil) end,
   })
+  local reservers = item.practice and {} or LC.Night.reservers(item.id, members)
+  add({
+    header = true,
+    text = #reservers > 0 and "SR: only " .. names(reservers) .. " may roll."
+      or "MS > OS: /roll is main spec, /roll 99 off-spec.",
+  })
   if session and session.state == "open" then
     add({ header = true, text = ("Rolling, %d seconds left"):format(session.left) })
   end
@@ -75,12 +93,12 @@ local function drawItem(canvas, members)
   end
 
   local good, ignored = Loot.order()
-  local reservers = item.practice and {} or LC.Night.reservers(item.id, members)
-  local class = {}
+  local class, reserved = {}, {}
+  for _, m in ipairs(reservers) do reserved[LC.Text.key(m.name)] = true end
   for _, m in ipairs(members) do class[LC.Text.key(m.name)] = m.class end
   headed(add, down, "Rolls", good, function(r)
     local key = LC.Text.key(r.name)
-    local notes = { (r.off and "off-spec " or "") .. r.roll }
+    local notes = { (r.off and "OS " or reserved[key] and "SR " or "MS ") .. r.roll }
     if r.tie then notes[#notes + 1] = "tie" end
     if won[key] then notes[#notes + 1] = "already won one" end
     return {
@@ -98,9 +116,6 @@ local function drawItem(canvas, members)
         note = won[LC.Text.key(m.name)] and "already won one" or #reservers == 1 and "the only one" or nil,
       }
     end)
-    if #reservers == 0 and not item.practice then
-      add({ header = true, text = "Nobody here reserved it, so everyone may roll." })
-    end
   end
   add({
     ground = "plain", text = "Someone else",
@@ -116,6 +131,11 @@ local function drawItem(canvas, members)
     })
   end
   return down()
+end
+
+-- A line under a switch that says what it does.
+local function explain(add, text)
+  add({ header = true, text = "   " .. text })
 end
 
 local function choice(text, on, set)
@@ -177,26 +197,29 @@ function LootPage.draw(canvas, members)
   if LC.Game.hasGargul() then
     add({ header = true, text = "Gargul is on too. Hand out each item with only one of them." })
   end
+  local nightRule = LC.Night.current() and RULES[LC.Night.current().rule]
+  if nightRule then add({ header = true, text = nightRule }) end
   if not looter then
     add({ header = true, text = "The Master Looter hands out loot here." })
   end
-  local function choosable(note)
+  local function choosable()
     return function(item)
       local reservers = LC.Night.reservers(item.id, members)
-      local reserved = #reservers > 0 and "reserved by " .. names(reservers) or nil
-      -- In the bags the time left matters most, so it is there for reserved items too, and first.
-      local shown = item.left and reserved and item.left .. ", " .. reserved or reserved or note(item)
+      local reserved = #reservers > 0
+      local rule = ruleFor(reservers)
+      -- In the bags the time left matters most, so it comes first.
+      local shown = item.left and item.left .. ", " .. rule or rule
       return {
         text = item.link, note = shown, noteColor = reserved and "beer" or nil,
-        tip = { item.name, reserved or "not reserved", item.left and "Time left to trade: " .. item.left },
+        tip = { item.name, rule, item.left and "Time left to trade: " .. item.left },
         onClick = function() LootPage.choose(item) end,
       }
     end
   end
   local onBody = looter and Loot.bodyItems() or {}
   local inBags = looter and Loot.freeBagItems() or {}
-  headed(add, down, "On this body", onBody, choosable(function() return "not reserved" end))
-  headed(add, down, "In your bags", inBags, choosable(function(item) return item.left end))
+  headed(add, down, "On this body", onBody, choosable())
+  headed(add, down, "In your bags", inBags, choosable())
   if looter and #onBody + #inBags == 0 then
     add({ header = true, text = "Open a body to see its loot." })
   end
@@ -222,7 +245,11 @@ function LootPage.draw(canvas, members)
   end
   headed(add, down, "Handed out", tonight, function(a)
     local nobody = a.winner == LC.LootText.DISENCHANTED
-    local winner = LC.Text.firstName(a.winner) .. (a.off and ", off-spec" or "")
+    local how = a.off and "OS" or a.roll and "MS" or nil
+    for _, m in ipairs(nobody and {} or LC.Night.reservers(a.item, members)) do
+      if LC.Text.key(m.name) == LC.Text.key(a.winner) and not a.off then how = "SR" end
+    end
+    local winner = LC.Text.firstName(a.winner) .. (how and ", " .. how or "")
     return {
       text = a.link, note = nobody and "disenchanted" or winner,
       tip = { a.name, nobody and "Disenchanted" or a.winner, a.roll and "Rolled " .. a.roll or nil },
@@ -230,12 +257,18 @@ function LootPage.draw(canvas, members)
     }
   end)
   down(6)
-  add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
-  add(choice("Open the trade when I award an item", LC.Trade.opensItself(), LC.Trade.setOpensItself))
-  add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
+  add({ header = true, text = "Settings. Click one to change it." })
   if looter then
     add(choice("Keep all loot for the end", LC.AutoLoot.keepsAll(), LC.AutoLoot.setKeepsAll))
+    explain(add, "Bodies empty into your bags. Roll it out later.")
     drawAuto(add)
+    explain(add, "Loot nobody reserved goes to one person.")
   end
+  add(choice("Open the trade when I award an item", LC.Trade.opensItself(), LC.Trade.setOpensItself))
+  explain(add, "For items in your bags, if the winner is close.")
+  add(choice("Put won items in the trade window", LC.Trade.fills(), LC.Trade.setFills))
+  explain(add, "When you trade a winner. You still accept.")
+  add(choice("Open this page when I open a body", Loot.opensItself(), Loot.setOpensItself))
+  explain(add, "So you see what dropped and who reserved it.")
   return down()
 end

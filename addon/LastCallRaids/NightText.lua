@@ -23,6 +23,8 @@ local READ = {}
 
 function READ.night(night, f)
   night.id, night.title, night.copiedAt = f[2], f[3], f[4]
+  -- "sr" or "msos". A planner older than this addon leaves it out.
+  night.rule = f[5]
   return f[2] ~= nil and f[3] ~= nil
 end
 

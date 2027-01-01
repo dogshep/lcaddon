@@ -44,7 +44,7 @@ export function nightText(
 
   const lines = [
     line('LASTCALL', 1),
-    line('night', night.id, nightLabel(night), time(now)),
+    line('night', night.id, nightLabel(night), time(now), night.msOs ? 'msos' : 'sr'),
     ...night.raids.flatMap((raid, r) => [
       line('raid', r + 1, raid.name, raid.size, raid.sheetId),
       ...(rosters.slots[raid.id] ?? []).slice(0, raid.size).flatMap((slot, i) => {

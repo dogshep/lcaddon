@@ -91,6 +91,13 @@ This has not been tried in a raid yet. The game may not let addons read other pe
 Only the Master Looter hands out loot, on the **Loot** tab. Paste the night first, because the reserves come
 with it. To see how it works, type `/lc loot test`. That rolls out a made-up item, and posts and records nothing.
 
+The top of the tab says whether the night is soft reserve (SR) or main spec over off-spec (MS > OS), and each item
+says the same: **SR** with the names of those who reserved it, or **MS > OS** when everyone may roll. A roll shows
+as SR, MS or OS.
+
+**Keep all loot for the end** is on unless you turn it off, so a body empties into your bags when you open it. The
+steps below start from the body with it off. With it on, start at **In your bags** when the raid is over.
+
 1. Open the body. The tab opens by itself and lists what you can hand out, with who in the raid reserved it.
    While Gargul is on, it doesn't open by itself. You can change that at the bottom of the tab.
 2. Select an item. If one person reserved it, select **Award** beside them.
@@ -125,13 +132,13 @@ paste theirs too, and the planner adds them up.
 
 ### Handing out everything at the end
 
-At the bottom of the tab, the Master Looter can turn on **Keep all loot for the end**. From then on, everything on
-a body goes to their bags when they open it, and nothing is recorded yet. It stays on until they turn it off, and
-only works while they are the Master Looter and a night is pasted. If something doesn't fit in their bags, a line
-in chat says so.
+**Keep all loot for the end** is at the bottom of the tab and is on from the start. Everything on a body goes to the
+Master Looter's bags when they open it, and nothing is recorded yet. It stays as they set it, and only works while
+they are the Master Looter and a night is pasted. If something doesn't fit in their bags, a line in chat says so.
+Then roll and award from **In your bags** when the raid is over.
 
-Without that switch, take the items with the game's own loot menu, not with **Award**, because that records you as
-the winner. At the end, while everyone is still in the raid and Master Looter is still on, roll and award from
+With the switch off, to hand out at the end, take the items with the game's own loot menu, not
+with **Award**, because that records you as the winner. At the end, while everyone is still in the raid and Master Looter is still on, roll and award from
 **In your bags**, then trade with each winner. What dropped first is at the top, and the list
 shows how long each item can still be traded.
 
@@ -151,7 +158,8 @@ after you pasted another night.
 At the bottom of the tab, the Master Looter can select **Send unreserved loot by itself** and pick a person.
 From then on, opening a body hands them everything that nobody on the reserve sheet reserved. It starts with
 uncommon and rare items, and you can add epic ones. Legendary items are never sent. The items aren't recorded as
-loot. It is off until you turn it on, and turns off when you leave the group.
+loot. It is off until you pick someone, which also turns **Keep all loot for the end** off, and turns off when you
+leave the group.
 
 ## Boss jobs
 

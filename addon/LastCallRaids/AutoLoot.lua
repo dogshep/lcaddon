@@ -1,5 +1,5 @@
--- What happens to loot by itself when the Master Looter opens a body, if they turned it on: they keep all of
--- it to hand out later, or what nobody reserved goes to one person.
+-- What happens to loot by itself when the Master Looter opens a body: they keep all of it to hand out later,
+-- which is on unless they turn it off, or what nobody reserved goes to one person.
 local _, LC = ...
 
 local AutoLoot = {}
@@ -25,13 +25,16 @@ function AutoLoot.sendTo(name)
   if name then LC.Night.db().loot.keep = nil end
 end
 
--- Keeping everything gives nothing away, so it stays on until the Master Looter turns it off.
+-- The guild hands out loot at the end of the raid, so this is on until the Master Looter turns it off or
+-- chooses somebody for unreserved loot.
 function AutoLoot.keepsAll()
-  return LC.Night.db().loot.keep == true
+  local keep = LC.Night.db().loot.keep
+  if keep == nil then return choice() == nil end
+  return keep
 end
 
 function AutoLoot.setKeepsAll(on)
-  LC.Night.db().loot.keep = on or nil
+  LC.Night.db().loot.keep = on and true or false
   if on then AutoLoot.sendTo(nil) end
 end
 

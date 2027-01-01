@@ -4,7 +4,7 @@ What **Copy for addon** writes and the Last Call addon reads. All names are made
 
 ```text
 LASTCALL;1
-night;n-123;Hyjal Summit, Tue Jan 5;2027-01-05T23:15:00Z
+night;n-123;Hyjal Summit, Tue Jan 5;2027-01-05T23:15:00Z;sr
 raid;1;Raid 1;20;abc123
 in;1;1;Moro Dawnhoof;Druid;Guardian;tank
 in;1;1;Sela Ashwind;Priest;Holy;healer
@@ -23,7 +23,7 @@ end;14
 | Line | Fields after the first |
 | --- | --- |
 | `LASTCALL` | Version of this format. Always the first line. |
-| `night` | Night id, title, when it was copied (UTC) |
+| `night` | Night id, title, when it was copied (UTC), loot rule: `sr` or `msos`. Text copied before 0.8.0 has no rule |
 | `raid` | Raid number, name, size, its softres.it sheet |
 | `in` | Raid number, group, in-game name, class, spec, role |
 | `bench` | In-game name, class, spec, role |
