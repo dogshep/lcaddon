@@ -2,6 +2,7 @@ import {
   type AttendanceView,
   attendance,
   type CharacterNames,
+  type DiscordPicks,
   type Excuses,
   type KnownPerson,
   type Matches,
@@ -85,16 +86,17 @@ export async function attendanceView(
   s: Services,
   query: Record<string, string>,
 ): Promise<AttendanceView> {
-  const [nights, characters] = await Promise.all([
+  const [nights, characters, picks] = await Promise.all([
     s.store.list<Night>('night'),
     s.store.get<CharacterNames>('characters', 'guild'),
+    s.store.get<DiscordPicks>('discord-links', 'guild'),
   ]);
   const finished = countedNights(nights.map((n) => n.value));
   const records = await nightRecords(s, finished);
   const types = new Set(finished.flatMap((n) => n.raids.map((r) => r.typeId)));
   const now = s.now().toISOString();
   return {
-    ...attendance(records, characters?.value ?? {}, query.raid || null),
+    ...attendance(records, characters?.value ?? {}, query.raid || null, picks?.value),
     unfinished: nights
       .map((n) => n.value)
       .filter((n) => n.status !== 'finished' && n.startTime < now)

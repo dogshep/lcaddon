@@ -1,4 +1,5 @@
 import {
+  type DiscordPicks,
   easternDate,
   isReminderTime,
   type Night,
@@ -14,6 +15,7 @@ import { z } from 'zod';
 import { loadSettings, playerId, type Settings } from '../auth/officer.ts';
 import { UserError } from '../errors.ts';
 import { eventAddress, parseEvent } from '../imports/raid-helper.ts';
+import type { SignupsRecord } from '../nights/records.ts';
 import type { Job, Services } from '../services.ts';
 import { getSettings } from '../settings.ts';
 import { check, DiscordId, parse } from '../shapes.ts';
@@ -65,6 +67,8 @@ async function whoIsDue(
     schedule?.value.raids ?? [],
     s.now().toISOString(),
   );
+  // Someone an officer added by hand has answered too, once it is set who they are in Discord.
+  const picks = (await s.store.get<DiscordPicks>('discord-links', 'guild'))?.value ?? {};
   const signups = await Promise.all(
     nights.map(async (night) => {
       const eventId = night.eventId ?? '';
@@ -72,10 +76,14 @@ async function whoIsDue(
       const place = parse(Place, text);
       if (!place) throw new UserError(502, 'Raid-Helper did not say where the signup is');
       const answered = parseEvent(text, (id) => playerId(settings.salt, id)).signups;
+      const byHand = (await s.store.get<SignupsRecord>('signups', night.id))?.value.manual ?? [];
       return {
         night,
         link: `https://discord.com/channels/${serverId}/${place.channelId}/${eventId}`,
-        answered: new Set(answered.map((p) => p.id)),
+        answered: new Set([
+          ...answered.map((p) => p.id),
+          ...byHand.flatMap((p) => picks[p.id] ?? []),
+        ]),
       };
     }),
   );

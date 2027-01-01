@@ -5,6 +5,7 @@ export * from './backups.ts';
 export * from './characters.ts';
 export * from './combat-log.ts';
 export * from './consumes.ts';
+export * from './discord-names.ts';
 export * from './earlier.ts';
 export * from './game-data/abilities.ts';
 export * from './game-data/buffs.ts';

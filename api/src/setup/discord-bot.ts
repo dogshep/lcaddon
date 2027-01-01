@@ -87,23 +87,29 @@ export interface Member {
   name: string;
 }
 
-/** The people who have the role. Bots are left out. */
-export async function membersWith(bot: DiscordBot, serverId: string, roleId: string) {
-  const found: Member[] = [];
+/** Everyone in the server. Bots are left out. */
+export async function allMembers(bot: DiscordBot, serverId: string) {
+  const found: z.infer<typeof Member>[] = [];
   let after = '0';
   for (let page = 0; page < MOST_PAGES; page++) {
     const path = `guilds/${serverId}/members?limit=${PAGE}&after=${after}`;
     const batch = await read(bot, path, z.array(Member));
-    for (const { user, nick, roles } of batch) {
-      if (!user.bot && roles.includes(roleId)) {
-        found.push({ id: user.id, name: nick ?? user.global_name ?? user.username });
-      }
-    }
+    found.push(...batch.filter((m) => !m.user.bot));
     const last = batch.at(-1);
     if (batch.length < PAGE || !last) break;
     after = last.user.id;
   }
-  return found;
+  return found.map(({ user, nick, roles }) => {
+    const name = nick ?? user.global_name ?? user.username;
+    const also = [user.global_name, user.username].filter((x) => !!x && x !== name) as string[];
+    return { id: user.id, name, also, roles };
+  });
+}
+
+/** The people who have the role. Bots are left out. */
+export async function membersWith(bot: DiscordBot, serverId: string, roleId: string) {
+  const all = await allMembers(bot, serverId);
+  return all.filter((m) => m.roles.includes(roleId)).map(({ id, name }): Member => ({ id, name }));
 }
 
 /**

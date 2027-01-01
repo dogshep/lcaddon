@@ -29,7 +29,8 @@ The planner already knows most people by a one-way code of their Discord ID. Mak
 3. **Calls**: `GET discord-names` and `PUT discord-names/{person}`, both `officer`. The browser picks by member code, so it is never sent an ID.
 4. **Attendance**: `joinByName` takes an officer's pick before it compares names.
 5. **Page**: `web/src/pages/Names.tsx`, in the officer menu, with a search box.
-6. **Help**: `docs/officer-guide.md` says how to use it.
+6. **Reminder**: the bot reads the member list and makes each member's code, so a pick leads to the account without an ID being saved. `api/src/setup/reminder.ts` counts picks for hand-added signups.
+7. **Help**: `docs/officer-guide.md` says how to use it.
 
 ## Risks
 

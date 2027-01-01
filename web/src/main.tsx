@@ -15,6 +15,7 @@ import { HelpPage } from './pages/Help.tsx';
 import { Home } from './pages/Home.tsx';
 import { JobListsPage } from './pages/JobLists.tsx';
 import { LootPage } from './pages/Loot.tsx';
+import { NamesPage } from './pages/Names.tsx';
 import { NightPage } from './pages/Night.tsx';
 import { RaidToolsPage } from './pages/RaidTools.tsx';
 import { SchedulePage } from './pages/Schedule.tsx';
@@ -30,6 +31,7 @@ function innerPage() {
   if (first === 'attendance') return <AttendancePage />;
   if (first === 'consumes') return <ConsumesPage />;
   if (first === 'loot') return <LootPage />;
+  if (first === 'names') return <NamesPage />;
   if (first === 'jobs') return <JobListsPage />;
   if (first === 'schedule') return <SchedulePage />;
   if (first === 'settings') return <SettingsPage />;

@@ -1,4 +1,4 @@
-import type { ActivityView, ReminderPreview } from '@raid/shared';
+import type { ActivityView, DiscordNamesView, ReminderPreview } from '@raid/shared';
 import { beforeEach, expect, it } from 'vitest';
 import { REMINDER_ROLE, sampleDiscordBot } from '../src/dev/sample.ts';
 import { handle } from '../src/router.ts';
@@ -95,6 +95,22 @@ it('DMs only those in the role who have not answered, once', async () => {
     /sent the Sunday reminder for Tue Jan 5 to 2 people; messaged: \w+/,
   );
   expect(dms[0]?.text).toContain("Replies to this message aren't read");
+});
+
+it('counts someone added by hand as answered once it is set who they are', async () => {
+  await setUp();
+  const [night] = await ok<{ id: string }[]>('GET', 'nights');
+  await ok('POST', `nights/${night?.id}/signups`, {
+    name: 'Newby',
+    className: 'Warrior',
+    spec: 'Fury',
+  });
+  const { people } = await ok<DiscordNamesView>('GET', 'discord-names');
+  const hand = people.find((p) => p.name === 'Newby');
+  await ok('PUT', `discord-names/${hand?.id}`, { member: hand?.likely?.code });
+  w.clock = SUNDAY_NOON;
+  await timer();
+  expect(sentTo()).toEqual([discordId(91)]);
 });
 
 it('sends nothing while it is off, on other days or at night', async () => {

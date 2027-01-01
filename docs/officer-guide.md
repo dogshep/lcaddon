@@ -298,6 +298,22 @@ Only 20-player nights can be excused. Someone who raids anyway shows as raided.
 Raid-Helper keeps its own attendance too. It goes by signups, so it doesn't know who you benched here
 or who didn't show up.
 
+## Discord names
+
+**Names**, in the menu at the top of every officer page, lists everyone the planner has seen, with
+their character and who they are in Discord. Only officers can see it.
+
+- People who signed up in Raid-Helper, or reserved on softres.it while logged in there, are matched by
+  themselves.
+- People with no Discord name set are at the top. Pick them from **Pick a member…**, or select
+  **Use "name"** when the planner has a likely one.
+- Select **Not in our Discord** for pugs who never will be.
+- **Change** lets you pick someone else or **Remove** the setting.
+
+Once someone added by hand is set to a member who also signs up, **Attendance** shows one row for them.
+The Sunday reminder also knows they have answered for a night you added them to.
+The page needs the same Discord bot as the Sunday reminder.
+
 ## Consumes
 
 **Consumes**, in the menu at the top, shows who was missing a flask, food or other consumes on each boss, and what
@@ -495,6 +511,7 @@ A browser that already has your officer link stays an officer, so try a reviewer
 | Warcraft Logs report links | No | Open | Open and add |
 | Loot history | See | See | See and record |
 | Attendance and missing signups | No | No | See |
+| Discord names | No | No | See and change |
 | Officer notes, anchors, backup roles, pinned pairs | No | No | See and change |
 | Posting to Discord, weekly raids, Google Sheet | No | No | Yes |
 | Job lists, Settings, links, Activity | No | No | Yes |

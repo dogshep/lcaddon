@@ -7,6 +7,7 @@ import { homeView } from './home.ts';
 import * as jobLists from './job-lists.ts';
 import { attendanceView, knownPeople } from './nights/attendance.ts';
 import * as consumes from './nights/consumes.ts';
+import * as discordNames from './nights/discord-names.ts';
 import { saveExcuse } from './nights/excuses.ts';
 import * as googleTab from './nights/google-tab.ts';
 import { saveJobs } from './nights/jobs.ts';
@@ -197,6 +198,11 @@ const ROUTES: Route[] = [
   }),
   officer('GET', 'attendance', (s, r) => attendanceView(s, r.query ?? {})),
   officer('GET', 'people', (s) => knownPeople(s)),
+  officer('GET', 'discord-names', (s) => discordNames.view(s)),
+  officer('PUT', 'discord-names/{id}', async (s, r, [id = '']) => {
+    await discordNames.savePick(s, id, r.body);
+    return discordNames.view(s);
+  }),
   officer('GET', 'jobs', (s) => jobLists.view(s)),
   officer('PUT', 'jobs/{id}', (s, r, [id = '']) => jobLists.save(s, id, r.body)),
   officer('POST', 'sheets/{id}/paste', (s, r, [id = '']) => pasteSheet(s, id, r.body)),
