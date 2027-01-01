@@ -28,6 +28,8 @@ test('an officer previews the rosters, posts them and sees when they change', as
   await panel.getByRole('button', { name: 'Post rosters' }).click();
   await expect(panel).toHaveCount(0);
   await expect(notices).toContainText('Rosters posted in Discord just now.');
+  await expect(notices.getByRole('heading', { name: 'Rosters posted' })).toBeVisible();
+  await expect(notices.getByRole('link', { name: 'Open the post' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Lock rosters' }).click();
   await expect(
@@ -38,4 +40,6 @@ test('an officer previews the rosters, posts them and sees when they change', as
   await panel.getByRole('button', { name: 'Update post' }).click();
   await expect(panel).toHaveCount(0);
   await expect(notices).toContainText('Rosters posted in Discord just now.');
+  await expect(notices.getByRole('heading', { name: 'Rosters posted' })).toBeVisible();
+  await expect(notices.getByRole('link', { name: 'Open the post' })).toBeVisible();
 });

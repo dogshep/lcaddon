@@ -36,17 +36,27 @@ export function Notices(props: {
   onClose: () => void;
   /** How old the data is, which a notice takes off the line. */
   age: ReactNode;
+  /** The link to the Discord post, right after the rosters were posted. */
+  posted?: string | undefined;
 }) {
-  const { notices, busy, onRetry, onClose, age } = props;
+  const { notices, busy, onRetry, onClose, age, posted } = props;
   return (
     <section className="panel stack" aria-label="Notices">
       <div className="top">
-        <h2>Notices</h2>
+        <h2>{posted ? 'Rosters posted' : 'Notices'}</h2>
         <button type="button" className="quiet" onClick={onClose}>
           Close
         </button>
       </div>
-      {notices.length === 0 && <p>Nothing else needs attention.</p>}
+      {posted && (
+        <p role="status">
+          ✓ The rosters are in Discord.{' '}
+          <a href={posted} target="_blank" rel="noreferrer">
+            Open the post
+          </a>
+        </p>
+      )}
+      {!posted && notices.length === 0 && <p>Nothing else needs attention.</p>}
       {notices.map((n) => (
         <p key={n.id} className="problem">
           <NoticeText notice={n} busy={busy} onRetry={onRetry} />
