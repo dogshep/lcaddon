@@ -195,6 +195,7 @@ it('has an entry for every call that changes something', async () => {
   const { reviewers } = await call('GET', 'officers');
   await change('POST', `reviewers/${reviewers[0].id}/replace`);
   await change('DELETE', `reviewers/${reviewers[0].id}`);
+  await change('PUT', 'discord-names/m0123456789abcde', { outside: true });
   // This one has its own test, because the shared link cannot turn itself off.
   for (const r of CHANGES) if (r.path.test('officers/shared-off')) missing.delete(r);
 

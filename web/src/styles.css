@@ -2131,6 +2131,39 @@ a.consume img {
   max-width: 16rem;
 }
 
+.who-is {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.who-is th,
+.who-is td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+/* A phone has no room for columns, so each person is a short stack. */
+@media (max-width: 40rem) {
+  .who-is thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .who-is tr {
+    display: grid;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .who-is th,
+  .who-is td {
+    padding: 0.15rem 0;
+    border: 0;
+  }
+}
+
 /* One row per person and one column per night. Wide ones scroll, with the names staying put. */
 .roll-scroll {
   overflow-x: auto;

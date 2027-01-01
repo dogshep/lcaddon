@@ -1,4 +1,5 @@
 import type { CharacterNames } from './characters.ts';
+import type { DiscordPicks } from './discord-names.ts';
 import { characterKey } from './matching.ts';
 import type { ClassName, Night, Raid, Rosters, Sheet, Signup } from './types.ts';
 import { playerOf } from './types.ts';
@@ -76,12 +77,13 @@ const everyoneOn = (r: NightRecord) => [
 ];
 
 /**
- * Whose row someone added by hand belongs on. They have no Discord user, so only their full in-game
- * name can tell. With any doubt they keep their own row.
+ * Whose row someone added by hand belongs on. An officer's pick of their Discord member decides.
+ * Without one, only their full in-game name can tell, and with any doubt they keep their own row.
  */
 export function joinByName(
   records: NightRecord[],
   characters: CharacterNames,
+  picks: DiscordPicks = {},
 ): Map<string, string> {
   const byHand = new Map<string, Set<string>>();
   const signedUp = new Set<string>();
@@ -115,7 +117,7 @@ export function joinByName(
   }
   const joined = new Map<string, string>();
   for (const [id, own] of byHand) {
-    if (signedUp.has(id)) continue;
+    if (signedUp.has(id) || picks[id] !== undefined) continue;
     const found = [...own].flatMap((key) => owners.get(key) ?? []);
     const [owner] = found;
     if (!owner || new Set(found).size > 1) continue;
@@ -124,6 +126,15 @@ export function joinByName(
       return here.has(id) && here.has(owner);
     });
     if (!together) joined.set(id, owner);
+  }
+  // Two people added by hand can be set to one member who never signed up, so the first stands in.
+  const standIn = new Map<string, string>();
+  for (const id of byHand.keys()) {
+    const code = picks[id];
+    if (!code || signedUp.has(id)) continue;
+    const owner = signedUp.has(code) ? code : (standIn.get(code) ?? id);
+    standIn.set(code, owner);
+    if (owner !== id) joined.set(id, owner);
   }
   return joined;
 }
@@ -218,9 +229,10 @@ export function attendance(
   records: NightRecord[],
   characters: CharacterNames,
   typeId: string | null,
+  picks: DiscordPicks = {},
 ): Pick<AttendanceView, 'nights' | 'players'> {
   const newest = [...records].sort((a, b) => b.night.startTime.localeCompare(a.night.startTime));
-  const joined = joinByName(newest, characters);
+  const joined = joinByName(newest, characters, picks);
   const rowOf = (p: Signup) => joined.get(playerOf(p)) ?? playerOf(p);
   const players = new Map<string, AttendancePlayer>();
   const nights: CountedNight[] = [];

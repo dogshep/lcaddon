@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Waiting for Shep's approval
+**Status**: Approved by Shep on 2027-01-01
 
 **Input**: Shep: "Let's make a way to make sure names in the tool match a discord name. There should be a place to set their discord name if it's not obvious who is who and if someone isn't set yet"
 
@@ -20,6 +20,8 @@ A new officer page, **Names**, lists everyone the planner has seen, with their c
 
 Once someone added by hand is set to a member who also has signups, **Attendance** shows one row for them instead of two.
 
+Added on 2027-01-01, from Shep: "This matching should help with DMing folks from the discord bot too". The **Sunday reminder** leaves out someone who was added by hand to that night and is set to a member, because they have answered. Nothing else about who gets a DM changes: signups in Raid-Helper are already known by account.
+
 ## Requirements
 
 - **FR-001**: **Names** lists every person on any night's signups or rosters once, with their character where known and their Discord name as the server shows it now.
@@ -29,11 +31,13 @@ Once someone added by hand is set to a member who also has signups, **Attendance
 - **FR-005**: Nothing on this page reaches anyone without an officer link, reviewers included.
 - **FR-006**: If Discord can't be read, the page says so and still lists the people.
 - **FR-007**: Setting, changing and removing are in the activity log.
+- **FR-008**: The Sunday reminder counts a hand-added signup as an answer from the member it is set to.
 
 ## Not included
 
 - Members of the server who have never been on a signup.
 - Finding people in Warcraft Logs.
 - Showing who raids without the **ForeverRaider** role.
-- Using a pick in the Sunday reminder or the missing signups message.
+- Using a pick in the missing signups message.
+- Any new kind of DM.
 - Any change for raiders, to the raid page, splits or loot.
