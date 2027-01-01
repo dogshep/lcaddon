@@ -14,7 +14,7 @@ local BUTTONS_AT = 22
 
 local frame, status, notice, canvas, scroll, paste, tabs, raidButtons
 local titleButton, looterButton, inviteButton, sortButton, rolesButton, pasteButton, postButton, count
-local copyButton, rollButton, readyButton
+local copyButton, rollButton, readyButton, settingsButton
 -- page: raid, loot or jobs.
 local page, choosingRaid = "raid", false
 
@@ -107,7 +107,10 @@ function Window.refresh()
   rolesButton:SetEnabled(not busy)
   inviteButton:SetShown(onRaid)
   postButton:SetShown(onJobs and #LC.Night.jobs() > 0)
-  copyButton:SetShown(onLoot)
+  local lootView = onLoot and LC.LootPage.view()
+  copyButton:SetShown(onLoot and lootView ~= "settings")
+  settingsButton:SetShown(lootView and true or false)
+  settingsButton:SetText(lootView == "settings" and "Back to loot" or "Settings")
   drawRollButton(onLoot)
   count:SetShown(ready)
   looterButton:Hide()
@@ -141,6 +144,9 @@ function Window.refresh()
   inviteButton:SetText(busy and "Stop" or canInvite > 0 and ("Invite " .. canInvite) or "Invite")
   count:SetText(("%d of %d here, %d missing"):format(
     #lists.here + #lists.misplaced, #raid.people, #lists.missing))
+  -- The raid count means nothing on the Loot tab, where the night's rule matters.
+  if page == "loot" then count:SetText(LC.LootPage.heading()) end
+  count:SetTextColor(unpack(Look.color[page == "loot" and "beer" or "foam"]))
   drawLooter()
   drawRaids(nil)
   canvas.clear()
@@ -181,6 +187,7 @@ local function makeTab(text, place, name)
   local tab = Look.button(frame, text, INSIDE / 3, function()
     page = name
     LC.RaidPage.reset()
+    LC.LootPage.reset()
     scroll:SetVerticalScroll(0)
     Window.refresh()
   end, "text")
@@ -300,6 +307,11 @@ local function build()
   copyButton:SetPoint("BOTTOMLEFT", EDGE, BUTTONS_AT)
   rollButton = Look.button(frame, "Start roll", 130, function() select(2, rollStep())() end, "main")
   rollButton:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT)
+  settingsButton = Look.button(frame, "Settings", BUTTON, function()
+    scroll:SetVerticalScroll(0)
+    LC.LootPage.toggleSettings()
+  end)
+  settingsButton:SetPoint("BOTTOMRIGHT", -EDGE, BUTTONS_AT)
   frame:SetScript("OnShow", function() Window.refresh() end)
   frame:Hide()
 end
@@ -317,6 +329,7 @@ end
 
 function Window.showPage(name)
   page = name
+  LC.LootPage.reset()
   Window.show()
 end
 
