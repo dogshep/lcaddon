@@ -77,6 +77,21 @@ test('an officer adds everyone who reserved when signups are elsewhere', async (
   await expect(raid(page, 1)).toContainText('13 of 20');
 });
 
+test('whoever is not coming is not listed with the signups', async ({ page }) => {
+  await planNight(page);
+  await page.route('**/api/nights/*', async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    view.signups.find((p: { name: string }) => p.name === 'Aldo').status = 'absent';
+    await route.fulfill({ response, json: view });
+  });
+  await page.reload();
+  await showList(page, 'Signups');
+  await expect(page.getByText('27 people signed up.')).toBeVisible();
+  await expect(page.locator('.signups li')).toHaveCount(27);
+  await expect(page.locator('.signups')).not.toContainText('Aldo');
+});
+
 test('anyone sees which items several people reserved', async ({ page, browser }) => {
   await planNight(page);
   const visitor = await asRaider(browser, page.url());
@@ -327,24 +342,29 @@ test('an officer lists an anchor, and nobody else sees it', async ({ page, brows
   await expect(remove).toHaveCount(0);
 });
 
-test('people who are not in a raid are listed by name, down each column', async ({ page }) => {
+test('people who are not in a raid are listed by role, then by name down each column', async ({
+  page,
+}) => {
   await planNight(page);
   await expect(page.getByRole('button', { name: 'Split into raids' })).toBeVisible();
   await showRosters(page);
-  const people = page.getByRole('region', { name: 'Not in a raid' }).getByRole('listitem');
-  await expect(people).toHaveCount(28);
-  const names = await people.locator('.name').allTextContents();
-  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-  const places = await people.evaluateAll((all) =>
-    all.map((x) => ({
-      x: Math.round(x.getBoundingClientRect().x),
-      y: x.getBoundingClientRect().y,
-    })),
-  );
-  for (const [i, place] of places.entries()) {
-    const before = places[i - 1];
-    if (before) expect(place.x > before.x || place.y > before.y).toBe(true);
-    if (before) expect(place.x).toBeGreaterThanOrEqual(before.x);
+  const out = page.getByRole('region', { name: 'Not in a raid' });
+  await expect(out.getByRole('listitem')).toHaveCount(28);
+  await expect(out.locator('h3')).toHaveText([/^Tanks/, /^Healers/, /^Melee/, /^Ranged/]);
+  for (const people of await out.getByRole('list').all()) {
+    const names = await people.locator('.name').allTextContents();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const places = await people.getByRole('listitem').evaluateAll((all) =>
+      all.map((x) => ({
+        x: Math.round(x.getBoundingClientRect().x),
+        y: x.getBoundingClientRect().y,
+      })),
+    );
+    for (const [i, place] of places.entries()) {
+      const before = places[i - 1];
+      if (before) expect(place.x > before.x || place.y > before.y).toBe(true);
+      if (before) expect(place.x).toBeGreaterThanOrEqual(before.x);
+    }
   }
 });
 

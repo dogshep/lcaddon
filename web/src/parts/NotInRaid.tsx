@@ -1,6 +1,7 @@
 import { type NightView, type Person, personArmory } from '@raid/shared';
 import { ArmoryIcon } from './ArmoryLink.tsx';
 import { drag, drop, PersonLine, type Picked, refuseDrag } from './RaidCard.tsx';
+import { RoleGroups } from './RoleGroups.tsx';
 
 /** Everyone who can raid and has no spot. Officers pick people from here and drag them back. */
 export function NotInRaid(props: {
@@ -29,8 +30,8 @@ export function NotInRaid(props: {
     >
       <h2>Not in a raid</h2>
       {out.length === 0 && <p className="muted">Everyone who signed up has a spot.</p>}
-      <ul className="out" hidden={out.length === 0}>
-        {out.map((p) => {
+      <RoleGroups people={out} list="out">
+        {(p) => {
           const armory = personArmory(p, view.characters);
           const selectable = editable || (officer && locked);
           const line = (
@@ -77,8 +78,8 @@ export function NotInRaid(props: {
               {selectable && <ArmoryIcon href={armory} name={p.name} />}
             </li>
           );
-        })}
-      </ul>
+        }}
+      </RoleGroups>
     </section>
   );
 }

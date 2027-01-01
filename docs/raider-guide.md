@@ -16,7 +16,7 @@ reserve loot.
    on that device then starts with your raid. **Not you?** undoes it. Your name stays on your device.
 
 On a phone, **Rosters** is the first tab and shows one raid at a time. Reserves, signups and loot are
-the tabs beside it. **Signups** lists people by role, and those who aren't coming are at the bottom.
+the tabs beside it. **Signups** lists people by role, and leaves out anyone who signed up as not coming.
 
 Officers may also post the rosters and boss jobs in Discord, under the signup. Rosters can change until the page
 says **Rosters are final**. A red X by your name means you had no soft reserves at the last
@@ -65,7 +65,7 @@ then show the new rule. Your reserves stay on the softres.it sheet in case they 
 ### Why am I under "Not in a raid"?
 
 The raids may not be split yet, your signup may say Bench, or there may be more people than spots.
-Ask an officer if you're not sure.
+Ask an officer if you're not sure. The list is grouped by role, so look under yours.
 
 ### Can other people see my reserves?
 

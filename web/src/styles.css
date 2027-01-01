@@ -884,11 +884,15 @@ fieldset.panel legend {
   margin-top: 0.75rem;
 }
 
-.signups > * + * {
+h2 + .roles {
+  margin-top: 0.5rem;
+}
+
+.roles > * + * {
   margin-top: 0.9rem;
 }
 
-.signups h3 {
+.roles h3 {
   border-bottom: 1px solid var(--line);
   padding-bottom: 0.15rem;
   margin-bottom: 0.2rem;
