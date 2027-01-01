@@ -65,6 +65,8 @@ export interface ScheduledDate extends RaidDate {
 export interface ScheduleView {
   version: string | null;
   raids: WeeklyRaid[];
+  /** The Discord role pinged when signups post, or empty for nobody. */
+  ping: string;
   dates: ScheduledDate[];
   /** When the automatic check last ran, or null if it never has. */
   checkedAt: string | null;
@@ -93,6 +95,12 @@ function onTheWall(ms: number): number {
 
 export const easternDate = (iso: string) =>
   new Date(onTheWall(Date.parse(iso))).toISOString().slice(0, 10);
+
+/** Nobody is pinged from 11 PM to 8 AM Eastern. */
+export function isQuietTime(iso: string): boolean {
+  const hour = new Date(onTheWall(Date.parse(iso))).getUTCHours();
+  return hour >= 23 || hour < 8;
+}
 
 /** The moment an Eastern clock shows this date and time. */
 export function easternTime(date: string, time: string): string {

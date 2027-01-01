@@ -394,3 +394,93 @@ describe('moving on to a new raid', () => {
     }
   });
 });
+
+describe('pinging a role when signups post', () => {
+  const mentions = () =>
+    raidHelper.sent.map(
+      (p) => (p.body.advancedSettings as { mentions?: string } | undefined)?.mentions,
+    );
+  const ping = async (text: string) =>
+    call('PUT', 'schedule/ping', { ping: text, version: (await see()).version });
+  const bothDays = async () => {
+    await add('tue');
+    await add('thu', { weekday: 4 });
+    at(FRIDAY);
+  };
+
+  it('says nothing about mentions until a role is named', async () => {
+    await bothDays();
+    await hourlyCheck();
+    expect(mentions()).toEqual([undefined, undefined]);
+  });
+
+  it('pings once when two signups post together', async () => {
+    expect((await ping(' @Made-up Raiders, Helpers ,')).body.ping).toBe('Made-up Raiders,Helpers');
+    await bothDays();
+    await hourlyCheck();
+    expect(mentions()).toEqual(['Made-up Raiders,Helpers', 'none']);
+  });
+
+  it('waits a full 24 hours before it pings again', async () => {
+    await ping('Made-up Raiders');
+    await add('tue');
+    await add('thu', { weekday: 4 });
+    at(FRIDAY);
+    await act('tue', '2027-01-12', 'post');
+    at('2027-01-09T23:16:00Z');
+    await act('thu', '2027-01-14', 'post');
+    at('2027-01-16T23:17:00Z');
+    await hourlyCheck();
+    expect(mentions().slice(0, 3)).toEqual(['Made-up Raiders', 'none', 'Made-up Raiders']);
+  });
+
+  it.each([
+    ['10:59 PM', '2027-01-09T03:59:00Z', 'Made-up Raiders'],
+    ['11 PM', '2027-01-09T04:00:00Z', 'none'],
+    ['7:59 AM', '2027-01-09T12:59:00Z', 'none'],
+    ['8 AM', '2027-01-09T13:00:00Z', 'Made-up Raiders'],
+    // Daylight saving moves Eastern time an hour.
+    ['11 PM in summer', '2027-07-10T03:00:00Z', 'none'],
+  ])('posting at %s Eastern', async (_, time, expected) => {
+    await ping('Made-up Raiders');
+    await add('tue');
+    at(time);
+    await hourlyCheck();
+    expect(mentions()).toEqual([expected]);
+  });
+
+  it('keeps the next daytime ping after a quiet night', async () => {
+    await ping('Made-up Raiders');
+    await add('tue');
+    await add('thu', { weekday: 4 });
+    at('2027-01-09T04:30:00Z');
+    await act('tue', '2027-01-12', 'post');
+    at('2027-01-09T14:00:00Z');
+    await act('thu', '2027-01-14', 'post');
+    expect(mentions()).toEqual(['none', 'Made-up Raiders']);
+  });
+
+  it('keeps the ping for the next try when Raid-Helper refuses', async () => {
+    await ping('Made-up Raiders');
+    await add('tue');
+    at(FRIDAY);
+    raidHelper.mode = 'refuses';
+    await hourlyCheck();
+    raidHelper.mode = 'fine';
+    at('2027-01-08T23:47:00Z');
+    await hourlyCheck();
+    expect(mentions()).toEqual(['Made-up Raiders', 'Made-up Raiders']);
+  });
+
+  it('keeps the role when weekly raids change, and notes it in the activity log', async () => {
+    await ping('Made-up Raiders');
+    await add('tue');
+    await call('DELETE', 'schedule/raids/tue');
+    expect((await see()).ping).toBe('Made-up Raiders');
+    await ping('');
+    const { body } = await call('GET', 'activity');
+    const log = JSON.stringify(body as ActivityView);
+    expect(log).toContain('changed the role pinged for signups');
+    expect(log).toContain('stopped pinging a role for signups');
+  });
+});

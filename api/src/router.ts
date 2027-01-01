@@ -207,6 +207,7 @@ const ROUTES: Route[] = [
     return settings.getSettings(s);
   }),
   officer('GET', 'schedule', (s) => schedule.view(s)),
+  officer('PUT', 'schedule/ping', (s, r) => schedule.savePing(s, r.body)),
   officer('PUT', 'schedule/raids/{id}', (s, r, [id = '']) => schedule.save(s, id, r.body)),
   officer('DELETE', 'schedule/raids/{id}', (s, _r, [id = '']) => schedule.remove(s, id)),
   officer('POST', 'schedule/raids/{id}/dates/{id}', (s, r, [id = '', date = '']) =>

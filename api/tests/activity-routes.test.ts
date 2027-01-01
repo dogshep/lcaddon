@@ -175,6 +175,10 @@ it('has an entry for every call that changes something', async () => {
   });
   await change('POST', 'schedule/raids/weekly/dates/2027-01-10', { action: 'skip' });
   await change('DELETE', 'schedule/raids/weekly');
+  await change('PUT', 'schedule/ping', {
+    version: (await call('GET', 'schedule')).version,
+    ping: 'Made-up Raiders',
+  });
 
   const { key } = await change('POST', 'officers', { name: 'Dana' });
   const { officers } = await call('GET', 'officers');

@@ -63,6 +63,8 @@ export interface NewEvent {
   description: string;
   startTime: string;
   sheet: NewSheet | null;
+  /** Role names for Raid-Helper to ping. Left out, it follows the server's own settings. */
+  mentions?: string;
 }
 
 export interface MadeEvent {
@@ -139,6 +141,7 @@ export async function createEvent(call: RaidHelper, event: NewEvent): Promise<Ma
       title: event.title,
       description: event.description,
       ...(event.sheet && { softres: softres(event.sheet) }),
+      ...(event.mentions && { advancedSettings: { mentions: event.mentions } }),
     },
   );
   const made = parse(Created, reply.text);

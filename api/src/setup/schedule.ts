@@ -18,10 +18,13 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check } from '../shapes.ts';
 import { update } from '../storage/store.ts';
 import { channelFrom } from './discord.ts';
+import { pingFor } from './ping.ts';
 import { type Posting, postOnce, sameRaidDay, settle, setupOf } from './post-night.ts';
 
 interface Schedule {
   raids: WeeklyRaid[];
+  /** Discord role names to ping when signups post, split by commas. */
+  ping?: string;
 }
 const EMPTY: Schedule = { raids: [] };
 
@@ -51,6 +54,21 @@ const RaidShape = z.object({
   discordLogin: z.boolean(),
   channelLink: z.string().trim().max(200).nullable(),
   on: z.boolean(),
+});
+const PingShape = z.object({
+  version: z.string().nullable(),
+  // Raid-Helper takes bare names, but people type them the way Discord shows them.
+  ping: z
+    .string()
+    .max(100)
+    .regex(/^[^<>]*$/, 'Type the role name as Discord shows it')
+    .transform((names) =>
+      names
+        .split(',')
+        .map((name) => name.trim().replace(/^@/, ''))
+        .filter(Boolean)
+        .join(','),
+    ),
 });
 const ActionShape = z.object({ action: z.enum(['skip', 'unskip', 'post']) });
 
@@ -140,6 +158,7 @@ export async function view(s: Services): Promise<ScheduleView> {
   return {
     version: saved?.version ?? null,
     raids,
+    ping: saved?.value.ping ?? '',
     dates: raids
       .flatMap((raid) =>
         raidDates(raid, w.now, -RECENT_DAYS, AHEAD_DAYS)
@@ -225,17 +244,27 @@ export async function save(s: Job, id: string, body: unknown): Promise<ScheduleV
   const raids = old
     ? schedule.raids.map((r) => (r.id === id ? raid : r))
     : [...schedule.raids, raid];
-  await s.store.put('schedule', 'guild', { raids }, version);
+  await s.store.put('schedule', 'guild', { ...schedule, raids }, version);
   const changes = raidChanges(old, raid);
   if (changes) s.did(changes);
   return view(s);
 }
 
+export async function savePing(s: Job, body: unknown): Promise<ScheduleView> {
+  const { version, ping } = check(PingShape, body);
+  const { value: schedule } = (await load(s)) ?? { value: EMPTY };
+  await s.store.put('schedule', 'guild', { ...schedule, ping }, version);
+  if (ping !== (schedule.ping ?? '')) {
+    s.did(ping ? 'changed the role pinged for signups' : 'stopped pinging a role for signups');
+  }
+  return view(s);
+}
+
 export async function remove(s: Job, id: string): Promise<ScheduleView> {
   let old: WeeklyRaid | undefined;
-  await update<Schedule>(s.store, 'schedule', 'guild', EMPTY, ({ raids }) => {
-    old = raids.find((r) => r.id === id);
-    return { raids: raids.filter((r) => r.id !== id) };
+  await update<Schedule>(s.store, 'schedule', 'guild', EMPTY, (schedule) => {
+    old = schedule.raids.find((r) => r.id === id);
+    return { ...schedule, raids: schedule.raids.filter((r) => r.id !== id) };
   });
   if (old) s.did(`removed the ${weeklyName(old)}`);
   return view(s);
@@ -253,6 +282,7 @@ export async function changeDate(s: Job, id: string, date: string, body: unknown
   }
   const today = easternDate(s.now().toISOString());
   await update<Schedule>(s.store, 'schedule', 'guild', EMPTY, (schedule) => ({
+    ...schedule,
     raids: schedule.raids.map((r) => {
       if (r.id !== id) return r;
       const others = r.skipped.filter((x) => x !== date && x >= today);
@@ -287,6 +317,7 @@ async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
         n.raids.some((r) => r.typeId === raid.typeId && (r.sheetId ?? r.sheetAside)),
     )
     .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+  const role = (await load(s))?.value.ping;
   const names = Array.from({ length: raid.raidCount }, (_, i) => `Raid ${i + 1}`);
   await postOnce(
     s,
@@ -300,7 +331,10 @@ async function post(s: Job, w: World, raid: WeeklyRaid, day: RaidDate) {
         ? { kind: 'night', nightId: sheetNight.id }
         : { kind: 'new', reserveLimit: raid.reserveLimit, discordLogin: raid.discordLogin },
     },
-    raid.channelLink ? channelFrom(raid.channelLink).channelId : undefined,
+    {
+      ...(raid.channelLink && { channelId: channelFrom(raid.channelLink).channelId }),
+      ...(role && { ping: pingFor(s, role) }),
+    },
   );
 }
 

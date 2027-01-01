@@ -9,6 +9,7 @@ import { type Job, type Services, settingsOf } from '../services.ts';
 import { check, parse, SheetId } from '../shapes.ts';
 import { VersionConflict } from '../storage/store.ts';
 import { RESERVE } from './loot-line.ts';
+import type { Ping } from './ping.ts';
 import { createEvent, findEvent, type MadeEvent, Refused, Unsure } from './raid-helper-api.ts';
 
 /** Saved before Raid-Helper is called, so one raid night can never be posted twice. */
@@ -152,7 +153,7 @@ export async function postOnce(
   s: Job,
   id: string,
   input: Input,
-  channelId?: string,
+  { channelId, ping }: { channelId?: string; ping?: Ping } = {},
 ): Promise<{ id: string }> {
   const { settings, raidHelper, discord } = await setupOf(s);
   if (new Date(input.startTime) <= s.now()) {
@@ -214,11 +215,13 @@ export async function postOnce(
   const description = [input.text, loot, `See the raids: ${discord.siteUrl}/night/${nightId}`]
     .filter(Boolean)
     .join('\n');
+  const mentions = await ping?.claim();
   let made: MadeEvent;
   try {
     made = await createEvent(raidHelper, {
       ...discord,
       ...(channelId && { channelId }),
+      mentions,
       title: input.title,
       description,
       startTime: input.startTime,
@@ -226,6 +229,7 @@ export async function postOnce(
     });
   } catch (error) {
     if (error instanceof Refused) {
+      await ping?.release();
       const reason = `${error.message}. Nothing was posted`;
       await mark(s, id, { ...posting, state: 'failed', reason });
       throw new UserError(502, reason);
