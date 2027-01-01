@@ -2,30 +2,20 @@ import { type AttendancePlayer, type AttendanceView, type Attended, shortDate } 
 import type { ReactNode } from 'react';
 import { raidDate } from '../format.ts';
 
-export const RESULTS: Record<Attended, { word: string; mark: string }> = {
-  raided: { word: 'Raided', mark: '✓' },
-  benched: { word: 'Benched', mark: 'B' },
-  absent: { word: 'Absent', mark: 'A' },
+const RESULTS: Record<Attended, { word: string; letter: string }> = {
+  raided: { word: 'Raided', letter: '' },
+  benched: { word: 'Benched', letter: 'B' },
+  absent: { word: 'Absent', letter: 'A' },
 };
-export const KINDS = Object.keys(RESULTS) as Attended[];
 
+/** What goes in a colored cell: a letter for those who can't tell the colors apart. */
 export function Mark({ result }: { result: Attended | undefined }) {
-  if (!result) {
-    return (
-      <span className="attended">
-        <span aria-hidden="true">–</span>
-        <span className="hidden">Not counted</span>
-      </span>
-    );
-  }
-  const { word, mark } = RESULTS[result];
+  const { word, letter } = result ? RESULTS[result] : { word: 'Not counted', letter: '' };
   return (
-    <span className={`attended ${result}`}>
-      <span className="mark" aria-hidden="true">
-        {mark}
-      </span>
-      <span className="word">{word}</span>
-    </span>
+    <>
+      <span aria-hidden="true">{letter}</span>
+      <span className="hidden">{word}</span>
+    </>
   );
 }
 

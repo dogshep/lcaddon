@@ -252,21 +252,20 @@ nothing: plan the extra raid as usual.
 
 ## Attendance
 
-**Attendance**, in the menu at the top of every officer page, shows how often each person raided, was benched and was absent. Only
-officers can see it, and it never changes a split.
+**Attendance**, in the menu at the top of every officer page, is a table like the one on Warcraft Logs: one
+row per person and one column per night, newest first. Only officers can see it, and it never changes a
+split.
 
-- **Raided:** you left them ticked in **Finish night**, or added them as a fill-in.
-- **Absent:** they had a spot but didn't raid, signed up as absent, or cancelled after the rosters were
-  locked.
-- **Benched:** they signed up and got no spot, or an officer benched them.
-- **A dash:** they didn't sign up, only said maybe, or removed their signup early. It isn't counted.
+- **Green:** raided. You left them ticked in **Finish night**, or added them as a fill-in.
+- **Gold B:** benched. They signed up and got no spot, or an officer benched them.
+- **Red A:** absent. They had a spot but didn't raid, signed up as absent, or cancelled after the rosters
+  were locked.
+- **Empty:** they didn't sign up, only said maybe, or removed their signup early.
 
-**Everyone** lists each person who has raided with us at least once, with their class, their counts and when
-they last raided. **By night** has a column for each of the newest nights. It hides people seen on only one
-night, such as pugs, until you tick **Show people seen once**.
-
-Select a name to see the reason for each night, or a column title to sort. An alt counts for the main,
-and two raids on one night count once.
+**Att. %** is how many of the nights in the table they raided or were benched. Empty and red nights count
+against it, so someone who joined lately starts low. Choose **Raid** to see one raid on its own, and
+**Nights** for the last 8 weeks or all of them. Select **Att. %** to sort by it, a name to see the reason
+for each night, or a night to open it. An alt counts for the main, and two raids on one night count once.
 
 - **Let the addon tick the names:** if you had the guild's addon in the raid, open **Fill in from the addon**
   in **Finish night**, or in **More > Correct who raided** later. In the game, type `/lc loot copy`, and paste
