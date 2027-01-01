@@ -173,6 +173,8 @@ interface Props {
   /** `clicked` is false for the keyboard, which can't drag. */
   onSpot: (index: number, id: string | null, clicked: boolean) => void;
   onDropPerson: (picked: Picked, index: number) => void;
+  /** The night is over, so nothing about the roster still needs doing. */
+  finished: boolean;
   /** On a phone, another raid is the one that shows. */
   other: boolean;
   /** Leads to who could fill missing roles, at the end of the raid's numbers. */
@@ -200,7 +202,7 @@ export function RaidCard(props: Props) {
       {empty ? (
         <p className="needs muted">Nobody is in this raid yet.</p>
       ) : (
-        <Needs raid={raid} notes={notes} more={props.backups} />
+        !props.finished && <Needs raid={raid} notes={notes} more={props.backups} />
       )}
       {(!empty || editable) && (
         <div className="groups">
@@ -231,7 +233,11 @@ export function RaidCard(props: Props) {
                           {arrived.left.length > 0 ? `From ${arrived.left.join(' and ')}` : 'New'}
                         </span>
                       )}
-                      {editable && slot?.pinned && <span className="tag">Pinned</span>}
+                      {editable && slot?.pinned && (
+                        <span className="tag" title="Split again leaves them here">
+                          Pinned
+                        </span>
+                      )}
                     </>
                   ) : (
                     <span className="open">Open</span>

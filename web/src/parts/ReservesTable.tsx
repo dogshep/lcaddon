@@ -107,7 +107,7 @@ export function ReservesTable(props: {
                   ? 'As they were when this night was finished.'
                   : !readAt
                     ? 'The softres.it sheet has not been read yet.'
-                    : `${rows.length === 0 ? 'Nobody has reserved anything yet. ' : ''}Reserves read ${ago(readAt, now)}.`}
+                    : `${rows.length === 0 ? 'Nobody has reserved anything yet. ' : ''}Reserves updated ${ago(readAt, now)}.`}
           </p>
         </div>
       </div>

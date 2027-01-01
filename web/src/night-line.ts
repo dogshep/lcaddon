@@ -71,9 +71,14 @@ export function nightNotices(view: NightView, expiredLink: boolean): Notice[] {
     ['new', 'New signups'],
     ['changed', 'Changed class or spec'],
   ] as const) {
+    // Only officers can act on it.
+    const next =
+      officer && night.status === 'locked'
+        ? ' To change them, choose More, then Unlock rosters.'
+        : '';
     const names = view.flags.filter((f) => f.kind === kind).map((f) => f.name);
     if (names.length > 0) {
-      say(kind, `${label}: ${names.join(', ')}. The rosters were locked before that.`);
+      say(kind, `${label}: ${names.join(', ')}. The rosters were locked before that.${next}`);
     }
   }
   if (officer && night.sheetMissing) {

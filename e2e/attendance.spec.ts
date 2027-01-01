@@ -53,7 +53,10 @@ test('an officer records who was there and sees it under Attendance', async ({ p
   await joined.getByLabel('Someone filled in').selectOption({ label: 'Aldo, Warrior' });
   await joined.getByRole('button', { name: 'Add' }).click();
   await expect(joined.getByRole('checkbox', { name: 'Aldo Filled in' })).toBeChecked();
-  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await page
+    .getByRole('button', { name: /^Finish (night|before it starts)$/ })
+    .last()
+    .click();
   await expect(page.getByText('This night is finished.')).toBeVisible();
 
   const answer = page.waitForResponse((r) => r.url().includes('/api/nights/') && r.ok());

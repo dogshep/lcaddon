@@ -40,10 +40,10 @@ function NightList({ nights, next }: { nights: NightSummary[]; next?: boolean })
               <strong>{n.title}</strong>
               <span className="muted">
                 {raidDate(n.startTime)}, {raidTime(n.startTime)}
-                {n.status === 'locked' && ', locked'}
+                {n.status === 'locked' && ', rosters final'}
               </span>
             </span>
-            {next && i === 0 && <span className="need">Next</span>}
+            {next && i === 0 && <span className="need">Next raid</span>}
           </a>
         </li>
       ))}

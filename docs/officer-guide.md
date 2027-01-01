@@ -10,6 +10,7 @@ above them stays where it is.
 
 - **The yellow button** at the top is the night's next step. When you have unsaved changes, it is
   **Save rosters**, on the line below.
+- **All raid nights** (**All nights** on a phone), under the title, takes you back to the list.
 - **More**, beside it, has everything you need less often, such as adding a person, changing the raids
   and deleting the night. What you pick opens on the right, one thing at a time.
 - **The line under the title** says what matters most right now: a problem, the person you selected,
@@ -175,7 +176,8 @@ minutes.
 
 ## After the raid
 
-Select **Finish night** and clear anyone who did not kill a boss. If someone filled in, pick them under
+Select **Finish night** and clear anyone who did not kill a boss. Before the raid has started, the
+button at the bottom says **Finish before it starts**. If someone filled in, pick them under
 **Someone filled in** in the raid they joined and select **Add**. For a new person who isn't in the
 list, first use **More > Add a person or an alt by hand**. This keeps each Tuesday group in the same
 raid on Thursday. Do it before you split Thursday, and keep the raid names the same: Raid 1
@@ -575,7 +577,7 @@ back on later nights. Select the person, open **Details**, then select **Undo na
 
 ### How do I open someone's armory?
 
-Select the shield beside their name. It doesn't select or move them. On a finished night, in
+Select the arrow beside their name. It doesn't select or move them. On a finished night, in
 the **Reserves** table, and for raiders, the name itself is the link.
 
 If it opens a search, the planner doesn't know their full in-game name. Add it once under

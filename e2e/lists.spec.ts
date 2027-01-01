@@ -192,7 +192,10 @@ test('each stage has one next step, and every other tool is under More', async (
   await expect(yellow(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Finish night' }).click();
   await expect(page.getByText('This raid hasn’t started yet.')).toBeVisible();
-  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await page
+    .getByRole('button', { name: /^Finish (night|before it starts)$/ })
+    .last()
+    .click();
 
   await expect(yellow(page)).toHaveText(['Paste loot from Gargul']);
   await expect(page.getByRole('tab', { name: /^Loot/ })).toHaveAttribute('aria-selected', 'true');

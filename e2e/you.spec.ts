@@ -49,9 +49,9 @@ test('a raider says who they are once, and each night starts with their raid', a
   await expect(mine).toContainText(/Helm of the Test Tier \(.* in Raid \d/);
 
   await mine.getByRole('button', { name: 'Not you?' }).click();
-  await expect(line(raider)).toContainText('Signups read');
+  await expect(line(raider)).toContainText('Signups updated');
   await raider.reload();
-  await expect(line(raider)).toContainText('Signups read');
+  await expect(line(raider)).toContainText('Signups updated');
 });
 
 test('a raider who has not signed up is told so, with the signup', async ({
@@ -68,7 +68,7 @@ test('a raider who has not signed up is told so, with the signup', async ({
   await expect(signup).toHaveAttribute('href', /900000000000000000$/);
   await expect(signup).toHaveAttribute('target', '_blank');
   await raider.getByRole('button', { name: 'Not you?' }).click();
-  await expect(line(raider)).toContainText('Signups read');
+  await expect(line(raider)).toContainText('Signups updated');
 });
 
 test('one search finds people and items', async ({ page }) => {

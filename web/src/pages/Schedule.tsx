@@ -159,8 +159,8 @@ export function SchedulePage() {
       {!schedule && !error && <p className="muted">Loading…</p>}
       {schedule && !schedule.ready && (
         <p className="problem">
-          Connect Raid-Helper in <a href="/settings#discord">Settings</a> first. Nothing can be
-          posted yet.
+          Nothing can be posted yet. First set up Discord in{' '}
+          <a href="/settings#discord">Settings, under Discord &amp; Sheet</a>.
         </p>
       )}
       {schedule?.checkStopped && (
@@ -190,6 +190,9 @@ export function SchedulePage() {
             <p className={raid.on ? 'need' : 'warn'} role="status">
               {raid.on ? 'On' : 'Paused. Nothing is posted until you turn it on.'}
             </p>
+            {!raid.on && !schedule.ready && (
+              <p className="muted">It can be turned on once Discord is set up.</p>
+            )}
             {overdue(raid) && (
               <p>
                 Signups for {raidDate(overdue(raid)?.startTime ?? '')} should already be open, so
@@ -210,14 +213,19 @@ export function SchedulePage() {
                 Change
               </button>
               {removing === raid.id ? (
-                <button
-                  type="button"
-                  className="danger"
-                  disabled={busy}
-                  onClick={() => send('DELETE', `schedule/raids/${raid.id}`)}
-                >
-                  Remove for good
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="danger"
+                    disabled={busy}
+                    onClick={() => send('DELETE', `schedule/raids/${raid.id}`)}
+                  >
+                    Remove for good
+                  </button>
+                  <button type="button" onClick={() => setRemoving(null)}>
+                    Keep it
+                  </button>
+                </>
               ) : (
                 <button type="button" className="quiet" onClick={() => setRemoving(raid.id)}>
                   Remove

@@ -5,6 +5,9 @@ import { nextStep, type Step } from '../next-step.ts';
 import { type MenuGroup, type MenuItem, MoreMenu } from './MoreMenu.tsx';
 import { TOOLS, type ToolName } from './Tools.tsx';
 
+/** Posting must not trade places with finishing once the rosters are posted. */
+const ORDER: Step[] = ['split', 'lock', 'compare', 'post', 'finish', 'loot'];
+
 /** What can open beside the rosters. Only one is open at a time. */
 export const signupLink = (eventId: string) => `https://raid-helper.xyz/event/${eventId}`;
 
@@ -236,7 +239,7 @@ export function NightHeader(props: {
         <p className="night-links">
           {!finished && night.eventId && (
             <a href={signupLink(night.eventId)} target="_blank" rel="noreferrer">
-              Signup<span className="where"> on Raid-Helper</span>
+              Sign up<span className="where"> on Raid-Helper</span>
             </a>
           )}
           {night.msOs && <span>{MS_OS_LINE}</span>}
@@ -247,13 +250,17 @@ export function NightHeader(props: {
                 {raids && ` (${raids})`}
               </a>
             ))}
+          {(officer || view.reviewer) && (
+            <a href="/raids">
+              All<span className="where"> raid</span> nights
+            </a>
+          )}
           <a href="/help">Help</a>
         </p>
       </div>
       {officer && (
         <div className="night-buttons">
-          {main && button(main, true)}
-          {beside.map((step) => button(step, false))}
+          {ORDER.filter((step) => shown.has(step)).map((step) => button(step, step === main))}
           <MoreMenu groups={groups} />
         </div>
       )}

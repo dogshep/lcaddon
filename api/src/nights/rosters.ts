@@ -76,7 +76,7 @@ export async function split(s: Services, id: string, body: unknown): Promise<Ros
   if (saves.length > 0 && placedIds(rosters).size === 0) {
     throw new UserError(
       400,
-      `Everyone who can come tonight fits on another night this week: ${days.join(', ')}. Drag people in to run this night too`,
+      `Nobody was split. Everyone who can come tonight already fits on another night this week: ${[...new Set(days)].join(', ')}. To run this night too, drag people in from Not in a raid`,
     );
   }
   return rosters;

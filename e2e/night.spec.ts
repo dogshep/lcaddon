@@ -491,7 +491,10 @@ test('Thursday keeps the people who raided on Tuesday together', async ({ page, 
   await page.getByRole('button', { name: 'Lock rosters' }).click();
   await page.getByRole('button', { name: 'Finish night' }).click();
   await page.getByRole('checkbox', { name: 'Aldo' }).uncheck();
-  await page.getByRole('button', { name: 'Finish night' }).last().click();
+  await page
+    .getByRole('button', { name: /^Finish (night|before it starts)$/ })
+    .last()
+    .click();
   await expect(page.getByText('This night is finished.')).toBeVisible();
 
   await planNight(page, '900000000000000009');
