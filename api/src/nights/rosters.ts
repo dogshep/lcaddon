@@ -1,6 +1,8 @@
 import {
   type Backups,
+  type CharacterNames,
   matchPeople,
+  type Night,
   placedIds,
   playerOf,
   type Raid,
@@ -25,6 +27,7 @@ import {
   type SignupsRecord,
   shownNames,
 } from './records.ts';
+import { missedMarker } from './ten-man.ts';
 import { view } from './view.ts';
 import { keptForOtherNights } from './week.ts';
 
@@ -40,20 +43,29 @@ const RostersShape = z.object({ version: z.string().nullable(), rosters: RosterI
 /** Suggests rosters without saving. Pins come from the officer's page, saved or not. */
 export async function split(s: Services, id: string, body: unknown): Promise<Rosters> {
   const sent = check(z.object({ rosters: RosterInput }).optional(), body);
-  const [data, settings, anchors, saved] = await Promise.all([
+  const [shown, settings, anchors, saved, nights, characters] = await Promise.all([
     view(s, id, false),
     settingsOf(s),
     s.store.get<AnchorsRecord>('anchors', 'guild'),
     s.store.get<Backups>('backups', 'guild'),
+    s.store.list<Night>('night'),
+    s.store.get<CharacterNames>('characters', 'guild'),
   ]);
   const backups = saved?.value ?? {};
-  if (data.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
+  if (shown.night.status !== 'open') throw new UserError(409, 'Unlock the rosters first');
+  const mark = await missedMarker(
+    s,
+    shown.night,
+    nights.map((x) => x.value),
+    characters?.value ?? {},
+  );
+  const data = { ...shown, signups: mark(shown.signups) };
   const peopleFor = (raid: Raid) => {
     const reserves = data.sheets.find((x) => x.id === raid.sheetId)?.reserves ?? [];
     return withDamageToo(matchPeople(data.signups, reserves, data.matches).people, backups);
   };
   const current = sent?.rosters ?? data.rosters;
-  const { saves, days } = await keptForOtherNights(s, data, current, backups);
+  const { saves, days } = await keptForOtherNights(s, data, current, backups, mark);
   const rosters = splitNight(
     data.night.raids,
     peopleFor,
