@@ -284,7 +284,7 @@ export async function lootView(s: Services, officer: boolean): Promise<LootView>
 }
 
 /** Its record sits beside the nights' tabs, whose ids are longer. */
-export const LOOT_TAB = 'loot';
+const LOOT_TAB = 'loot';
 
 /** Brings the Loot tab up to date. A problem is saved for the night's page to show. */
 export const writeLootTab = (s: Services, force = false) =>

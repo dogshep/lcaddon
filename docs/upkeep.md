@@ -25,9 +25,12 @@ Set these up once, most important first. The settings are in the
 
 ## If something goes wrong
 
-- **The planner is down:** GitHub calls it about once an hour, often skipping hours, and fails the
-  [Weekly raids](../.github/workflows/schedule.yml) run when it doesn't answer. GitHub emails you about
-  failed runs, depending on your notification settings.
+- **The planner is down:** GitHub is set to call it every hour, but in practice does so only every 5 to
+  11 hours, and fails the [Weekly raids](../.github/workflows/schedule.yml) run when it doesn't answer.
+  Don't count on hearing about it before a raider does.
+- **A release failed:** the [Release](../.github/workflows/release.yml) run ends by asking the planner
+  for its home page. If that step fails, the new version is probably online and broken, so revert it as
+  below. If an earlier step fails, the older version is still online.
 - **A release broke it:** on GitHub, open the merged pull request and select **Revert**, then merge the
   new pull request. The older version goes online once its checks pass.
 - **The storage account was deleted:** in the portal, open **Storage accounts > Restore** within 14

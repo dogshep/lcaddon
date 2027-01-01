@@ -4,7 +4,7 @@ import { sheetIds } from '../nights/records.ts';
 export const RESERVE = 'Reserve your loot: ';
 
 /** What a night's signup in Discord says about loot, or null if there is nothing to say. */
-export function lootLine(night: Night): string | null {
+function lootLine(night: Night): string | null {
   if (night.msOs) return MS_OS_LINE;
   const links = sheetLinks({ night, sheets: sheetIds(night).map((id) => ({ id })) });
   if (links.length === 0) return null;
