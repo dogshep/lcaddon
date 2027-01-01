@@ -62,10 +62,12 @@ adds the five elixirs. A copy of both on one night still counts 13 bosses.
 
 ## Phase 10: The ready check (US5)
 
+On 2027-01-01 Shep asked to build it before T020's result, so T021 to T023 are built and untried in the game.
+
 - [ ] T020 [US5] Shep types `/rt flask` and `/rt food` in Hyjal between two bosses, with Method Raid Tools on. If names come back, buffs can be read there. If nothing comes back, stop here and tell Shep
-- [ ] T021 [US5] Write `addon/LastCallRaids/Consumes.lua` from the game data, with a test that they match
-- [ ] T022 [US5] Write tests for `Ready.lua`: each result, running out soon, can't tell, no pasted night, and hidden values. Then build it with its calls in `Game.lua`
-- [ ] T023 [US5] Build the list and **Tell the raid**, with a switch to turn it off, and update `docs/addon.md`
+- [x] T021 [US5] Write `addon/LastCallRaids/Consumes.lua` from the game data, with a test that they match
+- [x] T022 [US5] Write tests for `Ready.lua`: each result, running out soon, can't tell, no pasted night, and hidden values. Then build it with its calls in `Game.lua`
+- [x] T023 [US5] Build the list and **Tell the raid**, with a switch to turn it off, and update `docs/addon.md`
 - [ ] T024 [US5] Try it at a real ready check, with one person missing a flask, and see whether the five elixirs can be read
 
 ## Phase 11: Exactly what to bring (US6)

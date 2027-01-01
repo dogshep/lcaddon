@@ -27,6 +27,7 @@ local function widget(world, kind, parent)
     GetTextWidth = function(self) return #self.text * 7 end,
     GetFrameLevel = function() return 1 end,
     GetHeight = function() return 0 end,
+    GetStringHeight = function() return 0 end,
     GetVerticalScroll = function() return 0 end,
     GetVerticalScrollRange = function() return 0 end,
     RegisterEvent = function(self, event)
@@ -162,7 +163,13 @@ function World.new(player, online)
     return true
   end
   env.UnitExists = function(unit) return person(unit) ~= nil end
-  env.UnitIsConnected = function() return true end
+  env.UnitIsConnected = function(unit) return not person(unit).offline end
+  env.UnitIsVisible = function(unit) return not person(unit).away end
+  env.GetTime = function() return world.clock end
+  -- buffs: a person's list of { spellId, name, expirationTime }.
+  env.C_UnitAuras = {
+    GetAuraDataByIndex = function(unit, i) return (person(unit).buffs or {})[i] end,
+  }
   env.UnitClass = function() return "Mage", "MAGE" end
   env.GetUnitName = function(unit) return person(unit) and person(unit).name end
   env.GetNumGroupMembers = function() return env.IsInGroup() and #world.people or 0 end

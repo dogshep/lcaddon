@@ -86,6 +86,29 @@ function Night.jobs()
   return raid and raid.jobs or {}
 end
 
+-- The group with everyone's buffs, and the spec the night gives each. Nil when the game hides names.
+function Night.readiness(members)
+  local night, saved = Night.current(), db()
+  local people = {}
+  for _, raid in ipairs(night and night.raids or {}) do
+    for _, p in ipairs(raid.people) do people[#people + 1] = p end
+  end
+  for _, p in ipairs(night and night.bench or {}) do people[#people + 1] = p end
+  local spec = {}
+  for _, pair in ipairs(LC.Compare.match(people, members, saved.standIns).here) do
+    -- The game says "MAGE" and the planner "Mage". A stand-in of another class has another spec.
+    if pair.person.class:upper() == (pair.member.class or ""):upper() then
+      spec[pair.member] = pair.person.spec
+    end
+  end
+  local result = {}
+  for i, m in ipairs(members) do
+    local buffs, why = LC.Game.buffs(m)
+    result[i] = { name = m.name, class = m.class, spec = spec[m], buffs = buffs, why = why }
+  end
+  return result
+end
+
 -- Says who does a rostered person's jobs: their name in the group, and whether they are in it.
 function Night.whoIs(members)
   local here, key = {}, LC.Text.key

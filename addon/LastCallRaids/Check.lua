@@ -41,6 +41,7 @@ local NEEDED = {
   "ERR_ALREADY_IN_GROUP_S", "ERR_TRADE_COMPLETE", "C_ChatInfo.SendAddonMessage",
   "C_ChatInfo.RegisterAddonMessagePrefix",
   "C_Container.UseContainerItem", "C_Container.GetContainerItemInfo", "C_Container.GetContainerNumSlots",
+  "C_UnitAuras.GetAuraDataByIndex", "UnitIsVisible",
   "C_TooltipInfo.GetBagItem", "BIND_TRADE_TIME_REMAINING", "GetTradePlayerItemLink",
 }
 

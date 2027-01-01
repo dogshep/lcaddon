@@ -68,7 +68,7 @@ Planned on 2026-12-31, from [a real file](./research.md). Approved by Shep the s
 6. `PUT consumes/{id}` and `POST consumes` also accept a found log. The server checks its shape and size with `check`, and keeps only listed spells. An officer could send a made-up one, but they can already pick specs and remove reports, and the activity log says who saved it.
 7. Two logs of one raid are matched today by boss name and time. Names differ between a file and a report, so time and shared raiders decide instead.
 
-**Step 3, the ready check.** Nothing is built until T020 shows that buffs can be read inside a raid between bosses. Method Raid Tools, which Shep has, reads them the same way, so its `/rt flask` and `/rt food` answer that without any code from us.
+**Step 3, the ready check.** Built on 2027-01-01 at Shep's request, before T020 has shown that buffs can be read inside a raid between bosses. Elixirs the game may hide are listed as not sure until T024. Method Raid Tools, which Shep has, reads them the same way, so its `/rt flask` and `/rt food` answer that without any code from us.
 
 1. `npm run addon:lists` writes `addon/LastCallRaids/Consumes.lua` from the game data, and a test fails if the two differ.
 2. `Ready.lua` holds the rules: buffs and a spec in, what is missing out. `Game.lua` gets the calls to read buffs and to hear a ready check. Specs come from the pasted night, which already has them.

@@ -415,7 +415,7 @@ const healingPriest = (spec: string, updated: string): SpecConsumes => ({
   optional: [RUNE, ALCOHOL],
 });
 
-const LISTS: Record<ClassName, Record<string, SpecConsumes>> = {
+export const CONSUME_LISTS: Record<ClassName, Record<string, SpecConsumes>> = {
   Warrior: {
     Fury: {
       guide: guide('warrior/fury', 'dps'),
@@ -634,4 +634,4 @@ const LISTS: Record<ClassName, Record<string, SpecConsumes>> = {
 };
 
 export const consumesFor = (className: string, spec: string | null): SpecConsumes | null =>
-  (spec && LISTS[className as ClassName]?.[spec]) || null;
+  (spec && CONSUME_LISTS[className as ClassName]?.[spec]) || null;

@@ -83,11 +83,20 @@ for event in pairs(SHARED) do sharedEvents:RegisterEvent(event) end
 sharedEvents:SetScript("OnEvent", function(_, event, ...) SHARED[event](...) end)
 LC.LootShare.start()
 
+local PULL = {}
+function PULL.READY_CHECK() LC.ReadyWindow.readyCheck() end
+function PULL.PLAYER_REGEN_DISABLED() LC.ReadyWindow.close() end
+
+local pullEvents = CreateFrame("Frame")
+for event in pairs(PULL) do pullEvents:RegisterEvent(event) end
+pullEvents:SetScript("OnEvent", function(_, event) PULL[event]() end)
+
 SLASH_LASTCALLRAIDS1 = "/lc"
 SLASH_LASTCALLRAIDS2 = "/lcr"
 SlashCmdList.LASTCALLRAIDS = function(text)
   local command, rest = (text or ""):match("^%s*(%S*)%s*(.-)%s*$")
   if command:lower() == "check" then return LC.Check.run(rest) end
+  if command:lower() == "ready" then return LC.ReadyWindow.show() end
   if command:lower() == "ml" then
     LC.Actions.masterLooter(rest ~= "" and rest or LC.Game.nameOf("target") or "")
     return LC.Window.show()
@@ -100,6 +109,7 @@ SlashCmdList.LASTCALLRAIDS = function(text)
   if command ~= "" then
     print("|cffe8b04aLast Call Raids|r /lc opens the window. /lc check tests the addon in this game version.")
     print("|cffe8b04aLast Call Raids|r /lc ml First Last makes someone the Master Looter.")
+    print("|cffe8b04aLast Call Raids|r /lc ready shows who has no flask, food or elixirs.")
     return
   end
   LC.Window.toggle()
