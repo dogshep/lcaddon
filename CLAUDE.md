@@ -6,13 +6,14 @@ The raid planner for one WoW Forever guild. Start with the [README](README.md) f
 ## Rules that are easy to miss
 
 - Merging to `main` releases to the live site.
-- No feature code before Shep approves its spec, plan and tasks in `specs/`. Fixes and cleanups don't
-  need a spec.
+- New features and big changes wait until Shep approves their spec, plan and tasks in `specs/`. Small
+  changes, fixes and cleanups don't need a spec.
 - The repository is public. Never commit keys, officer links, rosters or exports. Tests use made-up
   people, and no test calls a real site.
 
 ## Where code goes
 
+- `addon`: the in-game addon, in Lua. `docs/addon.md` says how it is used.
 - `shared/src`: every raid rule. The page and the server run the same code, so a rule is never
   written twice.
 - `shared/src/game-data`: raids, classes and buffs. A new raid is a new entry here, not new code.
@@ -36,4 +37,5 @@ The raid planner for one WoW Forever guild. Start with the [README](README.md) f
   They are also the site's Help page.
 - Comments say why, not what.
 
-Run `npm run check`, `npm test` and `npm run e2e` before opening a pull request.
+Run `npm run check`, `npm test` and `npm run e2e` before opening a pull request. After a change in
+`addon`, also run `npm run addon:test` (needs `lua5.1` and `lua-check`).
