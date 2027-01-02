@@ -44,6 +44,8 @@ export interface NightView {
   matches: Matches;
   /** In-game names officers entered for people on this night. */
   characters: CharacterNames;
+  /** Full names from earlier loot and reserves, for armory links only. */
+  seen: CharacterNames;
   /** Where people already raided this week, from other nights. */
   saves: SaveEntry[];
   importantItems: string[];

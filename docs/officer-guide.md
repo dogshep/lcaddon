@@ -580,7 +580,8 @@ back on later nights. Select the person, open **Details**, then select **Undo na
 Select the arrow beside their name. It doesn't select or move them. On a finished night, in
 the **Reserves** table, and for raiders, the name itself is the link.
 
-If it opens a search, the planner doesn't know their full in-game name. Add it once under
+The planner takes full in-game names from what officers saved, from reserves, and from loot won on
+earlier raids. If it opens a search, none of those knows this person. Add it once under
 **More > Copy for addon**, and the link goes straight to the character. If it shows "500: Internal Server Error", check
 that name for a typo. Anyone with the raid page's link can see the characters these links open.
 

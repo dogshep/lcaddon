@@ -163,6 +163,7 @@ interface Props {
   signedUpAs: Record<string, SignedUpAs>;
   /** In-game names officers entered, by person. */
   characters: CharacterNames;
+  seen: CharacterNames;
   editable: boolean;
   /** Selects a person while the rosters are locked. Only officers have this. */
   onLocked?: (picked: Picked) => void;
@@ -221,7 +222,7 @@ export function RaidCard(props: Props) {
                   const person = slot ? people.get(slot.id) : undefined;
                   const move = person && props.changes?.find((m) => m.id === person.id);
                   const arrived = move?.joined.includes(raid.name) ? move : undefined;
-                  const armory = person && personArmory(person, props.characters);
+                  const armory = person && personArmory(person, props.characters, props.seen);
                   const selectable = editable || Boolean(onLocked);
                   const line = person ? (
                     <>

@@ -91,7 +91,8 @@ everyone who did.
 ### How do I see someone's gear?
 
 Select their name on the raid page. Their page on Blizzard's WoW Forever armory opens in a new tab.
-If the site knows only one of their names, the armory's search opens instead, so pick them there.
+The site learns full names from reserves and from loot won on earlier raids. If it knows only one
+of their names, the armory's search opens instead, so pick them there.
 
 ### The armory says "500: Internal Server Error". What now?
 

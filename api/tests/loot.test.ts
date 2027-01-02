@@ -158,6 +158,21 @@ describe('saving loot', () => {
   });
 });
 
+describe('names for armory links', () => {
+  it('come from loot won, also when no name is saved', async () => {
+    const one = await saved(view, [award({ personId: aldo })]);
+    await ok('PUT', 'characters', { person: aldo, name: null });
+    const { characters, seen } = await see(one.night.id);
+    expect(characters).toEqual({});
+    expect(seen).toEqual({ [aldo]: 'Aldo Tankard' });
+  });
+
+  it('do not come from loot typed in by hand', async () => {
+    const one = await saved(view, [award({ personId: aldo, source: 'hand' })]);
+    expect(one.seen).toEqual({});
+  });
+});
+
 describe('names and icons', () => {
   const thing = JSON.stringify({ name: 'Looked-up Thing', quality: 4, icon: 'inv_misc_01' });
   const info = { name: 'Looked-up Thing', quality: 4, icon: 'inv_misc_01' };

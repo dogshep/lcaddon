@@ -28,6 +28,7 @@ interface Props {
   signedUpAs: Record<string, SignedUpAs>;
   /** In-game names officers entered, by person. */
   characters: CharacterNames;
+  seen: CharacterNames;
   onPick?: (id: string) => void;
   onMatch?: (person: string, character: string) => void;
   /** Shows who is missing, given who has no reserves. Only for officers. */
@@ -94,6 +95,7 @@ export function Signups(props: Props) {
     notes,
     signedUpAs,
     characters,
+    seen,
     onPick,
     onMatch,
     missing,
@@ -131,7 +133,7 @@ export function Signups(props: Props) {
   const unknownSpec = coming.filter((p) => !p.role);
   const row = (p: Person) => {
     const reserves = reservesOf(p.id);
-    const armory = personArmory(p, characters);
+    const armory = personArmory(p, characters, seen);
     return (
       <li key={p.id} className={p.id === found ? 'found' : undefined}>
         {onPick ? (

@@ -18,7 +18,11 @@ export function armoryLink(character: string): string {
 }
 
 /** The armory of someone on a night. A signup name can be anything, so it is only searched for. */
-export function personArmory(person: Person, saved: CharacterNames): string {
-  const known = inGameName(person, saved);
+export function personArmory(
+  person: Person,
+  saved: CharacterNames,
+  seen: CharacterNames = {},
+): string {
+  const known = inGameName(person, saved) ?? seen[person.id];
   return known ? armoryLink(known) : search(person.character ?? person.name);
 }

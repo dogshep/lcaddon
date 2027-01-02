@@ -50,7 +50,7 @@ An officer checks someone's gear while making the rosters, without changing how 
 
 - **FR-001**: Names in the raids, "Not in a raid", "Signups and reserves", "Reserved but not signed up", the "Soft reserves" table and recorded loot MUST link to the armory.
 - **FR-002**: With a first and last name the link MUST open the character's page. With one name it MUST open the armory's search for it.
-- **FR-003**: The name MUST be chosen in this order: the in-game name an officer saved, the character on softres.it, the signup name.
+- **FR-003**: The name MUST be chosen in this order: the in-game name an officer saved, the character on softres.it, the signup name. Added 2027-01-01: before the signup name, the one character of the same class that the person won loot with or reserved on earlier.
 - **FR-004**: Links MUST open in a new tab, so unsaved rosters stay on screen.
 - **FR-005**: Where selecting a person already does something, a separate icon by the name MUST open the armory, and selecting, moving and dragging MUST work as before.
 - **FR-006**: In-game names officers saved MUST be sent to everyone who can open the night, for people on that night only. Today only officers receive them.
