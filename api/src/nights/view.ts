@@ -40,6 +40,7 @@ import {
   type SignupsRecord,
   signedUpAs,
 } from './records.ts';
+import { seenFor } from './seen.ts';
 import { missedMarker, tenManFrom } from './ten-man.ts';
 import type { VodsRecord } from './vods.ts';
 import { otherNightsOf } from './week.ts';
@@ -141,6 +142,7 @@ export async function view(s: Services, id: string, officer: boolean): Promise<N
         Object.entries(characters?.value ?? {}).filter(([person]) => known.has(person)),
       ),
     },
+    seen: await seenFor(s, [...signups, ...gone]),
     importantItems: settings.importantItems,
     saves: saves.filter((x) => here.has(x.id)),
     loot: loot ? { awards: loot.value.awards, version: loot.version } : null,

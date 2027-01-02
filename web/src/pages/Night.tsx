@@ -459,7 +459,7 @@ export function NightPage({ id }: { id: string }) {
           now={now}
           armoryOf={({ id: who, name }) => {
             const person = people.get(who);
-            return person ? personArmory(person, view.characters) : armoryLink(name);
+            return person ? personArmory(person, view.characters, view.seen) : armoryLink(name);
           }}
         />
       ),
@@ -480,6 +480,7 @@ export function NightPage({ id }: { id: string }) {
           notes={notes}
           signedUpAs={signedUpAs}
           characters={view.characters}
+          seen={view.seen}
           onPick={
             officer && !finished
               ? (person) => {
@@ -747,6 +748,7 @@ export function NightPage({ id }: { id: string }) {
                   notes={notes}
                   signedUpAs={signedUpAs}
                   characters={view.characters}
+                  seen={view.seen}
                   backups={(shortages[raid.id] ?? []).map(({ role }) => (
                     <Fragment key={role}>
                       <button type="button" className="link" onClick={() => open('backups')}>

@@ -39,7 +39,7 @@ export function NotInRaid(props: {
         )}
       <RoleGroups people={out} list="out">
         {(p) => {
-          const armory = personArmory(p, view.characters);
+          const armory = personArmory(p, view.characters, view.seen);
           const selectable = editable || (officer && locked);
           const line = (
             <>
